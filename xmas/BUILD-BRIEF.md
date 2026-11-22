@@ -254,6 +254,7 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 **Phase 6: launch hardening**
 - Adsterra slot, a profanity filter on names and custom text (applied when the card is created and again when it is shown), and a friendly screen for broken links.
 - `ASSETS-LICENSES.md` complete, and a privacy note page.
+- A small footer line on the card pages (`/xmas/c/…`) and the sender page (`/xmas/`): "Illustrations created with AI." (The window paintings were made with OpenAI ChatGPT; the published WebP files carry no C2PA metadata, so the footer is the disclosure.)
 - ✅ Lighthouse mobile performance at 85 or above. Chris has tested on his own phone and on a friend's iPhone.
 
 **Timeline:** live by **1 Dec 2026**. The peak sending window is 20–25 Dec; on 26–31 Dec switch the copy to New Year.

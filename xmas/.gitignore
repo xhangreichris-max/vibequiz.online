@@ -1,2 +1,6 @@
 node_modules/
 *.log
+raw-art/*.png
+raw-art/*.jpg
+raw-art/*.jpeg
+raw-art/*.webp
