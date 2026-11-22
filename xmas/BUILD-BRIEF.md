@@ -20,71 +20,83 @@ The style is **Western Christmas** (US, UK, Canada, Australia; also the Philippi
 
 ## 2. Hard constraints
 
-1. **Do not break vibequiz.online.** Do not modify existing quiz pages, `build.py`, `quizzes-config.json`, `template*.html`, `quiz-engine.js`, `style.css` or the GitHub Actions workflow. Everything lives under `xmas/`. If `build.py` copies or ignores folders, check how, and make sure `xmas/` is left out of the quiz build. If a `vibequiz-v2-builder` skill or SEO guardrail file exists in the repo, read it first and follow it.
+1. **Do not break vibequiz.online.** Do not modify existing quiz pages, `quizzes-config.json`, `template*.html`, `quiz-engine.js` or `style.css`. Everything lives under `xmas/`.
+   - The only allowed change outside `xmas/` is the small addition (approved by Chris) that copies `xmas/public/` to `dist/xmas/` during the build. Quiz pages, the sitemap and URLs must stay exactly the same.
+   - If a `vibequiz-v2-builder` skill or SEO guardrail file exists in the repo, read it first and follow it.
 2. **Chris's internet is a phone hotspot with a 1.5–3 GB daily limit.** Avoid heavy installs.
    - No React, no Next.js, no big toolchains.
    - Plain HTML, CSS and ES modules, with small libraries vendored into `xmas/public/vendor/`.
    - Ask before any `npm install` over about 20 MB.
-   - Prefer Cloudflare's GitHub integration (Cloudflare builds in the cloud) over installing `wrangler` locally.
-3. **Free tiers only** for launch: Cloudflare Pages, Pages Functions, D1 and R2; Groq for text.
+   - No build step for the card: GitHub Actions only copies the files.
+3. **Fully static, zero running cost.** It is hosted on the existing GitHub Pages site at `https://vibequiz.online/xmas/`. There is no server, database, file storage or AI API.
 4. **Bible text: KJV or WEB only** (public domain). Never NIV, ESV or NLT.
 5. **Music:**
    - The carols are public-domain *compositions*, but most *recordings* are copyrighted.
    - Use only our own synthesized playback, or samples and recordings that are explicitly CC0 or Pixabay-licence.
    - Keep a `xmas/ASSETS-LICENSES.md` listing every asset, where it came from and its licence.
 6. **No trademarks:** no Grinch, Elf, Hallmark, Coca-Cola Santa, Disney or real movie titles.
-7. **Weather API:** Open-Meteo's free tier is non-commercial, and this site shows ads.
-   - Use **MET Norway** (api.met.no: free, commercial use allowed with attribution, and it needs a User-Agent header).
-   - Or check Open-Meteo's terms and confirm with Chris.
+7. **"Weather" = day or night from the recipient's local clock only.** No weather API and no location lookup. Snow is a decorative choice, not live data.
 8. **Privacy:**
-   - No accounts, no photo uploads, no recipient tracking beyond anonymous counters.
-   - Card data auto-deletes after 31 Jan 2027.
-   - The recipient's approximate location comes only from Cloudflare's `request.cf` and is used only for weather. Never store it.
+   - No accounts, no photo uploads, no tracking, no counters.
+   - Card data is never stored anywhere. It lives only inside the link, after the `#`, which browsers never send to the server.
 9. **Performance budget:**
    - First screen: under 400 KB of transfer.
    - Each window's assets load lazily, under about 1.2 MB per window including audio.
    - Images as WebP or AVIF.
    - It must feel smooth on a mid-range Android phone.
-10. **Always ask Chris before:** deploying, creating Cloudflare resources, adding secrets, or deleting anything.
+10. **Always ask Chris before:** committing, pushing, merging into `main` (which deploys), editing `build.py` or the workflow, or deleting anything.
 
 ---
 
-## 3. Hosting and architecture (confirm with Chris in Phase 0)
+## 3. Hosting and architecture (static, GitHub Pages)
 
-- The code lives in `vibequiz.online/xmas/` (Chris's request).
-- It deploys as a **separate Cloudflare Pages project** with root directory `xmas`, on the custom domain **`xmas.vibequiz.online`**. The quiz site stays on GitHub Pages, untouched.
-- **Why Cloudflare and not GitHub Pages:** each card link needs its own link preview (the friend's name on the envelope image). That needs a small server function, which GitHub Pages cannot run.
+- The code lives in `vibequiz.online/xmas/`. It is published at **`https://vibequiz.online/xmas/`** by the existing `build.py` and `.github/workflows/deploy.yml` (from `dist/` to the `gh-pages` branch).
+- The build copies `xmas/public/` to `dist/xmas/` and nothing else. The quiz pages, sitemap and URLs stay exactly the same.
+- There is no server code. Everything runs in the browser.
 
 ```
 xmas/
-  public/
-    index.html            landing + sender flow
-    card.html             recipient app shell
+  public/                 → published as /xmas/
+    index.html            landing + sender flow                  (/xmas/)
+    c/index.html          recipient app shell (dev/testing)      (/xmas/c/?w=…)
+    c/<window>/index.html one static copy per window, own OG     (/xmas/c/stable/#…)  [Phase 3]
     css/  js/  vendor/    (gsap, howler, gifenc …)
+    js/messages.js        curated message templates per occasion
+    js/verses.js          KJV verse text
+    og/<window>.jpg       one static link-preview image per window
     windows/<id>/         per-window assets: layers.webp, audio, module.js
-  functions/
-    api/card.js           POST create card → D1, returns id
-    api/share-image.js    receives the envelope PNG/GIF → R2
-    api/message.js        Groq: message suggestions per occasion (+ template fallback)
-    api/weather.js        recipient weather from request.cf lat/lon → MET Norway (cached)
-    c/[id].js             serves card.html with per-card OG meta tags
-  schema.sql              D1 tables
   ASSETS-LICENSES.md
+  BUILD-BRIEF.md, reference-demo.html   (not published)
 ```
 
-**Card storage:** D1 (KV's free write limit of about 1,000 a day is too low if the card goes viral).
+**Card data lives in the link.** There is no database.
 
-- Table `cards(id, to_name, from_name, window, occasion, verse_ref, verse_on, message, objects_json, open_after, created_at, opens, replies)`.
-- The id is 7 random base62 characters.
-- Card links look like `xmas.vibequiz.online/c/aB3k9Qz`. Never use URL shorteners.
+- The format is `https://vibequiz.online/xmas/c/<window>/#<payload>` (e.g. `/xmas/c/stable/#…`), where the payload is compact base64url.
+- The payload holds: to, from, window, occasion, verse on/off, a message id *or* short custom text, objects, and the open-after date.
+- Keep links as short as possible:
+  - Use small numeric codes for the window, occasion, objects and message id.
+  - Use a short day code for the date.
+  - Use a version prefix so the format can change later.
+  - Cap the lengths of names and custom text.
+- Never use URL shorteners.
+- The `#` part is never sent to the server, so nothing about the card is logged or stored.
+- A bad or broken payload shows a friendly "this card couldn't be opened" screen with a "Make your own" button.
 
-**Link preview (OG):** `c/[id].js` returns HTML with these tags:
+**Link preview (OG):** these are static, because GitHub Pages can't make a different preview for each link.
 
-- `og:title` = "For Jake ✉️"
-- `og:description` = "Emma sent you something. Open it when you have a quiet minute."
-- `og:image` = the envelope image stored in R2 for that card.
+- **Decided: per-window card paths.** Card links use `/xmas/c/<window>/#<payload>`.
+- There is one static page per window, `c/<window>/index.html` (stable, glass, stars, candle, shepherd, cottage, city). Each page loads the same app and has its own `og:image`.
+- **One prebuilt OG image per window** (`og/<window>.jpg`, 1200×630 JPG, aim under about 150 KB).
+- Generic text on every page: `og:title` = "Someone sent you a window ✉️" and `og:description` = "Open it when you have a quiet minute. Sound on 🔊".
+- **Every `/xmas/c/` page has `<meta name="robots" content="noindex">`. None of them are ever added to `sitemap.xml`.**
+- The *personal* preview (the friend's name on the envelope) comes from the shared **image file** itself (see Share below), not from OG tags.
 
-The image is 1200×630 JPG, kept small (aim under about 250 KB, so WhatsApp shows the large preview; test this).
+**Share:**
+
+1. Use the Web Share API with **files**: the envelope image (PNG or JPG, with "For Jake" and the wax seal, rendered on the client in a canvas), plus the caption and the link.
+2. Fallbacks:
+   - A WhatsApp `https://wa.me/?text=` link with the caption and link.
+   - Copy link.
 
 ---
 
@@ -111,7 +123,7 @@ Each window gets **one set of high-quality painted layers, generated once** and 
 - **Parallax:** shift the layers by 4–14 px with device tilt (iOS needs a permission tap, so add a "✨ Tilt" button) or by finger or mouse position.
 - **Dynamic overlays drawn in code on top of the painting:**
   - the name in the frost
-  - live weather (snow or rain particles, day or night tint)
+  - day or night tint from the recipient's local clock, with decorative snow
   - the sender's chosen objects (dog, mug, guitar…) as small painted PNG stickers placed at fixed anchor points per window
   - hidden names (on the stocking, carved in the beam, an initial in a glass panel, the star pattern)
 
@@ -154,10 +166,10 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 | 0. In the chat | A full-width envelope **image or GIF** (not just a link) with "For Jake" in copperplate script, a wax seal with the sender's initial, and a blurred frosted-window peek of the chosen window. The caption is written by the sender, e.g. "Jake, I made you something. Open it when you have a quiet minute. Sound on 🔊". |
 | 1. Lobby (optional) | If the sender set "Do not open until Christmas Eve", show the blurred card, a countdown and an "Add to calendar" (.ics) button. |
 | 2. Envelope | Address in script, a "Bethlehem Lane" postmark with the date, and a stamp. Tap the seal: it cracks, the flap opens, the card slides out. |
-| 3. Window | The chosen window with its interaction (see table). Personal touches: the name in the frost, live weather, the sender's objects, hidden names. |
+| 3. Window | The chosen window with its interaction (see table). Personal touches: the name in the frost, day/night from the local clock, the sender's objects, hidden names. |
 | 4. Reveal | Warm light crossfade, the melody completes, a light sweep, sparkles. |
 | 5. Vintage card | The window scene sits on the cover in an oval vignette. Tap to open: the verse writes itself in gold (KJV, reference in small caps), then "Dear Jake," and the message, then the sender's name signs itself in copperplate with a flourish and a wax stamp. Church bells. |
-| 6. Keep and share | Primary button: **"Save as wallpaper / Post to status"** (a 1080×1920 image with their lit window, their name, the verse and a tiny site URL). Secondary: "Light one back to Emma" (a short frost-written reply or a candle), "Send a window card to someone". An Adsterra native banner goes **below** these buttons, only on this screen. |
+| 6. Keep and share | Primary button: **"Save as wallpaper / Post to status"** (a 1080×1920 image with their lit window, their name, the verse and a tiny site URL). Secondary: **"Send one back to Emma"** opens the sender flow with the names swapped and makes a new card; "Send a window card to someone". An Adsterra native banner goes **below** these buttons, only on this screen, loaded only after the card has been opened. |
 | 7. Christmas morning (optional) | A sealed part of the card unlocks on 25 Dec (a bonus line or coupon). |
 
 | Window | Interaction | Tune | Default verse (KJV) |
@@ -174,7 +186,7 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 
 **Variety: each person should get a slightly different experience:**
 
-- Live weather and time of day.
+- Time of day (day or night) from the recipient's local clock.
 - Occasion-driven verse, message and scene tweaks: new baby (a cradle), first Christmas together (two candles), missing someone (one extra candle, one bright star), far from home, a hard year, new home.
 - The sender's objects in the scene.
 - A small **rare variant** chance, about 1 in 15: northern lights, a shooting star or a golden frame. The card says "✨ You got a rare window". This will be expanded in a later brainstorm step; build the hook for it now.
@@ -183,23 +195,26 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 
 ## 8. The sender flow (about 40 seconds, mobile-first)
 
-1. "Who is this for?": their name, plus optional city (only if they want weather for a different place).
+1. "Who is this for?": their name, plus the sender's name.
 2. "Pick their window": a swipeable carousel of the 7 animated previews.
 3. "What's the occasion?": Just Christmas, New baby, First Christmas together, Missing someone, Far from home, Hard year, New home.
 4. "Add a Bible verse?": on by default, with 2–3 suggested verses (KJV) for that window and occasion, or "Classic, no verse".
-5. "Your message": 3 AI-suggested messages (Groq, from the occasion plus 1–3 optional facts) that the sender can edit, or write their own. Fall back to a curated template set if Groq fails or rate-limits.
+5. "Your message": pick from curated templates for that occasion (10–15 each, in `js/messages.js`; show 3 at a time with a "show me others" button). The sender can edit one or write their own short text. No AI API.
+   - An unedited template goes into the link as just its id.
+   - Edited or custom text goes in as short text, with a capped length.
 6. "Add something of theirs" (optional): pick up to 3 objects.
 7. "When can they open it?": Now, or Christmas Eve / Christmas morning.
 8. Preview, then **Share**:
-   - Use the Web Share API with **files** (the envelope GIF or PNG) plus text (caption + link).
-   - Fallbacks: a WhatsApp deep link with text only, or Copy link.
-9. Sender success screen: "Sent! We'll tell you when Jake opens it" (opens and replies come from the counters; there are no accounts, so show them on a private manage link stored in localStorage).
+   - Use the Web Share API with **files** (the envelope image with the name on it) plus text (caption + link).
+   - Fallbacks: a WhatsApp text link, or Copy link.
+9. Sender success screen: "Sent! Your window is on its way to Jake", plus "Make another". There are no open or reply counters. An Adsterra native banner may go below.
 
 ---
 
 ## 9. Monetization (launch)
 
-- Adsterra **native banner** only on the final keep-and-share screen, and on the sender's success screen. No popunders, no Social Bar, nothing on the reveal screens.
+- An Adsterra **native banner** goes only on the final keep-and-share screen (loaded only after the card has been opened) and on the sender's success screen.
+- No popunders, no Social Bar, nothing on the reveal screens.
 - Keep a placeholder `<div id="ad-slot">` and load the Adsterra code only in production, after the card has been opened.
 - Premium (later, behind a feature flag): the sender's voice note, HD print PDF, extra windows, no watermark.
 
@@ -207,10 +222,10 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 
 ## 10. Build phases and acceptance checks
 
-**Phase 0: setup (ask Chris for every dashboard step)**
-- Create `xmas/` with the structure above, and confirm the quiz build ignores it.
-- Write down the Cloudflare steps for Chris: a Pages project from the repo with root `xmas`, a D1 database, an R2 bucket, the `GROQ_API_KEY` secret, and the `xmas.vibequiz.online` CNAME.
-- Deploy a hello page. ✅ when `xmas.vibequiz.online` loads.
+**Phase 0: setup**
+- Create `xmas/` with the structure above.
+- Add the approved small change to `build.py` that copies `xmas/public/` to `dist/xmas/`, and check that the quiz output is otherwise identical.
+- Deploy a hello page by merging into `main`, only with Chris's OK. ✅ when `https://vibequiz.online/xmas/` loads.
 
 **Phase 1: port the demo**
 - Split `reference-demo.html` into modules: `core/flow.js`, `core/audio.js`, `core/frost.js`, `core/sparkles.js`, `card/vintage.js`, `windows/<id>/module.js` (each exports `{scene, interact, reveal, verse, tune}`).
@@ -221,20 +236,22 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 - Painted layers, parallax, lit crossfades, textures, Howler audio, CC0 samples, rare-variant hook.
 - ✅ Each window under its performance budget, 60 fps on a mid-range phone, works muted.
 
-**Phase 3: sender flow and backend**
-- D1 schema, the create API, the envelope image and GIF rendering on the client, upload to R2, `c/[id]` with OG tags, Web Share.
-- ✅ A real card sent on WhatsApp shows the big envelope preview with the name; tapping it opens the card.
+**Phase 3: sender flow and link format**
+- The link payload encoder and decoder (versioned, base64url, as short as possible, with an error screen for bad links).
+- Rendering the envelope image on the client, the static per-window OG images, and Web Share with the file, plus the fallbacks.
+- ✅ A real card sent on WhatsApp shows the envelope image with the name and the link; tapping the link opens the card.
 
 **Phase 4: personalization**
-- Occasions, verse suggestions, Groq messages with template fallback, weather via `request.cf` and MET Norway (cached 30 min), objects, hidden names, the open-after lobby with .ics.
+- Occasions, verse suggestions, and curated message templates in `js/messages.js`.
+- Day/night from the local clock, objects, hidden names, and the open-after lobby with .ics.
 - ✅ Two cards with different inputs look clearly different.
 
 **Phase 5: keep, share, loop**
-- 1080×1920 wallpaper export, "light one back" reply, "send your own", open and reply counters, the sender's manage link.
+- 1080×1920 wallpaper export, "Send one back" (makes a new card with the names swapped), and "send your own".
 - ✅ The full loop works between two phones.
 
 **Phase 6: launch hardening**
-- Adsterra slot, rate limiting on the create API, profanity filter on names and messages, a 404 page for bad or expired ids, the auto-delete job.
+- Adsterra slot, a profanity filter on names and custom text (applied when the card is created and again when it is shown), and a friendly screen for broken links.
 - `ASSETS-LICENSES.md` complete, and a privacy note page.
 - ✅ Lighthouse mobile performance at 85 or above. Chris has tested on his own phone and on a friend's iPhone.
 
@@ -261,7 +278,7 @@ Use exact KJV text, checked against a public-domain source. Keep the refs below;
 ```
 Read xmas/BUILD-BRIEF.md fully, then open xmas/reference-demo.html and study the recipient flow for all 7 windows.
 Do not touch anything outside the xmas/ folder.
-Start with Phase 0: check how build.py and the GitHub Actions workflow treat folders, make sure xmas/ is excluded from the quiz build, create the folder structure, and write me the exact Cloudflare dashboard steps I need to do (Pages project with root "xmas", D1, R2, secret, CNAME for xmas.vibequiz.online).
-My internet is a phone hotspot with a small daily data limit, so no heavy installs; ask me before any npm install, deploy, or creating anything on Cloudflare.
+Start with Phase 0: create the folder structure, and show me the smallest change to build.py that copies xmas/public/ to dist/xmas/ without changing the quiz output. The site is static, on GitHub Pages at vibequiz.online/xmas/; there is no server and no API.
+My internet is a phone hotspot with a small daily data limit, so no heavy installs; ask me before any npm install, commit, push, or merge into main.
 When Phase 0 is done, show me a short summary and wait for my OK before Phase 1.
 ```
