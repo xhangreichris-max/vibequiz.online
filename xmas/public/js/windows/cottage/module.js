@@ -16,7 +16,11 @@ export const tune = [392, 349.2, 329.6, 293.7, 261.6, 293.7, 329.6, 261.6, 293.7
 export const hint = '<b>Blow</b> on the glass 🌬️ or wipe the frost with your finger';
 export const after = '<i class="after">“…and the star went before them…”</i>';
 
-const BC = ['#ffd34d', '#ff6b5b', '#7fd1ff', '#9cff8a'];
+// Painted background: the whole SVG scene is "bgart". The painting is the lit room (fire + tree lights on).
+export const bg = { lightAt: 0.5, lightDur: 2.4, parallax: 10 };
+export const sfx = ['frost'];
+
+const BC =['#ffd34d', '#ff6b5b', '#7fd1ff', '#9cff8a'];
 
 export function scene(id = 'k', allLit = false) {
   let b = '';
@@ -25,7 +29,7 @@ export function scene(id = 'k', allLit = false) {
   let g = '';
   for (let i = 0; i < 10; i++) g += `<circle class="tbulb" cx="${12 + i * 24}" cy="${22 + Math.sin(i / 9 * Math.PI) * 12}" r="3" style="--c:${BC[(i + 1) % 4]};transition-delay:${1 + i * 0.1}s"/>`;
   return `<svg viewBox="0 0 244 296" class="${allLit ? 'lit' : ''}"><defs><radialGradient id="kg${id}" cx="28%" cy="80%" r="70%"><stop offset="0" stop-color="#ffb35c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
-<radialGradient id="kf${id}" cx="50%" cy="80%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffb43a"/><stop offset="1" stop-color="#e2541c"/></radialGradient></defs>
+<radialGradient id="kf${id}" cx="50%" cy="80%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffb43a"/><stop offset="1" stop-color="#e2541c"/></radialGradient></defs><g class="bgart">
 <rect width="244" height="296" fill="#2a1a12"/><rect width="244" height="296" fill="#6b4630" class="cotF"/>
 <g class="cotF" fill="rgba(255,220,170,.12)">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i % 8) * 32 + 10}" cy="${Math.floor(i / 8) * 40 + 50}" r="2.4"/>`).join('')}</g>
 <rect class="cotF" width="244" height="296" fill="url(#kg${id})"/>
@@ -37,7 +41,7 @@ export function scene(id = 'k', allLit = false) {
 <g class="cotF"><ellipse cx="34" cy="122" rx="3" ry="5" fill="#ffbe3d"/><ellipse cx="90" cy="124" rx="3" ry="5" fill="#ffbe3d"/></g>
 <path d="M166 96l46 120h-92z" fill="#1e4a37"/><path d="M166 96l34 80h-68z" fill="#25593f"/><path d="M166 96l22 50h-44z" fill="#2d6a4f"/><rect x="160" y="216" width="12" height="30" fill="#4a2c18"/>
 <path d="M166 84l3.5 9 9.5.4-7.5 6 2.7 9.3-8.2-5.4-8.2 5.4 2.7-9.3-7.5-6 9.5-.4z" fill="#ffd34d" class="cotF"/>${b}
-<rect x="124" y="226" width="22" height="20" fill="#c8392c"/><rect x="133" y="226" width="4" height="20" fill="#ffd34d"/><rect x="188" y="230" width="20" height="16" fill="#2b6cb0"/><rect x="196" y="230" width="4" height="16" fill="#ffd34d"/></svg>`;
+<rect x="124" y="226" width="22" height="20" fill="#c8392c"/><rect x="133" y="226" width="4" height="20" fill="#ffd34d"/><rect x="188" y="230" width="20" height="16" fill="#2b6cb0"/><rect x="196" y="230" width="4" height="16" fill="#ffd34d"/></g></svg>`;
 }
 
 export function init(ctx) {

@@ -82,7 +82,7 @@ export function frostInteraction(ctx, { label }) {
     const pos = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     c.addEventListener('pointerdown', e => {
       if (ctx.done) return;
-      e.preventDefault(); ctx.audio.unlock(); down = true;
+      e.preventDefault(); ctx.audio.unlock(); down = true; ctx.sounds.play('frost');
       try { c.setPointerCapture(e.pointerId); } catch (_) {}
       [lx, ly] = pos(e); erase(F, lx, ly, 24);
     });

@@ -6,6 +6,8 @@ import { initSky } from './core/sparkles.js';
 import * as audio from './core/audio.js';
 import { startFlow, toast } from './core/flow.js';
 import { setVerse } from './card/vintage.js';
+import { initSounds } from './core/sounds.js';
+import { loadBg } from './core/layers.js';
 
 const IDS = ['stable', 'glass', 'stars', 'candle', 'shepherd', 'cottage', 'city'];
 const q = new URLSearchParams(location.search);
@@ -64,6 +66,7 @@ function setupDevBar(card) {
 async function main() {
   if (!window.gsap) { fatal('Missing vendor/gsap.min.js'); return; }
   const card = readCard();
+  loadBg(card.window); // start fetching this window's painting while the envelope is shown
   initSky();
   setupMute();
   setupDevBar(card);
@@ -75,6 +78,7 @@ async function main() {
   } catch (e) {
     console.error(e); fatal('This window could not be loaded. Please try again.'); return;
   }
+  initSounds(card.window, mod.sfx || []); // non-blocking; synth until files load
   startFlow(card, mod);
 }
 

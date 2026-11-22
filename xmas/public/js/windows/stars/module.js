@@ -17,7 +17,11 @@ export const tune = [493.9, 440, 392, 329.6, 370, 392, 370, 329.6, 392, 392, 440
 export const hint = '<b>Connect the stars</b> — tap or drag to the glowing one ✨';
 export const after = '<i class="after">“…and, lo, the star went before them…”</i>';
 
-const SPTS = [[122, 40], [140, 92], [178, 110], [140, 128], [122, 206], [104, 128], [66, 110], [104, 92]];
+// Painted background: sky, dunes and town are "bgart"; stars, lines, the Star and the wise men stay code-drawn.
+export const bg = { lightAt: 0.2, lightDur: 2.4, parallax: 8 };
+export const sfx = ['glass'];
+
+const SPTS =[[122, 40], [140, 92], [178, 110], [140, 128], [122, 206], [104, 128], [66, 110], [104, 92]];
 const NS = 'http://www.w3.org/2000/svg';
 
 export function scene(id = 's', allLit = false) {
@@ -34,12 +38,12 @@ export function scene(id = 's', allLit = false) {
 <radialGradient id="sg${id}"><stop offset="0" stop-color="#fffbe6"/><stop offset=".4" stop-color="#f6d87a" stop-opacity=".7"/><stop offset="1" stop-color="#f6d87a" stop-opacity="0"/></radialGradient>
 <linearGradient id="sf${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e8b84a"/></linearGradient>
 <linearGradient id="sb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
-<rect width="244" height="296" fill="url(#ns${id})"/>${bg}
+<g class="bgart"><rect width="244" height="296" fill="url(#ns${id})"/>${bg}</g>
 <g class="bstar"><polygon points="114,206 130,206 170,262 74,262" fill="url(#sb${id})"/><circle cx="122" cy="118" r="80" fill="url(#sg${id})"/><polygon points="${poly}" fill="url(#sf${id})"/></g>
 <g class="slines">${lines}</g>${dots}
-<path d="M0 250q50-14 100-6t144-10v62H0z" fill="#1a1626"/>
+<g class="bgart"><path d="M0 250q50-14 100-6t144-10v62H0z" fill="#1a1626"/>
 <g fill="#0a0912"><rect x="150" y="232" width="14" height="14"/><path d="M168 246v-16q8-10 16 0v16z"/><rect x="186" y="236" width="10" height="10"/><rect x="198" y="228" width="12" height="18"/><path d="M212 246v-12q6-8 12 0v12z"/><rect x="157" y="222" width="2" height="10"/></g>
-<path d="M0 270q60-12 122-4t122-4v34H0z" fill="#241d30"/>
+<path d="M0 270q60-12 122-4t122-4v34H0z" fill="#241d30"/></g>
 <g class="kings">${camel(0, 1)}${camel(34, 0.92)}${camel(64, 0.86)}</g></svg>`;
 }
 

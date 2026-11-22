@@ -17,6 +17,10 @@ export const tune = [392, 440, 392, 329.6, 392, 440, 392, 329.6, 587.3, 587.3, 4
 export const hint = '<b>Tap the glass</b> to let the light in ✨ — each pane plays a note';
 export const after = '<i class="after">“Silent night, holy night…”</i>';
 
+// Painted background: only the dark backing is "bgart"; the painting glows through the code-drawn panes.
+export const bg = { lightAt: 0.6, lightDur: 2.6, parallax: 6 };
+export const sfx = ['glass'];
+
 const C = { b: '#1f4fa8', r: '#b3202a', g: '#1f7a4a', y: '#e3b341', p: '#6a3d9a', a: '#d9822b', s: '#7fb6e6' };
 
 export function scene(id = 'g', allLit = false) {
@@ -46,7 +50,7 @@ export function scene(id = 'g', allLit = false) {
   h += pane('M90 224 L154 224 L146 252 L98 252 Z', 'a');
   h += pane('M84 256 L160 256 L160 292 L84 292 Z', 'r');
   return `<svg viewBox="0 0 244 296" class="${allLit ? 'lit' : ''}"><defs><clipPath id="ar${id}"><path d="M0 296V122A122 122 0 0 1 244 122V296Z"/></clipPath><radialGradient id="hl${id}"><stop offset="0" stop-color="#fff8d8" stop-opacity=".9"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs>
-<g clip-path="url(#ar${id})"><rect width="244" height="296" fill="#1a1410"/>${h}
+<g clip-path="url(#ar${id})"><rect class="bgart" width="244" height="296" fill="#1a1410"/>${h}
 <path d="M0 130H244M80 130V296M164 130V296" stroke="#1a1410" stroke-width="6" pointer-events="none"/>
 <circle cx="122" cy="74" r="52" fill="none" stroke="#1a1410" stroke-width="6" pointer-events="none"/>
 <circle class="glow" cx="122" cy="193" r="40" fill="url(#hl${id})" pointer-events="none"/></g></svg>`;
@@ -84,7 +88,7 @@ export function reveal(ctx) {
     audio.playTune(rest, { start: 0, isLong: i => i % 4 === 3, long: 0.62 });
   }, null, 0);
   const t1 = off.length * 0.07 + 0.3;
-  tl.call(() => { ctx.scene.classList.add('lit'); $('#gcast').classList.add('on'); audio.choir(); ctx.sparkleAt(ctx.win, 50); }, null, t1);
+  tl.call(() => { ctx.scene.classList.add('lit'); $('#gcast').classList.add('on'); audio.choir(); ctx.sounds.play('glass'); ctx.sparkleAt(ctx.win, 50); }, null, t1);
   tl.fromTo('#sweep', { x: 0, xPercent: -120 }, { x: 0, xPercent: 120, duration: 2.4, ease: 'sine.inOut' }, t1);
   tl.to({}, { duration: 0.01 }, off.length * 0.07 + 2.6);
   return tl;

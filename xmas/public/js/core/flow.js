@@ -3,6 +3,8 @@
 import * as audio from './audio.js';
 import { sparkle, sparkleAt } from './sparkles.js';
 import { openCardScreen } from '../card/vintage.js';
+import { attachBg, addTiltButton } from './layers.js';
+import * as sounds from './sounds.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -41,11 +43,11 @@ export function startFlow(card, mod) {
   seal.addEventListener('click', () => {
     if (seal.disabled) return;
     seal.disabled = true;
-    audio.unlock(); audio.sfx.seal();
+    audio.unlock(); sounds.play('seal-crack');
     gsap.timeline()
       .to(seal, { scale: 1.18, rotation: -10, duration: 0.21, ease: 'power1.out' })
       .to(seal, { y: 170, rotation: 90, scale: 0.6, autoAlpha: 0, duration: 0.49, ease: 'power2.in' })
-      .call(audio.sfx.flap, null, 0.25)
+      .call(() => sounds.play('paper'), null, 0.25)
       .to('#flap', { rotationX: 180, transformPerspective: 900, duration: 0.7, ease: 'power1.inOut' }, 0.25)
       .set('#flap', { zIndex: 1 }, 0.6)
       .to('#envCard', { y: -140, duration: 1.1, ease: 'back.out(1.4)' }, 0.8)
@@ -62,12 +64,18 @@ function initWindow(card, mod) {
   scene.innerHTML = mod.scene('w', false);
   $('#chint').innerHTML = mod.hint || '';
 
+  // Painted background (if public/windows/<id>/bg.webp exists), dark until the reveal.
+  const bgOpts = mod.bg || {};
+  const bg = attachBg(win, mod.id, { lit: false, dark: bgOpts.dark, parallax: bgOpts.parallax ?? 10 });
+  bg.ready.then(has => { if (has) addTiltButton($('#sWin .wrow')); });
+  sounds.ambientTo(0.35, 2500);
+
   // No page scroll while wiping / dragging / holding (iOS fallback for touch-action)
   win.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 
   let done = false, fbTimer = 0;
   const ctx = {
-    card, mod, win, scene, audio, gsap, sparkle, sparkleAt, toast, $, $$,
+    card, mod, win, scene, bg, audio, sounds, gsap, sparkle, sparkleAt, toast, $, $$,
     get done() { return done; },
     hint(html) { $('#chint').innerHTML = html; },
     /** Show an "or tap here…" link after `delay` ms if the recipient is stuck. */
@@ -82,20 +90,23 @@ function initWindow(card, mod) {
     complete() {
       if (done) return;
       done = true; clearTimeout(fbTimer); autoB.classList.add('hidden');
-      const tl = mod.reveal(ctx);
+      sounds.play('whoosh');
+      const tl = mod.reveal(ctx) || gsap.timeline();
+      bg.light(tl, bgOpts.lightAt ?? 0.3, bgOpts.lightDur ?? 2.2);
       const finish = () => {
         if (mod.after) ctx.hint(mod.after);
         const ob = $('#openB'); ob.classList.remove('hidden');
         gsap.fromTo(ob, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 });
       };
-      if (tl) tl.eventCallback('onComplete', finish); else finish();
+      tl.eventCallback('onComplete', finish);
     },
   };
 
   mod.init(ctx);
 
   $('#openB').addEventListener('click', () => {
-    audio.sfx.open();
+    sounds.play('paper');
+    sounds.ambientTo(0.15, 1500);
     show('sCard');
     openCardScreen(ctx);
   }, { once: true });

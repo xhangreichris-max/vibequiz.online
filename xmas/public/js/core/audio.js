@@ -19,11 +19,14 @@ export function unlock() {
   return AC;
 }
 
+const muteListeners = [];
 export const isMuted = () => muted;
+export const onMuteChange = fn => { muteListeners.push(fn); };
 export function setMuted(m) {
   muted = !!m;
   try { localStorage.setItem('wc-muted', muted ? '1' : '0'); } catch (e) {}
   if (AC && master) master.gain.setTargetAtTime(muted ? 0 : 1, AC.currentTime, 0.05);
+  muteListeners.forEach(fn => fn(muted));
 }
 
 /** One enveloped oscillator. t0 = seconds from now. */

@@ -1,6 +1,7 @@
 // vintage.js: the printed vintage card: cover, opening, verse, message, signature, finale, picture.
 
 import { writeLines, signName } from '../core/signature.js';
+import { attachBg } from '../core/layers.js';
 
 const $ = s => document.querySelector(s);
 let C = null;          // { card, mod, audio, sparkleAt, gsap }
@@ -50,7 +51,7 @@ async function writeInside() {
 function finale() {
   const { audio, sparkleAt, gsap } = C;
   $('#vst').classList.add('on');
-  audio.bells();
+  C.sounds.play('bells');
   sparkleAt($('#vcard'), 90);
   gsap.delayedCall(0.9, () => sparkleAt($('#vcard'), 60));
   const ends = $('#ends'); ends.classList.remove('hidden');
@@ -62,7 +63,7 @@ function openCard() {
   if (opened) return;
   opened = true;
   const { audio, gsap } = C;
-  audio.unlock(); audio.sfx.paper();
+  audio.unlock(); C.sounds.play('paper');
   $('#cHint').innerHTML = '&nbsp;';
   gsap.timeline()
     .to('#vfront', { rotationY: -165, transformOrigin: 'left center', duration: 1.4, ease: 'power2.inOut' })
@@ -81,6 +82,7 @@ export function openCardScreen(ctx) {
   const oval = $('#oval');
   oval.innerHTML = ctx.mod.scene('o', true);
   oval.classList.add('lit');
+  attachBg(oval, ctx.mod.id, { lit: true, parallax: 6 });
   const sv = oval.querySelector('svg'); sv && sv.classList.add('lit');
   const vc = $('#vcard');
   vc.addEventListener('click', openCard);
@@ -124,7 +126,7 @@ async function makePicture() {
   }
   x.fillStyle = '#f3e8d0'; x.font = '96px "Pinyon Script"'; x.fillText(`Merry Christmas, ${card.to}`, 540, 1040, 940);
   x.fillStyle = '#c9a24a'; x.font = 'italic 40px "IM Fell English"'; x.fillText(`with love, ${card.from}`, 540, 1130, 940);
-  x.fillStyle = 'rgba(243,232,208,.55)'; x.font = '500 24px Inter'; x.fillText('vibequiz.online/xmas', 540, 1250);
+  x.fillStyle = 'rgba(243,232,208,.55)'; x.font = '500 24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; x.fillText('vibequiz.online/xmas', 540, 1250);
   $('#pImg').src = c.toDataURL('image/png');
   $('#pOv').classList.add('on');
 }

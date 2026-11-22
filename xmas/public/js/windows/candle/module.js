@@ -16,6 +16,11 @@ export const tune = [392, 392, 293.7, 392, 440, 293.7, 493.9, 440, 493.9, 523.3,
 export const hint = '<b>Press and hold</b> the wick to light the candle 🕯️';
 export const after = '<i class="after">“O come, all ye faithful…”</i>';
 
+// Painted background: the snowy lane outside and the dark wall under the sill are "bgart".
+// Window bars, sill, candle, flame, lanterns and travellers stay code-drawn.
+export const bg = { lightAt: 0.1, lightDur: 2.8, parallax: 8 };
+export const sfx = ['match'];
+
 export function scene(id = 'c', allLit = false) {
   let st = '';
   for (let i = 0; i < 24; i++) st += `<circle class="${i % 3 ? '' : 'tw'}" cx="${(i * 61 + 9) % 244}" cy="${(i * 29 + 5) % 90}" r="${(i % 3) * 0.3 + 0.5}" fill="#fff" opacity=".8"/>`;
@@ -26,15 +31,16 @@ export function scene(id = 'c', allLit = false) {
   return `<svg viewBox="0 0 244 296" class="${allLit ? 'lit' : ''}"><defs><linearGradient id="cs${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b22"/><stop offset="1" stop-color="#22305e"/></linearGradient>
 <radialGradient id="cw${id}" cx="50%" cy="58%" r="60%"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".75"/><stop offset=".5" stop-color="#ff9e3d" stop-opacity=".25"/><stop offset="1" stop-color="#ff9e3d" stop-opacity="0"/></radialGradient>
 <radialGradient id="cf${id}" cx="50%" cy="70%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff7a1a"/></radialGradient></defs>
-<rect width="244" height="215" fill="url(#cs${id})"/>${st}
+<g class="bgart"><rect width="244" height="215" fill="url(#cs${id})"/>${st}
 <path d="M0 182q60-22 122-16t122 2v47H0z" fill="#dfe7f2"/><path d="M0 200q70-10 140-2t104 0v17H0z" fill="#eef3fa"/>
 <path d="M20 214q40-22 90-34t134-18" stroke="#c9d4e4" stroke-width="10" fill="none" opacity=".6"/>
+<rect x="0" y="226" width="244" height="70" fill="#1a110b"/></g>
 ${lans}
 <g class="trav" fill="#0b0f1e"><g transform="translate(150 150)"><circle cx="6" cy="8" r="3.4"/><path d="M2 12h8l2 16h-12z"/><rect x="11" y="6" width="1.5" height="24"/>
 <path d="M18 24q2-6 10-6h12q6 0 7 6l2 6h-3l-1-3h-17l-2 5h-3z"/><path d="M45 20l5-6 3 2-4 6z"/><circle cx="30" cy="12" r="3.2"/><path d="M26 16h8l2 8h-12z"/></g></g>
 <g class="warm"><rect width="244" height="296" fill="url(#cw${id})"/></g>
 <path d="M0 72H244M0 144H244M81 0V215M163 0V215" stroke="#3a2414" stroke-width="5"/>
-<rect x="0" y="212" width="244" height="14" fill="#5a3a22"/><rect x="0" y="226" width="244" height="70" fill="#1a110b"/>
+<rect x="0" y="212" width="244" height="14" fill="#5a3a22"/>
 <g class="warm"><ellipse cx="122" cy="232" rx="90" ry="22" fill="#ffcf6b" opacity=".25"/></g>
 <ellipse cx="122" cy="222" rx="24" ry="5" fill="#b8913f"/><path d="M104 222q18 10 36 0l-4 -6h-28z" fill="#d4a94e"/>
 <rect x="111" y="176" width="22" height="44" rx="3" fill="#f6efe0"/><path d="M111 180q4 3 0 8z" fill="#ebe1cc"/>
@@ -57,7 +63,7 @@ export function init(ctx) {
     if (ctx.done) return;
     audio.unlock(); holding = true;
     try { svg.setPointerCapture(e.pointerId); } catch (_) {}
-    audio.sfx.match();
+    ctx.sounds.play('match');
   };
   hit.addEventListener('pointerdown', start);
   fl.addEventListener('pointerdown', start);
