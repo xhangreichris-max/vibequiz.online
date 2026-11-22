@@ -1,1 +1,102 @@
-// flow.js: placeholder
+// flow.js: screen manager for the recipient: envelope → window → card → end.
+
+import * as audio from './audio.js';
+import { sparkle, sparkleAt } from './sparkles.js';
+import { openCardScreen } from '../card/vintage.js';
+
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+let toastT;
+export function toast(m) {
+  const t = $('#toast');
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+export function show(id) {
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.gsap.fromTo('#' + id, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' });
+  scrollTo(0, 0);
+}
+
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+/** Fill names, initials and the postmark. Names only ever go in via textContent. */
+function personalise(card) {
+  $$('[data-to]').forEach(e => { e.textContent = card.to; });
+  $$('[data-from]').forEach(e => { e.textContent = card.from; });
+  const ini = card.from.charAt(0).toUpperCase();
+  $('#sealL').textContent = ini; $('#vstL').textContent = ini;
+  const d = new Date(); $('#pmD').textContent = d.getDate() + ' ' + MON[d.getMonth()];
+}
+
+export function startFlow(card, mod) {
+  const gsap = window.gsap;
+  personalise(card);
+  show('sEnv');
+
+  // ---- 1. Envelope ----
+  const seal = $('#seal');
+  seal.addEventListener('click', () => {
+    if (seal.disabled) return;
+    seal.disabled = true;
+    audio.unlock(); audio.sfx.seal();
+    gsap.timeline()
+      .to(seal, { scale: 1.18, rotation: -10, duration: 0.21, ease: 'power1.out' })
+      .to(seal, { y: 170, rotation: 90, scale: 0.6, autoAlpha: 0, duration: 0.49, ease: 'power2.in' })
+      .call(audio.sfx.flap, null, 0.25)
+      .to('#flap', { rotationX: 180, transformPerspective: 900, duration: 0.7, ease: 'power1.inOut' }, 0.25)
+      .set('#flap', { zIndex: 1 }, 0.6)
+      .to('#envCard', { y: -140, duration: 1.1, ease: 'back.out(1.4)' }, 0.8)
+      .call(() => { show('sWin'); initWindow(card, mod); }, null, 2.1);
+  });
+}
+
+// ---- 2. Window ----
+function initWindow(card, mod) {
+  const gsap = window.gsap;
+  const win = $('#win'), scene = $('#scene'), autoB = $('#autoB');
+  if (mod.winClass) win.classList.add(mod.winClass);
+  if (mod.shutters === false) { $('#sh1').classList.add('hidden'); $('#sh2').classList.add('hidden'); }
+  scene.innerHTML = mod.scene('w', false);
+  $('#chint').innerHTML = mod.hint || '';
+
+  // No page scroll while wiping / dragging / holding (iOS fallback for touch-action)
+  win.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+  let done = false, fbTimer = 0;
+  const ctx = {
+    card, mod, win, scene, audio, gsap, sparkle, sparkleAt, toast, $, $$,
+    get done() { return done; },
+    hint(html) { $('#chint').innerHTML = html; },
+    /** Show an "or tap here…" link after `delay` ms if the recipient is stuck. */
+    fallback(label, fn, delay = 6000) {
+      autoB.textContent = label;
+      autoB.onclick = () => { if (done) return; audio.unlock(); autoB.classList.add('hidden'); fn(); };
+      clearTimeout(fbTimer);
+      fbTimer = setTimeout(() => { if (!done) autoB.classList.remove('hidden'); }, delay);
+    },
+    showFallback() { if (!done) autoB.classList.remove('hidden'); },
+    /** The interaction is finished: run the module's reveal timeline. */
+    complete() {
+      if (done) return;
+      done = true; clearTimeout(fbTimer); autoB.classList.add('hidden');
+      const tl = mod.reveal(ctx);
+      const finish = () => {
+        if (mod.after) ctx.hint(mod.after);
+        const ob = $('#openB'); ob.classList.remove('hidden');
+        gsap.fromTo(ob, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 });
+      };
+      if (tl) tl.eventCallback('onComplete', finish); else finish();
+    },
+  };
+
+  mod.init(ctx);
+
+  $('#openB').addEventListener('click', () => {
+    audio.sfx.open();
+    show('sCard');
+    openCardScreen(ctx);
+  }, { once: true });
+}

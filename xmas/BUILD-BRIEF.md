@@ -64,7 +64,8 @@ xmas/
     js/messages.js        curated message templates per occasion
     js/verses.js          KJV verse text
     og/<window>.jpg       one static link-preview image per window
-    windows/<id>/         per-window assets: layers.webp, audio, module.js
+    js/windows/<id>/module.js   per-window code (scene, interaction, reveal)
+    windows/<id>/         per-window assets: layers/ (webp), audio/
   ASSETS-LICENSES.md
   BUILD-BRIEF.md, reference-demo.html   (not published)
 ```
