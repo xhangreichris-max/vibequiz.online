@@ -1,3 +1,5 @@
+> **Superseded by .claude/skills/xmas-card-builder (29 Nov 2026). Kept for history.**
+
 # Window Card: Christmas 2026, build brief for Claude Code
 
 > Chris: put this file and `reference-demo.html` in `C:\Projects\vibequiz.online\xmas\`, open Claude Code in `C:\Projects\vibequiz.online`, and paste the kickoff prompt at the bottom of this file.
