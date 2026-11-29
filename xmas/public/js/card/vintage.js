@@ -1,7 +1,8 @@
 // vintage.js: the printed vintage card: cover, opening, verse, message, signature, finale, picture.
 
 import { writeLines, signName } from '../core/signature.js';
-import { attachBg } from '../core/layers.js';
+import { attachBg, loadBg } from '../core/layers.js';
+import { senderUrl } from '../core/site.js';
 
 const $ = s => document.querySelector(s);
 let C = null;          // { card, mod, audio, sparkleAt, gsap }
@@ -41,7 +42,16 @@ async function writeInside() {
     $('#vk').textContent = '✦ MERRY CHRISTMAS ✦'; $('#verseBox').style.display = 'none'; $('#vref').textContent = '';
     wait(tl, 0.3);
   }
-  tl.call(() => { $('#mbody').textContent = card.verseOn ? mod.msg : mod.plain; $('#msg').classList.add('on'); });
+  tl.call(() => {
+    const text = card.message || (card.verseOn ? mod.msg : mod.plain);
+    const mb = $('#mbody');
+    mb.textContent = text;
+    mb.classList.toggle('long', text.length > 150);
+    $('#msg').classList.add('on');
+    // Long custom messages: let the card grow instead of cutting text off.
+    const need = $('#vin').scrollHeight, vc = $('#vcard');
+    if (need > vc.offsetHeight + 2) gsap.to(vc, { height: need, duration: 0.6, ease: 'power2.out' });
+  });
   wait(tl, 1.6);
   tl.add(signName($('#sig'), card.from, { onScratch: audio.sfx.scratch }));
   wait(tl, 0.1);
@@ -89,44 +99,81 @@ export function openCardScreen(ctx) {
   vc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
 
   const { card } = ctx;
-  $('#backB').href = `../?to=${encodeURIComponent(card.from)}&from=${encodeURIComponent(card.to)}`;
+  $('#backB').href = senderUrl({ to: card.from, from: card.to });  // names swapped
+  $('#makeB').href = senderUrl();
   $('#again').onclick = () => location.reload();
   $('#pClose').onclick = () => $('#pOv').classList.remove('on');
-  $('#posterB').onclick = makePicture;
+  $('#posterB').onclick = makeWallpaper;
 }
 
-/** 1080×1350 keepsake picture (Phase 5 adds the 1080×1920 wallpaper). */
-async function makePicture() {
+const UI_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+function loadImage(src) {
+  return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+}
+
+/** Draw img to cover the w×h box. */
+function drawCover(x, img, w, h) {
+  const s = Math.max(w / img.width, h / img.height), dw = img.width * s, dh = img.height * s;
+  x.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+
+let wallBlob = null;
+
+/** 1080×1920 phone wallpaper: their lit painting, their name, the verse. */
+async function makeWallpaper() {
   const { card, mod } = C;
-  try { await Promise.all(['italic 40px "IM Fell English"', '90px "Pinyon Script"', '700 30px Cinzel'].map(f => document.fonts.load(f))); } catch (e) {}
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const W = 1080, H = 1920;
+  try { await Promise.all(['italic 56px "IM Fell English"', '120px "Pinyon Script"', '700 30px Cinzel'].map(f => document.fonts.load(f))); } catch (e) {}
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#0a1230'); g.addColorStop(1, '#1d2c5c');
-  x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-  for (let i = 0; i < 180; i++) {
-    x.fillStyle = `rgba(255,255,255,${Math.random() * 0.6 + 0.2})`;
-    x.beginPath(); x.arc(Math.random() * 1080, Math.random() * 1350, Math.random() * 2.4 + 0.4, 0, 7); x.fill();
+
+  const src = await loadBg(mod.id);
+  const img = src && await loadImage(src);
+  if (img) drawCover(x, img, W, H);
+  else {
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1230'); g.addColorStop(1, '#1d2c5c');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 220; i++) {
+      x.fillStyle = `rgba(255,255,255,${Math.random() * 0.6 + 0.2})`;
+      x.beginPath(); x.arc(Math.random() * W, Math.random() * H * 0.6, Math.random() * 2.4 + 0.4, 0, 7); x.fill();
+    }
   }
-  x.strokeStyle = '#c9a24a'; x.lineWidth = 5; x.strokeRect(50, 50, 980, 1250); x.lineWidth = 2; x.strokeRect(72, 72, 936, 1206);
-  const sg = x.createRadialGradient(540, 250, 5, 540, 250, 180);
-  sg.addColorStop(0, 'rgba(255,246,214,1)'); sg.addColorStop(0.3, 'rgba(246,216,122,.6)'); sg.addColorStop(1, 'rgba(246,216,122,0)');
-  x.fillStyle = sg; x.beginPath(); x.arc(540, 250, 180, 0, 7); x.fill();
-  x.fillStyle = '#fff6d6'; x.beginPath();
-  x.moveTo(540, 150); x.lineTo(556, 234); x.lineTo(640, 250); x.lineTo(556, 266); x.lineTo(540, 350); x.lineTo(524, 266); x.lineTo(440, 250); x.lineTo(524, 234);
-  x.closePath(); x.fill();
+  // Darken the lower part so the words read clearly (the top stays free for the phone clock).
+  const shade = x.createLinearGradient(0, H * 0.42, 0, H);
+  shade.addColorStop(0, 'rgba(6,10,26,0)'); shade.addColorStop(0.35, 'rgba(6,10,26,.72)'); shade.addColorStop(1, 'rgba(6,10,26,.92)');
+  x.fillStyle = shade; x.fillRect(0, H * 0.42, W, H * 0.58);
+  x.strokeStyle = 'rgba(201,162,74,.85)'; x.lineWidth = 4; x.strokeRect(40, 40, W - 80, H - 80);
+  x.lineWidth = 1.5; x.strokeRect(58, 58, W - 116, H - 116);
+
   x.textAlign = 'center';
+  let y = 1130;
   if (card.verseOn) {
-    x.fillStyle = '#f6d87a'; x.font = 'italic 58px "IM Fell English"';
-    mod.verse.forEach((l, i) => x.fillText(l, 540, 520 + i * 78, 940));
+    x.fillStyle = '#f6d87a'; x.font = 'italic 56px "IM Fell English"';
+    mod.verse.forEach(l => { x.fillText(l, W / 2, y, W - 160); y += 74; });
     x.fillStyle = '#e8c877'; x.font = '700 30px Cinzel';
-    x.fillText(mod.ref.replace(/ · KJV/, ''), 540, 520 + mod.verse.length * 78 + 30);
+    x.fillText(mod.ref.replace(/ · KJV/, ''), W / 2, y + 10); y += 120;
   } else {
-    x.fillStyle = '#f6d87a'; x.font = 'italic 70px "IM Fell English"';
-    x.fillText('Peace on earth,', 540, 600); x.fillText('and joy to you.', 540, 690);
+    y = 1300;
   }
-  x.fillStyle = '#f3e8d0'; x.font = '96px "Pinyon Script"'; x.fillText(`Merry Christmas, ${card.to}`, 540, 1040, 940);
-  x.fillStyle = '#c9a24a'; x.font = 'italic 40px "IM Fell English"'; x.fillText(`with love, ${card.from}`, 540, 1130, 940);
-  x.fillStyle = 'rgba(243,232,208,.55)'; x.font = '500 24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; x.fillText('vibequiz.online/xmas', 540, 1250);
+  x.fillStyle = '#f3e8d0'; x.font = '120px "Pinyon Script"';
+  x.fillText(`Merry Christmas, ${card.to}`, W / 2, Math.max(y + 60, 1560), W - 140);
+  x.fillStyle = '#d9b867'; x.font = 'italic 44px "IM Fell English"';
+  x.fillText(`with love, ${card.from}`, W / 2, Math.max(y + 150, 1650), W - 160);
+  x.fillStyle = 'rgba(243,232,208,.55)'; x.font = `500 24px ${UI_FONT}`;
+  x.fillText('vibequiz.online/xmas', W / 2, H - 110);
+
   $('#pImg').src = c.toDataURL('image/png');
   $('#pOv').classList.add('on');
+  wallBlob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const file = wallBlob && new File([wallBlob], 'christmas-wallpaper.png', { type: 'image/png' });
+  const sh = $('#pShare');
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    sh.classList.remove('hidden');
+    sh.onclick = () => navigator.share({ files: [file], title: 'My Christmas window' }).catch(() => {});
+  } else {
+    // Desktop: plain download. Phones without file sharing: long-press the image.
+    sh.textContent = 'Download';
+    sh.onclick = () => { const a = document.createElement('a'); a.href = $('#pImg').src; a.download = 'christmas-wallpaper.png'; a.click(); };
+  }
 }

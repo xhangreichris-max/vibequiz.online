@@ -5,15 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1124">
-<title>A window for you ✉️</title>
+<title>Someone sent you a Christmas window ✉️</title>
+<!--OG-->
 <link rel="preload" href="../fonts/pinyon-script-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/card.css">
 </head>
 <body>
 <button class="mute" id="muteB" type="button" aria-label="Sound on or off">🔊</button>
 <nav class="dev hidden" id="dev" aria-label="Developer controls"></nav>
+<div class="pill hidden" id="previewPill">PREVIEW</div>
 
 <main class="stage">
+  <section class="screen" id="sBroken">
+    <div class="broken">
+      <h2>This card link looks incomplete</h2>
+      <p>Part of the link may have been cut off when it was copied. Ask the sender to send it again, or make a card of your own.</p>
+      <a class="btn" id="brokenMake" href="../">Make your own card</a>
+    </div>
+  </section>
+
+  <section class="screen lobby" id="sLobby">
+    <div class="lobby-win" id="lobbyWin"><div class="scene" id="lobbyScene"></div><div class="seal" aria-hidden="true" style="margin:-33px 0 0 -33px"><span id="lobbySeal"></span></div></div>
+    <h2>A window from <span data-from></span></h2>
+    <div class="when" id="lobbyWhen"></div>
+    <div class="countdown" id="countdown" aria-live="off"></div>
+    <div class="btns">
+      <button class="btn hidden" id="lobbyOpen" type="button">It's time. Open it ✉️</button>
+      <button class="btn ghost" id="icsB" type="button">📅 Add to calendar</button>
+    </div>
+  </section>
+
   <section class="screen" id="sEnv">
     <div class="hint">A card has arrived for you ✉️</div>
     <div class="env" id="env">
@@ -45,7 +67,7 @@
   <section class="screen" id="sCard">
     <div class="hint" id="cHint">Your Christmas card · <b>tap to open</b></div>
     <div class="vcard" id="vcard" role="button" tabindex="0" aria-label="Open the card">
-      <div class="vface vin">
+      <div class="vface vin" id="vin">
         <div class="vk" id="vk">✦ GOOD TIDINGS ✦</div>
         <div class="verse" id="verseBox"><svg id="verse" viewBox="0 0 268 130" aria-hidden="true"></svg></div>
         <div class="vref" id="vref"></div>
@@ -62,7 +84,7 @@
       </div>
     </div>
     <div class="ends hidden" id="ends">
-      <button class="btn" id="posterB" type="button">📸 Save as a picture</button>
+      <button class="btn" id="posterB" type="button">📱 Save as wallpaper</button>
       <a class="btn ghost" id="backB" href="../">✉️ Send one back to <span data-from></span></a>
       <a class="btn ghost" id="makeB" href="../">Send a window card to someone</a>
       <button class="linkish" id="again" type="button">↺ Watch again</button>
@@ -71,7 +93,7 @@
   </section>
 </main>
 
-<div class="ov" id="pOv"><div class="sheet"><b>Your picture</b><img id="pImg" alt="Your Christmas card picture"><small>Long-press the image to save it</small><button class="btn" id="pClose" type="button">Close</button></div></div>
+<div class="ov" id="pOv"><div class="sheet"><b>Your wallpaper</b><img id="pImg" alt="Your Christmas wallpaper"><small id="pTip">Long-press the image to save it</small><div class="row"><button class="btn" id="pShare" type="button">Share / Save</button><button class="btn ghost" id="pClose" type="button">Close</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="fatal">This card needs JavaScript to open.</p></noscript>
 

@@ -1,28 +1,36 @@
 // app.js: recipient entry point.
-// Phase 1: reads a demo card from the query string (?w=candle&to=Name&from=Name&v=0, plus ?dev=1).
-// Phase 3: replace readCard() with decoding of the #payload.
+// Real cards:  /xmas/c/<window>/#<payload>      (window from <body data-window>, card from the hash)
+// Preview:     /xmas/c/<window>/?preview=1#<payload>   (skips the "do not open until" lobby)
+// Dev/demo:    /xmas/c/?w=candle&to=Name&from=Name&v=0&open=2026-12-24T18:00&dev=1
 
 import { initSky } from './core/sparkles.js';
 import * as audio from './core/audio.js';
-import { startFlow, toast } from './core/flow.js';
+import { startFlow, show, toast } from './core/flow.js';
 import { setVerse } from './card/vintage.js';
 import { initSounds } from './core/sounds.js';
 import { loadBg } from './core/layers.js';
+import { decodeCard, cleanName } from './core/payload.js';
+import { WINDOW_IDS, senderUrl } from './core/site.js';
+import { needsLobby, showLobby } from './core/lobby.js';
 
-const IDS = ['stable', 'glass', 'stars', 'candle', 'shepherd', 'cottage', 'city'];
 const q = new URLSearchParams(location.search);
-
-function cleanName(s, d) {
-  s = (s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
-  return s || d;
-}
+const pageWin = document.body.dataset.window || '';
+const preview = q.get('preview') === '1';
 
 function readCard() {
-  return {
-    window: IDS.includes(q.get('w')) ? q.get('w') : 'stable',
-    to: cleanName(q.get('to'), 'Jake'),
-    from: cleanName(q.get('from'), 'Emma'),
-    verseOn: q.get('v') !== '0',
+  const win = WINDOW_IDS.includes(pageWin) ? pageWin : (WINDOW_IDS.includes(q.get('w')) ? q.get('w') : 'stable');
+  if (location.hash.length > 1) {
+    const p = decodeCard(location.hash);
+    if (!p) return { broken: true, window: win };
+    return { window: win, to: p.to, from: p.from, occ: p.occ, verseOn: p.verse, message: p.msg, open: p.open, real: true };
+  }
+  if (pageWin) return { broken: true, window: win };   // a card page opened without its #payload
+  return {                                        // dev/demo card
+    window: win,
+    to: cleanName(q.get('to')) || 'Jake',
+    from: cleanName(q.get('from')) || 'Emma',
+    occ: 0, verseOn: q.get('v') !== '0', message: null,
+    open: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(q.get('open') || '') ? q.get('open') : null,
   };
 }
 
@@ -38,14 +46,11 @@ function setupMute() {
 }
 
 function setupDevBar(card) {
-  if (q.get('dev') !== '1') return;
+  if (q.get('dev') !== '1' || card.real) return;
   const bar = document.getElementById('dev');
   bar.classList.remove('hidden');
-  const link = w => {
-    const p = new URLSearchParams({ dev: '1', w, to: card.to, from: card.from, v: card.verseOn ? '1' : '0' });
-    return '?' + p.toString();
-  };
-  IDS.forEach(w => {
+  const link = w => '?' + new URLSearchParams({ dev: '1', w, to: card.to, from: card.from, v: card.verseOn ? '1' : '0' }).toString();
+  WINDOW_IDS.forEach(w => {
     const a = document.createElement('a');
     a.href = link(w); a.textContent = w; if (w === card.window) a.className = 'on';
     bar.appendChild(a);
@@ -55,7 +60,6 @@ function setupDevBar(card) {
   const paint = () => { vb.textContent = card.verseOn ? '📖 verse on' : '📖 verse off'; vb.classList.toggle('on', card.verseOn); };
   vb.addEventListener('click', () => {
     card.verseOn = !card.verseOn; paint(); setVerse(card.verseOn);
-    // keep window links + URL in sync
     bar.querySelectorAll('a').forEach(a => { a.href = link(a.textContent); });
     history.replaceState(null, '', link(card.window));
     toast(card.verseOn ? 'Verse version' : 'Classic version, no verse');
@@ -66,12 +70,20 @@ function setupDevBar(card) {
 async function main() {
   if (!window.gsap) { fatal('Missing vendor/gsap.min.js'); return; }
   const card = readCard();
-  loadBg(card.window); // start fetching this window's painting while the envelope is shown
   initSky();
   setupMute();
+
+  if (card.broken) {
+    document.getElementById('brokenMake').href = senderUrl();
+    show('sBroken');
+    return;
+  }
+
+  loadBg(card.window); // start fetching this window's painting early
   setupDevBar(card);
-  // Unlock audio on the very first touch anywhere (iOS needs a gesture).
+  if (preview) document.getElementById('previewPill').classList.remove('hidden');
   addEventListener('pointerdown', () => audio.unlock(), { once: true, capture: true });
+
   let mod;
   try {
     mod = await import(`./windows/${card.window}/module.js`);
@@ -79,6 +91,8 @@ async function main() {
     console.error(e); fatal('This window could not be loaded. Please try again.'); return;
   }
   initSounds(card.window, mod.sfx || []); // non-blocking; synth until files load
+
+  if (needsLobby(card, preview)) await showLobby(card, mod, { show });
   startFlow(card, mod);
 }
 

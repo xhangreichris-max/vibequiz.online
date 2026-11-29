@@ -28,6 +28,9 @@ const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT
 function personalise(card) {
   $$('[data-to]').forEach(e => { e.textContent = card.to; });
   $$('[data-from]').forEach(e => { e.textContent = card.from; });
+  // Long names: shrink the script address so it stays on the envelope.
+  const n = card.to.length;
+  if (n > 9) $$('.addr .to').forEach(e => { e.style.fontSize = Math.max(24, Math.round(46 * 9 / n)) + 'px'; });
   const ini = card.from.charAt(0).toUpperCase();
   $('#sealL').textContent = ini; $('#vstL').textContent = ini;
   const d = new Date(); $('#pmD').textContent = d.getDate() + ' ' + MON[d.getMonth()];

@@ -203,7 +203,7 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 5. "Your message": pick from curated templates for that occasion (10–15 each, in `js/messages.js`; show 3 at a time with a "show me others" button). The sender can edit one or write their own short text. No AI API.
    - An unedited template goes into the link as just its id.
    - Edited or custom text goes in as short text, with a capped length.
-6. "Add something of theirs" (optional): pick up to 3 objects.
+6. "Add something of theirs" (optional): pick up to 3 objects. **(Moved to Phase 4.)**
 7. "When can they open it?": Now, or Christmas Eve / Christmas morning.
 8. Preview, then **Share**:
    - Use the Web Share API with **files** (the envelope image with the name on it) plus text (caption + link).
@@ -243,8 +243,8 @@ The frost texture, glass grain and paper grain are separate tileable textures.
 - ✅ A real card sent on WhatsApp shows the envelope image with the name and the link; tapping the link opens the card.
 
 **Phase 4: personalization**
-- Occasions, verse suggestions, and curated message templates in `js/messages.js`.
-- Day/night from the local clock, objects, hidden names, and the open-after lobby with .ics.
+- Done early in Phase 3: occasions, 10 ready messages per occasion in `js/messages.js`, and the open-after lobby with .ics.
+- Still to do: occasion-based verse suggestions, day/night from the local clock, objects (sender step 6), hidden names, and rare variants (about 1 in 15).
 - ✅ Two cards with different inputs look clearly different.
 
 **Phase 5: keep, share, loop**

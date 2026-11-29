@@ -43,7 +43,9 @@ export function signName(svg, name, { x = 120, y = 52, onScratch = null } = {}) 
   const defs = el('defs'); defs.appendChild(cp); svg.appendChild(defs);
   const t = el('text', { x, y, 'text-anchor': 'middle', 'clip-path': `url(#${id})` });
   t.textContent = name; svg.appendChild(t);
-  const w = textWidth(t, 160), x0 = x - w / 2;
+  let w = textWidth(t, 160);
+  if (w > 220) { t.style.fontSize = (54 * 220 / w).toFixed(1) + 'px'; w = textWidth(t, 220); } // long names
+  const x0 = x - w / 2;
   r.setAttribute('x', x0 - 6);
 
   const p = el('path', {

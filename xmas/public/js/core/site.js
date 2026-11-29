@@ -1,0 +1,19 @@
+// site.js: paths that work both locally (python -m http.server in public/) and live (/xmas/).
+
+export const ROOT = new URL('../../', import.meta.url);   // = public/ = https://vibequiz.online/xmas/
+export const WINDOW_IDS = ['stable', 'glass', 'stars', 'candle', 'shepherd', 'cottage', 'city'];
+
+/** Card link: /xmas/c/<window>/#<payload>  (add ?preview=1 for the sender's own preview). */
+export function cardUrl(win, payload, { preview = false } = {}) {
+  const u = new URL(`c/${win}/`, ROOT);
+  if (preview) u.search = '?preview=1';
+  u.hash = payload;
+  return u.href;
+}
+
+/** Sender flow, optionally pre-filled (used by "Send one back"). */
+export function senderUrl(params = {}) {
+  const u = new URL('./', ROOT);
+  for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
+  return u.href;
+}

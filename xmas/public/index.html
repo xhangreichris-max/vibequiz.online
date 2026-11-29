@@ -2,34 +2,104 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Window Card — coming this Christmas</title>
-<meta name="description" content="A little window you light up for someone you love. Coming this Christmas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Keep noindex until launch is decided (Phase 6). -->
 <meta name="robots" content="noindex">
-<style>
-  html, body { height: 100%; margin: 0; }
-  body {
-    background: #0b1530;
-    background-image: radial-gradient(ellipse at 50% 35%, #1a2a55 0%, #0b1530 60%, #070e22 100%);
-    color: #e7c873;
-    font-family: Georgia, "Times New Roman", serif;
-    display: flex; align-items: center; justify-content: center;
-    text-align: center; padding: 24px; box-sizing: border-box;
-  }
-  h1 {
-    font-weight: normal; font-size: clamp(1.8rem, 6vw, 3.2rem);
-    letter-spacing: .02em; margin: 0 0 .4em;
-    text-shadow: 0 0 18px rgba(231, 200, 115, .35);
-  }
-  p { color: rgba(243, 232, 208, .7); font-size: 1.05rem; margin: 0; }
-  .star { font-size: 2.4rem; margin-bottom: .6em; color: #f3dc9a; }
-</style>
+<meta name="theme-color" content="#0b1124">
+<title>Window Card · Send a Christmas window</title>
+<meta name="description" content="Make a little Christmas window for someone you love. They light it up themselves. Takes under a minute.">
+<link rel="preload" href="fonts/pinyon-script-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/sender.css">
 </head>
 <body>
-  <main>
-    <div class="star" aria-hidden="true">✦</div>
-    <h1>Window Card — coming this Christmas</h1>
-    <p>A little window you light up for someone you love.</p>
-  </main>
+<main class="wrap">
+  <header class="head">
+    <div class="brand">✦ Window Card ✦</div>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  </header>
+
+  <!-- 1. names -->
+  <section class="step" data-step="names">
+    <h1>Send a Christmas window</h1>
+    <p class="lead">They open an envelope, light up a little window themselves, and find your card inside. Takes under a minute.</p>
+    <label class="field"><span>Who is this for?</span><input id="to" maxlength="18" autocomplete="off" placeholder="Their name" enterkeyhint="next"></label>
+    <label class="field"><span>Your name</span><input id="from" maxlength="18" autocomplete="given-name" placeholder="Your name" enterkeyhint="next"></label>
+  </section>
+
+  <!-- 2. window -->
+  <section class="step" data-step="window">
+    <h2>Pick <span id="posName">their</span> window</h2>
+    <p class="lead small">Swipe to see all 7. Each one plays a carol as they light it.</p>
+    <div class="carousel" id="wins" role="radiogroup" aria-label="Window"></div>
+  </section>
+
+  <!-- 3. occasion -->
+  <section class="step" data-step="occasion">
+    <h2>What's the occasion?</h2>
+    <div class="chips" id="occs" role="radiogroup" aria-label="Occasion"></div>
+  </section>
+
+  <!-- 4. verse -->
+  <section class="step" data-step="verse">
+    <h2>Add a Bible verse?</h2>
+    <div class="versebox" id="versePrev"><p id="verseText"></p><small id="verseRef"></small></div>
+    <div class="toggle" role="radiogroup" aria-label="Verse">
+      <button type="button" class="opt" data-verse="1" role="radio">📖 Yes, add the verse</button>
+      <button type="button" class="opt" data-verse="0" role="radio">Classic card, no verse</button>
+    </div>
+  </section>
+
+  <!-- 5. message -->
+  <section class="step" data-step="message">
+    <h2>Your message</h2>
+    <p class="lead small">Tap one, then change anything you like. Or write your own.</p>
+    <div class="msgs" id="msgs" role="radiogroup" aria-label="Ready messages"></div>
+    <label class="field"><span>Message <em id="count"></em></span><textarea id="text" maxlength="280" rows="4" placeholder="Write your own message"></textarea></label>
+  </section>
+
+  <!-- 6. when -->
+  <section class="step" data-step="when">
+    <h2>When can they open it?</h2>
+    <div class="whens" id="whens" role="radiogroup" aria-label="When">
+      <button type="button" class="opt" data-open=""><b>Right away</b><small>They can open it as soon as it arrives</small></button>
+      <button type="button" class="opt" data-open="eve"><b>Christmas Eve</b><small id="eveSmall">Dec 24 at 6 PM, their time</small></button>
+      <button type="button" class="opt" data-open="morning"><b>Christmas morning</b><small id="mornSmall">Dec 25 at 7 AM, their time</small></button>
+    </div>
+  </section>
+
+  <!-- 7. share -->
+  <section class="step" data-step="share">
+    <h2>Ready to send ✨</h2>
+    <img class="envimg" id="envImg" alt="The envelope they will receive">
+    <div class="btns">
+      <button type="button" class="btn" id="shareB">Share card</button>
+      <a class="btn wa" id="waB" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <button type="button" class="btn ghost" id="copyB">Copy link</button>
+      <a class="linkish" id="previewB" href="#" target="_blank" rel="noopener">👀 Preview their card</a>
+    </div>
+    <input class="linkbox" id="linkBox" readonly aria-label="Card link">
+  </section>
+
+  <!-- done -->
+  <section class="step" data-step="done">
+    <div class="done">
+      <div class="big">✉️</div>
+      <h2>Sent! Your window is on its way to <span data-to></span></h2>
+      <p class="lead small">If it didn't go through, you can share it again.</p>
+      <button type="button" class="btn ghost" id="againShare">Share again</button>
+      <button type="button" class="btn" id="another">Make another card</button>
+      <div id="ad-slot"></div>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav">
+    <button type="button" class="btn ghost" id="backB">Back</button>
+    <button type="button" class="btn" id="nextB">Next</button>
+  </nav>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="lead">This page needs JavaScript.</p></noscript>
+<script type="module" src="js/sender/app.js"></script>
 </body>
 </html>

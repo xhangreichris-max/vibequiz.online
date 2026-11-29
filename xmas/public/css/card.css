@@ -1,10 +1,5 @@
 /* Window Card: recipient app styles (ported from reference-demo.html) */
 
-/* Self-hosted fonts (from Google Fonts, SIL Open Font License). UI text uses the system font stack. */
-@font-face{font-family:'IM Fell English';font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/im-fell-english-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/pinyon-script-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/pinyon-script-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Cinzel';font-style:normal;font-weight:500 700;font-display:swap;src:url(../fonts/cinzel-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#c9a24a;--gold2:#e8c877;--paper:#f3e8d0;--ink:#3a2a1c;--navy:#0d1630;--red:#8e1b16;--ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -158,3 +153,26 @@ canvas.frost{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-ac
 .fatal{max-width:320px;text-align:center;color:#f3e8d0;font-size:15px;line-height:1.5}
 
 @media (prefers-reduced-motion:reduce){.pulse,.tw,.lit .tbulb,.sdot.next{animation:none}}
+
+/* ---- Phase 3: lobby, broken link, preview badge, long messages ---- */
+.pill{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:12px;z-index:80;background:var(--gold);color:#2a1a00;border-radius:99px;padding:5px 11px;font:800 11px var(--ui);letter-spacing:.08em}
+.lobby-win{position:relative;width:220px;height:268px;border:12px solid #4a2e1a;border-radius:4px;overflow:hidden;background:#0b1433;box-shadow:inset 0 0 0 2px #2e1c10,0 5px 0 #2e1c10,0 24px 50px rgba(0,0,0,.5)}
+.lobby-win .bg img{filter:blur(7px) brightness(.8) saturate(.8)!important;transform:none!important}
+.lobby-win .scene{filter:blur(6px)}
+.lobby-win::after{content:"";position:absolute;inset:0;background:rgba(220,232,246,.38);z-index:3}
+.lobby-win .seal{position:absolute;top:50%;left:50%;z-index:4;cursor:default}
+.lobby h2{margin:6px 0 0;font:italic 26px 'IM Fell English',Georgia,serif;color:var(--gold2);text-align:center}
+.lobby .when{font-size:14px;color:#c9d2e6;text-align:center}
+.countdown{display:flex;gap:10px;justify-content:center}
+.countdown div{min-width:62px;padding:8px 6px;border-radius:10px;background:rgba(243,232,208,.08);border:1px solid rgba(243,232,208,.18);text-align:center}
+.countdown b{display:block;font:600 24px Cinzel,Georgia,serif;color:#f3e8d0}
+.countdown span{font:600 10px var(--ui);letter-spacing:.12em;color:#9fb0cc;text-transform:uppercase}
+.lobby .btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px}
+.broken{max-width:320px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.broken h2{margin:0;font:italic 28px 'IM Fell English',Georgia,serif;color:var(--gold2)}
+.broken p{margin:0;color:#c9d2e6;line-height:1.5}
+.msg .body.long{font-size:15px;line-height:1.45}
+.msg .body{white-space:pre-line}
+.sheet .row{display:flex;gap:8px;width:100%}
+.sheet .row .btn{flex:1;padding:11px 12px;font-size:13.5px}
+.sheet .btn.ghost{color:var(--ink);border-color:rgba(58,42,28,.35)}
