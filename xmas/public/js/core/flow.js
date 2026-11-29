@@ -46,7 +46,11 @@ export function startFlow(card, mod) {
   seal.addEventListener('click', () => {
     if (seal.disabled) return;
     seal.disabled = true;
-    audio.unlock(); sounds.play('seal-crack');
+    // Gate tap = user gesture: unlock our Web Audio, start loading the sound files and unlock Howler,
+    // all synchronously inside this tap (iOS needs that). The seal crack plays from the synth instantly.
+    audio.unlock();
+    sounds.initSounds(mod.id, mod.sfx || []);
+    sounds.play('seal-crack');
     gsap.timeline()
       .to(seal, { scale: 1.18, rotation: -10, duration: 0.21, ease: 'power1.out' })
       .to(seal, { y: 170, rotation: 90, scale: 0.6, autoAlpha: 0, duration: 0.49, ease: 'power2.in' })

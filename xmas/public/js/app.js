@@ -7,7 +7,7 @@ import { initSky } from './core/sparkles.js';
 import * as audio from './core/audio.js';
 import { startFlow, show, toast } from './core/flow.js';
 import { setVerse } from './card/vintage.js';
-import { initSounds } from './core/sounds.js';
+import { preloadHowler } from './core/sounds.js';
 import { loadBg } from './core/layers.js';
 import { decodeCard, cleanName } from './core/payload.js';
 import { WINDOW_IDS, senderUrl } from './core/site.js';
@@ -90,7 +90,7 @@ async function main() {
   } catch (e) {
     console.error(e); fatal('This window could not be loaded. Please try again.'); return;
   }
-  initSounds(card.window, mod.sfx || []); // non-blocking; synth until files load
+  preloadHowler(); // library only (36 KB). Sound files start loading on the seal tap (flow.js).
 
   if (needsLobby(card, preview)) await showLobby(card, mod, { show });
   startFlow(card, mod);
