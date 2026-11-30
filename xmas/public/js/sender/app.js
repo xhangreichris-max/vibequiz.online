@@ -6,6 +6,7 @@ import { encodeCard, cleanName, MAX_MSG } from '../core/payload.js';
 import { cardUrl, WINDOW_IDS } from '../core/site.js';
 import { WINDOWS } from './windows.js';
 import { drawEnvelope } from './envelope.js';
+import { loadPreview, renderPreview, pickNewHero } from './preview.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -23,8 +24,17 @@ const st = {
   msgId: 0, text: '', custom: false,
   openKind: '',
 };
+// Card design (payload v2). Picked on the sender's device and stored in the link.
+const design = {
+  region: null,      // 'india' | 'global' (detectRegion, once)
+  heroId: null,      // manifest id of the hero painting
+  variant: 0,        // 🎲 shuffle counter
+  seed: null,        // design seed (kept when re-sending to another friend)
+  forKey: '',        // names+window the seed belongs to; if they change, the design resets
+};
 let step = 0;
 let share = { link: '', caption: '', file: null };
+const sent = [];     // earlier links made in this session ("Send to another friend")
 
 let toastT;
 function toast(m) {
@@ -133,18 +143,43 @@ function renderWhen() {
   check($$('[data-open]'), e => e.dataset.open === st.openKind);
 }
 
-async function renderShare() {
+const keyOf = () => `${st.to.toLowerCase()}|${st.from.toLowerCase()}|${st.win}`;
+const msgText = () => (st.custom ? st.text : list()[st.msgId]);
+
+/** First visit (or names/window changed on earlier steps): pick region + hero, variant 0. */
+async function ensureDesign() {
+  const { V, manifest } = await loadPreview();
+  if (!design.region) design.region = V.detectRegion();
+  if (design.forKey !== keyOf() || design.seed == null) {
+    design.variant = 0;
+    design.seed = V.designSeed(st.to, st.from, st.win, 0);
+    design.forKey = keyOf();
+  }
+  const pool = V.heroPool(manifest, st.win);
+  if (!design.heroId || !pool.some(e => e.id === design.heroId)) {
+    const h = V.chooseHero(manifest, st.win, design.region);
+    design.heroId = h ? h.id : null;
+  }
+}
+
+/** Link, caption, WhatsApp + preview links. */
+function buildLink() {
   const payload = encodeCard({
+    v: 2,
     to: st.to, from: st.from, occ: st.occ, verse: st.verse,
     msg: st.custom ? st.text : st.msgId,
     open: st.openKind ? OPEN[st.openKind] : null,
+    variant: design.variant, seed: design.seed, region: design.region || 'global', hero: design.heroId || '',
   });
   share.link = cardUrl(st.win, payload);
   share.caption = `${st.to}, I made you something. Open it when you have a quiet minute. Sound on 🔊`;
   $('#linkBox').value = share.link;
   $('#waB').href = 'https://wa.me/?text=' + encodeURIComponent(`${share.caption}\n${share.link}`);
   $('#previewB').href = cardUrl(st.win, payload, { preview: true });
+}
 
+/** The envelope share image (depends on names + date, not on the design). */
+async function buildEnvelope() {
   share.file = null;
   $('#shareB').disabled = true;
   const canvas = await drawEnvelope({ to: st.to, from: st.from, win: st.win, openKind: st.openKind || null });
@@ -156,6 +191,84 @@ async function renderShare() {
     img.dataset.url = URL.createObjectURL(blob); img.src = img.dataset.url;
   }
   $('#shareB').disabled = false;
+}
+
+/** Live preview + rarity badge. Rapid calls are coalesced (debounced). */
+let pvTimer = 0, pvBusy = Promise.resolve();
+function updatePreview(opts = {}, wait = 120) {
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => {
+    pvBusy = pvBusy.then(async () => {
+      try {
+        const mod = await import(`../windows/${st.win}/module.js`);
+        const { rc, card } = await renderPreview($('#pvCard'), {
+          to: st.to, from: st.from, win: st.win, variant: design.variant, seed: design.seed,
+          region: design.region, heroId: design.heroId, message: msgText(), verse: st.verse, mod,
+        }, opts);
+        if (q.get('static') === '1') card.tl.progress(1).pause();   // screenshots only
+        const b = $('#pvBadge');
+        b.classList.toggle('hidden', rc.rarity === 'common');
+        b.classList.toggle('legendary', rc.rarity === 'legendary');
+        b.textContent = rc.rarity === 'legendary' ? '🌈 Legendary design!' : '✨ Rare design!';
+      } catch (e) {
+        console.error(e);
+        $('#pvCard').textContent = 'Preview not available. Your card link still works.';
+      }
+    });
+  }, wait);
+}
+
+async function renderShare() {
+  $('#shuffleB').disabled = true;
+  await ensureDesign().catch(e => console.error(e));
+  $('#shuffleB').disabled = false;
+  buildLink();
+  updatePreview({ animate: true }, 0);
+  renderSent();
+  await buildEnvelope();
+}
+
+/** 🎲: next variant + a different hero from the sender's region. */
+async function shuffleDesign() {
+  const { V, manifest } = await loadPreview();
+  design.variant = (design.variant + 1) % 46656;
+  design.seed = V.designSeed(st.to, st.from, st.win, design.variant);
+  design.forKey = keyOf();
+  const h = pickNewHero(V, manifest, st.win, design.region || 'global', design.heroId);
+  if (h) design.heroId = h.id;
+  buildLink();
+  updatePreview({ animate: true, fade: true }, 60);
+}
+
+/** ➕ Same design + message for another friend: only the recipient name changes. */
+async function anotherFriend() {
+  const name = cleanName($('#friendName').value);
+  if (!name) { toast('Type their name first'); $('#friendName').focus(); return; }
+  if (name.toLowerCase() === st.to.toLowerCase()) { toast('That is the same name'); return; }
+  if (!sent.some(x => x.link === share.link)) sent.unshift({ to: st.to, link: share.link });
+  st.to = name;
+  $('#to').value = name;
+  design.forKey = keyOf();           // keep seed, variant and hero
+  $('#friendName').value = '';
+  $$('[data-to]').forEach(e => { e.textContent = st.to; });
+  $('#posName').textContent = `${st.to}'s`;
+  buildLink();
+  updatePreview({ animate: true, fade: true }, 0);
+  renderSent();
+  toast(`New link for ${name} is ready`);
+  await buildEnvelope();
+}
+
+function renderSent() {
+  const ul = $('#sentList');
+  ul.textContent = '';
+  sent.forEach(x => {
+    const li = document.createElement('li');
+    const n = document.createElement('span'); n.textContent = `Link for ${x.to}`;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
+    b.onclick = () => copyText(x.link, `Link for ${x.to} copied`);
+    li.append(n, b); ul.appendChild(li);
+  });
 }
 
 // ---------- sharing ----------
@@ -176,15 +289,18 @@ async function doShare() {
   }
 }
 
-async function copyLink() {
+async function copyText(text, msg) {
   try {
-    await navigator.clipboard.writeText(share.link);
+    await navigator.clipboard.writeText(text);
   } catch (e) {
-    const box = $('#linkBox'); box.focus(); box.select();
+    const box = $('#linkBox'), keep = box.value;
+    box.value = text; box.focus(); box.select();
     try { document.execCommand('copy'); } catch (_) {}
+    box.value = keep;
   }
-  toast('Link copied');
+  toast(msg);
 }
+const copyLink = () => copyText(share.link, 'Link copied');
 
 // ---------- navigation ----------
 function validate() {
@@ -207,6 +323,7 @@ function go(i) {
   $$('[data-to]').forEach(e => { e.textContent = st.to; });
   $('#backB').classList.toggle('hidden', step === 0 || s === 'done');
   $('#nextB').classList.toggle('hidden', s === 'share' || s === 'done');
+  $('#shareB').classList.toggle('hidden', s !== 'share');
   $('#nextB').textContent = s === 'when' ? 'Make my card' : 'Next';
   $('#nav').classList.toggle('hidden', s === 'done');
   if (s === 'window') renderWindows();
@@ -228,12 +345,32 @@ function init() {
   $('#copyB').addEventListener('click', copyLink);
   $('#waB').addEventListener('click', () => setTimeout(() => go(STEPS.indexOf('done')), 1200));
   $('#againShare').addEventListener('click', () => go(STEPS.indexOf('share')));
+  $('#shuffleB').addEventListener('click', shuffleDesign);
+  $('#changeMsgB').addEventListener('click', () => go(STEPS.indexOf('message')));
+  $('#friendB').addEventListener('click', anotherFriend);
+  $('#friendName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); anotherFriend(); } });
+  $('#envImg').addEventListener('click', () => $('.envrow').classList.toggle('big'));
   $('#another').addEventListener('click', () => {
     Object.assign(st, { to: '', occ: 0, verse: true, msgId: 0, text: '', custom: false, openKind: '' });
+    Object.assign(design, { heroId: null, variant: 0, seed: null, forKey: '' });
+    sent.length = 0;
     $('#to').value = '';
     go(0); $('#to').focus();
   });
-  go(0);
+  if (q.get('static') === '1') document.documentElement.classList.add('static');
+  // dev/test only: ?dev=share&to=…&from=…&w=… jumps straight to the share step (static=1 for screenshots)
+  if (q.get('dev') === 'share' && st.to && st.from) {
+    go(STEPS.indexOf('share'));
+    // test hooks: &shuffles=N taps 🎲 N times, &friend=Name runs "Send to another friend"
+    const n = Math.min(20, parseInt(q.get('shuffles') || '0', 10) || 0), friend = q.get('friend');
+    if (n || friend) setTimeout(async () => {
+      document.body.dataset.link0 = share.link;
+      for (let i = 0; i < n; i++) await shuffleDesign();
+      document.body.dataset.link1 = share.link;
+      if (friend) { $('#friendName').value = friend; await anotherFriend(); }
+      document.body.dataset.link2 = share.link;
+    }, 1500);
+  } else go(0);
 }
 
 init();

@@ -64,3 +64,31 @@ textarea{resize:vertical;min-height:110px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:#fff;color:#111;padding:9px 15px;border-radius:99px;font:600 13px var(--ui);transition:.3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){.step{animation:none}}
+
+/* ---- share step: live card preview (step 2b) ---- */
+.pv{position:relative;display:flex;justify-content:center;min-height:200px}
+.pv-card{width:240px;cursor:pointer}
+.pv-card .c2{width:240px}
+.pv-loading{width:240px;height:336px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:rgba(243,232,208,.06);border:1px dashed var(--line);font-size:13px}
+.pv-badge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:10;padding:5px 12px;border-radius:99px;font:800 12px var(--ui);color:#2a1a00;background:linear-gradient(100deg,#b8861a,#fff0b0 45%,#d9a83a);box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap}
+.pv-badge.legendary{background:linear-gradient(100deg,#ff9ad5,#ffe38a,#8affc9,#8ad8ff,#c79aff);color:#2a1440}
+.pv-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.btn.small{width:auto;padding:10px 16px;font-size:14px}
+.envrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.envrow .envimg{width:96px;flex:none;border-radius:8px;cursor:zoom-in;transition:width .3s}
+.envrow.big{flex-direction:column;align-items:stretch}
+.envrow.big .envimg{width:100%;cursor:zoom-out}
+.envrow b{display:block;font-size:14px}.envrow small{color:var(--muted);font-size:12.5px}
+.friend{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.friend small{color:var(--muted);font-size:12.5px}
+.friend-row{display:flex;gap:8px}
+.friend-row input{flex:1;min-width:0;padding:10px 12px;font-size:16px}
+.sentlist{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sentlist li{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#dfe5f3}
+.sentlist li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sentlist li button{background:#16203a;border:1px solid #2c3a60;color:#dfe5f3;border-radius:99px;padding:5px 11px;font:600 12px var(--ui)}
+button.linkish{background:none;border:0;cursor:pointer;text-decoration:underline;font:500 14px var(--ui)}
+/* screenshots only (?static=1): show the painting without the fade-in */
+.static .c2-hero img{transition:none!important;opacity:1!important}
+.pv{padding-top:20px}
+.pv .pv-badge{top:0}

@@ -71,14 +71,37 @@
   <!-- 7. share -->
   <section class="step" data-step="share">
     <h2>Ready to send ✨</h2>
-    <img class="envimg" id="envImg" alt="The envelope they will receive">
+    <p class="lead small">This is the card <span data-to></span> will open. Tap it to replay.</p>
+    <div class="pv" id="pv">
+      <div class="pv-badge hidden" id="pvBadge"></div>
+      <div class="pv-card" id="pvCard" aria-label="Preview of their card"><div class="pv-loading">Making your card…</div></div>
+    </div>
+    <div class="pv-row">
+      <button type="button" class="btn ghost small" id="shuffleB">🎲 Shuffle design</button>
+      <button type="button" class="linkish" id="changeMsgB">← Change message</button>
+    </div>
+
+    <div class="envrow">
+      <img class="envimg" id="envImg" alt="The envelope they will receive">
+      <div><b>What they'll see in the chat</b><small>A sealed envelope with their name. Tap to enlarge.</small></div>
+    </div>
+
     <div class="btns">
-      <button type="button" class="btn" id="shareB">Share card</button>
       <a class="btn wa" id="waB" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
       <button type="button" class="btn ghost" id="copyB">Copy link</button>
       <a class="linkish" id="previewB" href="#" target="_blank" rel="noopener">👀 Preview their card</a>
     </div>
     <input class="linkbox" id="linkBox" readonly aria-label="Card link">
+
+    <div class="friend">
+      <b>➕ Send to another friend</b>
+      <small>Same design and message, just a different name.</small>
+      <div class="friend-row">
+        <input id="friendName" maxlength="18" autocomplete="off" placeholder="Their name" enterkeyhint="go">
+        <button type="button" class="btn small" id="friendB">Make it</button>
+      </div>
+      <ul class="sentlist" id="sentList" aria-label="Earlier links"></ul>
+    </div>
   </section>
 
   <!-- done -->
@@ -96,6 +119,7 @@
   <nav class="nav" id="nav">
     <button type="button" class="btn ghost" id="backB">Back</button>
     <button type="button" class="btn" id="nextB">Next</button>
+    <button type="button" class="btn hidden" id="shareB">Share card</button>
   </nav>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

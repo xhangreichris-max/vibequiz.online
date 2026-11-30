@@ -23,7 +23,7 @@ function readCard() {
     const p = decodeCard(location.hash);
     if (!p) return { broken: true, window: win };
     return { window: win, to: p.to, from: p.from, occ: p.occ, verseOn: p.verse, message: p.msg, open: p.open, real: true,
-             v: p.v, variant: p.variant, region: p.region, hero: p.hero };
+             v: p.v, variant: p.variant, region: p.region, hero: p.hero, seed: p.seed };
   }
   if (pageWin) return { broken: true, window: win };   // a card page opened without its #payload
   return {                                        // dev/demo card

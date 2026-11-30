@@ -46,8 +46,11 @@ export const RARITY = [{ k: 'common', w: 89 }, { k: 'rare', w: 10 }, { k: 'legen
 const norm = s => String(s || '').trim().toLowerCase();
 
 /** The card recipe. hero = manifest id chosen by the sender (or null). */
-export function recipe(to, from, windowId, variant = 0, { hero = null, region = 'global' } = {}) {
-  const seed = hash(`${norm(to)}|${norm(from)}|${windowId}|${variant | 0}`);
+/** Design seed from names + window + variant. A v2 link may carry its own seed instead (see payload.js). */
+export const designSeed = (to, from, windowId, variant = 0) => hash(`${norm(to)}|${norm(from)}|${windowId}|${variant | 0}`);
+
+export function recipe(to, from, windowId, variant = 0, { hero = null, region = 'global', seed: fixedSeed = null } = {}) {
+  const seed = Number.isInteger(fixedSeed) ? fixedSeed >>> 0 : designSeed(to, from, windowId, variant);
   const r = rng(seed);
   // ---- order of r() calls is frozen (append new picks at the end only) ----
   const palette = pick(r, PALETTES);

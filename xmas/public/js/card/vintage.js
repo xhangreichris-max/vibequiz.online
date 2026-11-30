@@ -101,7 +101,7 @@ async function openV2Card(ctx) {
   $('#sCard').insertBefore(host, $('#ends'));
   ctx.cardEl = host;
   const manifest = await loadManifest();
-  const rc = recipe(card.to, card.from, mod.id, card.variant, { hero: card.hero, region: card.region || 'global' });
+  const rc = recipe(card.to, card.from, mod.id, card.variant, { hero: card.hero, region: card.region || 'global', seed: card.seed });
   // The sender stored the hero in the link; if it was removed from the library, fall back deterministically.
   const hero = heroEntry(manifest, card.hero) || chooseHero(manifest, mod.id, card.region || 'global', rng(rc.seed));
   audio.unlock(); ctx.sounds.play('paper');

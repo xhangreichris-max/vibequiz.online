@@ -37,7 +37,7 @@ if (!p || p.v !== 2) {
   note.textContent = p ? 'This is a v1 link: it shows the vintage card in the real flow.' : 'Add ?w=<window>#<v2 payload> to the address.';
 } else {
   const [manifest, mod] = await Promise.all([loadManifest(), import(`../js/windows/${win}/module.js`)]);
-  const rc = recipe(p.to, p.from, win, p.variant, { hero: p.hero, region: p.region });
+  const rc = recipe(p.to, p.from, win, p.variant, { hero: p.hero, region: p.region, seed: p.seed });
   const hero = heroEntry(manifest, p.hero) || chooseHero(manifest, win, p.region || 'global', rng(rc.seed));
   const card = renderCard(document.getElementById('host'), rc, {
     to: p.to, from: p.from, greeting: 'Merry Christmas',
