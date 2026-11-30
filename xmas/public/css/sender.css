@@ -92,3 +92,27 @@ button.linkish{background:none;border:0;cursor:pointer;text-decoration:underline
 .static .c2-hero img{transition:none!important;opacity:1!important}
 .pv{padding-top:20px}
 .pv .pv-badge{top:0}
+
+/* ---- Phase 4: GIF preview, tabs, share grid, QR ---- */
+.tabs{display:flex;gap:6px;padding:4px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.tab{flex:1;border:0;border-radius:99px;padding:9px 8px;background:none;color:#cdd6ea;font:700 13.5px var(--ui);cursor:pointer}
+.tab.on{background:var(--gold);color:#2a1a00}
+.tabpane{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.gifbox{position:relative;width:200px;aspect-ratio:320/400;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5);background:#120a08}
+.gifcv,.gifimg{display:block;width:100%;height:100%}
+.gifbadge{position:absolute;left:8px;top:8px;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#f3e8d0;font:700 10.5px var(--ui);letter-spacing:.06em}
+.gifstat{text-align:center;font-size:13px;color:#cdd6ea;min-height:18px}
+.gifbar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;width:200px;margin:0 auto}
+.gifbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.gifbar.done{display:none}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbtn{padding:12px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:#f3e8d0;font:700 14px var(--ui);cursor:pointer}
+.sbtn.wa{background:#25d366;border-color:#25d366;color:#05301a}
+.sbtn.next{background:var(--gold);border-color:var(--gold);color:#2a1a00}
+.sbtn[disabled]{opacity:.45;pointer-events:none}
+.qr-ov{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,12,.82);opacity:0;pointer-events:none;transition:opacity .2s}
+.qr-ov.on{opacity:1;pointer-events:auto}
+.qr-sheet{background:#fff;color:#111;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:320px;width:100%;text-align:center}
+.qr-sheet .qr-t{font:italic 20px 'IM Fell English',Georgia,serif;color:#8e1b16}
+.qr-sheet canvas{width:min(260px,70vw);height:auto;image-rendering:pixelated}
+.qr-sheet small{color:#555}

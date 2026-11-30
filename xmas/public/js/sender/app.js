@@ -7,6 +7,8 @@ import { cardUrl, WINDOW_IDS } from '../core/site.js';
 import { WINDOWS } from './windows.js';
 import { drawEnvelope } from './envelope.js';
 import { loadPreview, renderPreview, pickNewHero } from './preview.js';
+const gifModule = () => import('./gif.js');   // gifenc + envelope SVG load only on the share step
+import { caption, copy, setToast, shareCard, shareFileOnly, saveFile, showQR, waUrl, tgUrl } from './share.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -33,7 +35,9 @@ const design = {
   forKey: '',        // names+window the seed belongs to; if they change, the design resets
 };
 let step = 0;
-let share = { link: '', caption: '', file: null };
+let share = { link: '', text: '', file: null, gif: null, building: false };
+let stopGifPreview = null;
+let sepStep = 0;     // "Send link separately": 0 = send GIF, 1 = now send the link
 const sent = [];     // earlier links made in this session ("Send to another friend")
 
 let toastT;
@@ -162,7 +166,7 @@ async function ensureDesign() {
   }
 }
 
-/** Link, caption, WhatsApp + preview links. */
+/** Link, caption + preview link. */
 function buildLink() {
   const payload = encodeCard({
     v: 2,
@@ -172,25 +176,63 @@ function buildLink() {
     variant: design.variant, seed: design.seed, region: design.region || 'global', hero: design.heroId || '',
   });
   share.link = cardUrl(st.win, payload);
-  share.caption = `${st.to}, I made you something. Open it when you have a quiet minute. Sound on 🔊`;
+  share.text = caption(st.to, share.link);
   $('#linkBox').value = share.link;
-  $('#waB').href = 'https://wa.me/?text=' + encodeURIComponent(`${share.caption}\n${share.link}`);
   $('#previewB').href = cardUrl(st.win, payload, { preview: true });
+  resetSeparate();
 }
 
-/** The envelope share image (depends on names + date, not on the design). */
-async function buildEnvelope() {
-  share.file = null;
-  $('#shareB').disabled = true;
-  const canvas = await drawEnvelope({ to: st.to, from: st.from, win: st.win, openKind: st.openKind || null });
-  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-  if (blob) {
-    share.file = new File([blob], `christmas-window-for-${st.to.replace(/[^\w-]+/g, '-').toLowerCase() || 'you'}.png`, { type: 'image/png' });
-    const img = $('#envImg');
+const slug = () => st.to.replace(/[^\w-]+/g, '-').toLowerCase() || 'you';
+const setBusy = on => {
+  share.building = on;
+  ['#shareB', '#saveB', '#sepB'].forEach(id => { $(id).disabled = on; });
+};
+
+/** The share GIF: live canvas preview while it builds in the background, then the real GIF. */
+async function buildGif() {
+  const to = st.to, from = st.from;
+  share.file = null; share.gif = null;
+  setBusy(true);
+  $('#gifImg').classList.add('hidden'); $('#gifCv').classList.remove('hidden');
+  $('#gifBadge').textContent = 'PREVIEW';
+  $('#gifBar').style.width = '0%'; $('.gifbar').classList.remove('done');
+  $('#gifStat').textContent = '⏳ Making your GIF…';
+  if (stopGifPreview) stopGifPreview();
+  try {
+    const { makeGif, startPreview } = await gifModule();
+    if (stopGifPreview) stopGifPreview();
+    stopGifPreview = startPreview($('#gifCv'), { to, from });
+    const res = await makeGif({ to, from }, {
+      onProgress: p => { $('#gifBar').style.width = `${Math.round(p * 100)}%`; $('#gifStat').textContent = `⏳ Making your GIF… ${Math.round(p * 100)} %`; },
+    });
+    if (!res) return;                                  // a newer build (another friend) took over
+    share.gif = res.blob;
+    share.file = new File([res.blob], `christmas-card-for-${slug()}.gif`, { type: 'image/gif' });
+    const img = $('#gifImg');
     if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
-    img.dataset.url = URL.createObjectURL(blob); img.src = img.dataset.url;
+    img.dataset.url = URL.createObjectURL(res.blob); img.src = img.dataset.url;
+    img.classList.remove('hidden'); $('#gifCv').classList.add('hidden');
+    if (stopGifPreview) { stopGifPreview(); stopGifPreview = null; }
+    const kb = Math.round(res.blob.size / 1024);
+    $('#gifBadge').textContent = `GIF · ${kb} KB`;
+    $('#gifStat').textContent = `✅ GIF ready (${res.frames} frames, ${res.w}×${res.h})`;
+    $('.gifbar').classList.add('done');
+    document.body.dataset.gifKb = kb;                  // for tests
+    if (q.get('dev') === 'share' && q.get('dumpgif') === '1') {   // dev/test only: expose the GIF bytes
+      const r = new FileReader();
+      r.onload = () => { const pre = document.createElement('pre'); pre.id = 'gifdump'; pre.hidden = true; pre.textContent = r.result; document.body.appendChild(pre); };
+      r.readAsDataURL(res.blob);
+    }
+  } catch (e) {
+    console.error(e);
+    // fallback: the still envelope picture (Phase 3), so sharing still works
+    const canvas = await drawEnvelope({ to, from, win: st.win, openKind: st.openKind || null });
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    if (blob) { share.gif = blob; share.file = new File([blob], `christmas-card-for-${slug()}.png`, { type: 'image/png' }); }
+    $('#gifStat').textContent = 'GIF not available on this device: sharing a picture instead.';
+  } finally {
+    if (to === st.to) setBusy(false);
   }
-  $('#shareB').disabled = false;
 }
 
 /** Live preview + rarity badge. Rapid calls are coalesced (debounced). */
@@ -225,7 +267,7 @@ async function renderShare() {
   buildLink();
   updatePreview({ animate: true }, 0);
   renderSent();
-  await buildEnvelope();
+  await buildGif();
 }
 
 /** 🎲: next variant + a different hero from the sender's region. */
@@ -255,8 +297,8 @@ async function anotherFriend() {
   buildLink();
   updatePreview({ animate: true, fade: true }, 0);
   renderSent();
-  toast(`New link for ${name} is ready`);
-  await buildEnvelope();
+  toast(`New link for ${name} is ready. Making their GIF…`);
+  await buildGif();
 }
 
 function renderSent() {
@@ -266,41 +308,39 @@ function renderSent() {
     const li = document.createElement('li');
     const n = document.createElement('span'); n.textContent = `Link for ${x.to}`;
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
-    b.onclick = () => copyText(x.link, `Link for ${x.to} copied`);
+    b.onclick = () => copy(caption(x.to, x.link), `Link for ${x.to} copied`);
     li.append(n, b); ul.appendChild(li);
   });
 }
 
-// ---------- sharing ----------
+// ---------- sharing (js/sender/share.js) ----------
+const notReady = () => { if (share.building || !share.file) { toast('Your GIF is almost ready…'); return true; } return false; };
+
 async function doShare() {
-  const text = `${share.caption}\n${share.link}`;
-  try {
-    if (share.file && navigator.canShare && navigator.canShare({ files: [share.file] })) {
-      await navigator.share({ files: [share.file], text });
-      go(STEPS.indexOf('done')); return;
-    }
-    if (navigator.share) {
-      await navigator.share({ title: 'A Christmas window', text: share.caption, url: share.link });
-      go(STEPS.indexOf('done')); return;
-    }
-    toast('Use WhatsApp or Copy link below');
-  } catch (e) {
-    if (e && e.name !== 'AbortError') toast('Sharing did not work. Try WhatsApp or Copy link.');
-  }
+  if (notReady()) return;
+  const r = await shareCard({ file: share.file, text: share.text });
+  if (r !== 'cancelled') setTimeout(() => go(STEPS.indexOf('done')), r === 'wa' ? 1200 : 0);
 }
 
-async function copyText(text, msg) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (e) {
-    const box = $('#linkBox'), keep = box.value;
-    box.value = text; box.focus(); box.select();
-    try { document.execCommand('copy'); } catch (_) {}
-    box.value = keep;
-  }
-  toast(msg);
+function resetSeparate() {
+  sepStep = 0;
+  const b = $('#sepB');
+  if (b) { b.textContent = 'Send link separately'; b.classList.remove('next'); }
 }
-const copyLink = () => copyText(share.link, 'Link copied');
+
+/** GIF first (no text), then the link as its own message (shows the big OG card). */
+async function sendSeparately() {
+  const b = $('#sepB');
+  if (sepStep === 1) {
+    window.open(waUrl(share.text), '_blank', 'noopener');
+    resetSeparate();
+    return;
+  }
+  if (notReady()) return;
+  const r = await shareFileOnly(share.file, share.text);
+  if (r === 'nofile') { saveFile(share.gif, share.file.name, share.text); toast('GIF saved. Send it, then send the link'); }
+  if (r === 'shared' || r === 'nofile') { sepStep = 1; b.textContent = 'Now send the link ➜'; b.classList.add('next'); }
+}
 
 // ---------- navigation ----------
 function validate() {
@@ -341,15 +381,34 @@ function init() {
   $('#from').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#nextB').click(); } });
   $('#nextB').addEventListener('click', () => { if (validate()) go(step + 1); });
   $('#backB').addEventListener('click', () => go(step - 1));
+  setToast(toast);
   $('#shareB').addEventListener('click', doShare);
-  $('#copyB').addEventListener('click', copyLink);
-  $('#waB').addEventListener('click', () => setTimeout(() => go(STEPS.indexOf('done')), 1200));
+  $('#copyB').addEventListener('click', () => copy(share.text, 'Link + message copied'));
+  $('#waB').addEventListener('click', () => {
+    copy(share.text, 'Link copied — paste it as the caption');
+    window.open(waUrl(share.text), '_blank', 'noopener');
+    setTimeout(() => go(STEPS.indexOf('done')), 1200);
+  });
+  $('#sepB').addEventListener('click', sendSeparately);
+  $('#tgB').addEventListener('click', () => {
+    copy(share.text, 'Link copied — paste it as the caption');
+    window.open(tgUrl(share.link, `🎄 ${st.to}, I made you something. Sound on 🔊`), '_blank', 'noopener');
+  });
+  $('#saveB').addEventListener('click', () => { if (!notReady()) saveFile(share.gif, share.file.name, share.text); });
+  $('#qrB').addEventListener('click', () => showQR(share.link, st.to));
+  const tab = card => {
+    $('#tabGif').classList.toggle('on', !card); $('#tabCard').classList.toggle('on', card);
+    $('#tabGif').setAttribute('aria-selected', String(!card)); $('#tabCard').setAttribute('aria-selected', String(card));
+    $('#paneGif').classList.toggle('hidden', card); $('#paneCard').classList.toggle('hidden', !card);
+    if (card) updatePreview({ animate: true }, 0);
+  };
+  $('#tabGif').addEventListener('click', () => tab(false));
+  $('#tabCard').addEventListener('click', () => tab(true));
   $('#againShare').addEventListener('click', () => go(STEPS.indexOf('share')));
   $('#shuffleB').addEventListener('click', shuffleDesign);
   $('#changeMsgB').addEventListener('click', () => go(STEPS.indexOf('message')));
   $('#friendB').addEventListener('click', anotherFriend);
   $('#friendName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); anotherFriend(); } });
-  $('#envImg').addEventListener('click', () => $('.envrow').classList.toggle('big'));
   $('#another').addEventListener('click', () => {
     Object.assign(st, { to: '', occ: 0, verse: true, msgId: 0, text: '', custom: false, openKind: '' });
     Object.assign(design, { heroId: null, variant: 0, seed: null, forKey: '' });

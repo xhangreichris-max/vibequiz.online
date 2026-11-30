@@ -5,6 +5,7 @@ import { sparkle, sparkleAt } from './sparkles.js';
 import { openCardScreen } from '../card/vintage.js';
 import { attachBg, addTiltButton } from './layers.js';
 import * as sounds from './sounds.js';
+import { mountGate } from './gate.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -39,9 +40,20 @@ function personalise(card) {
 export function startFlow(card, mod) {
   const gsap = window.gsap;
   personalise(card);
-  show('sEnv');
 
-  // ---- 1. Envelope ----
+  // ---- 1a. v2 cards: velvet envelope gate ----
+  if (card.v === 2) {
+    show('sGate');
+    mountGate($('#vgEnv'), { to: card.to, from: card.from }, {
+      // same rules as the paper seal: unlock audio + start loading sounds inside the tap
+      onTap: () => { audio.unlock(); sounds.initSounds(mod.id, mod.sfx || []); },
+      onCrack: () => { sounds.play('seal-crack'); setTimeout(() => sounds.play('paper'), 350); },
+    }).then(() => { show('sWin'); initWindow(card, mod); });
+    return;
+  }
+
+  // ---- 1b. v1 cards: the paper envelope (unchanged) ----
+  show('sEnv');
   const seal = $('#seal');
   seal.addEventListener('click', () => {
     if (seal.disabled) return;
