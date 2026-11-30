@@ -5,6 +5,13 @@
 //   flags = base36(occ * 2 + verse)
 //   open  = "" or local "YYMMDDHH"  (e.g. 26122418 = 24 Dec 2026, 6 pm)
 //   msg   = "@<n>" (ready message n of that occasion)  or  "~<custom text>"
+//
+// v2 = v1 + the card design (variety engine), message still last:
+//   2 \n to \n from \n flags \n open \n variant \n region \n hero \n msg
+//   variant = base36 shuffle number (0 = first design)
+//   region  = "i" (india) | "g" (global)   (picked once on the sender's device)
+//   hero    = manifest id of the hero painting (picked once on the sender's device), may be ""
+// v1 links keep decoding forever (they show the vintage card).
 // The part after "#" is never sent to any server.
 
 import { OCCASIONS, MESSAGES } from '../messages.js';
@@ -47,23 +54,42 @@ function packOpen(open) {
   return m ? m[1] + m[2] + m[3] + m[4] : '';
 }
 
+const HERO_RE = /^[a-z0-9-]{1,48}$/;
+
 /**
- * card: { to, from, occ (0-6), verse (bool), msg (number = ready message, or string = custom), open? }
+ * card: { to, from, occ (0-6), verse (bool), msg (number = ready message, or string = custom), open?,
+ *         v?: 2, variant?, region?: 'india'|'global', hero?: manifest id }
+ * Without v: 2 this writes a v1 link (what the sender makes today).
  */
 export function encodeCard(card) {
   const flags = ((card.occ | 0) * 2 + (card.verse ? 1 : 0)).toString(36);
   const msg = typeof card.msg === 'number' ? '@' + card.msg : '~' + cleanMsg(card.msg);
-  return b64urlEncode(['1', cleanName(card.to), cleanName(card.from), flags, packOpen(card.open), msg].join(SEP));
+  const head = [cleanName(card.to), cleanName(card.from), flags, packOpen(card.open)];
+  if (card.v === 2) {
+    const variant = Math.max(0, Math.min(46655, card.variant | 0)).toString(36);
+    const region = card.region === 'india' ? 'i' : 'g';
+    const hero = HERO_RE.test(card.hero || '') ? card.hero : '';
+    return b64urlEncode(['2', ...head, variant, region, hero, msg].join(SEP));
+  }
+  return b64urlEncode(['1', ...head, msg].join(SEP));
 }
 
-/** Returns { v, to, from, occ, verse, msg, msgId, open } or null if the link is broken. */
+/** Returns { v, to, from, occ, verse, msg, msgId, open, variant, region, hero } or null if the link is broken. */
 export function decodeCard(hash) {
   try {
     const raw = String(hash || '').replace(/^#/, '').trim();
     if (!raw || !/^[A-Za-z0-9_-]+$/.test(raw)) return null;
     const parts = b64urlDecode(raw).split(SEP);
-    if (parts.length < 6 || parts[0] !== '1') return null;
-    const [, toRaw, fromRaw, flags, open, ...rest] = parts;
+    const v = parts[0] === '1' ? 1 : parts[0] === '2' ? 2 : 0;
+    if (!v || parts.length < (v === 1 ? 6 : 9)) return null;
+    const [, toRaw, fromRaw, flags, open] = parts;
+    let rest = parts.slice(5), variant = 0, region = null, hero = null;
+    if (v === 2) {
+      const [vr, rg, hr] = rest;
+      if (!/^[0-9a-z]{1,3}$/.test(vr) || !/^[ig]$/.test(rg) || !(hr === '' || HERO_RE.test(hr))) return null;
+      variant = parseInt(vr, 36); region = rg === 'i' ? 'india' : 'global'; hero = hr || null;
+      rest = rest.slice(3);
+    }
     const msgRaw = rest.join(SEP);
 
     const to = cleanName(toRaw), from = cleanName(fromRaw);
@@ -92,7 +118,7 @@ export function decodeCard(hash) {
       if (!msg) return null;
     } else return null;
 
-    return { v: 1, to, from, occ, verse, msg, msgId, open: openIso };
+    return { v, to, from, occ, verse, msg, msgId, open: openIso, variant, region, hero };
   } catch (e) {
     return null;
   }

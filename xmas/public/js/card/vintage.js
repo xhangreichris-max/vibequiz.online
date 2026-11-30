@@ -2,7 +2,10 @@
 
 import { writeLines, signName } from '../core/signature.js';
 import { attachBg, loadBg } from '../core/layers.js';
-import { senderUrl } from '../core/site.js';
+import { senderUrl, ROOT } from '../core/site.js';
+import { recipe, loadManifest, heroEntry, chooseHero } from './variety.js';
+import { renderCard } from './render.js';
+import { rng } from '../core/seed.js';
 
 const $ = s => document.querySelector(s);
 let C = null;          // { card, mod, audio, sparkleAt, gsap }
@@ -59,11 +62,12 @@ async function writeInside() {
 }
 
 function finale() {
-  const { audio, sparkleAt, gsap } = C;
+  const { sparkleAt, gsap } = C;
+  const target = C.cardEl || $('#vcard');
   $('#vst').classList.add('on');
   C.sounds.play('bells');
-  sparkleAt($('#vcard'), 90);
-  gsap.delayedCall(0.9, () => sparkleAt($('#vcard'), 60));
+  sparkleAt(target, 90);
+  gsap.delayedCall(0.9, () => sparkleAt(target, 60));
   const ends = $('#ends'); ends.classList.remove('hidden');
   gsap.fromTo(ends, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 });
   // #ad-slot: the Adsterra native banner is loaded here in production only (Phase 6).
@@ -87,8 +91,40 @@ export function setVerse(on) {
   if (opened) writeInside();
 }
 
+/** Payload v2: the variety-engine card (render.js) instead of the vintage flip card. */
+async function openV2Card(ctx) {
+  const { card, mod, audio, gsap } = ctx;
+  $('#vcard').classList.add('hidden');
+  $('#cHint').classList.add('hidden');
+  const host = document.createElement('div');
+  host.id = 'c2host';
+  $('#sCard').insertBefore(host, $('#ends'));
+  ctx.cardEl = host;
+  const manifest = await loadManifest();
+  const rc = recipe(card.to, card.from, mod.id, card.variant, { hero: card.hero, region: card.region || 'global' });
+  // The sender stored the hero in the link; if it was removed from the library, fall back deterministically.
+  const hero = heroEntry(manifest, card.hero) || chooseHero(manifest, mod.id, card.region || 'global', rng(rc.seed));
+  audio.unlock(); ctx.sounds.play('paper');
+  const out = renderCard(host, rc, {
+    to: card.to, from: card.from, greeting: 'Merry Christmas',
+    kicker: card.verseOn ? mod.kicker : '✦ MERRY CHRISTMAS ✦',
+    message: card.message || (card.verseOn ? mod.msg : mod.plain),
+    verse: card.verseOn ? { lines: mod.verse, ref: mod.ref } : null,
+  }, {
+    heroUrl: hero ? new URL(hero.file, ROOT).href : null,
+    onSeal: () => audio.noise(0.25, 180, 'lowpass', 0.5),   // the seal "thud"
+  });
+  out.tl.call(() => gsap.delayedCall(0.4, finale));
+  opened = true;
+}
+
 export function openCardScreen(ctx) {
   C = ctx;
+  if (ctx.card.v === 2) {
+    openV2Card(ctx);
+    setEndButtons(ctx);
+    return;
+  }
   const oval = $('#oval');
   oval.innerHTML = ctx.mod.scene('o', true);
   oval.classList.add('lit');
@@ -98,6 +134,10 @@ export function openCardScreen(ctx) {
   vc.addEventListener('click', openCard);
   vc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
 
+  setEndButtons(ctx);
+}
+
+function setEndButtons(ctx) {
   const { card } = ctx;
   $('#backB').href = senderUrl({ to: card.from, from: card.to });  // names swapped
   $('#makeB').href = senderUrl();

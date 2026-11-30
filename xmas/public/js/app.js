@@ -22,7 +22,8 @@ function readCard() {
   if (location.hash.length > 1) {
     const p = decodeCard(location.hash);
     if (!p) return { broken: true, window: win };
-    return { window: win, to: p.to, from: p.from, occ: p.occ, verseOn: p.verse, message: p.msg, open: p.open, real: true };
+    return { window: win, to: p.to, from: p.from, occ: p.occ, verseOn: p.verse, message: p.msg, open: p.open, real: true,
+             v: p.v, variant: p.variant, region: p.region, hero: p.hero };
   }
   if (pageWin) return { broken: true, window: win };   // a card page opened without its #payload
   return {                                        // dev/demo card
@@ -31,6 +32,7 @@ function readCard() {
     from: cleanName(q.get('from')) || 'Emma',
     occ: 0, verseOn: q.get('v') !== '0', message: null,
     open: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(q.get('open') || '') ? q.get('open') : null,
+    v: q.get('v2') === '1' ? 2 : 1, variant: Math.max(0, parseInt(q.get('variant') || '0', 10) || 0), region: 'global', hero: null,
   };
 }
 
