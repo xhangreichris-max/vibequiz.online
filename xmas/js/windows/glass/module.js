@@ -18,7 +18,7 @@ export const hint = '<b>Tap the glass</b> to let the light in ✨ — each pane 
 export const after = '<i class="after">“Silent night, holy night…”</i>';
 
 // Painted background: only the dark backing is "bgart"; the painting glows through the code-drawn panes.
-export const bg = { lightAt: 0.6, lightDur: 2.6, parallax: 6 };
+export const bg = { lightAt: 0.6, lightDur: 2.6, parallax: 6, sky: false };   // sky: false = not a night scene, the fireworks use the night hill town
 export const sfx = ['glass'];
 
 const C = { b: '#1f4fa8', r: '#b3202a', g: '#1f7a4a', y: '#e3b341', p: '#6a3d9a', a: '#d9822b', s: '#7fb6e6' };

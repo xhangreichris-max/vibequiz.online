@@ -6,6 +6,7 @@ import { openCardScreen } from '../card/vintage.js';
 import { attachBg, addTiltButton } from './layers.js';
 import * as sounds from './sounds.js';
 import { mountGate } from './gate.js';
+import { recipe } from '../card/variety.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -114,6 +115,7 @@ function initWindow(card, mod) {
       bg.light(tl, bgOpts.lightAt ?? 0.3, bgOpts.lightDur ?? 2.2);
       const finish = () => {
         if (mod.after) ctx.hint(mod.after);
+        if (card.v === 2) { gsap.delayedCall(0.6, () => runReveal(ctx, openCard)); return; }   // Phase 6 fireworks
         const ob = $('#openB'); ob.classList.remove('hidden');
         gsap.fromTo(ob, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 });
       };
@@ -121,12 +123,36 @@ function initWindow(card, mod) {
     },
   };
 
-  mod.init(ctx);
+  // v2: start loading the reveal (JS + CSS) while the recipient plays with the window
+  const revealP = card.v === 2 ? import('./reveal.js').then(m => { m.preloadReveal(); return m; }) : null;
+  ctx.revealP = revealP;
 
-  $('#openB').addEventListener('click', () => {
+  let cardOpen = false;
+  const openCard = () => {
+    if (cardOpen) return;
+    cardOpen = true;
     sounds.play('paper');
     sounds.ambientTo(0.15, 1500);
     show('sCard');
     openCardScreen(ctx);
-  }, { once: true });
+  };
+
+  mod.init(ctx);
+
+  $('#openB').addEventListener('click', openCard, { once: true });
+}
+
+/** v2 cards: the fireworks show, the name in the sky, the 3D gold name, then the card. */
+async function runReveal(ctx, openCard) {
+  const { card, mod } = ctx;
+  try {
+    const m = await ctx.revealP;
+    const rc = recipe(card.to, card.from, mod.id, card.variant, { hero: card.hero, region: card.region || 'global', seed: card.seed });
+    await m.startReveal({ card, rc, windowId: mod.bg?.sky === false ? null : mod.id, gsap: window.gsap, audio, sounds, onOpen: openCard });
+  } catch (e) {
+    // If the reveal can't load, fall back to the plain "Open your card" button.
+    console.error(e);
+    const ob = $('#openB'); ob.classList.remove('hidden');
+    window.gsap.fromTo(ob, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 });
+  }
 }
