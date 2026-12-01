@@ -1,0 +1,92 @@
+[
+  {
+    "id": "hero-church-alpine",
+    "file": "assets/art/hero/church/hero-church-alpine.webp",
+    "small": "assets/art/hero/church/hero-church-alpine-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "global",
+    "mood": "night",
+    "kb": 124
+  },
+  {
+    "id": "hero-church-door",
+    "file": "assets/art/hero/church/hero-church-door.webp",
+    "small": "assets/art/hero/church/hero-church-door-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "global",
+    "mood": "detail",
+    "kb": 126
+  },
+  {
+    "id": "hero-church-goa",
+    "file": "assets/art/hero/church/hero-church-goa.webp",
+    "small": "assets/art/hero/church/hero-church-goa-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "india",
+    "mood": "night",
+    "kb": 114
+  },
+  {
+    "id": "hero-church-gothic",
+    "file": "assets/art/hero/church/hero-church-gothic.webp",
+    "small": "assets/art/hero/church/hero-church-gothic-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "global",
+    "mood": "night",
+    "kb": 177
+  },
+  {
+    "id": "hero-church-kerala",
+    "file": "assets/art/hero/church/hero-church-kerala.webp",
+    "small": "assets/art/hero/church/hero-church-kerala-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "india",
+    "mood": "bluehour",
+    "kb": 118
+  },
+  {
+    "id": "hero-church-ne-bluewhite",
+    "file": "assets/art/hero/church/hero-church-ne-bluewhite.webp",
+    "small": "assets/art/hero/church/hero-church-ne-bluewhite-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "india",
+    "mood": "night",
+    "kb": 130
+  },
+  {
+    "id": "hero-church-ne-mizo",
+    "file": "assets/art/hero/church/hero-church-ne-mizo.webp",
+    "small": "assets/art/hero/church/hero-church-ne-mizo-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "india",
+    "mood": "night",
+    "kb": 120
+  },
+  {
+    "id": "hero-church-ne-naga",
+    "file": "assets/art/hero/church/hero-church-ne-naga.webp",
+    "small": "assets/art/hero/church/hero-church-ne-naga-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "india",
+    "mood": "night",
+    "kb": 119
+  },
+  {
+    "id": "hero-church-window",
+    "file": "assets/art/hero/church/hero-church-window.webp",
+    "small": "assets/art/hero/church/hero-church-window-sm.webp",
+    "group": "hero",
+    "window": "church",
+    "region": "global",
+    "mood": "detail",
+    "kb": 136
+  }
+]

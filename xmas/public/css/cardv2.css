@@ -1,0 +1,110 @@
+/* cardv2.css: variety-engine card (js/card/render.js). Sizes use cqw so the card scales as one piece. */
+.c2{--tx:0;--ty:0;container-type:inline-size;position:relative;width:min(340px,calc(100vw - 28px));margin:0 auto;perspective:900px;color:var(--ink)}
+.c2-tilt{position:relative;transform:rotateY(calc(var(--tx) * 8deg)) rotateX(calc(var(--ty) * -8deg));transform-style:preserve-3d;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45))}
+.c2-paper{position:relative;min-height:140cqw;display:flex;flex-direction:column;border-radius:1.4cqw;overflow:hidden;background-color:var(--paper)}
+.c2-paper > *{position:relative}
+
+/* ---------- papers (placeholders until texture images exist) ---------- */
+.paper-linen .c2-paper{background-image:repeating-linear-gradient(0deg,rgba(120,90,40,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,40,.045) 0 1px,transparent 1px 3px)}
+.paper-watercolor .c2-paper{background-image:radial-gradient(60% 40% at 18% 22%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 70%),radial-gradient(50% 45% at 85% 78%,color-mix(in srgb,var(--rib2) 14%,transparent),transparent 70%),radial-gradient(40% 30% at 70% 15%,color-mix(in srgb,var(--leaf) 10%,transparent),transparent 70%)}
+.paper-kraft .c2-paper{background-color:#d2b48a;background-image:radial-gradient(rgba(80,50,20,.18) 1px,transparent 1.3px),radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.3px);background-size:9px 9px,13px 13px;background-position:0 0,4px 6px}
+.paper-cotton .c2-paper{background-color:color-mix(in srgb,var(--paper) 70%,#fff);background-image:radial-gradient(rgba(120,100,60,.06) 1px,transparent 1.2px);background-size:5px 5px}
+
+/* ---------- hero (photoreal painting) ---------- */
+.c2-hero{overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--accent2) 45%,var(--paper)),color-mix(in srgb,var(--rib1) 35%,var(--paper)))}
+.c2-hero img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.c2-hero img.in{opacity:1}
+.c2-hero.empty{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent2) 60%,#fff),var(--rib1))}
+
+/* ---------- text ---------- */
+.c2-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.4cqw;padding:3cqw 7cqw 7cqw;flex:1}
+.c2-kicker{font:600 2.7cqw Cinzel,Georgia,serif;letter-spacing:.24em;color:var(--accent)}
+.paper-kraft .c2-kicker{color:var(--deep)}
+.c2-greet{padding:0 2cqw;line-height:1.05;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+.greet-script .c2-greet{font:12.5cqw/1.05 'Pinyon Script',cursive}
+.greet-caps .c2-greet{font:700 7cqw/1.15 Cinzel,Georgia,serif;letter-spacing:.06em}
+.greet-fell .c2-greet{font:italic 10cqw/1.1 'IM Fell English',Georgia,serif}
+.c2-dear{align-self:flex-start;font:italic 4.9cqw 'IM Fell English',Georgia,serif;margin-top:1cqw}
+.c2-msg{align-self:stretch;text-align:left;font:italic 4.3cqw/1.42 'IM Fell English',Georgia,serif;white-space:pre-line}
+.c2-msg.long{font-size:3.8cqw}
+.c2-msg.xlong{font-size:3.35cqw}
+.c2-verse{margin-top:1cqw;padding:2cqw 3cqw;border-top:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.c2-vtext{font:italic 3.7cqw/1.38 'IM Fell English',Georgia,serif;color:color-mix(in srgb,var(--ink) 75%,var(--accent))}
+.c2-vref{margin-top:1cqw;font:700 2.5cqw Cinzel,Georgia,serif;letter-spacing:.18em;color:var(--deep)}
+.c2-sign{align-self:flex-end;text-align:right;margin-top:auto;padding-top:1cqw}
+.c2-with{font:italic 3.6cqw 'IM Fell English',Georgia,serif;opacity:.8}
+.c2-signname{font:9cqw/1.05 'Pinyon Script',cursive;color:var(--deep);padding:0 2cqw 1cqw}
+
+/* greeting effects */
+.fx-goldfoil .c2-greet{background:linear-gradient(100deg,var(--accent) 10%,var(--accent2) 35%,var(--accent) 55%,var(--accent2) 80%,var(--accent) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
+.fx-letterpress .c2-greet{color:var(--deep);text-shadow:0 1px 0 rgba(255,255,255,.65),0 -1px 0 rgba(0,0,0,.22)}
+.fx-emboss .c2-greet{color:color-mix(in srgb,var(--deep) 88%,var(--paper));text-shadow:-1px -1px 0 rgba(255,255,255,.75),1px 1px 1px rgba(0,0,0,.3)}
+
+/* ---------- layout: side ribbon (Etsy style) ---------- */
+.lay-side-ribbon .c2-paper{padding-left:20cqw}
+.lay-side-ribbon .c2-ribbon{position:absolute;left:5cqw;top:0;bottom:0;width:11cqw;transform:translateX(calc(var(--tx) * 8px))}
+.lay-side-ribbon .c2-ribbon svg{width:100%;height:100%;display:block}
+.lay-side-ribbon .c2-flora{position:absolute;left:-9cqw;top:22cqw;width:38cqw;height:38cqw;transform:translate(calc(var(--tx) * 12px),calc(var(--ty) * 12px))}
+.lay-side-ribbon .c2-seal{position:absolute;left:1.5cqw;top:31cqw;width:18cqw;height:18cqw}
+.lay-side-ribbon .c2-hero{margin:7cqw 7cqw 0 2cqw;aspect-ratio:4/3.2;border-radius:30cqw 30cqw 1.5cqw 1.5cqw;box-shadow:0 0 0 .7cqw var(--paper),0 0 0 1.1cqw var(--accent)}
+.lay-side-ribbon .c2-body{padding-left:3cqw}
+.lay-side-ribbon.greet-script .c2-greet{font-size:10.2cqw}
+.lay-side-ribbon.greet-caps .c2-greet{font-size:6.2cqw}
+.lay-side-ribbon.greet-fell .c2-greet{font-size:8.4cqw}
+
+/* ---------- layout: top garland ---------- */
+.lay-top-garland .c2-flora{position:absolute;left:-2cqw;right:-2cqw;top:-1cqw;height:24cqw;transform:translate(calc(var(--tx) * 12px),calc(var(--ty) * 6px));z-index:2}
+.lay-top-garland .c2-flora svg{width:100%;height:100%;display:block}
+.lay-top-garland .c2-ribbon{position:absolute;left:50%;top:1cqw;width:28cqw;height:19cqw;margin-left:-14cqw;z-index:3;transform:translateX(calc(var(--tx) * 8px))}
+.lay-top-garland .c2-hero{margin:17cqw auto 0;width:56cqw;aspect-ratio:1/1.12;border-radius:50%;box-shadow:0 0 0 .8cqw var(--paper),0 0 0 1.3cqw var(--accent),0 0 0 2.6cqw color-mix(in srgb,var(--accent) 25%,transparent)}
+.lay-top-garland .c2-seal{position:absolute;right:4cqw;bottom:4cqw;width:16cqw;height:16cqw;z-index:3}
+.lay-top-garland .c2-sign{align-self:flex-start;text-align:left;padding-right:16cqw}
+
+/* ---------- layout: full-bleed hero + cream panel ---------- */
+.lay-hero-panel .c2-hero{position:absolute;left:0;right:0;top:0;height:92cqw}
+.lay-hero-panel .c2-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.35))}
+.lay-hero-panel .c2-body{margin:72cqw 4.5cqw 4.5cqw;padding-top:7cqw;border-radius:2cqw;background-color:var(--paper);background-image:inherit;box-shadow:0 1.5cqw 5cqw rgba(0,0,0,.35);z-index:1}
+.paper-kraft.lay-hero-panel .c2-body{background-color:#d2b48a}
+.lay-hero-panel .c2-ribbon{position:absolute;left:4.5cqw;right:4.5cqw;top:72cqw;height:5.5cqw;z-index:3;transform:translateX(calc(var(--tx) * 4px))}
+.lay-hero-panel .c2-ribbon svg{width:100%;height:100%;display:block}
+.lay-hero-panel .c2-seal{position:absolute;right:7cqw;top:65cqw;width:17cqw;height:17cqw;z-index:4}
+.lay-hero-panel .c2-flora{position:absolute;left:-4cqw;top:59cqw;width:30cqw;height:30cqw;z-index:3;transform:translate(calc(var(--tx) * 12px),calc(var(--ty) * 12px))}
+
+/* seal + monogram */
+.c2-seal{z-index:4;filter:drop-shadow(0 .8cqw .8cqw rgba(0,0,0,.35));transform:translate(calc(var(--tx) * 8px),calc(var(--ty) * 8px))}
+.c2-seal-in{width:100%;height:100%}
+.c2-seal svg,.c2-flora svg{width:100%;height:100%;display:block;overflow:visible}
+.c2-mono{font:700 30px Cinzel,Georgia,serif;fill:#9a6a10;stroke:#fff3c0;stroke-width:.6;paint-order:stroke}
+
+/* ---------- borders ---------- */
+.c2-frame{position:absolute;inset:0;pointer-events:none;z-index:5}
+.border-double-foil .c2-frame{inset:2.6cqw;border:.55cqw solid var(--accent);outline:.25cqw solid var(--accent);outline-offset:-1.6cqw;border-radius:.6cqw}
+.border-lace .c2-frame{inset:1.8cqw;border:1.5cqw dotted color-mix(in srgb,var(--accent) 60%,transparent);border-radius:1cqw}
+.border-deckled .c2-frame{box-shadow:inset 0 0 0 .4cqw rgba(120,90,40,.18)}
+
+/* ---------- glint + ambient ---------- */
+.c2-glint{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,250,230,.6) 50%,transparent 65%);transform:translateX(-130%)}
+.c2-amb{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.c2-amb i{position:absolute;display:block;border-radius:50%;animation-delay:calc(var(--d) * -1);will-change:transform,opacity}
+.amb-snow i{width:calc(1.2cqw * var(--z));height:calc(1.2cqw * var(--z));background:#fff;opacity:.85;box-shadow:0 0 2px rgba(0,0,0,.25);animation:c2snow calc(7s / var(--z)) linear infinite}
+@keyframes c2snow{from{transform:translateY(-40cqw)}to{transform:translateY(150cqw)}}
+.amb-golddust i{width:calc(.8cqw * var(--z));height:calc(.8cqw * var(--z));background:var(--accent2);box-shadow:0 0 1.2cqw var(--accent2);animation:c2dust 6s ease-in-out infinite}
+@keyframes c2dust{0%,100%{transform:translate(0,0);opacity:0}30%{opacity:.9}70%{opacity:.6}100%{transform:translate(4cqw,-14cqw)}}
+.amb-bokeh i{width:calc(10cqw * var(--z));height:calc(10cqw * var(--z));background:radial-gradient(circle,color-mix(in srgb,var(--accent2) 55%,transparent),transparent 70%);opacity:.35;animation:c2bokeh 5s ease-in-out infinite alternate}
+@keyframes c2bokeh{from{transform:scale(.8);opacity:.15}to{transform:scale(1.15);opacity:.45}}
+.amb-sparkle i{width:calc(1.8cqw * var(--z));height:calc(1.8cqw * var(--z));border-radius:0;background:var(--accent2);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:c2twinkle 2.4s ease-in-out infinite}
+@keyframes c2twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.c2.paused .c2-amb i,.c2.paused .c2-rarefx{animation-play-state:paused}
+
+/* ---------- rarity ---------- */
+.c2-badge{position:absolute;top:3.6cqw;right:3.6cqw;z-index:7;padding:.9cqw 2.4cqw;border-radius:99px;font:700 2.5cqw Cinzel,Georgia,serif;letter-spacing:.14em;color:#3a2400;background:linear-gradient(100deg,#b8861a,#fff0b0 45%,#d9a83a 70%,#8a5a0a);box-shadow:0 .5cqw 1.5cqw rgba(0,0,0,.35)}
+.c2-rarefx{position:absolute;inset:0;z-index:6;pointer-events:none}
+.rar-rare .c2-rarefx{background:linear-gradient(120deg,transparent 30%,rgba(255,225,140,.45) 45%,rgba(255,250,220,.7) 50%,rgba(255,225,140,.45) 55%,transparent 70%);background-size:300% 100%;mix-blend-mode:screen;animation:c2foil 3.6s ease-in-out infinite}
+@keyframes c2foil{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.rar-rare .c2-paper{box-shadow:inset 0 0 0 1cqw rgba(232,190,90,.55)}
+.rar-legendary .c2-rarefx{z-index:1;background:conic-gradient(from calc(var(--tx) * 120deg + 200deg) at 50% 50%,#ff9ad5,#ffe38a,#8affc9,#8ad8ff,#c79aff,#ff9ad5);mix-blend-mode:overlay;opacity:.32;animation:c2holo 6s linear infinite}
+.rar-legendary .c2-body{z-index:2}
+@keyframes c2holo{to{filter:hue-rotate(360deg)}}
+.rar-legendary .c2-badge{background:linear-gradient(100deg,#ff9ad5,#ffe38a,#8affc9,#8ad8ff,#c79aff);color:#2a1440}
+
+@media (prefers-reduced-motion:reduce){.c2-amb i,.c2-rarefx{animation:none!important}.c2-tilt,.c2-ribbon,.c2-flora,.c2-seal{transform:none!important}}

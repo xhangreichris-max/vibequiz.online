@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Phone widths</title>
+<style>
+  body{margin:0;background:#2a2f3a;color:#dfe5f3;font:13px system-ui,sans-serif;padding:12px}
+  .row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  figure{margin:0}
+  figcaption{margin-bottom:4px;color:#a9b6cf}
+  iframe{border:0;background:#0b1124;display:block;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script>
+// Usage: lab/phones.html?src=gallery.html%3Fseed%3D4242&h=740&w=360,400
+// Shows any page (relative to lab/, same site only) at real phone widths, side by side.
+const q = new URLSearchParams(location.search);
+const src = q.get('src') || 'gallery.html';
+if (/^[a-z]+:/i.test(src) || src.startsWith('//')) throw new Error('same-site pages only');
+const h = Math.max(300, Math.min(6000, +(q.get('h') || 740)));
+(q.get('w') || '360,400').split(',').map(Number).filter(n => n >= 280 && n <= 1200).forEach(w => {
+  const f = document.createElement('figure');
+  const c = document.createElement('figcaption'); c.textContent = `${w} × ${h}`;
+  const i = document.createElement('iframe'); i.width = w; i.height = h; i.src = src; i.title = `${w}px`;
+  f.append(c, i); document.getElementById('row').appendChild(f);
+});
+</script>
+</body>
+</html>
