@@ -6,6 +6,7 @@ import { senderUrl, ROOT } from '../core/site.js';
 import { recipe, loadManifest, heroEntry, chooseHero } from './variety.js';
 import { renderCard } from './render.js';
 import { rng } from '../core/seed.js';
+import { mountAds } from '../core/ads.js';
 
 const $ = s => document.querySelector(s);
 let C = null;          // { card, mod, audio, sparkleAt, gsap }
@@ -70,7 +71,7 @@ function finale() {
   gsap.delayedCall(0.9, () => sparkleAt(target, 60));
   const ends = $('#ends'); ends.classList.remove('hidden');
   gsap.fromTo(ends, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 });
-  // #ad-slot: the Adsterra native banner is loaded here in production only (Phase 6).
+  mountAds($('#ad-slot'));   // the card has ended: the only place ads may appear on the recipient side
 }
 
 function openCard() {
