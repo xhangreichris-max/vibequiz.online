@@ -3,7 +3,7 @@
 
 import { OCCASIONS, MESSAGES } from '../messages.js';
 import { encodeCard, cleanName, MAX_MSG } from '../core/payload.js';
-import { cardUrl, WINDOW_IDS } from '../core/site.js';
+import { cardUrl, WINDOW_IDS, DEV } from '../core/site.js';
 import { WINDOWS } from './windows.js';
 import { drawEnvelope } from './envelope.js';
 import { loadPreview, renderPreview, pickNewHero } from './preview.js';
@@ -218,7 +218,7 @@ async function buildGif() {
     $('#gifStat').textContent = `✅ GIF ready (${res.frames} frames, ${res.w}×${res.h})`;
     $('.gifbar').classList.add('done');
     document.body.dataset.gifKb = kb;                  // for tests
-    if (q.get('dev') === 'share' && q.get('dumpgif') === '1') {   // dev/test only: expose the GIF bytes
+    if (DEV && q.get('dev') === 'share' && q.get('dumpgif') === '1') {   // dev/test only: expose the GIF bytes
       const r = new FileReader();
       r.onload = () => { const pre = document.createElement('pre'); pre.id = 'gifdump'; pre.hidden = true; pre.textContent = r.result; document.body.appendChild(pre); };
       r.readAsDataURL(res.blob);
@@ -247,7 +247,7 @@ function updatePreview(opts = {}, wait = 120) {
           to: st.to, from: st.from, win: st.win, variant: design.variant, seed: design.seed,
           region: design.region, heroId: design.heroId, message: msgText(), verse: st.verse, mod,
         }, opts);
-        if (q.get('static') === '1') card.tl.progress(1).pause();   // screenshots only
+        if (DEV && q.get('static') === '1') card.tl.progress(1).pause();   // screenshots only
         const b = $('#pvBadge');
         b.classList.toggle('hidden', rc.rarity === 'common');
         b.classList.toggle('legendary', rc.rarity === 'legendary');
@@ -416,9 +416,9 @@ function init() {
     $('#to').value = '';
     go(0); $('#to').focus();
   });
-  if (q.get('static') === '1') document.documentElement.classList.add('static');
+  if (DEV && q.get('static') === '1') document.documentElement.classList.add('static');
   // dev/test only: ?dev=share&to=…&from=…&w=… jumps straight to the share step (static=1 for screenshots)
-  if (q.get('dev') === 'share' && st.to && st.from) {
+  if (DEV && q.get('dev') === 'share' && st.to && st.from) {
     go(STEPS.indexOf('share'));
     // test hooks: &shuffles=N taps 🎲 N times, &friend=Name runs "Send to another friend"
     const n = Math.min(20, parseInt(q.get('shuffles') || '0', 10) || 0), friend = q.get('friend');

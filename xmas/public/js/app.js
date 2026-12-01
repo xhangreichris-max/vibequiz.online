@@ -10,7 +10,7 @@ import { setVerse } from './card/vintage.js';
 import { preloadHowler } from './core/sounds.js';
 import { loadBg } from './core/layers.js';
 import { decodeCard, cleanName } from './core/payload.js';
-import { WINDOW_IDS, senderUrl } from './core/site.js';
+import { WINDOW_IDS, senderUrl, DEV } from './core/site.js';
 import { needsLobby, showLobby } from './core/lobby.js';
 
 const q = new URLSearchParams(location.search);
@@ -25,7 +25,7 @@ function readCard() {
     return { window: win, to: p.to, from: p.from, occ: p.occ, verseOn: p.verse, message: p.msg, open: p.open, real: true,
              v: p.v, variant: p.variant, region: p.region, hero: p.hero, seed: p.seed };
   }
-  if (pageWin) return { broken: true, window: win };   // a card page opened without its #payload
+  if (pageWin || !DEV) return { broken: true, window: win };   // no #payload (demo cards only on the dev machine)
   return {                                        // dev/demo card
     window: win,
     to: cleanName(q.get('to')) || 'Jake',
@@ -48,7 +48,7 @@ function setupMute() {
 }
 
 function setupDevBar(card) {
-  if (q.get('dev') !== '1' || card.real) return;
+  if (!DEV || q.get('dev') !== '1' || card.real) return;
   const bar = document.getElementById('dev');
   bar.classList.remove('hidden');
   const link = w => '?' + new URLSearchParams({ dev: '1', w, to: card.to, from: card.from, v: card.verseOn ? '1' : '0' }).toString();

@@ -425,7 +425,7 @@ def main():
     xmas_src = os.path.join(ROOT, "xmas", "public")
     if os.path.isdir(xmas_src):
         shutil.copytree(xmas_src, os.path.join(DIST, "xmas"),
-                        ignore=shutil.ignore_patterns(".gitkeep"))
+                        ignore=shutil.ignore_patterns(".gitkeep", "lab"))
 
     print(f"\nBuild complete: {len(quizzes)} quiz pages + homepage written to {DIST}")
 

@@ -1,6 +1,10 @@
 // site.js: paths that work both locally (python -m http.server in public/) and live (/xmas/).
 
 export const ROOT = new URL('../../', import.meta.url);   // = public/ = https://vibequiz.online/xmas/
+/** Dev/test hooks (?dev=…, ?static=1, demo cards) only work on the laptop or the local network, never on the live site. */
+export const DEV = typeof location !== 'undefined' &&
+  /^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
+
 export const WINDOW_IDS = ['stable', 'glass', 'stars', 'candle', 'shepherd', 'cottage', 'city'];
 
 /** Card link: /xmas/c/<window>/#<payload>  (add ?preview=1 for the sender's own preview). */
