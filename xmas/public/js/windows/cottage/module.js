@@ -17,7 +17,7 @@ export const hint = '<b>Blow</b> on the glass 🌬️ or wipe the frost with you
 export const after = '<i class="after">“…and the star went before them…”</i>';
 
 // Painted background: the whole SVG scene is "bgart". The painting is the lit room (fire + tree lights on).
-export const bg = { lightAt: 0.5, lightDur: 2.4, parallax: 10 };
+export const bg = { lightAt: 0.5, lightDur: 2.4, parallax: 10, sky: false };   // sky: false = not a night scene, the fireworks use the night hill town
 export const sfx = ['frost'];
 
 const BC =['#ffd34d', '#ff6b5b', '#7fd1ff', '#9cff8a'];

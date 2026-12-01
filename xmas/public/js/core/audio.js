@@ -19,6 +19,9 @@ export function unlock() {
   return AC;
 }
 
+/** The master gain (null before unlock). Other synths (fireworks.js) connect here so mute covers them. */
+export const output = () => (unlock() ? master : null);
+
 const muteListeners = [];
 export const isMuted = () => muted;
 export const onMuteChange = fn => { muteListeners.push(fn); };

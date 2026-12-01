@@ -9,6 +9,7 @@ import { drawEnvelope } from './envelope.js';
 import { loadPreview, renderPreview, pickNewHero } from './preview.js';
 const gifModule = () => import('./gif.js');   // gifenc + envelope SVG load only on the share step
 import { caption, copy, setToast, shareCard, shareFileOnly, saveFile, showQR, waUrl, tgUrl } from './share.js';
+import { mountAds } from '../core/ads.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -371,7 +372,7 @@ function go(i) {
   if (s === 'verse') renderVerse();
   if (s === 'message') renderMessages();
   if (s === 'when') renderWhen();
-  if (s === 'share') renderShare();
+  if (s === 'share') { renderShare(); mountAds($('#ad-slot')); }
   scrollTo(0, 0);
 }
 
