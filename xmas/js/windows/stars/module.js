@@ -19,7 +19,7 @@ export const after = '<i class="after">“…and, lo, the star went before them�
 
 // Painted background: sky, dunes and town are "bgart"; stars, lines, the Star and the wise men stay code-drawn.
 export const bg = { lightAt: 0.2, lightDur: 2.4, parallax: 8 };
-export const sfx = ['glass'];
+export const sfx = [];
 
 const SPTS =[[122, 40], [140, 92], [178, 110], [140, 128], [122, 206], [104, 128], [66, 110], [104, 92]];
 const NS = 'http://www.w3.org/2000/svg';
