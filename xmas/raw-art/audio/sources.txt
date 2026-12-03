@@ -1,0 +1,153 @@
+Freesound Round 1 candidates (HQ MP3 previews, not converted). All licence: Creative Commons 0.
+Search: freesound.org API, filter license:"Creative Commons 0". Downloaded 2026-12-02.
+
+== seal-crack.mp3 (shared SFX)
+id: 251464
+title: twig snap classic.wav
+author: martian
+url: https://freesound.org/people/martian/sounds/251464/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 0.38 s
+local: candidates/seal-crack/251464-twig-snap-classic.mp3
+
+id: 452570
+title: branch breaking forest twig snap crunch.wav
+author: kyles
+url: https://freesound.org/people/kyles/sounds/452570/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 0.52 s
+local: candidates/seal-crack/452570-branch-breaking-forest-twig-snap-crunch.mp3
+
+id: 164472
+title: Crack of branch 3.wav
+author: deleted_user_2104797
+url: https://freesound.org/people/deleted_user_2104797/sounds/164472/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 0.63 s
+local: candidates/seal-crack/164472-crack-of-branch-3.mp3
+
+== paper.mp3 (shared SFX)
+id: 711853
+title: opening_note
+author: dalexgray
+url: https://freesound.org/people/dalexgray/sounds/711853/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 2.23 s
+local: candidates/paper/711853-opening-note.mp3
+
+id: 447931
+title: Unfold a map
+author: Breviceps
+url: https://freesound.org/people/Breviceps/sounds/447931/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 1.42 s
+local: candidates/paper/447931-unfold-a-map.mp3
+
+id: 651514
+title: paper
+author: 1bob
+url: https://freesound.org/people/1bob/sounds/651514/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 0.51 s
+local: candidates/paper/651514-paper.mp3
+
+== whoosh.mp3 (shared SFX)
+id: 715784
+title: Magic Whoosh
+author: DustyWind
+url: https://freesound.org/people/DustyWind/sounds/715784/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 0.87 s
+local: candidates/whoosh/715784-magic-whoosh.mp3
+
+id: 511485
+title: cartoon_wink_magic_sparkle.wav
+author: MLaudio
+url: https://freesound.org/people/MLaudio/sounds/511485/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 1.27 s
+local: candidates/whoosh/511485-cartoon-wink-magic-sparkle.mp3
+
+id: 701104
+title: Whoosh stereo light (transition)
+author: xkeril
+url: https://freesound.org/people/xkeril/sounds/701104/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 2.32 s
+local: candidates/whoosh/701104-whoosh-stereo-light-transition.mp3
+
+== bells.mp3 (shared SFX)
+id: 633208
+title: Old Church Bell (no noise)
+author: igroglaz
+url: https://freesound.org/people/igroglaz/sounds/633208/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 4.44 s
+local: candidates/bells/633208-old-church-bell-no-noise.mp3
+
+id: 378799
+title: BELL.wav
+author: kgeshev
+url: https://freesound.org/people/kgeshev/sounds/378799/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 4.5 s
+local: candidates/bells/378799-bell.mp3
+
+id: 536251
+title: Christmas Bells 1
+author: Cloud-10
+url: https://freesound.org/people/Cloud-10/sounds/536251/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 6.68 s
+local: candidates/bells/536251-christmas-bells-1.mp3
+
+== windows/stable/audio/ambient.mp3 (loop)
+id: 637083
+title: Ambiance_Nature_Night_Cricket_Calm_Loop_Stereo.wav
+author: Nox_Sound
+url: https://freesound.org/people/Nox_Sound/sounds/637083/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 59.79 s
+local: candidates/ambient-stable/637083-ambiance-nature-night-cricket-calm-loop-.mp3
+
+id: 379925
+title: room tone night ambience rumble cricket .wav
+author: The_Sound_Side
+url: https://freesound.org/people/The_Sound_Side/sounds/379925/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 24.33 s
+local: candidates/ambient-stable/379925-room-tone-night-ambience-rumble-cricket.mp3
+
+id: 210540
+title: crickets.wav
+author: Sclolex
+url: https://freesound.org/people/Sclolex/sounds/210540/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 38.05 s
+local: candidates/ambient-stable/210540-crickets.mp3
+
+== windows/candle/audio/ambient.mp3 (loop)
+id: 256862
+title: Howling Wind
+author: Kodack
+url: https://freesound.org/people/Kodack/sounds/256862/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 25.47 s
+local: candidates/ambient-candle/256862-howling-wind.mp3
+
+id: 396533
+title: Wind Whistling Window Frame.wav
+author: pavelvon
+url: https://freesound.org/people/pavelvon/sounds/396533/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 37.04 s
+local: candidates/ambient-candle/396533-wind-whistling-window-frame.mp3
+
+id: 210220
+title: Rolling Wind - looping
+author: ERR0
+url: https://freesound.org/people/ERR0/sounds/210220/
+license: CC0 1.0 (Creative Commons 0) (http://creativecommons.org/publicdomain/zero/1.0/)
+duration: 30.0 s
+local: candidates/ambient-candle/210220-rolling-wind-looping.mp3
+
