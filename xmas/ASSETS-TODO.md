@@ -157,6 +157,20 @@ All windows also use seal-crack, paper and bells.
 - [ ] stars/bg.webp
 - [ ] glass/bg.webp
 - [ ] city/bg.webp
-- [ ] 7 shared SFX in public/audio/sfx/
-- [ ] 7 ambient loops
+- [ ] 7 shared SFX in public/audio/sfx/ (4 of 7 done, round 1 on 2026-12-03)
+  - [x] seal-crack.mp3
+  - [x] paper.mp3
+  - [x] whoosh.mp3
+  - [x] bells.mp3
+  - [ ] frost.mp3
+  - [ ] match.mp3
+  - [ ] glass.mp3
+- [ ] 7 ambient loops (2 of 7 done)
+  - [x] stable
+  - [x] candle
+  - [ ] cottage
+  - [ ] shepherd
+  - [ ] stars
+  - [ ] glass
+  - [ ] city
 - [ ] Everything listed in ASSETS-LICENSES.md

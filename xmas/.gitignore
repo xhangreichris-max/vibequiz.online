@@ -4,3 +4,5 @@ raw-art/**/*.png
 raw-art/**/*.jpg
 raw-art/**/*.jpeg
 raw-art/**/*.webp
+raw-art/**/*.mp3
+raw-art/**/*.wav

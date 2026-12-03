@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lab · Sounds</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/card.css">
+<style>
+  [hidden]{display:none!important}
+  body{margin:0;color:#f3e8d0;font:14px/1.4 var(--ui)}
+  main{max-width:460px;margin:0 auto;padding:22px 16px 40px}
+  h1{margin:0 0 4px;font:italic 26px 'IM Fell English',Georgia,serif;color:var(--gold2)}
+  .lead{margin:0 0 16px;color:#a9b6cf;font-size:13px}
+  h2{margin:18px 0 8px;font:700 11px var(--ui);letter-spacing:.12em;color:#a9b6cf}
+  .row{display:flex;gap:12px;align-items:center;padding:10px 12px;margin:0 0 8px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,74,.25)}
+  .row div{flex:1;min-width:0}
+  .row b{display:block;overflow-wrap:anywhere}
+  .row small{color:#a9b6cf}
+  .play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--gold);color:#2a1a00;font-size:16px;cursor:pointer}
+  .play.on{background:#f3e8d0}
+  .seam{flex:none;font:700 12px var(--ui);padding:8px 10px;border-radius:99px;border:1px solid rgba(201,162,74,.5);background:transparent;color:#f3e8d0;cursor:pointer}
+  .vol{display:flex;gap:8px;align-items:center;margin:14px 0 0;color:#a9b6cf;font-size:12px}
+  .vol input{flex:1}
+</style>
+</head>
+<body>
+<main>
+  <h1>Sound lab</h1>
+  <p class="lead">Round 1 final files, exactly as the card loads them. Loops use the same seamless Web Audio player as the card
+    (<code>createLoop</code> in sounds.js). <b>⇥ Seam</b> starts 3 s before the loop point so you can listen for a click or gap.</p>
+  <h2>SHARED SOUND EFFECTS</h2>
+  <div id="sfx"></div>
+  <h2>AMBIENT LOOPS</h2>
+  <div id="loops"></div>
+  <label class="vol">Loop volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"> <span id="volT">0.60</span></label>
+</main>
+<script type="module">
+import * as audio from '../js/core/audio.js';
+import { createLoop } from '../js/core/sounds.js';
+
+const SFX = [
+  ['seal-crack', 'Gate tap: the seal breaks', 'twig snap, #452570'],
+  ['paper', 'Envelope / card opening', 'paper unfold, #711853'],
+  ['whoosh', 'Window finished → reveal', 'Magic Whoosh, #715784'],
+  ['bells', 'Card finale', 'Old Church Bell (no noise), #633208'],
+];
+const LOOPS = [
+  ['stable', 'Stable window', 'night crickets, #637083'],
+  ['candle', 'Candle window', 'rolling wind, #210220'],
+];
+const url = p => new URL('../' + p, import.meta.url).href;
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+async function info(u) {
+  try {
+    const b = await (await fetch(u)).arrayBuffer();
+    const AC = audio.unlock();
+    const kb = (b.byteLength / 1024).toFixed(1) + ' KB';
+    if (!AC) return kb;
+    const buf = await new Promise((res, rej) => AC.decodeAudioData(b.slice(0), res, rej));
+    return `${buf.duration.toFixed(2)} s · ${kb}`;
+  } catch (e) { return 'missing'; }
+}
+
+function row(parent, title, sub) {
+  const r = el('div', 'row'), b = el('button', 'play', '▶'), d = el('div'), s = el('small', '', sub);
+  b.type = 'button'; d.append(el('b', '', title), s); r.append(b, d); parent.appendChild(r);
+  return { r, b, s };
+}
+
+// one-shot effects: plain Audio element (Howler plays the same file in the card)
+let cur = null;
+SFX.forEach(([name, what, src]) => {
+  const u = url(`audio/sfx/${name}.mp3`);
+  const { b, s } = row(document.getElementById('sfx'), `${name}.mp3 · ${what}`, src);
+  b.addEventListener('click', () => {
+    if (cur) { cur.pause(); cur.btn.classList.remove('on'); }
+    cur = new Audio(u); cur.btn = b;
+    cur.play().catch(() => {});   // a newer tap may interrupt it: fine
+    b.classList.add('on'); cur.onended = () => b.classList.remove('on');
+    if (!s.dataset.done) { s.dataset.done = 1; info(u).then(t => { s.textContent = `${src} · ${t}`; }); }
+  });
+});
+
+// loops: one at a time
+let live = null;
+const vol = document.getElementById('vol');
+vol.addEventListener('input', () => { document.getElementById('volT').textContent = (+vol.value).toFixed(2); if (live) live.loop.to(+vol.value, 150); });
+function stopLive() { if (!live) return; live.loop.stop(); live.btn.classList.remove('on'); live.btn.textContent = '▶'; live = null; }
+
+LOOPS.forEach(([id, what, src]) => {
+  const u = url(`windows/${id}/audio/ambient.mp3`);
+  const { r, b, s } = row(document.getElementById('loops'), `${id}/audio/ambient.mp3 · ${what}`, src);
+  const seam = el('button', 'seam', '⇥ Seam'); seam.type = 'button'; r.appendChild(seam);
+  const start = (startAt, btn) => {
+    const was = live && live.id === id && live.btn === btn;
+    stopLive();
+    if (was) return;
+    audio.unlock();
+    const loop = createLoop(u, { startAt });
+    loop.to(+vol.value, 300);
+    live = { id, loop, btn }; btn.classList.add('on'); if (btn === b) btn.textContent = '■';
+    if (!s.dataset.done) { s.dataset.done = 1; info(u).then(t => { s.textContent = `${src} · ${t}`; }); }
+  };
+  b.addEventListener('click', () => start(0, b));
+  seam.addEventListener('click', () => start(-3, seam));
+});
+</script>
+</body>
+</html>
