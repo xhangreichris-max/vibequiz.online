@@ -1,0 +1,88 @@
+{
+  "velvet": {
+    "name": "Velvet Plaid",
+    "frame": {
+      "cx": 0.5,
+      "cy": 0.4894,
+      "d": 0.7249
+    },
+    "colors": {
+      "name": "#9e1f1a",
+      "merry": "#1f4a2e",
+      "script": "#9e1f1a",
+      "msg": "#3a2a1c",
+      "gold": "#7d642e"
+    }
+  },
+  "goldnight": {
+    "name": "Gold Night",
+    "frame": {
+      "cx": 0.5002,
+      "cy": 0.5086,
+      "d": 0.6263
+    },
+    "colors": {
+      "name": "#f3cf72",
+      "merry": "#f6efe0",
+      "script": "#f3cf72",
+      "msg": "#ece5d6",
+      "gold": "#e8c877"
+    }
+  },
+  "snowy": {
+    "name": "Snowy Silver",
+    "frame": {
+      "cx": 0.5,
+      "cy": 0.5039,
+      "d": 0.6101
+    },
+    "colors": {
+      "name": "#1e3a5f",
+      "merry": "#2f6a8a",
+      "script": "#1e3a5f",
+      "msg": "#22303e",
+      "gold": "#646c7d"
+    }
+  },
+  "kraft": {
+    "name": "Kraft Spice",
+    "frame": {
+      "cx": 0.5065,
+      "cy": 0.4993,
+      "d": 0.559
+    },
+    "colors": {
+      "name": "#5f1410",
+      "merry": "#1d3a24",
+      "script": "#5f1410",
+      "msg": "#2a1a10",
+      "gold": "#382d15"
+    }
+  },
+  "nativity": {
+    "name": "Nativity Glow",
+    "frame": {
+      "cx": 0.5009,
+      "cy": 0.4781,
+      "d": 0.6444
+    },
+    "colors": {
+      "name": "#8a5a10",
+      "merry": "#2f4a1f",
+      "script": "#9e1f1a",
+      "msg": "#3a2a1c",
+      "gold": "#79612c"
+    }
+  },
+  "envelope": {
+    "seal": {
+      "cx": 0.4969,
+      "cy": 0.4952,
+      "d": 0.41
+    },
+    "flapTip": {
+      "x": 0.4975,
+      "y": 0.5026
+    }
+  }
+}
