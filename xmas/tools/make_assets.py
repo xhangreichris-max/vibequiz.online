@@ -5,7 +5,7 @@
 
 Makes, for each window:
   public/windows/<id>/thumb.webp   360x450 picker thumbnail
-  public/og/<id>.jpg               1200x630 link-preview image (< 200 KB)
+  public/og/<id>.jpg               1200x630 link-preview image from raw-art/og-<id>.png (else og-universal.png), ~q82
   public/c/<id>/index.html         card page = public/c/index.html + its own OG tags + data-window
 Needs only Pillow.
 """
@@ -77,7 +77,49 @@ def star(d, cx, cy, r, fill):
     d.polygon(pts, fill=fill)
 
 
+RAW = os.path.normpath(os.path.join(HERE, '..', 'raw-art'))
+# OG art (raw-art/og-<id>.png, else og-universal.png): envelope + charm photos, no text in the image.
+# The crop keeps the seal + charm in the middle, so WhatsApp's small square preview shows them too.
+OG_CROP = {'cx': 0.45, 'cy': 0.50, 'zoom': 1.15}   # centre (fraction of the source) and zoom vs a plain fit
+
+
+def og_art_path(win):
+    for name in (f'og-{win}.png', 'og-universal.png'):
+        p = os.path.join(RAW, name)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def crop_og(img, W=1200, H=630, cx=0.45, cy=0.5, zoom=1.15):
+    """Crop to W:H around (cx, cy) with a little zoom, staying inside the image, then resize."""
+    sw, sh = img.size
+    cw = min(sw / zoom, sh * W / H)          # crop width (never taller than the source)
+    ch = cw * H / W
+    x0 = min(max(0, cx * sw - cw / 2), sw - cw)
+    y0 = min(max(0, cy * sh - ch / 2), sh - ch)
+    return img.crop((round(x0), round(y0), round(x0 + cw), round(y0 + ch))).resize((W, H), Image.LANCZOS)
+
+
+def save_og(win, rgb):
+    out_dir = os.path.join(PUB, 'og'); os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, f'{win}.jpg')
+    for q in (82, 78, 74, 70):                  # ~q82; WhatsApp previews need < 300 KB
+        rgb.save(out, 'JPEG', quality=q, optimize=True, progressive=True)
+        if os.path.getsize(out) <= 290_000:
+            break
+    return os.path.getsize(out), q
+
+
 def make_og(win, src):
+    art = og_art_path(win)
+    if art:
+        return save_og(win, crop_og(Image.open(art).convert('RGB'), **OG_CROP)) + (os.path.basename(art),)
+    return make_og_drawn(win, src) + ('drawn',)
+
+
+def make_og_drawn(win, src):
+    """Fallback when raw-art/ is not on this machine: the old drawn envelope + window design."""
     W, H = 1200, 630
     canvas = night_bg(W, H, seed=win).convert('RGBA')
 
@@ -152,7 +194,7 @@ def make_page(win, template):
         f'<meta property="og:image" content="{SITE}og/{win}.jpg">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        '<meta property="og:image:alt" content="A sealed Christmas envelope next to a painted window">',
+        '<meta property="og:image:alt" content="A green velvet Christmas envelope with a red bow and a gold wax seal">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:image" content="{SITE}og/{win}.jpg">',
         f'<meta name="description" content="{OG_DESC}">',
@@ -171,9 +213,9 @@ def main():
         src_path = os.path.join(PUB, 'windows', win, 'bg.webp')
         src = Image.open(src_path).convert('RGB')
         tb = make_thumb(win, src)
-        ob, q = make_og(win, src)
+        ob, q, og_src = make_og(win, src)
         make_page(win, template)
-        print(f'{win:9} thumb {tb:>7,} B   og {ob:>7,} B (q{q})   page c/{win}/index.html')
+        print(f'{win:9} thumb {tb:>7,} B   og {ob:>7,} B (q{q}, {og_src})   page c/{win}/index.html')
 
 
 if __name__ == '__main__':
