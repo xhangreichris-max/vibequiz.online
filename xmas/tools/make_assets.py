@@ -219,12 +219,17 @@ import math
 from PIL import ImageChops, ImageStat
 
 ART = os.path.join(PUB, 'art')
-THEMES = {   # id: display name + base text colours (hue identity; lightness is adjusted for contrast)
-    'velvet':    {'name': 'Velvet Plaid',  'colors': {'name': '#9e1f1a', 'merry': '#1f4a2e', 'script': '#9e1f1a', 'msg': '#3a2a1c', 'gold': '#c9a24a'}},
-    'goldnight': {'name': 'Gold Night',    'colors': {'name': '#f3cf72', 'merry': '#f6efe0', 'script': '#f3cf72', 'msg': '#ece5d6', 'gold': '#e8c877'}},
-    'snowy':     {'name': 'Snowy Silver',  'colors': {'name': '#1e3a5f', 'merry': '#2f6a8a', 'script': '#1e3a5f', 'msg': '#22303e', 'gold': '#8f9bb3'}},
-    'kraft':     {'name': 'Kraft Spice',   'colors': {'name': '#7a1a14', 'merry': '#1d3a24', 'script': '#7a1a14', 'msg': '#2a1a10', 'gold': '#c9a24a'}},
-    'nativity':  {'name': 'Nativity Glow', 'colors': {'name': '#8a5a10', 'merry': '#2f4a1f', 'script': '#9e1f1a', 'msg': '#3a2a1c', 'gold': '#c9a24a'}},
+# Colour roles: name/merry/script/msg/kicker are TEXT (>= 4.5:1). gold is only for lines and ornaments
+# (flourish, borders, sparkles), so it follows the non-text rule (>= 3:1) and stays golden.
+CONTRAST = {'gold': 3.0}   # everything else 4.5
+# A theme with 'goldShadow' keeps its bright base gold for lines: the card draws a 1px dark shadow
+# behind gold lines instead (kraft: mid-tone paper, where a 3:1 gold would turn brown).
+THEMES = {   # id: display name + base colours (hue identity; lightness is adjusted for contrast)
+    'velvet':    {'name': 'Velvet Plaid',  'colors': {'name': '#9e1f1a', 'merry': '#1f4a2e', 'script': '#9e1f1a', 'msg': '#3a2a1c', 'gold': '#c9a24a', 'kicker': '#c9a24a'}},
+    'goldnight': {'name': 'Gold Night',    'colors': {'name': '#f3cf72', 'merry': '#f6efe0', 'script': '#f3cf72', 'msg': '#ece5d6', 'gold': '#e8c877', 'kicker': '#e8c877'}},
+    'snowy':     {'name': 'Snowy Silver',  'colors': {'name': '#1e3a5f', 'merry': '#2f6a8a', 'script': '#1e3a5f', 'msg': '#22303e', 'gold': '#8f9bb3', 'kicker': '#8f9bb3'}},
+    'kraft':     {'name': 'Kraft Spice',   'goldShadow': 'rgba(40,25,5,.55)', 'colors': {'name': '#7a1a14', 'merry': '#1d3a24', 'script': '#7a1a14', 'msg': '#2a1a10', 'gold': '#c9a24a', 'kicker': '#c9a24a'}},
+    'nativity':  {'name': 'Nativity Glow', 'colors': {'name': '#8a5a10', 'merry': '#2f4a1f', 'script': '#9e1f1a', 'msg': '#3a2a1c', 'gold': '#c9a24a', 'kicker': '#c9a24a'}},
 }
 MAX_KB = 130
 SPEC = {   # slot: (longer side px, or exact (w, h) cover-fit), webp quality, keep alpha
@@ -488,14 +493,21 @@ def make_sheet(report, themes_json, out):
             fr = Image.open(os.path.join(PUB, report[key]['frame']['file'])).convert('RGBA').resize((190, 190), Image.LANCZOS)
             bg.paste(fr, (40, 40), fr)
             dd = ImageDraw.Draw(bg)
-            for text, f, c, yy in (('JAKE', cap, col['name'], 250), ('Merry Christmas', scr, col['script'], 292)):
+            for text, f, c, yy in (('A CHRISTMAS WISH FOR', ui, col['kicker'], 234), ('JAKE', cap, col['name'], 252), ('Merry Christmas', scr, col['script'], 292)):
                 tw = dd.textlength(text, font=f)
                 dd.text(((270 - tw) / 2, yy), text, font=f, fill=c)
             dd.text((30, 368), 'May this Christmas bring', font=ui, fill=col['msg'])
             dd.text((30, 388), 'you peace and joy.', font=ui, fill=col['msg'])
+            gs = themes_json[key].get('goldShadow')
+            if gs:   # rgba(r,g,b,a) -> blend a 1px shadow line under the gold line
+                r_, g_, b_, a_ = [float(v) for v in gs[gs.index('(') + 1:-1].split(',')]
+                sh = Image.new('RGBA', bg.size, (0, 0, 0, 0))
+                ImageDraw.Draw(sh).line((30, 422, 240, 422), fill=(int(r_), int(g_), int(b_), int(a_ * 255)), width=3)
+                bg.paste(sh, (0, 0), sh)
+                dd = ImageDraw.Draw(bg)
             dd.line((30, 420, 240, 420), fill=col['gold'], width=3)
             sheet.paste(bg.resize((225, 400), Image.LANCZOS), (px, y0 + 40))
-            d.text((px, y0 + 446), 'colour proof (all >= 4.5:1)', font=ui, fill=(170, 180, 200))
+            d.text((px, y0 + 446), 'proof: text >= 4.5:1, gold lines >= 3:1', font=ui, fill=(170, 180, 200))
         else:                   # flap tip + initial circle markers
             env = themes_json['envelope']
             im = Image.open(os.path.join(PUB, report['envelope']['closed']['file'])).convert('RGB').resize((210, 210), Image.LANCZOS)
@@ -559,10 +571,15 @@ def make_themes():
         dark = zone['mean'] < 0.35
         cols, cr, shift = {}, {}, {}
         for k, v in meta['colors'].items():
-            cols[k], cr[k], shift[k] = fit_colour(v, zone)
+            if k == 'gold' and meta.get('goldShadow'):
+                cols[k], shift[k] = v, 0
+                cr[k] = round(contrast(lum(hex2rgb(v)), zone['p10']), 2)   # bare, before the shadow
+                continue
+            cols[k], cr[k], shift[k] = fit_colour(v, zone, CONTRAST.get(k, 4.5))
         report[t]['colors'] = {'bg_rgb': zone['rgb'], 'dark_bg': dark, 'contrast': cr, 'shift_pct': shift, 'base': meta['colors'], 'final': cols}
         h = report[t]['frame'].get('hole') or {}
-        out_json[t] = {'name': meta['name'], 'frame': {k: h.get(k) for k in ('cx', 'cy', 'd')}, 'colors': cols}
+        out_json[t] = {'name': meta['name'], 'frame': {k: h.get(k) for k in ('cx', 'cy', 'd')}, 'colors': cols,
+                       'goldShadow': meta.get('goldShadow')}
 
     report['envelope'], env = {}, {}
     for slot in ('closed', 'seal', 'liner'):
