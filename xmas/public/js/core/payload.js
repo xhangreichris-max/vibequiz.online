@@ -13,6 +13,8 @@
 //   region  = "i" (india) | "g" (global)   (picked once on the sender's device)
 //   hero    = manifest id of the hero painting (picked once on the sender's device), may be ""
 // v1 links keep decoding forever (they show the vintage card).
+// v3 (Pro card, /xmas/pro/#p3.<base64url JSON>): {v:3, t:theme, to, from, msg?, m:music, s:seed}
+//   Separate prefix, so v1/v2 decoding is untouched (decodeCard never accepts a "p3." hash).
 // The part after "#" is never sent to any server.
 
 import { OCCASIONS, MESSAGES } from '../messages.js';
@@ -124,6 +126,41 @@ export function decodeCard(hash) {
     } else return null;
 
     return { v, to, from, occ, verse, msg, msgId, open: openIso, variant, region, hero, seed };
+  } catch (e) {
+    return null;
+  }
+}
+
+// ---------------- v3: Pro card ----------------
+export const PRO_MAX_NAME = 24;
+export const PRO_MAX_MSG = 160;
+const ID_RE = /^[a-z]{2,16}$/;
+const proName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, PRO_MAX_NAME);
+const proMsg = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, PRO_MAX_MSG);
+
+/** card: { t: theme id, to, from, msg?, m: music id, s: seed (uint32) } → "p3.<base64url JSON>" */
+export function encodePro(card) {
+  const o = { v: 3, t: ID_RE.test(card.t) ? card.t : 'velvet', to: proName(card.to), from: proName(card.from) };
+  const msg = proMsg(card.msg);
+  if (msg) o.msg = msg;
+  o.m = ID_RE.test(card.m) ? card.m : 'silent';
+  o.s = (Number.isInteger(card.s) ? card.s : 0) >>> 0;
+  return 'p3.' + b64urlEncode(JSON.stringify(o));
+}
+
+/** "#p3.<…>" → { v: 3, t, to, from, msg, m, s } or null. Theme/music ids are checked again by the page. */
+export function decodePro(hash) {
+  try {
+    const raw = String(hash || '').replace(/^#/, '').trim();
+    const m = /^p3\.([A-Za-z0-9_-]{8,2000})$/.exec(raw);
+    if (!m) return null;
+    const o = JSON.parse(b64urlDecode(m[1]));
+    if (!o || o.v !== 3 || typeof o !== 'object') return null;
+    const to = proName(o.to), from = proName(o.from);
+    if (!to || !from || !ID_RE.test(o.t) || !ID_RE.test(o.m)) return null;
+    const s = Number(o.s);
+    if (!Number.isInteger(s) || s < 0 || s > 4294967295) return null;
+    return { v: 3, t: o.t, to, from, msg: proMsg(o.msg), m: o.m, s };
   } catch (e) {
     return null;
   }
