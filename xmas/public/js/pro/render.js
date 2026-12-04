@@ -3,6 +3,7 @@
 // MP4 export (Phase C) both call this. Port of the approved demo (lab/pro-demo.html).
 //
 // opts: tilt {x,y} (-1..1 parallax), wm (free watermark), noParticles (reduced motion),
+//       only: ['bg'|'glow'|'frame'|'corner'] draws just those card layers (safe-zone check, lab/pro-safe.html),
 //       seal {angle, hint} (interactive reveal: the user's twist instead of the auto twist)
 
 import { cinzel, cormorant, pinyon, ui } from './fonts.js';
@@ -103,7 +104,7 @@ function lay(T, W, H, c) {
   c.font = cinzel(9.4 * u); L.merry = [...'MERRY'].map(ch => c.measureText(ch).width + 0.75 * u); L.merryX = W / 2 - L.merry.reduce((a, b) => a + b, 0) / 2 + 0.37 * u;
   c.font = pinyon(17.5 * u); L.xW = c.measureText('Christmas').width;
   // message: wrap to 70% width; shrink until it fits in max 4 lines above the signature
-  const maxW = Math.min(70 * u, 2 * safeHalf(T, W, H, H * T.y.msg, H * (T.y.sig + 0.01), M)), maxH = (T.y.sig - T.y.msg + 0.01) * H;   // the demo's message may touch the top of the signature area; not more
+  const maxW = Math.min(70 * u, (SAFE.msg || 1) * W, 2 * safeHalf(T, W, H, H * T.y.msg, H * (T.y.sig + 0.01), M)), maxH = (T.y.sig - T.y.msg + 0.01) * H;   // the demo's message may touch the top of the signature area; not more
   let fs = 4.35 * u, lines, lw, sp;
   for (let tries = 0; tries < 24; tries++) {
     c.font = cormorant(fs); sp = c.measureText(' ').width * 1.25; lines = [[]]; lw = [0];
@@ -145,13 +146,14 @@ export function sealGeometry(T, W, H, t) {
 
 // ======================================================================================
 export function draw(c, W, H, T, t, o = {}) {
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  if (o.only) c.clearRect(0, 0, W, H); else { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }
   if (T.intro && t < T.intro) drawIntro(c, W, H, T, t, o);
   else {
     drawCard(c, W, H, T, t - T.intro, o);
     if (T.intro) { const p = prog(t - T.intro, 0, 700); if (p < 1) { c.fillStyle = `rgba(255,242,205,${1 - oCub(p)})`; c.fillRect(0, 0, W, H); } }
   }
-  if (o.wm) {   // free video: the watermark stays on for the whole video, reveal included
+  if (o.wm && !o.only) {   // free video: the watermark stays on for the whole video, reveal included
     const fs = W * 0.032; c.font = ui(fs, 800); const txt = '✨ Made free at vibequiz.online/xmas', tw = c.measureText(txt).width;
     c.fillStyle = 'rgba(20,8,4,.72)'; c.beginPath(); c.roundRect(W / 2 - tw / 2 - fs * 0.8, H * 0.955 - fs * 1.1, tw + fs * 1.6, fs * 2, fs); c.fill();
     c.fillStyle = '#f3cf72'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H * 0.955 - fs * 0.1);
@@ -231,14 +233,15 @@ function drawIntro(c, W, H, T, t, o) {
 // ---- the card ----
 function drawCard(c, W, H, T, t, o) {
   const L = lay(T, W, H, c), u = W / 100, cy = H * T.cy, k = W / 380, th = T.th, STAR_ = star();
+  const ON = o.only ? new Set(o.only) : null, on = k2 => !ON || ON.has(k2);
   c.save();
   const kz = io(prog(t, 1224, 2176)), sc = lerp(2.15, 1, kz), rot = lerp(-2, 0, kz) * Math.PI / 180;
   c.translate(W / 2, cy); c.rotate(rot); c.scale(sc, sc); c.translate(-W / 2, -cy);
   const px = o.tilt ? o.tilt.x : 0, py = o.tilt ? o.tilt.y : 0;
-  { const s = lerp(1.08, 1, oCub(prog(t, 0, 4200))); c.save(); c.translate(W / 2 - px * 0.75 * u, H / 2 - py * 0.75 * u); c.scale(s, s); if (th.bg) c.drawImage(th.bg, -W / 2, -H / 2, W, H); c.restore(); }
-  if (!o.noParticles) { c.fillStyle = 'rgba(255,255,255,.75)'; T.flakes.forEach(f => { if (f.front) return; const y = ((f.y * H + f.s * W * t / 16.67) % (H + 6)) - 3; c.beginPath(); c.arc(f.x * W + Math.sin(t / 1600 + f.ph) * W * 0.013, y, f.r * W, 0, 7); c.fill(); }); }
+  if (on('bg')) { const s = lerp(1.08, 1, oCub(prog(t, 0, 4200))); c.save(); c.translate(W / 2 - px * 0.75 * u, H / 2 - py * 0.75 * u); c.scale(s, s); if (th.bg) c.drawImage(th.bg, -W / 2, -H / 2, W, H); c.restore(); }
+  if (!ON && !o.noParticles) { c.fillStyle = 'rgba(255,255,255,.75)'; T.flakes.forEach(f => { if (f.front) return; const y = ((f.y * H + f.s * W * t / 16.67) % (H + 6)) - 3; c.beginPath(); c.arc(f.x * W + Math.sin(t / 1600 + f.ph) * W * 0.013, y, f.r * W, 0, 7); c.fill(); }); }
   // photo reel inside the circle
-  {
+  if (!ON) {
     const d = W * T.pd, r = d / 2, P = T.photos, N = Math.max(1, P.length), seg = N > 1 ? Math.max(2200, (T.card - 1500) / N) : 1e9;
     c.save(); c.beginPath(); c.arc(W / 2, cy, r, 0, 7); c.clip(); c.fillStyle = '#0b1433'; c.fillRect(W / 2 - r, cy - r, d, d);
     const idx = Math.min(N - 1, Math.floor(t / seg)), local = t - idx * seg, fade = N > 1 ? prog(local, 0, 650) : 1;
@@ -256,26 +259,26 @@ function drawCard(c, W, H, T, t, o) {
     const g2 = c.createRadialGradient(W / 2, cy, r * 0.6, W / 2, cy, r); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g2; c.fillRect(W / 2 - r, cy - r, d, d);
     c.restore();
   }
-  { const p = prog(t, 250, 1500); if (p > 0 && p < 1) { const a = p < 0.35 ? p / 0.35 * 0.95 : 0.95 * (1 - (p - 0.35) / 0.65), s = p < 0.35 ? lerp(0.2, 1, oCub(p / 0.35)) : lerp(1, 1.3, (p - 0.35) / 0.65), R = W * 0.45 * s; c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = a; const g = c.createRadialGradient(W / 2, cy, 0, W / 2, cy, R); g.addColorStop(0, 'rgba(255,246,214,.95)'); g.addColorStop(0.48, 'rgba(255,214,130,.35)'); g.addColorStop(1, 'rgba(255,214,130,0)'); c.fillStyle = g; c.fillRect(W / 2 - R, cy - R, R * 2, R * 2); c.restore(); } }
-  { const p = prog(t, 250, 1300); if (p > 0 && th.fr) { const e = sOut(p), br = t > 3500 ? 1 + 0.006 * (1 - Math.cos((t - 3500) / 2600 * Math.PI)) : 1, fw = W * T.fw; c.save(); c.globalAlpha = cl(p * 2.5); c.translate(W / 2 + px * 1.25 * u, cy + py * 1.25 * u); c.rotate(lerp(-14, 0, e) * Math.PI / 180); c.scale(lerp(0.72, 1, e) * br, lerp(0.72, 1, e) * br); c.shadowColor = 'rgba(60,20,0,.35)'; c.shadowBlur = 10 * k; c.shadowOffsetY = 6 * k; c.drawImage(th.fr, -fw * th.frame.cx, -fw * th.frame.cy, fw, fw); c.restore(); } }
-  { const p = oCub(prog(t, 3200, 800)); if (p > 0) { c.save(); c.beginPath(); c.rect(0, H * T.y.kick, W, 4.2 * u); c.clip(); c.globalAlpha = p; const kk = L.kfs / (2.7 * u); c.font = cinzel(L.kfs); c.fillStyle = th.colors.kicker; c.textAlign = 'center'; c.textBaseline = 'top'; if ('letterSpacing' in c) c.letterSpacing = `${0.86 * u * kk}px`; c.fillText('A CHRISTMAS WISH FOR', W / 2 + 0.43 * u * kk, H * T.y.kick + 0.6 * u + (1 - p) * 4.4 * u); if ('letterSpacing' in c) c.letterSpacing = '0px'; c.restore(); } }
+  if (!ON) { const p = prog(t, 250, 1500); if (p > 0 && p < 1) { const a = p < 0.35 ? p / 0.35 * 0.95 : 0.95 * (1 - (p - 0.35) / 0.65), s = p < 0.35 ? lerp(0.2, 1, oCub(p / 0.35)) : lerp(1, 1.3, (p - 0.35) / 0.65), R = W * 0.45 * s; c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = a; const g = c.createRadialGradient(W / 2, cy, 0, W / 2, cy, R); g.addColorStop(0, 'rgba(255,246,214,.95)'); g.addColorStop(0.48, 'rgba(255,214,130,.35)'); g.addColorStop(1, 'rgba(255,214,130,0)'); c.fillStyle = g; c.fillRect(W / 2 - R, cy - R, R * 2, R * 2); c.restore(); } }
+  if (on('frame')) { const p = prog(t, 250, 1300); if (p > 0 && th.fr) { const e = sOut(p), br = t > 3500 ? 1 + 0.006 * (1 - Math.cos((t - 3500) / 2600 * Math.PI)) : 1, fw = W * T.fw; c.save(); c.globalAlpha = cl(p * 2.5); c.translate(W / 2 + px * 1.25 * u, cy + py * 1.25 * u); c.rotate(lerp(-14, 0, e) * Math.PI / 180); c.scale(lerp(0.72, 1, e) * br, lerp(0.72, 1, e) * br); c.shadowColor = ON ? 'transparent' : 'rgba(60,20,0,.35)'; c.shadowBlur = 10 * k; c.shadowOffsetY = 6 * k; c.drawImage(th.fr, -fw * th.frame.cx, -fw * th.frame.cy, fw, fw); c.restore(); } }
+  if (!ON) { const p = oCub(prog(t, 3200, 800)); if (p > 0) { c.save(); c.beginPath(); c.rect(0, H * T.y.kick, W, 4.2 * u); c.clip(); c.globalAlpha = p; const kk = L.kfs / (2.7 * u); c.font = cinzel(L.kfs); c.fillStyle = th.colors.kicker; c.textAlign = 'center'; c.textBaseline = 'top'; if ('letterSpacing' in c) c.letterSpacing = `${0.86 * u * kk}px`; c.fillText('A CHRISTMAS WISH FOR', W / 2 + 0.43 * u * kk, H * T.y.kick + 0.6 * u + (1 - p) * 4.4 * u); if ('letterSpacing' in c) c.letterSpacing = '0px'; c.restore(); } }
   // name: letter flip (Latin) or whole-word flip (other scripts), auto-shrunk into the safe zone
-  {
+  if (!ON) {
     const nfs = L.nfs, f = nfs / (8.6 * u);
     c.font = cinzel(nfs); c.fillStyle = th.colors.name; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     let x = L.nameX; const base = H * T.y.name + 7.3 * u * (0.5 + 0.5 * f);
     T.nameUnits.forEach((ch, i) => { const p = prog(t, T.name + i * 65, 800); if (p > 0) { const e = sOut(p), ang = lerp(-95, 0, e) * Math.PI / 180; c.save(); c.globalAlpha = cl(p * 1.6); c.translate(x + L.nameW[i] / 2, base - 3 * u * f); c.scale(1, Math.max(0.03, Math.abs(Math.cos(ang)))); c.translate(0, (1 - e) * 0.45 * nfs); c.fillText(ch, -L.nameW[i] / 2, 3 * u * f); c.restore(); } x += L.nameW[i]; });
   }
-  { c.font = cinzel(9.4 * u); c.fillStyle = th.colors.merry; c.textAlign = 'left'; let x = L.merryX; const base = H * T.y.merry + 8 * u; [...'MERRY'].forEach((ch, i) => { const p = prog(t, T.t3 + i * 85, 750); if (p > 0) { const e = sOut(p), s = lerp(1.4, 1, e); c.save(); c.globalAlpha = cl(p * 2); c.translate(x + L.merry[i] / 2, base - 3 * u + lerp(-0.9 * 9.4 * u, 0, e)); c.scale(s, s); c.fillText(ch, -L.merry[i] / 2 + 0.37 * u, 3 * u); c.restore(); } x += L.merry[i]; }); }
-  { const p = io(prog(t, T.xmas, 1700)); if (p > 0) { const fs = 17.5 * u, x0 = W / 2 - L.xW / 2, yb = H * T.y.xmas + fs * 0.78; c.save(); c.beginPath(); c.rect(x0 - fs * 0.3, yb - fs * 1.1, (L.xW + fs * 0.6) * p, fs * 1.6); c.clip(); c.font = pinyon(fs); c.fillStyle = th.colors.script; c.textAlign = 'center'; c.fillText('Christmas', W / 2, yb);
+  if (!ON) { c.font = cinzel(9.4 * u); c.fillStyle = th.colors.merry; c.textAlign = 'left'; let x = L.merryX; const base = H * T.y.merry + 8 * u; [...'MERRY'].forEach((ch, i) => { const p = prog(t, T.t3 + i * 85, 750); if (p > 0) { const e = sOut(p), s = lerp(1.4, 1, e); c.save(); c.globalAlpha = cl(p * 2); c.translate(x + L.merry[i] / 2, base - 3 * u + lerp(-0.9 * 9.4 * u, 0, e)); c.scale(s, s); c.fillText(ch, -L.merry[i] / 2 + 0.37 * u, 3 * u); c.restore(); } x += L.merry[i]; }); }
+  if (!ON) { const p = io(prog(t, T.xmas, 1700)); if (p > 0) { const fs = 17.5 * u, x0 = W / 2 - L.xW / 2, yb = H * T.y.xmas + fs * 0.78; c.save(); c.beginPath(); c.rect(x0 - fs * 0.3, yb - fs * 1.1, (L.xW + fs * 0.6) * p, fs * 1.6); c.clip(); c.font = pinyon(fs); c.fillStyle = th.colors.script; c.textAlign = 'center'; c.fillText('Christmas', W / 2, yb);
     if (t > T.xmasEnd + 200) { const q = ((t - T.xmasEnd - 200) % 3200) / 3200; if (q < 0.55) { const bx = lerp(x0 - L.xW * 0.3, x0 + L.xW * 1.3, q / 0.55), g = c.createLinearGradient(bx - L.xW * 0.12, 0, bx + L.xW * 0.12, 0); g.addColorStop(0, 'rgba(255,236,170,0)'); g.addColorStop(0.5, 'rgba(255,236,170,.95)'); g.addColorStop(1, 'rgba(255,236,170,0)'); c.fillStyle = g; c.fillText('Christmas', W / 2, yb); } } c.restore(); } }
-  { const fx = W * 0.24, fw = W * 0.52, s = fw / 200; L.fp.forEach((f, i) => { const p = io(prog(t, T.flour + i * 450, 1100)); if (p > 0) { c.save(); c.translate(fx, H * T.y.flour); c.scale(s, s); c.strokeStyle = th.colors.gold; c.lineWidth = 1.5; if (th.goldShadow) { c.shadowColor = th.goldShadow; c.shadowBlur = 1.5; c.shadowOffsetY = 0.6; } c.lineCap = 'round'; c.setLineDash([f.len * p, f.len]); c.stroke(f.p); c.restore(); } }); }
-  if (th.extra.glow) { const a = oCub(prog(t, T.msg - 300, 900)); if (a > 0) { c.save(); c.globalAlpha = a * 0.9; c.translate(W / 2, H * (T.y.msg + T.y.sig) / 2 + 2 * u); c.scale(1, 0.62); const g = c.createRadialGradient(0, 0, 0, 0, 0, W * 0.5); g.addColorStop(0, 'rgba(252,244,226,.95)'); g.addColorStop(0.65, 'rgba(252,244,226,.8)'); g.addColorStop(1, 'rgba(252,244,226,0)'); c.fillStyle = g; c.fillRect(-W * 0.5, -W * 0.5, W, W); c.restore(); } }
-  { c.font = cormorant(L.mfs); c.fillStyle = th.colors.msg; c.textAlign = 'left'; c.textBaseline = 'top';
+  if (!ON) { const fx = W * 0.24, fw = W * 0.52, s = fw / 200; L.fp.forEach((f, i) => { const p = io(prog(t, T.flour + i * 450, 1100)); if (p > 0) { c.save(); c.translate(fx, H * T.y.flour); c.scale(s, s); c.strokeStyle = th.colors.gold; c.lineWidth = 1.5; if (th.goldShadow) { c.shadowColor = th.goldShadow; c.shadowBlur = 1.5; c.shadowOffsetY = 0.6; } c.lineCap = 'round'; c.setLineDash([f.len * p, f.len]); c.stroke(f.p); c.restore(); } }); }
+  if ((!ON || on('glow')) && th.extra.glow) { const a = oCub(prog(t, T.msg - 300, 900)); if (a > 0) { c.save(); c.globalAlpha = a * 0.9; c.translate(W / 2, H * (T.y.msg + T.y.sig) / 2 + 2 * u); c.scale(1, 0.62); const g = c.createRadialGradient(0, 0, 0, 0, 0, W * 0.5); g.addColorStop(0, 'rgba(252,244,226,.95)'); g.addColorStop(0.65, 'rgba(252,244,226,.8)'); g.addColorStop(1, 'rgba(252,244,226,0)'); c.fillStyle = g; c.fillRect(-W * 0.5, -W * 0.5, W, W); c.restore(); } }
+  if (!ON) { c.font = cormorant(L.mfs); c.fillStyle = th.colors.msg; c.textAlign = 'left'; c.textBaseline = 'top';
     L.msg.forEach((w, i) => { const p = prog(t, T.msg + i * 75, 700); if (p > 0) { const e = oCub(p); c.save(); c.globalAlpha = e; if ('filter' in c && e < 0.95) c.filter = `blur(${(1 - e) * 6 * k}px)`; c.fillText(w.w, w.x, w.y + (1 - e) * 0.6 * L.mfs); c.restore(); } }); }
-  { const p = io(prog(t, T.sig, 1500)); if (p > 0) { const fs = L.sfs, x0 = W / 2 - L.sigW / 2; c.save(); c.beginPath(); c.rect(x0 - fs * 0.2, H * T.y.sig - fs * 0.4, (L.sigW + fs * 0.4) * p, fs * 1.8); c.clip(); c.font = pinyon(fs); c.fillStyle = th.colors.script; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('— ' + T.from, W / 2, H * T.y.sig + fs * 0.8); c.restore(); } }
+  if (!ON) { const p = io(prog(t, T.sig, 1500)); if (p > 0) { const fs = L.sfs, x0 = W / 2 - L.sigW / 2; c.save(); c.beginPath(); c.rect(x0 - fs * 0.2, H * T.y.sig - fs * 0.4, (L.sigW + fs * 0.4) * p, fs * 1.8); c.clip(); c.font = pinyon(fs); c.fillStyle = th.colors.script; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('— ' + T.from, W / 2, H * T.y.sig + fs * 0.8); c.restore(); } }
   const CO = th.co;
-  if (CO) {
+  if (CO && on('corner')) {
     const cw = W * (th.extra.corner || 0.46) * Math.min(1, CO.width / CO.height), ch = cw * CO.height / CO.width;   // per-theme corner scale
     const corner = (start, flip) => {
       const p = prog(t, start, 1300); if (p <= 0) return;
@@ -283,14 +286,14 @@ function drawCard(c, W, H, T, t, o) {
       c.save(); c.globalAlpha = cl(p * 2.5);
       if (flip) { c.translate(W + 0.03 * W - cw / 2 + px * 2.5 * u, H + 0.015 * H - ch / 2 + py * 2.5 * u); c.rotate(Math.PI - sw); c.translate(-cw / 2, -ch / 2); } else c.translate(-0.03 * W + px * 2.5 * u, -0.015 * H + py * 2.5 * u);
       c.translate(lerp(-0.4 * cw, 0, e), lerp(-0.4 * ch, 0, e)); c.rotate(lerp(-25, 0, e) * Math.PI / 180 + (flip ? 0 : sw)); const s = lerp(0.8, 1, e); c.scale(s, s);
-      c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = 10 * k; c.shadowOffsetY = 8 * k; c.drawImage(CO, 0, 0, cw, ch); c.restore();
+      c.shadowColor = ON ? 'transparent' : 'rgba(0,0,0,.28)'; c.shadowBlur = 10 * k; c.shadowOffsetY = 8 * k; c.drawImage(CO, 0, 0, cw, ch);   // layer-only mode: the art, not its shadow c.restore();
     };
     corner(1900, false); corner(2150, true);
   }
-  if (t > T.end) { const q = ((t - T.end) % 6500) / 2200; if (q < 1) { const x = lerp(-0.7 * W, 1.7 * W, io(q)), g = c.createLinearGradient(x - W * 0.35, -H * 0.1, x + W * 0.35, H * 0.1); g.addColorStop(0.3, 'rgba(255,244,214,0)'); g.addColorStop(0.5, 'rgba(255,244,214,.22)'); g.addColorStop(0.7, 'rgba(255,244,214,0)'); c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); } }
-  { const g = c.createRadialGradient(W / 2, H * 0.45, H * 0.35, W / 2, H * 0.45, H * 0.75); g.addColorStop(0, 'rgba(40,10,0,0)'); g.addColorStop(1, 'rgba(40,10,0,.35)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  if (!ON && t > T.end) { const q = ((t - T.end) % 6500) / 2200; if (q < 1) { const x = lerp(-0.7 * W, 1.7 * W, io(q)), g = c.createLinearGradient(x - W * 0.35, -H * 0.1, x + W * 0.35, H * 0.1); g.addColorStop(0.3, 'rgba(255,244,214,0)'); g.addColorStop(0.5, 'rgba(255,244,214,.22)'); g.addColorStop(0.7, 'rgba(255,244,214,0)'); c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); } }
+  if (!ON) { const g = c.createRadialGradient(W / 2, H * 0.45, H * 0.35, W / 2, H * 0.45, H * 0.75); g.addColorStop(0, 'rgba(40,10,0,0)'); g.addColorStop(1, 'rgba(40,10,0,.35)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   // particles + finale rockets
-  if (!o.noParticles) {
+  if (!ON && !o.noParticles) {
     c.save(); c.globalCompositeOperation = 'lighter';
     L.fw.forEach(f => { const a = t - f.t0; if (a < 0 || a > 420) return; const q = a / 420, y = lerp(H * 0.98, f.y, oCub(q)); c.globalAlpha = 1; for (let i = 0; i < 6; i++) { const s = (5 - i * 0.6) * k; c.drawImage(STAR_, f.x - s, y + i * 8 * k - s, s * 2, s * 2); } });
     L.B.forEach(b => { const f = (t - b.t0) / 16.67; if (f < 0) return; const l = 1 - b.d * f; if (l <= 0) return; const dr = (1 - Math.pow(0.98, f)) / 0.02, x = b.x + b.vx * dr, y = b.y + b.vy * dr + 0.5 * b.g * k * f * f * 0.6, s = b.s * (0.4 + l * 0.8); c.globalAlpha = l;
@@ -300,5 +303,35 @@ function drawCard(c, W, H, T, t, o) {
     c.fillStyle = 'rgba(255,255,255,.55)'; T.flakes.forEach(f => { if (!f.front) return; const y = ((f.y * H + f.s * W * t / 16.67) % (H + 12)) - 6; c.beginPath(); c.arc(f.x * W + Math.sin(t / 1300 + f.ph) * W * 0.025, y, f.r * W, 0, 7); c.fill(); });
   }
   c.restore();
-  if (!T.intro && t < 1100) { c.fillStyle = `rgba(0,0,0,${1 - oCub(t / 1100)})`; c.fillRect(0, 0, W, H); }
+  if (!ON && !T.intro && t < 1100) { c.fillStyle = `rgba(0,0,0,${1 - oCub(t / 1100)})`; c.fillRect(0, 0, W, H); }
+}
+
+/**
+ * Ink boxes of the card's text at rest (final frame), in canvas px: kicker, name, merry, xmas,
+ * msg lines, sig. Same layout + fonts as drawCard (measureText actual bounding boxes).
+ * Used by the safe-zone check (lab/pro-safe.html). → [{ id, x0, y0, x1, y1 }]
+ */
+export function textBoxes(T, W, H, c) {
+  const L = lay(T, W, H, c), u = W / 100, out = [];
+  const ink = (id, text, font, x, y, align, baseline, spacing = 0) => {
+    c.save(); c.font = font; c.textAlign = align; c.textBaseline = baseline;
+    if ('letterSpacing' in c) c.letterSpacing = spacing + 'px';
+    const m = c.measureText(text);
+    c.restore();
+    out.push({ id, x0: x - m.actualBoundingBoxLeft, x1: x + m.actualBoundingBoxRight, y0: y - m.actualBoundingBoxAscent, y1: y + m.actualBoundingBoxDescent });
+  };
+  const kk = L.kfs / (2.7 * u);
+  ink('kicker', 'A CHRISTMAS WISH FOR', cinzel(L.kfs), W / 2 + 0.43 * u * kk, H * T.y.kick + 0.6 * u, 'center', 'top', 0.86 * u * kk);
+  const f = L.nfs / (8.6 * u), base = H * T.y.name + 7.3 * u * (0.5 + 0.5 * f);
+  ink('name', T.nameUnits.join(''), cinzel(L.nfs), L.nameX, base, 'left', 'alphabetic');
+  ink('merry', 'MERRY', cinzel(9.4 * u), L.merryX + 0.37 * u, H * T.y.merry + 8 * u, 'left', 'alphabetic', 0.75 * u);
+  ink('xmas', 'Christmas', pinyon(17.5 * u), W / 2, H * T.y.xmas + 17.5 * u * 0.78, 'center', 'alphabetic');
+  const lines = new Map();
+  L.msg.forEach(w => { const a = lines.get(w.y) || []; a.push(w); lines.set(w.y, a); });
+  [...lines.values()].forEach((ws, i) => {
+    const text = ws.map(w => w.w).join(' '), x = ws[0].x;
+    ink('msg' + (i + 1), text, cormorant(L.mfs), x, ws[0].y, 'left', 'top');
+  });
+  ink('sig', '— ' + T.from, pinyon(L.sfs), W / 2, H * T.y.sig + L.sfs * 0.8, 'center', 'alphabetic');
+  return out;
 }
