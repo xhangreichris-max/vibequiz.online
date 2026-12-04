@@ -8,6 +8,8 @@ import { build } from './timeline.js';
 import { renderSoundtrack, TRACKS, DEFAULT_MUSIC } from './audio.js';
 import { createPlayer } from './player.js';
 import { loadFonts } from './fonts.js';
+import { openVideoSheet } from './videosheet.js';
+import { TIERS } from './export.js';
 
 const $ = s => document.getElementById(s);
 const ROOT = new URL('../../', import.meta.url);
@@ -73,6 +75,18 @@ async function main() {
   $('msg').addEventListener('input', () => { $('count').textContent = `${$('msg').value.length} / ${PRO_MAX_MSG}`; later(); });
   $('seedB').addEventListener('click', () => { st.seed = newSeed(); preview(false); });
   $('playB').addEventListener('click', () => { unlockAudio(); preview(true); });
+  $('videoB').addEventListener('click', () => {
+    const c = card();
+    openVideoSheet({
+      to: c.to, music: c.m, link: updateLink(),
+      makeT: async tier => {
+        const [theme, env, files] = await Promise.all([loadTheme(c.t), loadEnvelope(), churchPhotos(c.s, TIERS[tier].photos)]);
+        const photos = await Promise.all(files.map(f => loadImage(new URL(f, ROOT).href)));
+        await loadFonts([c.to, c.from, c.msg]);
+        return build({ theme, env, to: c.to, from: c.from, msg: c.msg, photos, seed: c.s });
+      },
+    });
+  });
   $('copyB').addEventListener('click', async () => {
     const url = updateLink();
     try { await navigator.clipboard.writeText(url); toast('Link copied'); }

@@ -146,10 +146,12 @@ export function sealGeometry(T, W, H, t) {
 // ======================================================================================
 export function draw(c, W, H, T, t, o = {}) {
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  if (T.intro && t < T.intro) { drawIntro(c, W, H, T, t, o); c.restore(); return; }
-  drawCard(c, W, H, T, t - T.intro, o);
-  if (T.intro) { const p = prog(t - T.intro, 0, 700); if (p < 1) { c.fillStyle = `rgba(255,242,205,${1 - oCub(p)})`; c.fillRect(0, 0, W, H); } }
-  if (o.wm) {
+  if (T.intro && t < T.intro) drawIntro(c, W, H, T, t, o);
+  else {
+    drawCard(c, W, H, T, t - T.intro, o);
+    if (T.intro) { const p = prog(t - T.intro, 0, 700); if (p < 1) { c.fillStyle = `rgba(255,242,205,${1 - oCub(p)})`; c.fillRect(0, 0, W, H); } }
+  }
+  if (o.wm) {   // free video: the watermark stays on for the whole video, reveal included
     const fs = W * 0.032; c.font = ui(fs, 800); const txt = '✨ Made free at vibequiz.online/xmas', tw = c.measureText(txt).width;
     c.fillStyle = 'rgba(20,8,4,.72)'; c.beginPath(); c.roundRect(W / 2 - tw / 2 - fs * 0.8, H * 0.955 - fs * 1.1, tw + fs * 1.6, fs * 2, fs); c.fill();
     c.fillStyle = '#f3cf72'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H * 0.955 - fs * 0.1);

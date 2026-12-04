@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Pro export</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>body{margin:0;background:#111;color:#ddd;font:13px system-ui,sans-serif;padding:12px}pre{white-space:pre-wrap}button{font:inherit;padding:8px 12px}</style>
+</head>
+<body>
+<p>Exports the FREE video (480×854, music, watermark, 3 photos) for each theme and lists size / time / audio.
+  ?themes=velvet,kraft&amp;tier=free|pro&amp;auto=1</p>
+<button id="go" type="button">▶ Export all</button>
+<pre id="log"></pre>
+<div id="vids"></div>
+<script type="module">
+import { THEME_IDS, loadTheme, loadEnvelope, churchPhotos, loadImage } from '../js/pro/themes.js';
+import { build } from '../js/pro/timeline.js';
+import { loadFonts } from '../js/pro/fonts.js';
+import { exportVideo, TIERS } from '../js/pro/export.js';
+const q = new URLSearchParams(location.search), log = s => { document.getElementById('log').textContent += s + '\n'; };
+const tier = q.get('tier') === 'pro' ? 'pro' : 'free';
+const list = (q.get('themes') || THEME_IDS.join(',')).split(',').filter(t => THEME_IDS.includes(t));
+window.RESULTS = [];   // for the test driver: [{theme, size, seconds, hasAudio, method, type, b64}]
+async function run() {
+  await loadFonts(['Jake', 'Emma']);
+  const env = await loadEnvelope(), files = await churchPhotos(4242, TIERS[tier].photos);
+  const photos = await Promise.all(files.map(f => loadImage(new URL('../' + f, location.href).href)));
+  for (const id of list) {
+    const theme = await loadTheme(id);
+    const T = build({ theme, env, to: 'Jake', from: 'Emma', photos, seed: 4242 });
+    const r = await exportVideo(T, { tier, music: 'jingle', onProgress: () => {} });
+    const b = new Uint8Array(await r.file.arrayBuffer());
+    let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    window.RESULTS.push({ theme: id, name: r.file.name, size: r.file.size, seconds: +r.seconds.toFixed(1), dur: +(T.dur / 1000).toFixed(1), hasAudio: r.hasAudio, method: r.method, type: r.file.type, b64: btoa(bin) });
+    log(`${id}: ${(r.file.size / 1048576).toFixed(2)} MB · ${r.seconds.toFixed(1)} s to make · video ${(T.dur / 1000).toFixed(1)} s · audio ${r.hasAudio} · ${r.method}`);
+    const v = document.createElement('video'); v.src = URL.createObjectURL(r.file); v.controls = true; v.width = 160; document.getElementById('vids').appendChild(v);
+  }
+  document.body.dataset.done = '1';
+}
+document.getElementById('go').onclick = run;
+if (q.get('auto') === '1') run();
+</script>
+</body>
+</html>
