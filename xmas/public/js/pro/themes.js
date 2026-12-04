@@ -11,8 +11,10 @@ export const DEFAULT_THEME = 'velvet';
 export const EXTRA = {
   velvet: { dark: '#5a1210' },
   goldnight: { dark: '#0d1a3e' },
-  snowy: { dark: '#2b4560' },
-  kraft: { dark: '#4a2c14' },
+  snowy: { dark: '#2b4560', safe: { kick: 0.5 } },
+  // corner: corner art width as a share of W (default 0.46).
+  // safe: max text widths (share of W) where the background itself has painted decoration near the text.
+  kraft: { dark: '#4a2c14', corner: 0.38, safe: { name: 0.44, kick: 0.34, sig: 0.40 } },
   nativity: { dark: '#4a3410', cy: 0.35, fwMax: 0.72, glow: 1, lay: { name: 0.112, merry: 0.566, xmas: 0.604, flour: 0.69, msg: 0.716, sig: 0.80 } },
 };
 

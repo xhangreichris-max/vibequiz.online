@@ -41,6 +41,46 @@ function fitSize(c, text, fontFn, px, maxW) {
   return w > maxW ? px * maxW / w : px;
 }
 
+// Text safe zone (keeps text clear of the corner garlands): names max 66% of the width, signature max 60%.
+const NAME_MAX = 0.66, SIG_MAX = 0.60;
+
+// Corner art reach: for each row of the corner image, how far its opaque part sticks out
+// (fraction of the image width, measured from its outer edge). Measured once per image.
+const REACH = new WeakMap();
+function cornerReach(img) {
+  if (!img) return null;
+  if (REACH.has(img)) return REACH.get(img);
+  const w = 120, h = Math.max(1, Math.round(120 * img.height / img.width));
+  const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, rows = new Float32Array(h);
+  for (let r = 0; r < h; r++) { let m = 0; for (let c = w - 1; c >= 0; c--) if (d[(r * w + c) * 4 + 3] > 40) { m = (c + 1) / w; break; } rows[r] = m; }
+  REACH.set(img, rows);
+  return rows;
+}
+
+/**
+ * Half-width that text centred on the card can use between canvas rows y0..y1 without running under
+ * a corner garland (top-left corner limits the left side, bottom-right corner the right side; text is
+ * centred, so the tighter side wins). `margin` = clear space, incl. the tilt parallax (max 2.5u).
+ */
+function safeHalf(T, W, H, y0, y1, margin) {
+  const CO = T.th.co, rows = cornerReach(CO);
+  if (!rows) return W / 2;
+  const cw = W * (T.th.extra.corner || 0.46) * Math.min(1, CO.width / CO.height), ch = cw * CO.height / CO.width, n = rows.length;
+  const tlX = -0.03 * W, tlY = -0.015 * H;                         // top-left corner at rest
+  const brX = W + 0.03 * W - cw, brY = H + 0.015 * H - ch;          // bottom-right corner (rotated 180°)
+  let half = W / 2;
+  for (let y = y0; y <= y1; y += Math.max(1, (y1 - y0) / 12)) {
+    const r1 = Math.floor((y - tlY) / ch * n);                       // top-left: row from its top
+    if (r1 >= 0 && r1 < n && rows[r1] > 0) half = Math.min(half, W / 2 - (tlX + rows[r1] * cw) - margin);
+    const r2 = Math.floor((1 - (y - brY) / ch) * n);                 // bottom-right: image is upside down
+    if (r2 >= 0 && r2 < n && rows[r2] > 0) half = Math.min(half, (brX + cw - rows[r2] * cw) - W / 2 - margin);
+  }
+  return Math.max(W * 0.18, half);                                    // never squeeze text to nothing
+}
+
 // ---------- layout (memoised per T and canvas size; deterministic) ----------
 const LAYOUT = new WeakMap();
 function lay(T, W, H, c) {
@@ -50,16 +90,20 @@ function lay(T, W, H, c) {
   if (m.has(key)) return m.get(key);
   const L = {}, u = W / 100, k = W / 380;
   c.save();
-  // name: shrink to 80% of the width if long
+  // name: shrink into the safe zone if long
+  const M = 2.5 * u + 1.5 * u;   // clear space: tilt parallax + a little air
   L.nfs = 8.6 * u;
+  const SAFE = T.th.extra.safe || {};   // per-theme caps where the background itself has painted decoration
+  const nameMax = Math.min((SAFE.name || NAME_MAX) * W, 2 * safeHalf(T, W, H, H * T.y.name, H * T.y.name + 8.6 * u, M));
   c.font = cinzel(L.nfs);
   let tw = T.nameUnits.reduce((a, ch) => a + c.measureText(ch).width, 0);
-  if (tw > 0.8 * W) { L.nfs *= 0.8 * W / tw; c.font = cinzel(L.nfs); tw = T.nameUnits.reduce((a, ch) => a + c.measureText(ch).width, 0); }
+  if (tw > nameMax) { L.nfs *= nameMax / tw; c.font = cinzel(L.nfs); tw = T.nameUnits.reduce((a, ch) => a + c.measureText(ch).width, 0); }
   L.nameW = T.nameUnits.map(ch => c.measureText(ch).width); L.nameX = W / 2 - tw / 2;
+  { const kMax = Math.min((SAFE.kick || 1) * W, 2 * safeHalf(T, W, H, H * T.y.kick, H * T.y.kick + 4.2 * u, M)); c.font = cinzel(2.7 * u); const kw = c.measureText('A CHRISTMAS WISH FOR').width + 19 * 0.86 * u; L.kfs = kw > kMax ? 2.7 * u * kMax / kw : 2.7 * u; }
   c.font = cinzel(9.4 * u); L.merry = [...'MERRY'].map(ch => c.measureText(ch).width + 0.75 * u); L.merryX = W / 2 - L.merry.reduce((a, b) => a + b, 0) / 2 + 0.37 * u;
   c.font = pinyon(17.5 * u); L.xW = c.measureText('Christmas').width;
   // message: wrap to 70% width; shrink until it fits in max 4 lines above the signature
-  const maxW = 70 * u, maxH = (T.y.sig - T.y.msg + 0.01) * H;   // the demo's message may touch the top of the signature area; not more
+  const maxW = Math.min(70 * u, 2 * safeHalf(T, W, H, H * T.y.msg, H * (T.y.sig + 0.01), M)), maxH = (T.y.sig - T.y.msg + 0.01) * H;   // the demo's message may touch the top of the signature area; not more
   let fs = 4.35 * u, lines, lw, sp;
   for (let tries = 0; tries < 24; tries++) {
     c.font = cormorant(fs); sp = c.measureText(' ').width * 1.25; lines = [[]]; lw = [0];
@@ -70,7 +114,7 @@ function lay(T, W, H, c) {
   }
   L.mfs = fs; L.msg = [];
   lines.forEach((ln, li) => { let x = W / 2 - (lw[li] - sp) / 2; ln.forEach(o => { L.msg.push({ w: o.w, x, y: H * T.y.msg + li * fs * 1.36 }); x += o.ww + sp; }); });
-  L.sfs = fitSize(c, '— ' + T.from, pinyon, 11 * u, 0.8 * W); c.font = pinyon(L.sfs); L.sigW = c.measureText('— ' + T.from).width;
+  L.sfs = fitSize(c, '— ' + T.from, pinyon, 11 * u, Math.min((SAFE.sig || SIG_MAX) * W, 2 * safeHalf(T, W, H, H * T.y.sig - 4 * u, H * T.y.sig + 9 * u, M))); c.font = pinyon(L.sfs); L.sigW = c.measureText('— ' + T.from).width;
   c.restore();
   // particles (seeded)
   const R = rnd(99), B = [];
@@ -124,7 +168,7 @@ function drawIntro(c, W, H, T, t, o) {
   {
     c.save(); c.globalAlpha = a0 * (1 - prog(t, 2500, 350)); c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = cinzel(3 * u); c.fillStyle = '#f3cf72'; if ('letterSpacing' in c) c.letterSpacing = `${0.6 * u}px`; c.fillText('A CHRISTMAS CARD FOR', W / 2, ey - 17 * u); if ('letterSpacing' in c) c.letterSpacing = '0px';
-    c.font = pinyon(fitSize(c, T.to, pinyon, 12 * u, 0.8 * W)); c.fillStyle = '#fff1cf'; c.fillText(T.to, W / 2, ey - 9 * u);
+    c.font = pinyon(fitSize(c, T.to, pinyon, 12 * u, NAME_MAX * W)); c.fillStyle = '#fff1cf'; c.fillText(T.to, W / 2, ey - 9 * u);
     const seg = t < 700 ? [0, '👆 Twist the seal to open'] : t < 1500 ? [700, 'Something special is inside…'] : [1500, 'From ' + T.from + ', with love ✨'];
     c.globalAlpha *= oCub(prog(t, seg[0] + (seg[0] ? 0 : 350), 300)); c.font = ui(fitSize(c, seg[1], ui, 3.5 * u, 0.9 * W));
     c.fillStyle = 'rgba(255,240,210,.9)'; c.fillText(seg[1], W / 2, ey + eh + 8 * u); c.restore();
@@ -157,7 +201,7 @@ function drawIntro(c, W, H, T, t, o) {
     if (th.bg) c.drawImage(th.bg, cx, cy, cw, chh); c.shadowBlur = 0; c.shadowOffsetY = 0;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = th.colors.script; c.font = pinyon(cw * 0.13); c.fillText('Merry Christmas', cx + cw / 2, cy + chh * 0.42);
     const nm = T.latin ? T.to.toUpperCase() : T.to;
-    c.fillStyle = th.colors.name; c.font = cinzel(fitSize(c, nm, cinzel, cw * 0.075, cw * 0.8)); c.fillText(nm, cx + cw / 2, cy + chh * 0.53);
+    c.fillStyle = th.colors.name; c.font = cinzel(fitSize(c, nm, cinzel, cw * 0.075, cw * NAME_MAX)); c.fillText(nm, cx + cw / 2, cy + chh * 0.53);
     const gl = c.createRadialGradient(cx + cw / 2, cy + chh / 2, 0, cx + cw / 2, cy + chh / 2, chh * 0.6); gl.addColorStop(0, `rgba(255,240,200,${0.35 * (1 - zoom)})`); gl.addColorStop(1, 'rgba(255,240,200,0)');
     c.globalCompositeOperation = 'lighter'; c.fillStyle = gl; c.fillRect(cx, cy, cw, chh); c.restore();
   }
@@ -212,8 +256,8 @@ function drawCard(c, W, H, T, t, o) {
   }
   { const p = prog(t, 250, 1500); if (p > 0 && p < 1) { const a = p < 0.35 ? p / 0.35 * 0.95 : 0.95 * (1 - (p - 0.35) / 0.65), s = p < 0.35 ? lerp(0.2, 1, oCub(p / 0.35)) : lerp(1, 1.3, (p - 0.35) / 0.65), R = W * 0.45 * s; c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = a; const g = c.createRadialGradient(W / 2, cy, 0, W / 2, cy, R); g.addColorStop(0, 'rgba(255,246,214,.95)'); g.addColorStop(0.48, 'rgba(255,214,130,.35)'); g.addColorStop(1, 'rgba(255,214,130,0)'); c.fillStyle = g; c.fillRect(W / 2 - R, cy - R, R * 2, R * 2); c.restore(); } }
   { const p = prog(t, 250, 1300); if (p > 0 && th.fr) { const e = sOut(p), br = t > 3500 ? 1 + 0.006 * (1 - Math.cos((t - 3500) / 2600 * Math.PI)) : 1, fw = W * T.fw; c.save(); c.globalAlpha = cl(p * 2.5); c.translate(W / 2 + px * 1.25 * u, cy + py * 1.25 * u); c.rotate(lerp(-14, 0, e) * Math.PI / 180); c.scale(lerp(0.72, 1, e) * br, lerp(0.72, 1, e) * br); c.shadowColor = 'rgba(60,20,0,.35)'; c.shadowBlur = 10 * k; c.shadowOffsetY = 6 * k; c.drawImage(th.fr, -fw * th.frame.cx, -fw * th.frame.cy, fw, fw); c.restore(); } }
-  { const p = oCub(prog(t, 3200, 800)); if (p > 0) { c.save(); c.beginPath(); c.rect(0, H * T.y.kick, W, 4.2 * u); c.clip(); c.globalAlpha = p; c.font = cinzel(2.7 * u); c.fillStyle = th.colors.kicker; c.textAlign = 'center'; c.textBaseline = 'top'; if ('letterSpacing' in c) c.letterSpacing = `${0.86 * u}px`; c.fillText('A CHRISTMAS WISH FOR', W / 2 + 0.43 * u, H * T.y.kick + 0.6 * u + (1 - p) * 4.4 * u); if ('letterSpacing' in c) c.letterSpacing = '0px'; c.restore(); } }
-  // name: letter flip (Latin) or whole-word flip (other scripts), auto-shrunk to 80% width
+  { const p = oCub(prog(t, 3200, 800)); if (p > 0) { c.save(); c.beginPath(); c.rect(0, H * T.y.kick, W, 4.2 * u); c.clip(); c.globalAlpha = p; const kk = L.kfs / (2.7 * u); c.font = cinzel(L.kfs); c.fillStyle = th.colors.kicker; c.textAlign = 'center'; c.textBaseline = 'top'; if ('letterSpacing' in c) c.letterSpacing = `${0.86 * u * kk}px`; c.fillText('A CHRISTMAS WISH FOR', W / 2 + 0.43 * u * kk, H * T.y.kick + 0.6 * u + (1 - p) * 4.4 * u); if ('letterSpacing' in c) c.letterSpacing = '0px'; c.restore(); } }
+  // name: letter flip (Latin) or whole-word flip (other scripts), auto-shrunk into the safe zone
   {
     const nfs = L.nfs, f = nfs / (8.6 * u);
     c.font = cinzel(nfs); c.fillStyle = th.colors.name; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
@@ -230,7 +274,7 @@ function drawCard(c, W, H, T, t, o) {
   { const p = io(prog(t, T.sig, 1500)); if (p > 0) { const fs = L.sfs, x0 = W / 2 - L.sigW / 2; c.save(); c.beginPath(); c.rect(x0 - fs * 0.2, H * T.y.sig - fs * 0.4, (L.sigW + fs * 0.4) * p, fs * 1.8); c.clip(); c.font = pinyon(fs); c.fillStyle = th.colors.script; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('— ' + T.from, W / 2, H * T.y.sig + fs * 0.8); c.restore(); } }
   const CO = th.co;
   if (CO) {
-    const cw = W * 0.46 * Math.min(1, CO.width / CO.height), ch = cw * CO.height / CO.width;
+    const cw = W * (th.extra.corner || 0.46) * Math.min(1, CO.width / CO.height), ch = cw * CO.height / CO.width;   // per-theme corner scale
     const corner = (start, flip) => {
       const p = prog(t, start, 1300); if (p <= 0) return;
       const e = sOut(p), sw = t > 3500 ? 1.6 * (0.5 - 0.5 * Math.cos((t - 3500) / (flip ? 3600 : 3200) * Math.PI)) * Math.PI / 180 : 0;
