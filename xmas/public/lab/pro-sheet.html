@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Pro sheet</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>
+  body{margin:0;background:#111;color:#ddd;font:13px system-ui,sans-serif;padding:12px}
+  .g{display:flex;flex-wrap:wrap;gap:10px}
+  figure{margin:0;display:flex;flex-direction:column;gap:4px}
+  canvas{width:216px;height:384px;border-radius:8px;background:#000}
+  p{margin:0 0 10px;color:#999}
+</style>
+</head>
+<body>
+<p>All 5 themes, one frame each. ?to=…&amp;from=…&amp;msg=…&amp;t=ms (default: the final frame) &amp;intro=1 (frame inside the reveal)</p>
+<div class="g" id="g"></div>
+<script type="module">
+import { THEME_IDS, loadTheme, loadEnvelope, churchPhotos, loadImage } from '../js/pro/themes.js';
+import { build } from '../js/pro/timeline.js';
+import { draw } from '../js/pro/render.js';
+import { loadFonts } from '../js/pro/fonts.js';
+const q = new URLSearchParams(location.search);
+const to = q.get('to') || 'Christopher Shangrei', from = q.get('from') || 'Emma', msg = q.get('msg') || '';
+await loadFonts([to, from, msg]);
+const env = await loadEnvelope();
+const files = await churchPhotos(4242, 3);
+const photos = await Promise.all(files.map(f => loadImage(new URL('../' + f, location.href).href)));
+for (const id of THEME_IDS) {
+  const theme = await loadTheme(id);
+  const T = build({ theme, env, to, from, msg, photos, seed: 4242 });
+  const f = document.createElement('figure'), c = document.createElement('canvas');
+  c.width = 432; c.height = 768;
+  const t = q.has('t') ? +q.get('t') : T.dur - 50;
+  draw(c.getContext('2d'), c.width, c.height, T, t, {});
+  f.append(c, Object.assign(document.createElement('figcaption'), { textContent: `${id} · t=${Math.round(t)} ms · dur ${Math.round(T.dur)}` }));
+  document.getElementById('g').appendChild(f);
+}
+document.body.dataset.done = '1';
+</script>
+</body>
+</html>
