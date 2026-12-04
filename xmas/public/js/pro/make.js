@@ -1,96 +1,178 @@
-// make.js: minimal TEST sender for the Pro card (pro/make.html). Live preview + v3 link.
-// The real sender UX comes in Phase C.
+// make.js: the Pro sender (pro/make.html). Steps: names → theme → photos → music → message,
+// live preview always on top, two actions: send the v3 link on WhatsApp, or make the MP4 video.
+// Sender photos are downscaled to 720 px here and used ONLY in the video; they never leave the
+// phone and are never in the link (the link shows the church paintings).
 
 import { encodePro, PRO_MAX_MSG } from '../core/payload.js';
 import { proUrl } from '../core/site.js';
+import { caption, waUrl } from '../sender/share.js';
 import { loadTheme, loadEnvelope, churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME, themesJson } from './themes.js';
-import { build } from './timeline.js';
+import { build, defaultMessage } from './timeline.js';
 import { renderSoundtrack, TRACKS, DEFAULT_MUSIC } from './audio.js';
 import { createPlayer } from './player.js';
 import { loadFonts } from './fonts.js';
-import { openVideoSheet } from './videosheet.js';
-import { TIERS } from './export.js';
+// the video code (sheet + exporter + mp4-muxer, ~95 KB) loads only when "Make video" is tapped
+const FREE_PHOTOS = 3, PHOTOS = { free: 3, pro: 6 };   // same as export.js TIERS
 
 const $ = s => document.getElementById(s);
 const ROOT = new URL('../../', import.meta.url);
-const st = { theme: DEFAULT_THEME, music: DEFAULT_MUSIC, seed: newSeed() };
+const MAX_PHOTOS = FREE_PHOTOS;   // free video: 3
+
+/** Ready-made messages. 0 = the card's default (not stored in the link). */
+const READY = [
+  null,
+  'Wishing you a peaceful Christmas and a New Year full of good news and answered prayers.',
+  'Thinking of you this Christmas. Thank you for every kind word and every shared laugh this year.',
+];
+
+const st = { theme: DEFAULT_THEME, music: DEFAULT_MUSIC, seed: newSeed(), msgPick: 0, photos: [] };
 let player = null, gen = 0, toastT = 0, AC = null;
 
-/** One AudioContext for all previews, unlocked synchronously inside the click (iOS). */
-function unlockAudio() {
-  try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
-  return AC;
-}
-
 function newSeed() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]; }
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 const val = id => $(id).value.replace(/\s+/g, ' ').trim();
-const card = () => ({ t: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: val('msg'), m: st.music, s: st.seed });
+const message = () => (st.msgPick === 'own' ? val('msg') : (READY[st.msgPick] || ''));
+const card = () => ({ t: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: message(), m: st.music, s: st.seed });
+const link = () => proUrl(encodePro(card()));
 
-function chips(box, items, cur, onPick) {
-  box.innerHTML = '';
-  items.forEach(([k, label]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip' + (k === cur ? ' on' : ''); b.textContent = label;
-    b.addEventListener('click', () => { [...box.children].forEach(x => x.classList.toggle('on', x === b)); onPick(k); });
-    box.appendChild(b);
-  });
+function unlockAudio() {   // synchronously inside a tap (iOS)
+  try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
 }
 
-function updateLink() {
-  const url = proUrl(encodePro(card()));
-  $('link').textContent = url; $('openB').href = url;
-  return url;
-}
-
-/** Rebuild the preview. withSound must be called inside a click (audio unlock). */
-async function preview(withSound = false) {
-  const my = ++gen;
-  const c = card();
-  updateLink();
-  const [theme, env, files] = await Promise.all([loadTheme(c.t), loadEnvelope(), churchPhotos(c.s, 3)]);
-  const photos = await Promise.all(files.map(f => loadImage(new URL(f, ROOT).href)));
+/**
+ * The photo reel: the sender's photos if any (video only), else the church paintings (what the link shows).
+ * lazy: only the first church painting is awaited; the others fill in later (the reel needs them ~8 s in).
+ */
+async function makeT(c, nPhotos, { lazy = false, onPhoto } = {}) {
+  const [theme, env, files] = await Promise.all([loadTheme(c.t), loadEnvelope(), st.photos.length ? null : churchPhotos(c.s, nPhotos)]);
+  let photos;
+  if (st.photos.length) photos = st.photos.slice(0, nPhotos);
+  else if (lazy) photos = [await loadImage(new URL(files[0], ROOT).href), ...files.slice(1).map(() => null)];
+  else photos = await Promise.all(files.map(f => loadImage(new URL(f, ROOT).href)));
   await loadFonts([c.to, c.from, c.msg]);
-  if (my !== gen) return;   // a newer change came in while loading
   const T = build({ theme, env, to: c.to, from: c.from, msg: c.msg, photos, seed: c.s });
+  if (lazy && files) files.slice(1).forEach((f, i) => loadImage(new URL(f, ROOT).href).then(img => { T.photos[i + 1] = img; onPhoto && onPhoto(); }));
+  return T;
+}
+
+/** Rebuild the preview (silent unless withSound, which must come from a tap). */
+async function preview(withSound = false) {
+  const my = ++gen, c = card();
+  updateActions();
+  const T = await makeT(c, MAX_PHOTOS, { lazy: true, onPhoto: () => player && player.redraw() });
+  if (my !== gen) return;   // a newer change came in while loading
   if (player) player.destroy();
   let sound = null;
   player = createPlayer($('cv'), T, {
     interactive: false,
     audioContext: withSound ? AC : null,
     soundtrack: withSound ? () => (sound ||= renderSoundtrack(T, 44100, { music: c.m })) : null,
-    onEnd: () => {},
   });
   player.start();
+  $('prevCap').textContent = st.photos.length ? 'Preview of your video (the link shows church paintings)' : 'Live preview';
+}
+let deb = 0;
+const later = () => { clearTimeout(deb); deb = setTimeout(() => preview(false), 400); };
+
+function updateActions() { $('waB').href = waUrl(caption(card().to, link())); }
+
+// ---------- steps ----------
+function go(i) {
+  document.querySelectorAll('#steps button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+  document.querySelectorAll('.panel').forEach((p, k) => { p.hidden = k !== i; });
+  const first = document.querySelector(`.panel[data-panel="${i}"] input, .panel[data-panel="${i}"] button`);
+  if (first && matchMedia('(hover: hover)').matches) first.focus({ preventScroll: true });
 }
 
-let deb = 0;
-const later = () => { clearTimeout(deb); deb = setTimeout(() => preview(false), 350); };
+// ---------- photos (downscaled to 720 px, kept in memory only) ----------
+function downscale(img) {
+  const s = Math.min(1, 720 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+async function addPhotos(files) {
+  const room = MAX_PHOTOS - st.photos.length;
+  if (room <= 0) { toast(`Up to ${MAX_PHOTOS} photos in the free video`); return; }
+  const list = files.filter(f => f.type.startsWith('image/')).slice(0, room);
+  for (const f of list) {
+    const u = URL.createObjectURL(f);
+    try { const img = await loadImage(u); if (img) st.photos.push(downscale(img)); }
+    finally { URL.revokeObjectURL(u); }
+  }
+  if (files.length > room) toast(`Up to ${MAX_PHOTOS} photos in the free video`);
+  drawPhotos(); preview(false);
+}
+function drawPhotos() {
+  const box = $('phs'); box.textContent = '';
+  st.photos.forEach((c, i) => {
+    const w = document.createElement('div'); w.className = 'ph';
+    const t = document.createElement('canvas'); t.width = t.height = 96;
+    const s = Math.max(96 / c.width, 96 / c.height);
+    t.getContext('2d').drawImage(c, (96 - c.width * s) / 2, (96 - c.height * s) / 2, c.width * s, c.height * s);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', `Remove photo ${i + 1}`);
+    x.addEventListener('click', () => { st.photos.splice(i, 1); drawPhotos(); preview(false); });
+    w.append(t, x); box.appendChild(w);
+  });
+  $('addPh').disabled = st.photos.length >= MAX_PHOTOS;
+}
+
+// ---------- message ----------
+function drawMessages() {
+  const box = $('msgs'); box.textContent = '';
+  const to = val('to') || 'Jake';
+  READY.map((m, i) => [i, m || defaultMessage(to)]).concat([['own', '✏️ Write my own']]).forEach(([k, text]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'msg' + (st.msgPick === k ? ' on' : ''); b.textContent = text;
+    b.setAttribute('aria-pressed', String(st.msgPick === k));
+    b.addEventListener('click', () => { st.msgPick = k; $('ownBox').hidden = k !== 'own'; drawMessages(); if (k === 'own') $('msg').focus(); preview(false); });
+    box.appendChild(b);
+  });
+}
 
 async function main() {
   const tj = await themesJson();
-  chips($('themes'), THEME_IDS.map(k => [k, tj[k].name]), st.theme, k => { st.theme = k; preview(false); });
-  chips($('music'), Object.entries(TRACKS).map(([k, v]) => [k, v.label]), st.music, k => { st.music = k; updateLink(); });
-  ['to', 'from'].forEach(id => $(id).addEventListener('input', later));
-  $('msg').addEventListener('input', () => { $('count').textContent = `${$('msg').value.length} / ${PRO_MAX_MSG}`; later(); });
-  $('seedB').addEventListener('click', () => { st.seed = newSeed(); preview(false); });
-  $('playB').addEventListener('click', () => { unlockAudio(); preview(true); });
-  $('videoB').addEventListener('click', () => {
-    const c = card();
-    openVideoSheet({
-      to: c.to, music: c.m, link: updateLink(),
-      makeT: async tier => {
-        const [theme, env, files] = await Promise.all([loadTheme(c.t), loadEnvelope(), churchPhotos(c.s, TIERS[tier].photos)]);
-        const photos = await Promise.all(files.map(f => loadImage(new URL(f, ROOT).href)));
-        await loadFonts([c.to, c.from, c.msg]);
-        return build({ theme, env, to: c.to, from: c.from, msg: c.msg, photos, seed: c.s });
-      },
+  THEME_IDS.forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'th' + (k === st.theme ? ' on' : '');
+    b.setAttribute('aria-pressed', String(k === st.theme));
+    const img = document.createElement('img'); img.src = new URL(`art/themes/${k}/thumb.webp`, ROOT).href; img.alt = ''; img.width = 72; img.height = 128; img.loading = 'lazy';
+    const s = document.createElement('span'); s.textContent = tj[k].name;
+    b.append(img, s);
+    b.addEventListener('click', () => {
+      st.theme = k;
+      document.querySelectorAll('#themes .th').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      preview(false);
     });
+    $('themes').appendChild(b);
   });
+  Object.entries(TRACKS).forEach(([k, v]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (k === st.music ? ' on' : ''); b.textContent = v.label;
+    b.addEventListener('click', () => { st.music = k; document.querySelectorAll('#music .chip').forEach(x => x.classList.toggle('on', x === b)); updateActions(); });
+    $('music').appendChild(b);
+  });
+  drawMessages(); drawPhotos();
+
+  $('steps').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (b) go(+b.dataset.step); });
+  document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => go(+b.closest('.panel').dataset.panel + 1)));
+  ['to', 'from'].forEach(id => $(id).addEventListener('input', () => { if (id === 'to') drawMessages(); later(); }));
+  $('to').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('from').focus(); } });
+  $('from').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(1); } });
+  $('msg').addEventListener('input', () => { $('count').textContent = `${$('msg').value.length} / ${PRO_MAX_MSG}`; later(); });
+  $('addPh').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', function () { const f = [...this.files]; this.value = ''; if (f.length) addPhotos(f); });
+  $('playB').addEventListener('click', () => { unlockAudio(); preview(true); });
+  $('waB').addEventListener('click', updateActions);
   $('copyB').addEventListener('click', async () => {
-    const url = updateLink();
-    try { await navigator.clipboard.writeText(url); toast('Link copied'); }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('link')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Select + copy the link below'); }
+    const text = caption(card().to, link());
+    try { await navigator.clipboard.writeText(text); toast('Link + message copied'); } catch (e) { toast(link()); }
+  });
+  $('videoB').addEventListener('click', async () => {
+    const c = card(), b = $('videoB');
+    b.disabled = true;
+    try {
+      const { openVideoSheet } = await import('./videosheet.js');
+      openVideoSheet({ to: c.to, music: c.m, link: link(), makeT: tier => makeT(c, PHOTOS[tier] || FREE_PHOTOS) });
+    } catch (e) { toast('Could not load the video maker. Check your connection.'); }
+    finally { b.disabled = false; }
   });
   preview(false);
 }

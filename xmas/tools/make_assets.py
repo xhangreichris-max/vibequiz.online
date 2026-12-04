@@ -547,6 +547,32 @@ def check_file(key, slot, src, out_webp):
     return rep, img
 
 
+# Layout values the card uses (js/pro/themes.js EXTRA + timeline.js): photo circle centre and frame width.
+THUMB_LAY = {'nativity': {'cy': 0.35, 'fwMax': 0.72}}
+
+
+def make_theme_thumb(t, frame_hole):
+    """Small picker thumbnail (144x256): bg + church painting in the circle + frame. ~10 KB."""
+    W, H = 144, 256
+    bg = Image.open(os.path.join(ART, 'themes', t, 'bg.webp')).convert('RGB').resize((W, H), Image.LANCZOS).convert('RGBA')
+    fr = Image.open(os.path.join(ART, 'themes', t, 'frame.webp')).convert('RGBA')
+    lay = THUMB_LAY.get(t, {})
+    cy = H * lay.get('cy', 0.375)
+    fw = W * min(lay.get('fwMax', 0.84), 0.54 / frame_hole['d'])
+    d = fw * frame_hole['d'] * 1.05
+    hero = os.path.join(PUB, 'assets', 'art', 'hero', 'church', 'hero-church-alpine-sm.webp')
+    if os.path.exists(hero):
+        ph = ImageOps.fit(Image.open(hero).convert('RGBA'), (round(d), round(d)), Image.LANCZOS)
+        m = Image.new('L', ph.size, 0)
+        ImageDraw.Draw(m).ellipse((0, 0, ph.width - 1, ph.height - 1), fill=255)
+        bg.paste(ph, (round(W / 2 - d / 2), round(cy - d / 2)), m)
+    frs = fr.resize((round(fw), round(fw)), Image.LANCZOS)
+    bg.alpha_composite(frs, (round(W / 2 - fw * frame_hole['cx']), round(cy - fw * frame_hole['cy'])))
+    out = os.path.join(ART, 'themes', t, 'thumb.webp')
+    bg.convert('RGB').save(out, 'WEBP', quality=72, method=6)
+    return os.path.getsize(out)
+
+
 def make_themes():
     rt, re_ = os.path.join(RAW, 'themes'), os.path.join(RAW, 'envelope')
     report, out_json = {}, {}
@@ -605,6 +631,9 @@ def make_themes():
     ft = env.get('flapTip')
     out_json['envelope'] = {'seal': env.get('seal'), 'flapTip': {'x': ft['x'], 'y': ft['y']} if ft else None}
 
+    for t in THEMES:   # picker thumbnails for the sender page
+        if out_json[t]['frame'].get('d'):
+            print(f"   thumb  art/themes/{t}/thumb.webp  {make_theme_thumb(t, out_json[t]['frame']) / 1024:.1f} KB")
     jp = os.path.join(ART, 'themes', 'themes.json')
     with open(jp, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(out_json, f, indent=2, ensure_ascii=False)
