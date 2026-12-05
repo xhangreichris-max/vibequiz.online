@@ -12,22 +12,22 @@ export const DEFAULT_THEME = 'velvet';
  * with lab/pro-solve.html): every text box has 0 px overlap with the corner + frame art (alpha > 40, all tilts
  * and sway) and the busy parts of the background, tested with long names ("Christopher Shangrei" /
  * "Chris & Family", 160-character message) AND short names ("Jake" / "Emma": full-size, tallest text),
- * at 720, 540 and 480 px wide.
+ * at 720, 540 and 480 px wide. Gap rule: the MERRY and Christmas ink boxes never intersect.
  *   lay: text rows (share of H)   cy: photo-circle centre   fwMax: frame width cap (share of W)
  *   corner: corner art width (share of W, default 0.46)   safe: max text widths (share of W)
  * Re-run lab/pro-safe.html after changing any art or any value here.
  */
 export const EXTRA = {
   velvet: { dark: '#5a1210', corner: 0.373, fwMax: 0.745,
-    lay: { kick: 0.086, name: 0.112, merry: 0.59, xmas: 0.631, flour: 0.726, msg: 0.758, sig: 0.86 }, safe: { msg: 0.56, sig: 0.29 } },
+    lay: { kick: 0.086, name: 0.112, merry: 0.587, xmas: 0.637, flour: 0.726, msg: 0.758, sig: 0.86 }, safe: { msg: 0.56, sig: 0.29 } },
   goldnight: { dark: '#0d1a3e', corner: 0.373, cy: 0.385, fwMax: 0.758,
-    lay: { kick: 0.071, name: 0.097, merry: 0.59, xmas: 0.631, flour: 0.726, msg: 0.758, sig: 0.88 }, safe: { name: 0.64, msg: 0.60, sig: 0.28 } },
+    lay: { kick: 0.071, name: 0.097, merry: 0.586, xmas: 0.636, flour: 0.726, msg: 0.758, sig: 0.88 }, safe: { name: 0.64, msg: 0.60, sig: 0.28 } },
   snowy: { dark: '#2b4560', corner: 0.414, cy: 0.365, fwMax: 0.611,
-    lay: { kick: 0.101, name: 0.127, merry: 0.54, xmas: 0.581, flour: 0.676, msg: 0.708, sig: 0.81 }, safe: { kick: 0.37, name: 0.41, msg: 0.53, sig: 0.32 } },
+    lay: { kick: 0.101, name: 0.127, merry: 0.5355, xmas: 0.585, flour: 0.676, msg: 0.711, sig: 0.81 }, safe: { kick: 0.37, name: 0.41, msg: 0.53, sig: 0.32 } },
   kraft: { dark: '#4a2c14', corner: 0.38, cy: 0.405, fwMax: 0.567,
-    lay: { kick: 0.151, name: 0.177, merry: 0.585, xmas: 0.626, flour: 0.721, msg: 0.753, sig: 0.85 }, safe: { kick: 0.34, name: 0.44, msg: 0.48, sig: 0.35 } },
+    lay: { kick: 0.151, name: 0.177, merry: 0.576, xmas: 0.626, flour: 0.721, msg: 0.753, sig: 0.85 }, safe: { kick: 0.34, name: 0.44, msg: 0.48, sig: 0.35 } },
   nativity: { dark: '#4a3410', cy: 0.35, fwMax: 0.487, glow: 1,
-    lay: { kick: 0.136, name: 0.152, merry: 0.491, xmas: 0.529, flour: 0.615, msg: 0.641, sig: 0.714 }, safe: { name: 0.62, sig: 0.56 } },
+    lay: { kick: 0.136, name: 0.152, merry: 0.4895, xmas: 0.5395, flour: 0.615, msg: 0.641, sig: 0.714 }, safe: { name: 0.62, sig: 0.56 } },
 };
 
 export function loadImage(src) {

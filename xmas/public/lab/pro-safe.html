@@ -20,7 +20,7 @@
 <body>
 <p>Safe-zone check: every text box (ink bounds) against the OPAQUE pixels (alpha &gt; 40) of both corners and the frame, plus the BUSY
   areas of the background (as seen: with nativity's glow behind the message) (local brightness spread or colour far from the paper, specks removed). Obstacles are drawn at 5 tilt
-  extremes and 9 points of the corner sway, all OR-ed. Red = obstacle, green box = 0 px overlap, red box = overlap. ?debug=1 shows the bg mask only.</p>
+  extremes and 9 points of the corner sway, all OR-ed. Red = obstacle, green box = 0 px overlap, red box = overlap. Gap rule: the MERRY and Christmas ink boxes must not intersect (row "merry×xmas"). ?debug=1 shows the bg mask only.</p>
 <div class="g" id="g"></div>
 <table id="tab"></table>
 <script type="module">
@@ -101,6 +101,22 @@ async function check(id, env) {
     }
     return { ...b, px: n, freeW: +(2 * half / W).toFixed(3), w: +((b.x1 - b.x0) / W).toFixed(3) };
   });
+  // probe (?probe=1): how far MERRY can move up / Christmas down at 0 px (the mask does not depend on them)
+  let probe = null;
+  if (q.get('probe') === '1') {
+    const pxAt = (b, dy) => { let n = 0; for (let y = Math.max(0, Math.floor(b.y0 + dy)); y < Math.min(H, Math.ceil(b.y1 + dy)); y++) for (let xx = Math.max(0, Math.floor(b.x0)); xx < Math.min(W, Math.ceil(b.x1)); xx++) n += mask[y * W + xx]; return n; };
+    const m = boxes.find(b => b.id === 'merry'), xm = boxes.find(b => b.id === 'xmas'), m1 = boxes.find(b => b.id === 'msg1');
+    let up = 0, down = 0;
+    for (let d = 0.0005; d <= 0.03; d += 0.0005) { if (pxAt(m, -d * H)) break; up = d; }
+    for (let d = 0.0005; d <= 0.03; d += 0.0005) { if (pxAt(xm, d * H) || (m1 && xm.y1 + d * H > m1.y0 - 0.004 * H)) break; down = d; }
+    probe = { maxUp: +up.toFixed(4), maxDown: +down.toFixed(4), need: +((m.y1 - xm.y0) / H).toFixed(4) };
+  }
+  // gap rule: the MERRY ink box and the Christmas ink box must not intersect
+  const mb = boxes.find(b => b.id === 'merry'), xb = boxes.find(b => b.id === 'xmas');
+  if (mb && xb) {
+    const ix = Math.max(0, Math.min(mb.x1, xb.x1) - Math.max(mb.x0, xb.x0)), iy = Math.max(0, Math.min(mb.y1, xb.y1) - Math.max(mb.y0, xb.y0));
+    boxes.push({ id: 'merry×xmas', x0: 0, y0: 0, x1: 0, y1: 0, px: Math.ceil(ix * iy), w: 0, freeW: 0, gapH: +((xb.y0 - mb.y1) / H).toFixed(4) });
+  }
   // picture: final frame + obstacles in red + boxes
   const out = cv(), o = out.getContext('2d');
   draw(o, W, H, T, tEnd, { noParticles: true });
@@ -108,11 +124,11 @@ async function check(id, env) {
   const show = q.get('debug') === '1' ? bgm : mask;
   for (let i = 0; i < W * H; i++) if (show[i]) { ov.data[i * 4] = Math.min(255, ov.data[i * 4] * 0.4 + 160); ov.data[i * 4 + 1] *= 0.4; ov.data[i * 4 + 2] *= 0.4; }
   o.putImageData(ov, 0, 0);
-  boxes.forEach(b => { o.strokeStyle = b.px ? '#ff2020' : '#20ff60'; o.lineWidth = 2; o.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); });
+  boxes.filter(b => b.x1 > b.x0).forEach(b => { o.strokeStyle = b.px ? '#ff2020' : '#20ff60'; o.lineWidth = 2; o.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); });
   const f = document.createElement('figure');
   f.append(out, Object.assign(document.createElement('figcaption'), { textContent: `${id}: ${boxes.filter(b => b.px).length ? 'OVERLAP' : 'all clear'}` }));
   document.getElementById('g').appendChild(f);
-  return { id, boxes: boxes.map(b => ({ id: b.id, px: b.px, w: b.w, freeW: b.freeW, y0: +(b.y0 / H).toFixed(3), y1: +(b.y1 / H).toFixed(3) })) };
+  return { id, probe, boxes: boxes.map(b => ({ id: b.id, px: b.px, w: b.w, freeW: b.freeW, gapH: b.gapH, y0: +(b.y0 / H).toFixed(3), y1: +(b.y1 / H).toFixed(3) })) };
 }
 
 await loadFonts([TO, FROM, MSG]);
