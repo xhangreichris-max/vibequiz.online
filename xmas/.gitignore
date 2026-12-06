@@ -6,3 +6,4 @@ raw-art/**/*.jpeg
 raw-art/**/*.webp
 raw-art/**/*.mp3
 raw-art/**/*.wav
+tools/out/

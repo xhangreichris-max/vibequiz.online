@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Pro safe zone check</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>
+  body{margin:0;background:#111;color:#ddd;font:13px system-ui,sans-serif;padding:12px}
+  .g{display:flex;flex-wrap:wrap;gap:10px}
+  figure{margin:0;display:flex;flex-direction:column;gap:4px;width:270px}
+  canvas{width:270px;height:auto;aspect-ratio:9/16;border-radius:8px;background:#000}
+  table{border-collapse:collapse;margin-top:10px;font:12px ui-monospace,monospace}
+  td,th{border:1px solid #333;padding:3px 6px;text-align:right}
+  td.bad{background:#5a1010;color:#fff}td.ok{color:#8fd18f}
+  p{margin:0 0 8px;color:#999;max-width:1100px}
+</style>
+</head>
+<body>
+<p>Safe-zone check: every text box (ink bounds) against the OPAQUE pixels (alpha &gt; 40) of both corners and the frame, plus the BUSY
+  areas of the background (as seen: with nativity's glow behind the message) (local brightness spread or colour far from the paper, specks removed). Obstacles are drawn at 5 tilt
+  extremes and 9 points of the corner sway, all OR-ed. Red = obstacle, green box = 0 px overlap, red box = overlap. Gap rule: the MERRY and Christmas ink boxes must not intersect (row "merry×xmas"). ?debug=1 shows the bg mask only.</p>
+<div class="g" id="g"></div>
+<table id="tab"></table>
+<script type="module">
+import { THEME_IDS, loadTheme, loadEnvelope } from '../js/pro/themes.js';
+import { build } from '../js/pro/timeline.js';
+import { draw, textBoxes } from '../js/pro/render.js';
+import { loadFonts } from '../js/pro/fonts.js';
+
+const q = new URLSearchParams(location.search);
+const TO = q.get('to') || 'Christopher Shangrei', FROM = q.get('from') || 'Chris & Family';
+const MSG = q.get('msg') || 'Wishing you and the whole family a peaceful, joyful Christmas full of warm moments, good food, carols and laughter. With love always, from all of us here, Chris';
+const W = +(q.get('w') || 540), H = Math.round(W * 16 / 9);   // ?w=720 checks at video size
+const TILTS = [[0, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+
+const cv = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+
+/** Busy map of the background: local std-dev (9x9) of luminance OR colour far from the paper, then specks removed. */
+function busyMask(img) {
+  const n = W * H, Lum = new Float32Array(n), far = new Uint8Array(n), d = img.data;
+  // paper colour = median of the card centre band (where the photo is NOT: below the frame, above the message)
+  const rs = [], gs = [], bs = [];
+  for (let y = Math.round(H * 0.62); y < H * 0.7; y += 2) for (let x = Math.round(W * 0.3); x < W * 0.7; x += 2) { const i = (y * W + x) * 4; rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]); }
+  const med = a => a.sort((p, q) => p - q)[a.length >> 1], P = [med(rs), med(gs), med(bs)];
+  for (let i = 0; i < n; i++) {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+    Lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    far[i] = Math.abs(r - P[0]) + Math.abs(g - P[1]) + Math.abs(b - P[2]) > 110 ? 1 : 0;
+  }
+  // integral images for the local std-dev
+  const S = new Float64Array((W + 1) * (H + 1)), S2 = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let a = 0, a2 = 0; for (let x = 0; x < W; x++) { const v = Lum[y * W + x]; a += v; a2 += v * v; S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + a; S2[(y + 1) * (W + 1) + x + 1] = S2[y * (W + 1) + x + 1] + a2; } }
+  const box = (A, x0, y0, x1, y1) => A[y1 * (W + 1) + x1] - A[y0 * (W + 1) + x1] - A[y1 * (W + 1) + x0] + A[y0 * (W + 1) + x0];
+  const raw = new Uint8Array(n), R = 4;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(W, x + R + 1), y1 = Math.min(H, y + R + 1), k = (x1 - x0) * (y1 - y0);
+    const m = box(S, x0, y0, x1, y1) / k, v = box(S2, x0, y0, x1, y1) / k - m * m;
+    raw[y * W + x] = (Math.sqrt(Math.max(0, v)) > 22 || far[y * W + x]) ? 1 : 0;
+  }
+  // remove specks (grain, single snowflakes, stitching): keep a pixel if >= 45% of its 15x15 block is busy
+  const I = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let a = 0; for (let x = 0; x < W; x++) { a += raw[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + a; } }
+  const out = new Uint8Array(n), Q = 7;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!raw[y * W + x]) continue;
+    const x0 = Math.max(0, x - Q), y0 = Math.max(0, y - Q), x1 = Math.min(W, x + Q + 1), y1 = Math.min(H, y + Q + 1);
+    if (box(I, x0, y0, x1, y1) / ((x1 - x0) * (y1 - y0)) >= 0.45) out[y * W + x] = 1;
+  }
+  return out;
+}
+
+async function check(id, env) {
+  const theme = await loadTheme(id);
+  const T = build({ theme, env, to: TO, from: FROM, msg: MSG, photos: [], seed: 4242 });
+  const tEnd = T.dur - 50, mask = new Uint8Array(W * H), bgm = new Uint8Array(W * H);
+  const c = cv(), x = c.getContext('2d', { willReadFrequently: true });
+  // corners + frame: all tilts x the corner sway cycle (3.6 s)
+  for (const [tx, ty] of TILTS) for (let k = 0; k < 9; k++) {
+    draw(x, W, H, T, tEnd - k * 400, { tilt: { x: tx, y: ty }, only: ['corner', 'frame'], noParticles: true });
+    const d = x.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 40) mask[i] = 1;
+  }
+  // busy background: all tilts
+  for (const [tx, ty] of TILTS) {
+    draw(x, W, H, T, tEnd, { tilt: { x: tx, y: ty }, only: ['bg', 'glow'], noParticles: true });
+    const b = busyMask(x.getImageData(0, 0, W, H));
+    for (let i = 0; i < W * H; i++) if (b[i]) { bgm[i] = 1; mask[i] = 1; }
+  }
+  const boxes = textBoxes(T, W, H, x).map(b => {
+    let n = 0;
+    for (let y = Math.max(0, Math.floor(b.y0)); y < Math.min(H, Math.ceil(b.y1)); y++) for (let xx = Math.max(0, Math.floor(b.x0)); xx < Math.min(W, Math.ceil(b.x1)); xx++) n += mask[y * W + xx];
+    // widest centred width (share of W) that is free in this box's rows → the fix for a width overlap
+    let half = W / 2;
+    for (let y = Math.max(0, Math.floor(b.y0)); y < Math.min(H, Math.ceil(b.y1)); y++) {
+      let l = W / 2, r = W / 2;
+      while (l > 0 && !mask[y * W + l - 1]) l--;
+      while (r < W && !mask[y * W + r]) r++;
+      half = Math.min(half, W / 2 - l, r - W / 2);
+    }
+    return { ...b, px: n, freeW: +(2 * half / W).toFixed(3), w: +((b.x1 - b.x0) / W).toFixed(3) };
+  });
+  // probe (?probe=1): how far MERRY can move up / Christmas down at 0 px (the mask does not depend on them)
+  let probe = null;
+  if (q.get('probe') === '1') {
+    const pxAt = (b, dy) => { let n = 0; for (let y = Math.max(0, Math.floor(b.y0 + dy)); y < Math.min(H, Math.ceil(b.y1 + dy)); y++) for (let xx = Math.max(0, Math.floor(b.x0)); xx < Math.min(W, Math.ceil(b.x1)); xx++) n += mask[y * W + xx]; return n; };
+    const m = boxes.find(b => b.id === 'merry'), xm = boxes.find(b => b.id === 'xmas'), m1 = boxes.find(b => b.id === 'msg1');
+    let up = 0, down = 0;
+    for (let d = 0.0005; d <= 0.03; d += 0.0005) { if (pxAt(m, -d * H)) break; up = d; }
+    for (let d = 0.0005; d <= 0.03; d += 0.0005) { if (pxAt(xm, d * H) || (m1 && xm.y1 + d * H > m1.y0 - 0.004 * H)) break; down = d; }
+    probe = { maxUp: +up.toFixed(4), maxDown: +down.toFixed(4), need: +((m.y1 - xm.y0) / H).toFixed(4) };
+  }
+  // gap rule: the MERRY ink box and the Christmas ink box must not intersect
+  const mb = boxes.find(b => b.id === 'merry'), xb = boxes.find(b => b.id === 'xmas');
+  if (mb && xb) {
+    const ix = Math.max(0, Math.min(mb.x1, xb.x1) - Math.max(mb.x0, xb.x0)), iy = Math.max(0, Math.min(mb.y1, xb.y1) - Math.max(mb.y0, xb.y0));
+    boxes.push({ id: 'merry×xmas', x0: 0, y0: 0, x1: 0, y1: 0, px: Math.ceil(ix * iy), w: 0, freeW: 0, gapH: +((xb.y0 - mb.y1) / H).toFixed(4) });
+  }
+  // picture: final frame + obstacles in red + boxes
+  const out = cv(), o = out.getContext('2d');
+  draw(o, W, H, T, tEnd, { noParticles: true });
+  const ov = o.getImageData(0, 0, W, H);
+  const show = q.get('debug') === '1' ? bgm : mask;
+  for (let i = 0; i < W * H; i++) if (show[i]) { ov.data[i * 4] = Math.min(255, ov.data[i * 4] * 0.4 + 160); ov.data[i * 4 + 1] *= 0.4; ov.data[i * 4 + 2] *= 0.4; }
+  o.putImageData(ov, 0, 0);
+  boxes.filter(b => b.x1 > b.x0).forEach(b => { o.strokeStyle = b.px ? '#ff2020' : '#20ff60'; o.lineWidth = 2; o.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); });
+  const f = document.createElement('figure');
+  f.append(out, Object.assign(document.createElement('figcaption'), { textContent: `${id}: ${boxes.filter(b => b.px).length ? 'OVERLAP' : 'all clear'}` }));
+  document.getElementById('g').appendChild(f);
+  return { id, probe, boxes: boxes.map(b => ({ id: b.id, px: b.px, w: b.w, freeW: b.freeW, gapH: b.gapH, y0: +(b.y0 / H).toFixed(3), y1: +(b.y1 / H).toFixed(3) })) };
+}
+
+await loadFonts([TO, FROM, MSG]);
+const env = await loadEnvelope();
+const res = [];
+for (const id of (q.get('themes') || THEME_IDS.join(',')).split(',')) res.push(await check(id, env));
+// table: rows = text blocks, cols = themes
+const ids = [...new Set(res.flatMap(r => r.boxes.map(b => b.id)))];
+const tab = document.getElementById('tab');
+tab.innerHTML = '<tr><th>px overlap</th>' + res.map(r => `<th>${r.id}</th>`).join('') + '</tr>' +
+  ids.map(i => '<tr><th>' + i + '</th>' + res.map(r => { const b = r.boxes.find(x => x.id === i); return b ? `<td class="${b.px ? 'bad' : 'ok'}">${b.px}</td>` : '<td>–</td>'; }).join('') + '</tr>').join('');
+window.SAFE = res;
+document.body.dataset.done = '1';
+</script>
+</body>
+</html>

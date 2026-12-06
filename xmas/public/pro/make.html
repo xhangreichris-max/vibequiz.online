@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070505">
+<title>Make a Christmas video card</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../css/pro.css">
+</head>
+<body class="snd">
+<!-- live preview: always visible -->
+<header class="snd-top">
+  <div class="snd-prev"><canvas id="cv" aria-label="Live preview of your card"></canvas>
+    <button class="snd-play" id="playB" type="button" aria-label="Play the preview with sound">▶ 🔊</button></div>
+  <p class="snd-cap" id="prevCap">Live preview</p>
+</header>
+
+<main class="snd-main">
+  <nav class="steps" id="steps" aria-label="Steps">
+    <button type="button" data-step="0" class="on">1 Names</button>
+    <button type="button" data-step="1">2 Theme</button>
+    <button type="button" data-step="2">3 Photos</button>
+    <button type="button" data-step="3">4 Music</button>
+    <button type="button" data-step="4">5 Message</button>
+  </nav>
+
+  <section class="panel" data-panel="0">
+    <h2>Who is it for?</h2>
+    <label>Their name <input id="to" maxlength="24" autocomplete="off" placeholder="e.g. Jake" enterkeyhint="next"></label>
+    <label>Your name <input id="from" maxlength="24" autocomplete="off" placeholder="e.g. Emma" enterkeyhint="done"></label>
+    <button class="btn next" type="button" data-next>Next: theme →</button>
+  </section>
+
+  <section class="panel" data-panel="1" hidden>
+    <h2>Choose a theme</h2>
+    <div class="thumbs" id="themes"></div>
+    <button class="btn next" type="button" data-next>Next: photos →</button>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
+    <h2>Photos <small>(optional, up to 3)</small></h2>
+    <p class="hint">📸 Photos appear in your video. The link shows church paintings. Your photos stay on this phone and are never uploaded.</p>
+    <div class="phs" id="phs"></div>
+    <div class="row"><button class="btn" id="addPh" type="button">➕ Add photos</button><input type="file" id="file" accept="image/*" multiple hidden></div>
+    <button class="btn next" type="button" data-next>Next: music →</button>
+  </section>
+
+  <section class="panel" data-panel="3" hidden>
+    <h2>Music</h2>
+    <div class="row" id="music"></div>
+    <p class="hint">Tap ▶ 🔊 on the preview to hear it.</p>
+    <button class="btn next" type="button" data-next>Next: message →</button>
+  </section>
+
+  <section class="panel" data-panel="4" hidden>
+    <h2>Message</h2>
+    <div class="msgs" id="msgs"></div>
+    <label class="own" id="ownBox" hidden>Your own words <textarea id="msg" maxlength="160" placeholder="Write your message (any language)"></textarea><span class="count" id="count">0 / 160</span></label>
+    <button class="linkish" id="copyB" type="button">📋 Copy the link instead</button>
+  </section>
+</main>
+
+<div class="snd-bar">
+  <a class="btn wa" id="waB" href="#" target="_blank" rel="noopener">💬 Send link on WhatsApp</a>
+  <button class="btn gold" id="videoB" type="button">🎬 Make video</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="text-align:center">This page needs JavaScript.</p></noscript>
+<script type="module" src="../js/pro/make.js"></script>
+</body>
+</html>

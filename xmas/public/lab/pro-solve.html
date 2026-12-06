@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Pro safe-zone solver</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>body{margin:0;background:#111;color:#ddd;font:13px system-ui,sans-serif;padding:12px}pre{white-space:pre-wrap;font:12px ui-monospace,monospace}</style>
+</head>
+<body>
+<p>Searches per theme for the SMALLEST layout change (frame cy / frame size / corner size / text shifts / width caps) that gives
+  0 px overlap between every text box and the obstacles (corners + frame alpha &gt; 40 at all tilts + sway, busy background).
+  Proposes EXTRA values; verify them with lab/pro-safe.html. ?themes=… </p>
+<pre id="log"></pre>
+<script type="module">
+import { THEME_IDS, loadTheme, loadEnvelope } from '../js/pro/themes.js';
+import { build } from '../js/pro/timeline.js';
+import { draw, textBoxes } from '../js/pro/render.js';
+import { loadFonts } from '../js/pro/fonts.js';
+
+const q = new URLSearchParams(location.search), log = s => { document.getElementById('log').textContent += s + '\n'; };
+const TO = 'Christopher Shangrei', FROM = 'Chris & Family';
+const MSG = 'Wishing you and the whole family a peaceful, joyful Christmas full of warm moments, good food, carols and laughter. With love always, from all of us here, Chris';
+const W = 360, H = 640;
+const TILTS = [[0, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]], SWAY = [0, 900, 1800, 2700, 3600];
+const MIN = { kicker: 0.30, name: 0.42, msg: 0.45, sig: 0.28 };   // never squeeze text below this share of W
+
+const c = document.createElement('canvas'); c.width = W; c.height = H;
+const x = c.getContext('2d', { willReadFrequently: true });
+
+function busyMask(img) {   // same rule as lab/pro-safe.html
+  const n = W * H, Lum = new Float32Array(n), far = new Uint8Array(n), d = img.data, rs = [], gs = [], bs = [];
+  for (let y = Math.round(H * 0.62); y < H * 0.7; y += 2) for (let xx = Math.round(W * 0.3); xx < W * 0.7; xx += 2) { const i = (y * W + xx) * 4; rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]); }
+  const med = a => a.sort((p, q2) => p - q2)[a.length >> 1], P = [med(rs), med(gs), med(bs)];
+  for (let i = 0; i < n; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; Lum[i] = 0.299 * r + 0.587 * g + 0.114 * b; far[i] = Math.abs(r - P[0]) + Math.abs(g - P[1]) + Math.abs(b - P[2]) > 110 ? 1 : 0; }
+  const S = new Float64Array((W + 1) * (H + 1)), S2 = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let a = 0, a2 = 0; for (let xx = 0; xx < W; xx++) { const v = Lum[y * W + xx]; a += v; a2 += v * v; S[(y + 1) * (W + 1) + xx + 1] = S[y * (W + 1) + xx + 1] + a; S2[(y + 1) * (W + 1) + xx + 1] = S2[y * (W + 1) + xx + 1] + a2; } }
+  const box = (A, x0, y0, x1, y1) => A[y1 * (W + 1) + x1] - A[y0 * (W + 1) + x1] - A[y1 * (W + 1) + x0] + A[y0 * (W + 1) + x0];
+  const raw = new Uint8Array(n), R = 3;   // 7x7 at this size (= 9x9 at 540 px wide)
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const x0 = Math.max(0, xx - R), y0 = Math.max(0, y - R), x1 = Math.min(W, xx + R + 1), y1 = Math.min(H, y + R + 1), k = (x1 - x0) * (y1 - y0), m = box(S, x0, y0, x1, y1) / k, v = box(S2, x0, y0, x1, y1) / k - m * m; raw[y * W + xx] = (Math.sqrt(Math.max(0, v)) > 22 || far[y * W + xx]) ? 1 : 0; }
+  const I = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let a = 0; for (let xx = 0; xx < W; xx++) { a += raw[y * W + xx]; I[(y + 1) * (W + 1) + xx + 1] = I[y * (W + 1) + xx + 1] + a; } }
+  const out = new Uint8Array(n), Q = 5;
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { if (!raw[y * W + xx]) continue; const x0 = Math.max(0, xx - Q), y0 = Math.max(0, y - Q), x1 = Math.min(W, xx + Q + 1), y1 = Math.min(H, y + Q + 1); if (box(I, x0, y0, x1, y1) / ((x1 - x0) * (y1 - y0)) >= 0.45) out[y * W + xx] = 1; }
+  return out;
+}
+
+/** Free centred half-width per row (px) for a mask. */
+function rowFree(mask) {
+  const f = new Float32Array(H);
+  for (let y = 0; y < H; y++) { let l = W / 2, r = W / 2; while (l > 0 && !mask[y * W + l - 1]) l--; while (r < W && !mask[y * W + r]) r++; f[y] = Math.min(W / 2 - l, r - W / 2); }
+  return f;
+}
+
+async function solve(id, env) {
+  const base = await loadTheme(id), X0 = base.extra || {};
+  const T0 = build({ theme: base, env, to: TO, from: FROM, msg: MSG, photos: [], seed: 4242 });
+  // background mask (does not depend on the layout)
+  // background as seen (with the glow, which follows the message): free centred width per row
+  const bgFreeFor = (th) => {
+    const Tb = build({ theme: th, env, to: TO, from: FROM, msg: MSG, photos: [], seed: 4242 }), m = new Uint8Array(W * H);
+    for (const [tx, ty] of (base.extra.glow ? [[0, 0], [1, 1], [-1, -1]] : TILTS)) { draw(x, W, H, Tb, Tb.dur - 50, { tilt: { x: tx, y: ty }, only: ['bg', 'glow'], noParticles: true }); const bb = busyMask(x.getImageData(0, 0, W, H)); for (let i = 0; i < W * H; i++) if (bb[i]) m[i] = 1; }
+    return rowFree(m);
+  };
+  const bgCache = new Map();
+  const bgFree = (dm, ds) => {
+    if (!base.extra.glow) { if (!bgCache.has('x')) bgCache.set('x', bgFreeFor(base)); return bgCache.get('x'); }
+    const k = dm + '|' + ds;
+    if (!bgCache.has(k)) { const y = T0.y; bgCache.set(k, bgFreeFor({ ...base, extra: { ...X0, lay: { ...y, merry: y.merry + dm, xmas: y.xmas + dm, flour: y.flour + dm, msg: y.msg + dm, sig: y.sig + ds } } })); }
+    return bgCache.get(k);
+  };
+  // text boxes at the base layout (heights kept even if a width cap shrinks the font: conservative)
+  // worst case of both extremes: long names (widest) and short names at full font size (tallest)
+  const Ts = build({ theme: base, env, to: 'Jake', from: 'Emma', msg: '', photos: [], seed: 4242 });
+  const short = new Map(textBoxes(Ts, W, H, x).map(b => [b.id, b]));
+  const B0 = textBoxes(T0, W, H, x).map(b => { const o = short.get(b.id); return o && !b.id.startsWith('msg') ? { ...b, x0: Math.min(b.x0, o.x0), x1: Math.max(b.x1, o.x1), y0: Math.min(b.y0, o.y0), y1: Math.max(b.y1, o.y1) } : b; }).map(b => ({ ...b, sw: 2 * Math.max(W / 2 - b.x0, b.x1 - W / 2) / W, grp: b.id === 'kicker' || b.id === 'name' ? 'top' : b.id === 'sig' ? 'sig' : 'mid', kind: b.id.startsWith('msg') ? 'msg' : b.id }));
+  const baseFw = T0.fw, baseCy = T0.cy, baseCorner = X0.corner || 0.46;
+  let best = null;
+  const CY = [0, -0.01, 0.01, -0.02, 0.02, 0.03, -0.03, 0.04, 0.05, -0.04], FW = [1, 0.95, 0.9, 0.85, 0.8, 0.75], CO = [1, 0.9, 0.8];
+  const RT = [], RM = [], RS = [];
+  for (let v = -0.03; v <= 0.0801; v += 0.005) RT.push(+v.toFixed(3));
+  for (let v = -0.06; v <= 0.0601; v += 0.005) RM.push(+v.toFixed(3));
+  for (let v = -0.10; v <= 0.0301; v += 0.005) RS.push(+v.toFixed(3));
+  const msgB = B0.filter(b => b.kind === 'msg'), msgTop0 = Math.min(...msgB.map(b => b.y0)), msgBot0 = Math.max(...msgB.map(b => b.y1)), sig0 = B0.find(b => b.kind === 'sig');
+  let tried = 0; const diag = {};
+  for (const dcy of CY) for (const fs of FW) for (const cs of CO) {
+    const pre = (Math.abs(dcy) * 12 + (1 - fs) * 10 + (1 - cs) * 6);
+    if (best && pre >= best.cost) continue;
+    const th = { ...base, extra: { ...X0, cy: baseCy + dcy, fwMax: baseFw * fs, corner: baseCorner * cs } };
+    const T = build({ theme: th, env, to: TO, from: FROM, msg: MSG, photos: [], seed: 4242 });
+    const mask = new Uint8Array(W * H);
+    for (const [tx, ty] of TILTS) for (const sw of SWAY) { draw(x, W, H, T, T.dur - 50 - sw, { tilt: { x: tx, y: ty }, only: ['corner', 'frame'], noParticles: true }); const d = x.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 40) mask[i] = 1; }
+    const fc = rowFree(mask);
+    const band = (bg, y0, y1) => { let m = W / 2; for (let y = Math.max(0, Math.floor(y0) - 1); y <= Math.min(H - 1, Math.ceil(y1) + 1); y++) m = Math.min(m, fc[y], bg[y]); return 2 * m / W - 2 / W; };
+    const glow = !!base.extra.glow;
+    const sumMsgW = msgB.reduce((a, b) => a + (b.x1 - b.x0), 0) / W, lineH = (msgBot0 - msgTop0) / msgB.length;
+    for (const dt of RT) for (const dm of RM) for (const ds of RS) {
+      tried++;
+      let cost = pre + (Math.abs(dt) + Math.abs(dm) + Math.abs(ds)) * 10;
+      if (best && cost >= best.cost) continue;
+      const bg = bgFree(glow ? dm : 0, glow ? ds : 0);
+      const caps = {};
+      let ok = true;
+      // top + MERRY/Christmas + signature boxes
+      for (const b of B0) {
+        if (b.kind === 'msg') continue;
+        const v = b.grp === 'top' ? dt : b.grp === 'mid' ? dm : ds, y0 = b.y0 + v * H, y1 = b.y1 + v * H;
+        if (y0 < H * 0.015 || y1 > H * 0.985) { ok = false; break; }
+        const fw = band(bg, y0, y1);
+        if (fw >= b.sw) continue;
+        if (b.kind === 'merry' || b.kind === 'xmas' || fw < MIN[b.kind]) { ok = false; break; }
+        caps[b.kind] = Math.min(caps[b.kind] || 1, fw); cost += (b.sw - fw) * 4;
+        if (best && cost >= best.cost) { ok = false; break; }
+      }
+      if (!ok) continue;
+      // message block: lines fill up to the cap, so the whole block's rows must be free at the cap width
+      const top = msgTop0 + dm * H, sigTop = sig0.y0 + ds * H, gap = sigTop - top - H * 0.004;
+      let cap = Math.min(0.70, band(bg, top, top + Math.min(gap, msgBot0 - msgTop0)));
+      if (cap < MIN.msg) continue;
+      const lines = Math.ceil(sumMsgW / cap * 1.08), f = Math.min(1, gap / (lines * lineH), 4 / lines);
+      if (f < 0.72) continue;
+      if (cap < 0.70) caps.msg = cap;
+      cost += (1 - f) * 4 + (0.70 - cap) * 2;
+      if (!best || cost < best.cost) best = { cost, dcy, fs, cs, dt, dm, ds, caps, f };
+    }
+  }
+  if (!best) {
+    log(`${id}: NO SOLUTION in the search range. Best free width per box (need = MERRY/Christmas width or the legibility minimum):`);
+    Object.entries(diag).forEach(([k, d]) => log(`   ${k.padEnd(7)} best free ${d.fw}  need ${d.need}  ${d.fw >= d.need ? 'ok alone' : 'BLOCKED'}  (${d.at})`));
+    return null;
+  }
+  const y = T0.y, r3 = v => +v.toFixed(3);
+  const extra = {
+    lay: { kick: r3(y.kick + best.dt), name: r3(y.name + best.dt), merry: r3(y.merry + best.dm), xmas: r3(y.xmas + best.dm), flour: r3(y.flour + best.dm), msg: r3(y.msg + best.dm), sig: r3(y.sig + best.ds) },
+    cy: r3(baseCy + best.dcy), fwMax: r3(baseFw * best.fs), corner: r3(baseCorner * best.cs),
+    safe: Object.fromEntries(Object.entries(best.caps).map(([k, v]) => [k === 'kicker' ? 'kick' : k, +(Math.floor(v * 100) / 100).toFixed(2)])),
+  };
+  log(`${id}: cost ${best.cost.toFixed(3)} | msg x${best.f.toFixed(2)} | cy ${best.dcy >= 0 ? '+' : ''}${best.dcy} frame x${best.fs} corner x${best.cs} | top ${best.dt} mid ${best.dm} sig ${best.ds}\n   EXTRA → ${JSON.stringify(extra)}`);
+  return { id, extra, best };
+}
+
+await loadFonts([TO, FROM, MSG, 'Jake', 'Emma']);
+const env = await loadEnvelope(), out = [];
+for (const id of (q.get('themes') || THEME_IDS.join(',')).split(',')) out.push(await solve(id, env));
+window.SOLVED = out;
+document.body.dataset.done = '1';
+</script>
+</body>
+</html>
