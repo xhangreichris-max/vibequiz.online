@@ -2,7 +2,7 @@
 // Loads only the chosen theme + envelope + the first photo before the first frame.
 
 import { decodePro } from '../core/payload.js';
-import { senderUrl } from '../core/site.js';
+import { makeUrl } from '../core/site.js';
 import { loadTheme, loadEnvelope, churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME } from './themes.js';
 import { build } from './timeline.js';
 import { renderSoundtrack, MUSIC_IDS, DEFAULT_MUSIC } from './audio.js';
@@ -12,8 +12,10 @@ import { loadFonts } from './fonts.js';
 const $ = s => document.getElementById(s);
 const ROOT = new URL('../../', import.meta.url);
 
-/** "Make your own card" target. Phase C points this at the real Pro sender. */
-const MAKE_URL = senderUrl();
+/** "Make your own card" target: the Pro sender. */
+const MAKE_URL = makeUrl();
+/** Embedded in an SEO page (iframe): links leave the frame. */
+const FRAMED = window.top !== window.self;
 
 function broken() {
   $('cw').hidden = true; $('muteB').hidden = true; $('broken').hidden = false;
@@ -26,6 +28,7 @@ async function main() {
   const music = MUSIC_IDS.includes(card.m) ? card.m : DEFAULT_MUSIC;
   document.title = `A Christmas card for ${card.to} ✉️`;
   $('makeB').href = MAKE_URL;
+  if (FRAMED) document.querySelectorAll('a').forEach(a => { a.target = '_top'; });
 
   const [theme, env, files] = await Promise.all([loadTheme(themeId), loadEnvelope(), churchPhotos(card.s, 3)]);
   const photos = files.map(() => null);
