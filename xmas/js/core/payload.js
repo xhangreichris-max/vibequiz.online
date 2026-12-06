@@ -13,7 +13,8 @@
 //   region  = "i" (india) | "g" (global)   (picked once on the sender's device)
 //   hero    = manifest id of the hero painting (picked once on the sender's device), may be ""
 // v1 links keep decoding forever (they show the vintage card).
-// v3 (Pro card, /xmas/pro/#p3.<base64url JSON>): {v:3, t:theme, to, from, msg?, m:music, s:seed}
+// v3 (Pro card, /xmas/pro/#p3.<base64url JSON>): {v:3, t:theme, to, from, msg?, m:music, s:seed, ph?:[id,…]}
+//   ph = the sender's photos (Cloudinary public ids without the "xmas/" folder, max 6). No ph → church paintings.
 //   Separate prefix, so v1/v2 decoding is untouched (decodeCard never accepts a "p3." hash).
 // The part after "#" is never sent to any server.
 
@@ -135,20 +136,25 @@ export function decodeCard(hash) {
 export const PRO_MAX_NAME = 24;
 export const PRO_MAX_MSG = 160;
 const ID_RE = /^[a-z]{2,16}$/;
+export const PRO_MAX_PHOTOS = 6;
+const PH_RE = /^[a-z0-9]{6,32}$/;
+const proPh = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && PH_RE.test(x)).slice(0, PRO_MAX_PHOTOS) : []);
 const proName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, PRO_MAX_NAME);
 const proMsg = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, PRO_MAX_MSG);
 
-/** card: { t: theme id, to, from, msg?, m: music id, s: seed (uint32) } → "p3.<base64url JSON>" */
+/** card: { t: theme id, to, from, msg?, m: music id, s: seed (uint32), ph?: [photo id] } → "p3.<base64url JSON>" */
 export function encodePro(card) {
   const o = { v: 3, t: ID_RE.test(card.t) ? card.t : 'velvet', to: proName(card.to), from: proName(card.from) };
   const msg = proMsg(card.msg);
   if (msg) o.msg = msg;
   o.m = ID_RE.test(card.m) ? card.m : 'silent';
   o.s = (Number.isInteger(card.s) ? card.s : 0) >>> 0;
+  const ph = proPh(card.ph);
+  if (ph.length) o.ph = ph;
   return 'p3.' + b64urlEncode(JSON.stringify(o));
 }
 
-/** "#p3.<…>" → { v: 3, t, to, from, msg, m, s } or null. Theme/music ids are checked again by the page. */
+/** "#p3.<…>" → { v: 3, t, to, from, msg, m, s, ph } or null. Theme/music ids are checked again by the page. */
 export function decodePro(hash) {
   try {
     const raw = String(hash || '').replace(/^#/, '').trim();
@@ -160,7 +166,7 @@ export function decodePro(hash) {
     if (!to || !from || !ID_RE.test(o.t) || !ID_RE.test(o.m)) return null;
     const s = Number(o.s);
     if (!Number.isInteger(s) || s < 0 || s > 4294967295) return null;
-    return { v: 3, t: o.t, to, from, msg: proMsg(o.msg), m: o.m, s };
+    return { v: 3, t: o.t, to, from, msg: proMsg(o.msg), m: o.m, s, ph: proPh(o.ph) };
   } catch (e) {
     return null;
   }

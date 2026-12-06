@@ -1,8 +1,10 @@
 // receiver.js: /xmas/pro/#p3.<…> → the Pro card with the interactive envelope reveal.
 // Loads only the chosen theme + envelope + the first photo before the first frame.
+// Photos: the sender's (link "ph", from Cloudinary) if any, else the church paintings. A sender photo that
+// fails (deleted after 60 days, offline…) silently becomes the church painting for that slot.
 
 import { decodePro } from '../core/payload.js';
-import { makeUrl } from '../core/site.js';
+import { makeUrl, photoUrl, reportUrl } from '../core/site.js';
 import { loadTheme, loadEnvelope, churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME } from './themes.js';
 import { build } from './timeline.js';
 import { renderSoundtrack, MUSIC_IDS, DEFAULT_MUSIC } from './audio.js';
@@ -28,17 +30,25 @@ async function main() {
   const music = MUSIC_IDS.includes(card.m) ? card.m : DEFAULT_MUSIC;
   document.title = `A Christmas card for ${card.to} ✉️`;
   $('makeB').href = MAKE_URL;
+  $('reportB').href = reportUrl(location.href);
   if (FRAMED) document.querySelectorAll('a').forEach(a => { a.target = '_top'; });
 
-  const [theme, env, files] = await Promise.all([loadTheme(themeId), loadEnvelope(), churchPhotos(card.s, 3)]);
-  const photos = files.map(() => null);
-  const first = files[0] ? loadImage(new URL(files[0], ROOT).href) : Promise.resolve(null);
-  await Promise.all([first.then(i => { photos[0] = i; }), loadFonts([card.to, card.from, card.msg])]);
+  const ph = card.ph || [];
+  const n = ph.length || 3;
+  const [theme, env, files] = await Promise.all([loadTheme(themeId), loadEnvelope(), churchPhotos(card.s, n)]);
+  const church = i => (files[i] ? loadImage(new URL(files[i], ROOT).href) : Promise.resolve(null));
+  /** slot i: the sender's photo, else (missing / deleted / failed) the church painting */
+  const slot = i => (ph[i] ? loadImage(photoUrl(ph[i]), { cors: true }).then(img => img || church(i)) : church(i));
+  const slots = Array.from({ length: n }, (_, i) => slot(i));
+  const photos = Array.from({ length: n }, () => null);
+  // wait for the first photo, but never more than 4 s (slow network): the envelope comes first anyway,
+  // and the reel only shows once the seal is open; a late photo fills in when it arrives
+  const first = slots[0].then(i => { photos[0] = i; });
+  await Promise.all([Promise.race([first, new Promise(r => setTimeout(r, 4000))]), loadFonts([card.to, card.from, card.msg])]);
 
   const T = build({ theme, env, to: card.to, from: card.from, msg: card.msg, photos, seed: card.s });
-  // the other photos arrive while the envelope is on screen (the reel needs them ~8 s in)
   let player = null;
-  files.slice(1).forEach((f, i) => loadImage(new URL(f, ROOT).href).then(img => { T.photos[i + 1] = img; if (player) player.redraw(); }));
+  slots.forEach((p, i) => p.then(img => { if (img && T.photos[i] !== img) { T.photos[i] = img; if (player) player.redraw(); } }));
 
   let sound = null;
   const soundtrack = () => (sound ||= renderSoundtrack(T, 44100, { music }));

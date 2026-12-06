@@ -1,10 +1,11 @@
 // make.js: the Pro sender (pro/make.html). Steps: names → theme → photos → music → message,
 // live preview always on top, two actions: send the v3 link on WhatsApp, or make the MP4 video.
-// Sender photos are downscaled to 720 px here and used ONLY in the video; they never leave the
-// phone and are never in the link (the link shows the church paintings).
+// Sender photos are downscaled to 720 px here. The preview and the video never upload them. Only when the
+// link is created (WhatsApp / Copy) and the sender agrees, they go to Cloudinary (unsigned preset, folder
+// xmas/, deleted after 60 days) and their short ids go into the link as "ph". No photos → church paintings.
 
 import { encodePro, PRO_MAX_MSG } from '../core/payload.js';
-import { proUrl } from '../core/site.js';
+import { proUrl, CLOUDINARY } from '../core/site.js';
 import { caption, waUrl } from '../sender/share.js';
 import { loadTheme, loadEnvelope, churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME, themesJson } from './themes.js';
 import { build, defaultMessage } from './timeline.js';
@@ -12,7 +13,9 @@ import { renderSoundtrack, TRACKS, DEFAULT_MUSIC } from './audio.js';
 import { createPlayer } from './player.js';
 import { loadFonts } from './fonts.js';
 // the video code (sheet + exporter + mp4-muxer, ~95 KB) loads only when "Make video" is tapped
-const FREE_PHOTOS = 3, PHOTOS = { free: 3, pro: 6 };   // same as export.js TIERS
+const FREE_PHOTOS = 3, PHOTOS = { free: 3, pro: 6 };   // same as export.js TIERS; also photos per link (free 3 / pro 6)
+const LINK_PHOTOS = PHOTOS.free;   // Pro is not live yet
+const UPLOAD_MAX = 500 * 1024;     // the preset's limit
 
 const $ = s => document.getElementById(s);
 const ROOT = new URL('../../', import.meta.url);
@@ -25,7 +28,9 @@ const READY = [
   'Thinking of you this Christmas. Thank you for every kind word and every shared laugh this year.',
 ];
 
-const st = { theme: DEFAULT_THEME, music: DEFAULT_MUSIC, seed: newSeed(), msgPick: 0, photos: [] };
+const st = { theme: DEFAULT_THEME, music: DEFAULT_MUSIC, seed: newSeed(), msgPick: 0, photos: [], noPhotos: false };
+/** photo canvas → Cloudinary short id (only set by an upload at link creation) */
+const uploaded = new WeakMap();
 let player = null, gen = 0, toastT = 0, AC = null;
 
 /**
@@ -52,7 +57,15 @@ function newSeed() { const a = new Uint32Array(1); crypto.getRandomValues(a); re
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 const val = id => $(id).value.replace(/\s+/g, ' ').trim();
 const message = () => (st.msgPick === 'own' ? val('msg') : (READY[st.msgPick] || ''));
-const card = () => ({ t: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: message(), m: st.music, s: st.seed });
+/** The link's photo ids: only when every photo for the link is uploaded (and the sender didn't skip them). */
+function photoIds() {
+  if (st.noPhotos) return [];
+  const ids = st.photos.slice(0, LINK_PHOTOS).map(c => uploaded.get(c));
+  return ids.every(Boolean) ? ids : [];
+}
+/** Photos added but neither uploaded nor skipped: the link needs the consent sheet first. */
+const needsUpload = () => st.photos.length > 0 && !st.noPhotos && !photoIds().length;
+const card = () => ({ t: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: message(), m: st.music, s: st.seed, ph: photoIds() });
 const link = () => proUrl(encodePro(card()));
 
 function unlockAudio() {   // synchronously inside a tap (iOS)
@@ -89,7 +102,7 @@ async function preview(withSound = false) {
     soundtrack: withSound ? () => (sound ||= renderSoundtrack(T, 44100, { music: c.m })) : null,
   });
   player.start();
-  $('prevCap').textContent = st.photos.length ? 'Preview of your video (the link shows church paintings)' : 'Live preview';
+  $('prevCap').textContent = st.photos.length ? 'Live preview with your photos' : 'Live preview';
 }
 let deb = 0;
 const later = () => { clearTimeout(deb); deb = setTimeout(() => preview(false), 400); };
@@ -121,6 +134,7 @@ async function addPhotos(files) {
     finally { URL.revokeObjectURL(u); }
   }
   if (files.length > room) toast(`Up to ${MAX_PHOTOS} photos in the free video`);
+  st.noPhotos = false;
   drawPhotos(); preview(false);
 }
 function drawPhotos() {
@@ -135,6 +149,108 @@ function drawPhotos() {
     w.append(t, x); box.appendChild(w);
   });
   $('addPh').disabled = st.photos.length >= MAX_PHOTOS;
+}
+
+// ---------- photos into the link (Cloudinary, unsigned; only at link creation, only with consent) ----------
+function jpeg(canvas) {
+  return new Promise(res => {
+    const tryQ = q => canvas.toBlob(b => (b && b.size > UPLOAD_MAX && q > 0.45 ? tryQ(q - 0.1) : res(b)), 'image/jpeg', q);
+    tryQ(0.85);   // same quality as the preset (q_85): re-encoding at a matched quality loses the least
+  });
+}
+function uploadOne(blob, onProgress) {
+  return new Promise((res, rej) => {
+    const fd = new FormData();
+    fd.append('file', blob, 'photo.jpg');
+    fd.append('upload_preset', CLOUDINARY.preset);
+    const x = new XMLHttpRequest();
+    x.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY.cloud}/image/upload`);
+    x.timeout = 25000;   // a ~50 KB photo; a stalled upload is retried (uploadRetry)
+    x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => {
+      let id = '';
+      try { id = String(JSON.parse(x.responseText).public_id || ''); } catch (e) { /* bad reply */ }
+      id = id.startsWith(CLOUDINARY.folder + '/') ? id.slice(CLOUDINARY.folder.length + 1) : '';
+      if (x.status === 200 && /^[a-z0-9]{6,32}$/.test(id)) res(id); else rej(new Error('upload ' + x.status));
+    };
+    x.onerror = x.ontimeout = () => rej(new Error('network'));
+    x.send(fd);
+  });
+}
+/** Mobile networks stall uploads now and then: try each photo up to 3 times before giving up. */
+async function uploadRetry(blob, onProgress) {
+  for (let i = 0; ; i++) {
+    try { return await uploadOne(blob, onProgress); } catch (e) { if (i >= 2) throw e; onProgress(0); }
+  }
+}
+async function uploadPhotos(onProgress) {
+  const list = st.photos.slice(0, LINK_PHOTOS).filter(c => !uploaded.has(c));
+  const blobs = await Promise.all(list.map(jpeg));
+  if (blobs.some(b => !b)) throw new Error('jpeg');
+  const total = blobs.reduce((a, b) => a + b.size, 0) || 1;
+  let done = 0;
+  for (let i = 0; i < list.length; i++) {
+    const id = await uploadRetry(blobs[i], f => onProgress((done + f * blobs[i].size) / total));
+    uploaded.set(list[i], id);
+    done += blobs[i].size; onProgress(done / total);
+  }
+}
+
+/** The consent sheet, shown when WhatsApp / Copy is tapped with photos that are not in the link yet. */
+function linkSheet(kind) {
+  const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+  const ov = el('div', 'vs-ov', null, document.body);
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Photos in the link');
+  const sh = el('div', 'vs-sheet', null, ov), head = el('div', 'vs-head', null, sh);
+  const title = el('h2', '', '📸 Your photos in the link', head);
+  const x = el('button', 'vs-x', '✕', head); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+  const body = el('div', 'vs-body', null, sh);
+  let busy = false;
+  const close = () => { if (busy) return; ov.remove(); document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc);
+  x.addEventListener('click', close);
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  const to = card().to, n = Math.min(st.photos.length, LINK_PHOTOS);
+
+  function ask(err) {
+    body.textContent = ''; title.textContent = '📸 Your photos in the link';
+    if (err) el('p', 'vs-note', '⚠️ The upload did not work. Check your connection and try again.', body);
+    el('p', 'vs-note', `Your photos are saved for 60 days so ${to} can see them, then deleted.`, body);
+    const yes = el('button', 'btn gold', `⬆️ Upload ${n} photo${n > 1 ? 's' : ''} & make the link`, body); yes.type = 'button';
+    const no = el('button', 'btn', 'Send without my photos', body); no.type = 'button';
+    yes.addEventListener('click', run);
+    no.addEventListener('click', () => { st.noPhotos = true; ready('Your link (church paintings, no photos)'); });
+  }
+  async function run() {
+    busy = true; x.disabled = true;
+    body.textContent = ''; title.textContent = 'Uploading your photos…';
+    const bar = el('div', 'vs-bar', null, body), fill = el('i', '', null, bar), pct = el('div', 'vs-pct', '0%', body);
+    try {
+      await uploadPhotos(f => { const p = Math.round(f * 100); fill.style.width = p + '%'; pct.textContent = p + '%'; });
+      busy = false; x.disabled = false;
+      ready('✓ Your photos are in the link');
+    } catch (e) {
+      busy = false; x.disabled = false; ask(true);
+    }
+  }
+  function ready(msg) {
+    updateActions();
+    body.textContent = ''; title.textContent = msg;
+    const text = caption(card().to, link());
+    if (kind === 'wa') {
+      const a = el('a', 'btn wa', '💬 Send link on WhatsApp', body); a.href = waUrl(text); a.target = '_blank'; a.rel = 'noopener';
+      a.addEventListener('click', () => setTimeout(close, 300));
+    } else {
+      const b = el('button', 'btn gold', '📋 Copy the link', body); b.type = 'button';
+      b.addEventListener('click', async () => { await copy(text); close(); });
+    }
+  }
+  ask(false);
+}
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('Link + message copied'); } catch (e) { toast(link()); }
 }
 
 // ---------- message ----------
@@ -182,10 +298,13 @@ async function main() {
   $('addPh').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', function () { const f = [...this.files]; this.value = ''; if (f.length) addPhotos(f); });
   $('playB').addEventListener('click', () => { unlockAudio(); preview(true); });
-  $('waB').addEventListener('click', updateActions);
-  $('copyB').addEventListener('click', async () => {
-    const text = caption(card().to, link());
-    try { await navigator.clipboard.writeText(text); toast('Link + message copied'); } catch (e) { toast(link()); }
+  $('waB').addEventListener('click', e => {
+    if (needsUpload()) { e.preventDefault(); linkSheet('wa'); return; }
+    updateActions();
+  });
+  $('copyB').addEventListener('click', () => {
+    if (needsUpload()) { linkSheet('copy'); return; }
+    copy(caption(card().to, link()));
   });
   $('videoB').addEventListener('click', async () => {
     const c = card(), b = $('videoB');

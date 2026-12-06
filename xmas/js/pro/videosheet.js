@@ -52,7 +52,7 @@ export function openVideoSheet(opts) {
     el('b', '', 'Free video', free); el('small', '', '480p · music · up to 3 photos · small watermark', free); el('span', 'vs-p', '₹0', free);
     const pro = el('button', 'vs-tier gold', null, body); pro.type = 'button';
     el('b', '', '👑 HD Pro: ₹49, coming soon', pro); el('small', '', '720p HD · no watermark · up to 6 photos', pro);
-    el('p', 'vs-note', 'Made on your phone. Your photos never leave it.', body);
+    el('p', 'vs-note', 'Made on your phone. Nothing is uploaded for the video.', body);
     free.addEventListener('click', () => make('free'));
     pro.addEventListener('click', () => { track('pro_interest'); interest(); });
   }
