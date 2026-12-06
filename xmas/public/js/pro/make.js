@@ -28,6 +28,26 @@ const READY = [
 const st = { theme: DEFAULT_THEME, music: DEFAULT_MUSIC, seed: newSeed(), msgPick: 0, photos: [] };
 let player = null, gen = 0, toastT = 0, AC = null;
 
+/**
+ * Query-param prefill (SEO pages: "Make this card" + the embedded tool): ?to=&from=&msg=&theme=&music=
+ * Values are plain text: they go into input values / textContent only, never into HTML.
+ */
+function prefill() {
+  const q = new URLSearchParams(location.search), get = k => (q.get(k) || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
+  const to = get('to').slice(0, 24), from = get('from').slice(0, 24), msg = get('msg').slice(0, PRO_MAX_MSG);
+  const theme = get('theme'), music = get('music');
+  if (to) $('to').value = to;
+  if (from) $('from').value = from;
+  if (THEME_IDS.includes(theme)) st.theme = theme;
+  if (Object.prototype.hasOwnProperty.call(TRACKS, music)) st.music = music;
+  if (msg) {
+    st.msgPick = 'own'; $('msg').value = msg; $('ownBox').hidden = false;
+    $('count').textContent = `${msg.length} / ${PRO_MAX_MSG}`;
+  }
+  // straight to the step that still needs something: names first, else the message
+  return !!(to && msg);
+}
+
 function newSeed() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]; }
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 const val = id => $(id).value.replace(/\s+/g, ' ').trim();
@@ -130,6 +150,7 @@ function drawMessages() {
 }
 
 async function main() {
+  const ready = prefill();
   const tj = await themesJson();
   THEME_IDS.forEach(k => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'th' + (k === st.theme ? ' on' : '');
@@ -150,6 +171,7 @@ async function main() {
     $('music').appendChild(b);
   });
   drawMessages(); drawPhotos();
+  if (ready) go(4);
 
   $('steps').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (b) go(+b.dataset.step); });
   document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => go(+b.closest('.panel').dataset.panel + 1)));

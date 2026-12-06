@@ -336,11 +336,13 @@ def build_404(quizzes, site, footer_links_html, template):
 # Sitemap / robots
 # --------------------------------------------------------------------------
 
-def build_sitemap(quizzes, site):
+def build_sitemap(quizzes, site, extra=()):
+    """extra: [(url, lastmod)] appended after the quiz entries (the xmas SEO pages)."""
     today = date.today().isoformat()
     urls = [site["base_url"] + "/"] + [f"{site['base_url']}/{q['slug']}/" for q in quizzes]
     entries = "\n".join(
-        f"  <url><loc>{esc(u)}</loc><lastmod>{today}</lastmod></url>" for u in urls
+        [f"  <url><loc>{esc(u)}</loc><lastmod>{today}</lastmod></url>" for u in urls]
+        + [f"  <url><loc>{esc(u)}</loc><lastmod>{esc(m)}</lastmod></url>" for u, m in extra]
     )
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -393,7 +395,6 @@ def main():
     build_404(quizzes, site, footer_links_html, notfound_template)
     print("  built /404.html")
 
-    build_sitemap(quizzes, site)
     build_robots(site)
     build_cname(site)
 
@@ -426,6 +427,18 @@ def main():
     if os.path.isdir(xmas_src):
         shutil.copytree(xmas_src, os.path.join(DIST, "xmas"),
                         ignore=shutil.ignore_patterns(".gitkeep", "lab"))
+
+    # Xmas SEO pages (hub, clusters, names) from xmas/data/*.json, see xmas/tools/seo_pages.py.
+    xmas_urls = []
+    if os.path.isdir(xmas_src):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("seo_pages", os.path.join(ROOT, "xmas", "tools", "seo_pages.py"))
+        seo_pages = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(seo_pages)
+        xmas_urls = seo_pages.build(os.path.join(DIST, "xmas"), site)
+        print(f"  built {len(xmas_urls)} xmas SEO pages")
+
+    build_sitemap(quizzes, site, xmas_urls)
 
     print(f"\nBuild complete: {len(quizzes)} quiz pages + homepage written to {DIST}")
 

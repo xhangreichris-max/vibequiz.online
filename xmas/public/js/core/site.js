@@ -22,9 +22,16 @@ export function proUrl(payload) {
   return u.href;
 }
 
-/** Sender flow, optionally pre-filled (used by "Send one back"). */
+/** Window-card sender flow (window.html; /xmas/ is the SEO hub now), optionally pre-filled (used by "Send one back"). */
 export function senderUrl(params = {}) {
-  const u = new URL('./', ROOT);
+  const u = new URL('window.html', ROOT);
+  for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
+  return u.href;
+}
+
+/** Pro sender (pro/make.html), optionally pre-filled: to, from, msg, theme, music. */
+export function makeUrl(params = {}) {
+  const u = new URL('pro/make.html', ROOT);
   for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
   return u.href;
 }

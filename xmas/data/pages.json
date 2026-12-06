@@ -1,0 +1,1855 @@
+{
+ "_note": "Map v2 (xmas/SEO-KEYWORD-MAP.md). 22 pages: hub + 8 bible-verses + 13 wishes. items: message strings, {h: heading}, verse refs (key in verses.json), {ref, note}, or {t, by} quotes. Card messages <= 160 chars.",
+ "pages": [
+  {
+   "path": "",
+   "kw": "free animated christmas e-card",
+   "title": "Free Animated Christmas E-Card with Name & Music",
+   "meta": "Send a free animated Christmas e-card: their name in lights, a carol and an envelope they open themselves. Share on WhatsApp or save as a video.",
+   "h1": "Free animated Christmas e-card",
+   "intro": "Send a Christmas e-card that feels like a real one. Type their name, choose one of five hand-painted themes and add a message. When they open your link, a sealed envelope appears on their screen. They twist the seal, the card opens, a carol plays and their name lights up. It is free, there is no sign-up and no app, and it takes under a minute. Send it as a link on WhatsApp or by email, or save it as a short Christmas video card for your status. Below are Christmas wishes and Bible verses to put inside.",
+   "preset": {
+    "theme": "velvet",
+    "music": "silent"
+   },
+   "og": [
+    "FREE ANIMATED CHRISTMAS E-CARD",
+    "With Their Name"
+   ],
+   "items": [
+    "May the star that led the wise men guide you to peace and joy this Christmas.",
+    "Merry Christmas from my heart to yours. You make the world a kinder place.",
+    "Here's wishing you a Christmas with fewer emails, more cake and plenty of hugs.",
+    "May your Christmas sparkle like the tree and feel as cosy as a warm blanket.",
+    "Merry Christmas! Thank you for every kind word and every shared laugh this year.",
+    "Wishing you a peaceful Christmas and a New Year full of good news.",
+    "Joy to you this Christmas, and may the New Year open every door you're hoping for.",
+    "Merry Christmas! May love find you wherever you are this December.",
+    "I couldn't post you a card in time, so I made you one that opens itself. Merry Christmas!",
+    "Merry Christmas! No stamp, no envelope to lose, just love delivered to your phone.",
+    "A little e-card with a big hug inside. Merry Christmas!",
+    "Turn your sound on: this Christmas card sings. Merry Christmas!",
+    "Merry Christmas! May this card bring a smile wherever you open it.",
+    "Season's greetings, sent at the speed of love. Merry Christmas!",
+    "Merry Christmas! Open this one slowly and let the carol play.",
+    "Wishing you a Christmas that feels like a warm hug from the inside out.",
+    "Merry Christmas! You're getting a card because you're one of my people.",
+    "May your Christmas be calm, bright and full of small happy moments.",
+    "Merry Christmas! Somewhere in this card is a lot of love. Find it.",
+    "Here's a little Christmas magic for your screen and a lot for your heart."
+   ],
+   "items_h2": "Christmas e-card messages",
+   "faq": [
+    {
+     "q": "Is this Christmas e-card really free?",
+     "a": "Yes. Making the card, sending the link and saving the video are all free. There is no sign-up and nothing to install."
+    },
+    {
+     "q": "How do I send a Christmas e-greeting?",
+     "a": "Type their name and yours, pick a theme and a message, then tap Send link on WhatsApp or Copy the link instead. The link works in any messenger and in email."
+    },
+    {
+     "q": "What does the person receive?",
+     "a": "A link. When they open it, a sealed envelope appears. They twist or tap the seal, the envelope opens and the card plays with music, their name and your message."
+    },
+    {
+     "q": "Can I make a Christmas video card instead of a link?",
+     "a": "Yes. Tap Make video to save the card as a short MP4 video with music, ready for WhatsApp, your status or social media."
+    },
+    {
+     "q": "Can I personalise the card with a name?",
+     "a": "Yes. Every card carries the name you type, written in glowing script, and your own name as the signature."
+    },
+    {
+     "q": "Can I add my own photos?",
+     "a": "Yes, up to three photos in the free video. Your photos stay on your phone and are only used inside the video you save."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "wishes/",
+    "wishes/images/",
+    "wishes/short/",
+    "bible-verses/for-cards/",
+    "wishes/religious/"
+   ]
+  },
+  {
+   "path": "bible-verses/",
+   "kind": "verses",
+   "kw": "christmas bible verses",
+   "title": "Christmas Bible Verses: 30 Scriptures About Christmas (KJV)",
+   "meta": "The best Christmas Bible verses about the birth of Jesus, from Isaiah to Luke, with references. Copy one or put it on a free Christmas card.",
+   "h1": "Christmas Bible verses",
+   "intro": "These are the Bible verses that tell why Christians celebrate Christmas: the prophecies of Isaiah and Micah, the angel's visit to Mary, the shepherds in the fields, the wise men following the star, and John's words about the Word made flesh. Every verse is from the King James Version and comes with its reference, so you can read it in context. Tap Copy to use a verse in a message, or Make this card to place it on a nativity card that plays a carol. For more, see verses for cards, short verses and the full Christmas story.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "CHRISTMAS SCRIPTURE · KJV",
+    "Bible Verses"
+   ],
+   "items": [
+    {
+     "h": "The promise"
+    },
+    "Isaiah 7:14",
+    "Isaiah 9:2",
+    "Isaiah 9:6",
+    "Micah 5:2",
+    {
+     "h": "The birth of Jesus"
+    },
+    "Luke 1:30",
+    "Luke 1:31",
+    "Matthew 1:21",
+    "Matthew 1:23",
+    "Luke 2:7",
+    "Luke 2:10",
+    "Luke 2:11",
+    "Luke 2:12",
+    "Luke 2:14",
+    "Luke 2:16",
+    "Luke 2:19",
+    {
+     "h": "The star and the wise men"
+    },
+    "Matthew 2:2",
+    "Matthew 2:9",
+    "Matthew 2:10",
+    "Matthew 2:11",
+    {
+     "h": "The light and the gift"
+    },
+    "John 1:1",
+    "John 1:5",
+    "John 1:14",
+    "John 3:16",
+    "John 8:12",
+    "Galatians 4:4",
+    "1 John 4:9",
+    "2 Corinthians 9:15",
+    {
+     "h": "Blessings for Christmas"
+    },
+    "Romans 15:13",
+    "Philippians 4:7",
+    "Numbers 6:24-26"
+   ],
+   "faq": [
+    {
+     "q": "What is the main Bible verse for Christmas?",
+     "a": "Luke 2:11 is the best known: For unto you is born this day in the city of David a Saviour, which is Christ the Lord. Isaiah 9:6 and John 3:16 are also widely read at Christmas."
+    },
+    {
+     "q": "Where is the Christmas story in the Bible?",
+     "a": "The birth of Jesus is told in Matthew chapters 1 and 2 and Luke chapters 1 and 2. Isaiah and Micah contain the prophecies, and John 1 describes the Word made flesh."
+    },
+    {
+     "q": "Is Christmas mentioned in the Bible?",
+     "a": "The word Christmas is not in the Bible, but the birth of Jesus that Christmas celebrates is described in detail in Matthew and Luke."
+    },
+    {
+     "q": "Which Bible translation do you use?",
+     "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
+    },
+    {
+     "q": "What do the three dots mean?",
+     "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+    },
+    {
+     "q": "Can I put a Bible verse on a Christmas card?",
+     "a": "Yes. Tap Make this card under any verse. The verse goes into the message with its reference, the Nativity theme is selected, and you only type the name."
+    }
+   ],
+   "related": [
+    "bible-verses/for-cards/",
+    "bible-verses/short/",
+    "bible-verses/kjv/",
+    "bible-verses/for-kids/",
+    "bible-verses/christmas-story/",
+    "bible-verses/christmas-eve/",
+    "bible-verses/joy-hope-peace/"
+   ]
+  },
+  {
+   "path": "bible-verses/for-cards/",
+   "kind": "verses",
+   "kw": "christmas bible verses for cards",
+   "title": "Christmas Bible Verses for Cards: 24 Card Verses (KJV)",
+   "meta": "Christmas card Bible verses that fit on a card, each with its KJV reference. Copy a verse or put it on a free animated Christmas card with a name.",
+   "h1": "Christmas Bible verses for cards",
+   "intro": "A good card verse is short enough to read at a glance and warm enough to mean something. These Christmas Bible verses for cards were chosen for exactly that, and each one fits on our card with its reference. Many people in India and around the world send Christmas wishes with Bible verses, so you will also find verses that work as a blessing over the person receiving the card. Tap Make this card under a verse to place it on the Nativity theme, type the name, and send it as a link or a short video.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "CHRISTMAS CARD BIBLE VERSES",
+    "For Cards"
+   ],
+   "items": [
+    "Luke 2:11",
+    "Luke 2:14",
+    "Isaiah 9:6",
+    "Luke 2:10",
+    "Matthew 1:23",
+    "John 1:14",
+    "John 3:16",
+    "John 1:5",
+    "Matthew 2:10",
+    "Isaiah 9:2",
+    "Isaiah 7:14",
+    "Matthew 1:21",
+    "2 Corinthians 9:15",
+    "Romans 15:13",
+    "Numbers 6:24-26",
+    "Philippians 4:7",
+    "John 8:12",
+    "Luke 1:37",
+    "1 John 4:9",
+    "Isaiah 60:1",
+    "John 14:27",
+    "Psalm 118:24",
+    "Zephaniah 3:17",
+    "James 1:17"
+   ],
+   "faq": [
+    {
+     "q": "What is a good Bible verse for a Christmas card?",
+     "a": "Luke 2:11, Luke 2:14 and Isaiah 9:6 are the classic choices. For a blessing over the person, Romans 15:13 or Numbers 6:24-26 work beautifully."
+    },
+    {
+     "q": "How do I write a Christmas card with a Bible verse?",
+     "a": "Write a short greeting, add the verse, and put the reference underneath, for example: Merry Christmas, Grace! Glory to God in the highest, and on earth peace, good will toward men. (Luke 2:14 KJV)"
+    },
+    {
+     "q": "How do I send Christmas wishes with a Bible verse on WhatsApp?",
+     "a": "Tap Make this card under a verse, type the name, then tap Send link on WhatsApp. They receive an animated nativity card with the verse inside."
+    },
+    {
+     "q": "Which Bible translation do you use?",
+     "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
+    },
+    {
+     "q": "What do the three dots mean?",
+     "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/short/",
+    "bible-verses/kjv/",
+    "bible-verses/for-kids/",
+    "bible-verses/christmas-story/",
+    "bible-verses/christmas-eve/",
+    "bible-verses/joy-hope-peace/"
+   ]
+  },
+  {
+   "path": "bible-verses/short/",
+   "kind": "verses",
+   "kw": "short christmas bible verses",
+   "title": "Short Christmas Bible Verses: 24 One-Line Scriptures",
+   "meta": "Short Christmas Bible verses for cards, captions and gift tags, each one line long with its KJV reference. Copy one or send it on a free card.",
+   "h1": "Short Christmas Bible verses",
+   "intro": "Sometimes one line of scripture says it all. These short Christmas Bible verses are perfect for a gift tag, a social media caption, a WhatsApp status or the inside of a small card. Most are complete verses, and a few are the most quoted part of a longer verse, marked with dots and always given with the reference so the full passage is easy to find. Every verse is from the King James Version. Tap Copy to use one anywhere, or Make this card to send it on a nativity card with a name and a carol.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "ONE-LINE CHRISTMAS SCRIPTURE",
+    "Short Verses"
+   ],
+   "items": [
+    "Luke 1:37",
+    "2 Corinthians 9:15",
+    "Matthew 2:10",
+    "John 1:5",
+    "Luke 2:14",
+    "Luke 2:19",
+    "Philippians 4:4",
+    "1 John 4:19",
+    "Hebrews 13:8",
+    "Isaiah 9:7",
+    "Galatians 4:4",
+    "Nehemiah 8:10",
+    "Psalm 30:5",
+    "Psalm 46:10",
+    "John 1:4",
+    "Luke 2:11",
+    "Psalm 126:3",
+    "Psalm 119:105",
+    "1 John 4:8",
+    "John 15:12",
+    "Isaiah 60:1",
+    "Revelation 22:16",
+    "Luke 2:52",
+    "Psalm 118:24"
+   ],
+   "faq": [
+    {
+     "q": "What is the shortest Christmas Bible verse?",
+     "a": "Luke 1:37 is one of the shortest: For with God nothing shall be impossible. 2 Corinthians 9:15 is another: Thanks be unto God for his unspeakable gift."
+    },
+    {
+     "q": "What short verse can I use as a Christmas caption?",
+     "a": "Matthew 2:10 works well: When they saw the star, they rejoiced with exceeding great joy. Add a photo of your tree or your family."
+    },
+    {
+     "q": "Are these verses complete?",
+     "a": "Most are complete verses. A few are the best-known part of a longer verse and are marked with dots (...). The reference is always given."
+    },
+    {
+     "q": "Which Bible translation do you use?",
+     "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/for-cards/",
+    "bible-verses/kjv/",
+    "bible-verses/for-kids/",
+    "bible-verses/christmas-story/",
+    "bible-verses/christmas-eve/",
+    "bible-verses/joy-hope-peace/"
+   ]
+  },
+  {
+   "path": "bible-verses/kjv/",
+   "kind": "verses",
+   "kw": "christmas bible verses kjv",
+   "title": "Christmas Bible Verses KJV: King James Christmas Verses",
+   "meta": "Christmas Bible verses in the King James Version, quoted word for word with references. The KJV Christmas passages from Isaiah, Luke, Matthew and John.",
+   "h1": "Christmas Bible verses (KJV)",
+   "intro": "For many families, the Christmas story only sounds right in the words of the King James Version: good tidings of great joy, swaddling clothes, the heavenly host. These KJV Christmas verses are quoted word for word, with the old spelling and punctuation kept as printed. Where a verse is long, the full text is shown here and a shortened version is used on the card. Read them aloud on Christmas Eve, copy one into a message, or tap Make this card to send a King James verse on a nativity card.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "KING JAMES VERSION",
+    "KJV Verses"
+   ],
+   "items": [
+    "Isaiah 9:6",
+    "Isaiah 7:14",
+    "Micah 5:2",
+    "Luke 1:28",
+    "Luke 1:46-47",
+    "Luke 2:7",
+    "Luke 2:8",
+    "Luke 2:9",
+    "Luke 2:10",
+    "Luke 2:11",
+    "Luke 2:13-14",
+    "Luke 2:15",
+    "Luke 2:20",
+    "Luke 2:30-32",
+    "Matthew 1:20",
+    "Matthew 1:23",
+    "Matthew 2:2",
+    "Matthew 2:11",
+    "John 1:1",
+    "John 1:14",
+    "John 3:16",
+    "Galatians 4:4",
+    "James 1:17",
+    "Numbers 6:24-26"
+   ],
+   "faq": [
+    {
+     "q": "Why use the King James Version at Christmas?",
+     "a": "The KJV wording of Luke 2 is the version many people grew up hearing in carol services and nativity plays, and it is in the public domain, so it can be freely shared."
+    },
+    {
+     "q": "What does swaddling clothes mean?",
+     "a": "Strips of cloth wrapped snugly around a newborn baby. Luke 2:12 gives them to the shepherds as the sign: they would find the babe wrapped in swaddling clothes, lying in a manger."
+    },
+    {
+     "q": "What does good tidings mean in Luke 2:10?",
+     "a": "Good news. The angel tells the shepherds he brings good tidings of great joy, which shall be to all people."
+    },
+    {
+     "q": "Is the text exactly as in the King James Bible?",
+     "a": "Yes. Spelling and punctuation follow the printed KJV. Where a verse is shortened for the card, the dots (...) show where words were left out."
+    },
+    {
+     "q": "Can I put a KJV verse on a video card?",
+     "a": "Yes. Tap Make this card under any verse, type the name, and tap Make video to save it as a short Christmas video."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/for-cards/",
+    "bible-verses/short/",
+    "bible-verses/for-kids/",
+    "bible-verses/christmas-story/",
+    "bible-verses/christmas-eve/",
+    "bible-verses/joy-hope-peace/"
+   ]
+  },
+  {
+   "path": "bible-verses/for-kids/",
+   "kind": "verses",
+   "kw": "christmas bible verses for kids",
+   "title": "Christmas Bible Verses for Kids: 20 Verses Kids Understand",
+   "meta": "Christmas Bible verses for kids and preschoolers, each with a simple explanation. Great for memory verses, Sunday school and children's Christmas cards.",
+   "h1": "Christmas Bible verses for kids",
+   "intro": "Children love the Christmas story: the angel, the shepherds, the star and the baby in the manger. These Christmas Bible verses for kids come with a one-line explanation in simple words, so even preschoolers can understand what each verse means. Use them as memory verses for Advent, in Sunday school, at bedtime in December, or on a card for a child you love. The verses are from the King James Version. Tap Make this card to send one on a nativity card with the child's name. It plays a carol, and children love opening the envelope.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "CHILDREN'S CHRISTMAS VERSES",
+    "For Kids"
+   ],
+   "items": [
+    {
+     "ref": "Luke 2:11",
+     "note": "Jesus was born to be the Saviour of the whole world. That is the good news of Christmas."
+    },
+    {
+     "ref": "Luke 2:7",
+     "note": "The Son of God was born in a simple stable, and his first bed was a manger."
+    },
+    {
+     "ref": "Luke 2:12",
+     "note": "The angel told the shepherds exactly how to find baby Jesus."
+    },
+    {
+     "ref": "Luke 2:10",
+     "note": "Fear not means do not be afraid. The angel brought happy news for everyone."
+    },
+    {
+     "ref": "Luke 2:14",
+     "note": "The angels sang praise to God and wished peace to people on earth."
+    },
+    {
+     "ref": "Matthew 2:10",
+     "note": "The wise men were so happy when they saw the star that showed them the way."
+    },
+    {
+     "ref": "Matthew 2:11",
+     "note": "The wise men bowed down and worshipped the young child Jesus with Mary his mother."
+    },
+    {
+     "ref": "Matthew 1:21",
+     "note": "The name Jesus was chosen by God, and it tells us that Jesus came to save us."
+    },
+    {
+     "ref": "Matthew 1:23",
+     "note": "Emmanuel is a special name for Jesus. It means God with us."
+    },
+    {
+     "ref": "Isaiah 9:6",
+     "note": "Long before Jesus was born, God promised a child who would be called the Prince of Peace."
+    },
+    {
+     "ref": "John 3:16",
+     "note": "God loves the whole world so much that he gave us his Son, Jesus."
+    },
+    {
+     "ref": "1 John 4:19",
+     "note": "We can love God and others because God loved us first."
+    },
+    {
+     "ref": "John 8:12",
+     "note": "Jesus is like a light that helps us see the right way to go."
+    },
+    {
+     "ref": "Luke 1:37",
+     "note": "Nothing is too hard for God."
+    },
+    {
+     "ref": "Luke 2:52",
+     "note": "Jesus grew up just like you, learning and growing every year."
+    },
+    {
+     "ref": "Mark 10:14",
+     "note": "Jesus loves children and wants them to come close to him."
+    },
+    {
+     "ref": "Psalm 118:24",
+     "note": "Every day, and especially Christmas Day, is a gift from God to enjoy."
+    },
+    {
+     "ref": "1 John 4:8",
+     "note": "God is love. When we love others, we show them what God is like."
+    },
+    {
+     "ref": "Psalm 136:1",
+     "note": "We say thank you to God because he is good and his kindness never ends."
+    },
+    {
+     "ref": "2 Corinthians 9:15",
+     "note": "Jesus is the best Christmas present of all, a gift too wonderful for words."
+    }
+   ],
+   "faq": [
+    {
+     "q": "What is a good Christmas memory verse for kids?",
+     "a": "Luke 2:11 is a great first memory verse: For unto you is born this day in the city of David a Saviour, which is Christ the Lord. For preschoolers, try Luke 1:37: For with God nothing shall be impossible."
+    },
+    {
+     "q": "How can I teach the Christmas story to young children?",
+     "a": "Read one verse a day in December and talk about the simple meaning under each verse here. Acting out the shepherds and wise men with toys helps young children remember."
+    },
+    {
+     "q": "Why use the King James Version with children?",
+     "a": "The KJV is in the public domain, so it can be printed and shared freely. Some words are old-fashioned, so each verse here has a simple explanation."
+    },
+    {
+     "q": "Can I send a child a Christmas card with a Bible verse?",
+     "a": "Yes. Tap Make this card under a verse, type the child's name and send it. The card has no ads and no sign-up, so it is safe to share with children."
+    },
+    {
+     "q": "What do the three dots mean?",
+     "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/for-cards/",
+    "bible-verses/short/",
+    "bible-verses/kjv/",
+    "bible-verses/christmas-story/",
+    "bible-verses/christmas-eve/",
+    "bible-verses/joy-hope-peace/"
+   ]
+  },
+  {
+   "path": "bible-verses/christmas-story/",
+   "kind": "verses",
+   "kw": "bible verse of christmas story",
+   "title": "The Christmas Story Bible Verses in Order (Luke & Matthew)",
+   "meta": "The Christmas story told in Bible verses, in order: the promise, the angel and Mary, Joseph's dream, Bethlehem, the shepherds and the wise men (KJV).",
+   "h1": "The Christmas story in Bible verses",
+   "intro": "What Bible verses are the Christmas story? Mainly Luke chapters 1 and 2 and Matthew chapters 1 and 2, with the prophecies of Isaiah and Micah before them. Here the story is told verse by verse, in order: God's promise, the angel's visit to Mary, Joseph's dream, the journey to Bethlehem, the birth in the stable, the shepherds and the angels, and the wise men following the star. Read it straight through on Christmas Eve, or pick one moment of the story to put on a card. All verses are from the King James Version.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "LUKE 2 · MATTHEW 2 · KJV",
+    "The Christmas Story"
+   ],
+   "items": [
+    {
+     "h": "1. The promise"
+    },
+    "Isaiah 7:14",
+    "Isaiah 9:6",
+    "Micah 5:2",
+    {
+     "h": "2. The angel visits Mary"
+    },
+    "Luke 1:28",
+    "Luke 1:30",
+    "Luke 1:31",
+    "Luke 1:37",
+    "Luke 1:38",
+    {
+     "h": "3. Joseph's dream"
+    },
+    "Matthew 1:20",
+    "Matthew 1:21",
+    "Matthew 1:23",
+    {
+     "h": "4. Bethlehem"
+    },
+    "Luke 2:1",
+    "Luke 2:6",
+    "Luke 2:7",
+    {
+     "h": "5. The shepherds and the angels"
+    },
+    "Luke 2:8",
+    "Luke 2:9",
+    "Luke 2:10",
+    "Luke 2:11",
+    "Luke 2:12",
+    "Luke 2:13-14",
+    "Luke 2:15",
+    "Luke 2:16",
+    "Luke 2:17",
+    "Luke 2:18",
+    "Luke 2:19",
+    "Luke 2:20",
+    {
+     "h": "6. The wise men and the star"
+    },
+    "Matthew 2:1",
+    "Matthew 2:2",
+    "Matthew 2:9",
+    "Matthew 2:10",
+    "Matthew 2:11"
+   ],
+   "faq": [
+    {
+     "q": "What Bible verses tell the Christmas story?",
+     "a": "Luke 1:26-38 and Luke 2:1-20 tell of the angel's visit to Mary, the birth in Bethlehem and the shepherds. Matthew 1:18-25 tells of Joseph's dream, and Matthew 2:1-12 tells of the wise men."
+    },
+    {
+     "q": "Which Gospel has the shepherds and which has the wise men?",
+     "a": "The shepherds and the angels are in Luke 2. The wise men and the star are in Matthew 2. Nativity scenes usually show both together."
+    },
+    {
+     "q": "Where in the Old Testament is the birth of Jesus foretold?",
+     "a": "Isaiah 7:14 and Isaiah 9:6 speak of the child to be born, and Micah 5:2 names Bethlehem as the place."
+    },
+    {
+     "q": "How long does it take to read the Christmas story aloud?",
+     "a": "About five minutes for the verses on this page. Luke 2:1-20 on its own takes around three minutes, which makes it a lovely Christmas Eve reading."
+    },
+    {
+     "q": "What do the three dots mean?",
+     "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/for-cards/",
+    "bible-verses/short/",
+    "bible-verses/kjv/",
+    "bible-verses/for-kids/",
+    "bible-verses/christmas-eve/",
+    "bible-verses/joy-hope-peace/"
+   ]
+  },
+  {
+   "path": "bible-verses/christmas-eve/",
+   "kind": "verses",
+   "kw": "christmas eve bible verses",
+   "title": "Christmas Eve Bible Verses: Scriptures for the Holy Night",
+   "meta": "Bible verses for Christmas Eve: the shepherds by night, the angels' song and the light in the darkness. KJV, with references, ready to read or send.",
+   "h1": "Christmas Eve Bible verses",
+   "intro": "Christmas Eve belongs to the night of the shepherds: watching their flocks in the dark until the sky filled with light and the angels sang. These Christmas Eve Bible verses follow that night, from Bethlehem waiting quietly to the shepherds hurrying to the manger, together with the verses about a great light shining in darkness. They are ideal for a candlelight service, a family reading before bed or a card sent on the 24th. Every verse is from the King James Version, with its reference.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "FOR THE HOLY NIGHT",
+    "Christmas Eve"
+   ],
+   "items": [
+    "Micah 5:2",
+    "Luke 2:6",
+    "Luke 2:7",
+    "Luke 2:8",
+    "Luke 2:9",
+    "Luke 2:10",
+    "Luke 2:11",
+    "Luke 2:12",
+    "Luke 2:13-14",
+    "Luke 2:15",
+    "Luke 2:16",
+    "Luke 2:19",
+    "Isaiah 9:2",
+    "Isaiah 9:6",
+    "John 1:5",
+    "John 1:9",
+    "Luke 1:79",
+    "Matthew 2:9",
+    "Matthew 2:10",
+    "Psalm 46:10",
+    "Psalm 30:5",
+    "Isaiah 60:1"
+   ],
+   "faq": [
+    {
+     "q": "What Bible passage is read on Christmas Eve?",
+     "a": "Luke 2:1-20 is the traditional Christmas Eve reading: the journey to Bethlehem, the birth of Jesus, and the angels' announcement to the shepherds."
+    },
+    {
+     "q": "What verse is good for a candlelight service?",
+     "a": "John 1:5 (And the light shineth in darkness; and the darkness comprehended it not) and Isaiah 9:2 (The people that walked in darkness have seen a great light) are both much loved for candlelight."
+    },
+    {
+     "q": "Was Jesus born at night?",
+     "a": "The Bible does not give the hour, but Luke 2:8 says the shepherds were keeping watch over their flock by night when the angel announced the birth."
+    },
+    {
+     "q": "Can I send a Christmas Eve card with a verse?",
+     "a": "Yes. Tap Make this card under any verse, type the name and send the link on the evening of the 24th."
+    },
+    {
+     "q": "Which Bible translation do you use?",
+     "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/for-cards/",
+    "bible-verses/short/",
+    "bible-verses/kjv/",
+    "bible-verses/for-kids/",
+    "bible-verses/christmas-story/",
+    "bible-verses/joy-hope-peace/"
+   ]
+  },
+  {
+   "path": "bible-verses/joy-hope-peace/",
+   "kind": "verses",
+   "kw": "bible verses about joy christmas",
+   "title": "Christmas Bible Verses About Joy, Hope, Peace and Love",
+   "meta": "Bible verses about joy, hope, peace and love for Christmas and Advent, from the KJV with references. Copy a verse or send it on a free Christmas card.",
+   "h1": "Christmas Bible verses about joy, hope, peace and love",
+   "intro": "Many churches light four Advent candles before Christmas, for hope, peace, joy and love. These Bible verses are grouped the same way, so you can read one each week of Advent or choose the word you most want to give someone this year. The joy verses include the angel's good tidings, the hope verses include the God of hope in Romans, the peace verses include the Prince of Peace, and the love verses include John 3:16. All are from the King James Version. Tap Make this card to send one with a name and a carol.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "JOY · HOPE · PEACE · LOVE",
+    "Advent Verses"
+   ],
+   "items": [
+    {
+     "h": "Joy"
+    },
+    "Luke 2:10",
+    "Matthew 2:10",
+    "Psalm 16:11",
+    "Nehemiah 8:10",
+    "John 15:11",
+    "Psalm 98:4",
+    "Philippians 4:4",
+    "Psalm 126:3",
+    {
+     "h": "Hope"
+    },
+    "Romans 15:13",
+    "Jeremiah 29:11",
+    "Lamentations 3:22-23",
+    "Lamentations 3:24",
+    "Psalm 31:24",
+    "Hebrews 11:1",
+    {
+     "h": "Peace"
+    },
+    "Isaiah 9:6",
+    "Luke 2:14",
+    "John 14:27",
+    "Philippians 4:7",
+    "Isaiah 26:3",
+    "2 Thessalonians 3:16",
+    "Colossians 3:15",
+    "Psalm 29:11",
+    {
+     "h": "Love"
+    },
+    "John 3:16",
+    "1 John 4:9",
+    "1 John 4:16",
+    "1 John 4:19",
+    "John 15:12",
+    "1 Corinthians 13:13"
+   ],
+   "faq": [
+    {
+     "q": "What Bible verse talks about joy at Christmas?",
+     "a": "Luke 2:10: Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. Matthew 2:10 also describes the wise men's exceeding great joy at seeing the star."
+    },
+    {
+     "q": "What are the four Advent candles?",
+     "a": "Many churches light candles for hope, peace, joy and love on the four Sundays before Christmas, often with a fifth, white candle for Christ on Christmas Day. Traditions vary between churches."
+    },
+    {
+     "q": "What is a Christmas verse about hope?",
+     "a": "Romans 15:13: Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."
+    },
+    {
+     "q": "Why does the KJV say charity instead of love?",
+     "a": "In 1 Corinthians 13 the King James translators used charity for the Greek word agape, meaning self-giving love. Most modern translations say love."
+    },
+    {
+     "q": "What do the three dots mean?",
+     "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/for-cards/",
+    "bible-verses/short/",
+    "bible-verses/kjv/",
+    "bible-verses/for-kids/",
+    "bible-verses/christmas-story/",
+    "bible-verses/christmas-eve/"
+   ]
+  },
+  {
+   "path": "wishes/",
+   "kw": "christmas wishes",
+   "title": "Merry Christmas Wishes: 30 Messages + Free Animated Card",
+   "meta": "Merry Christmas wishes and happy Christmas messages for everyone you love. Copy a greeting or send it on a free animated card with their name.",
+   "h1": "Merry Christmas wishes and messages",
+   "intro": "Whether you say Merry Christmas or Happy Christmas, the hard part is finding words that sound like you and not like a forward. These Christmas wishes are original and written to be sent: warm greetings for anyone, plus links to wishes for friends, family, colleagues, teachers and the people you love. Each one can be copied in a tap, or placed on an animated Christmas card with the person's name, a painted theme and a carol. They open a sealed envelope on their phone, and your message appears inside. It is free and takes under a minute.",
+   "preset": {
+    "theme": "velvet",
+    "music": "wish"
+   },
+   "og": [
+    "CHRISTMAS WISHES + FREE CARD",
+    "Merry Christmas"
+   ],
+   "items": [
+    {
+     "h": "Merry Christmas wishes"
+    },
+    "Merry Christmas! May your home be warm, your table full and your heart light this season.",
+    "Wishing you a Christmas full of small, perfect moments: good food, easy laughter and the people you love.",
+    "Sending you a hug in card form. Merry Christmas and a gentle, happy New Year.",
+    "May the peace of Christmas stay with you long after the lights come down.",
+    "Merry Christmas! Thank you for being one of the bright spots in my year.",
+    "Here's to slow mornings, warm drinks and nowhere to be. Have a wonderful Christmas.",
+    "Wishing you joy that fits in your pocket and carries you all the way into the New Year.",
+    "Merry Christmas! I hope this season brings you rest, wonder and a reason to smile every day.",
+    "May your Christmas be merry, your worries small and your mince pies plentiful.",
+    "Thinking of you at Christmas and wishing you every good thing the New Year can hold.",
+    "Warm wishes for a calm, bright Christmas surrounded by the people who matter most.",
+    "Merry Christmas! May every candle you light this year bring a little more hope.",
+    "This card comes with a full bag of good wishes. Open it slowly. Merry Christmas!",
+    "Wishing you the gift of time: to rest, to laugh and to enjoy the people around you.",
+    {
+     "h": "Happy Christmas wishes"
+    },
+    "Happy Christmas! May your day be full of good food, good company and good news.",
+    "Happy Christmas to you and yours. May the season wrap you in warmth.",
+    "Wishing you a very happy Christmas and a peaceful start to the New Year.",
+    "Happy Christmas! I hope Santa was generous and the queue for the bathroom was short.",
+    "A very happy Christmas to you. Thank you for brightening my year.",
+    "Happy Christmas! May the twinkle of the lights find its way into your heart.",
+    {
+     "h": "Christmas greetings for anyone"
+    },
+    "Season's greetings and warmest wishes for a joyful Christmas.",
+    "Christmas greetings from our home to yours, with love and good cheer.",
+    "Warmest Christmas greetings. May the year ahead be kind to you.",
+    "Wishing you peace on earth and peace at home this Christmas.",
+    "Christmas greetings to you! May every day of the season feel like a gift.",
+    "With love and best wishes for a merry Christmas and a bright New Year.",
+    "Sending Christmas greetings and a big hug across the miles.",
+    "Merry Christmas! May your heart be light and your home be full.",
+    "Wishing you a merry little Christmas and a big, bright New Year.",
+    "Merry Christmas! May you find joy in the simple things this season."
+   ],
+   "faq": [
+    {
+     "q": "What is a good Christmas wish?",
+     "a": "A good wish is short, warm and personal. Try: Merry Christmas! Thank you for being one of the bright spots in my year. Adding the person's name makes it feel written just for them."
+    },
+    {
+     "q": "What is the difference between Merry Christmas and Happy Christmas?",
+     "a": "Both mean the same. Merry Christmas is more common in the US and India, while Happy Christmas is often heard in the UK and Ireland. Use whichever sounds natural to you."
+    },
+    {
+     "q": "How do I send Christmas wishes on WhatsApp?",
+     "a": "Tap Make this card under a message, type their name and tap Send link on WhatsApp. They get an animated card with your wish inside, instead of a plain text."
+    },
+    {
+     "q": "Can I write Christmas wishes in my own language?",
+     "a": "Yes. In the card maker choose Write my own and type up to 160 characters in any language."
+    },
+    {
+     "q": "Are these Christmas messages free to use?",
+     "a": "Yes. All messages on this site are original and free to copy, share and put on cards."
+    }
+   ],
+   "related": [
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/",
+    "wishes/funny/"
+   ]
+  },
+  {
+   "path": "wishes/short/",
+   "kw": "short christmas card messages",
+   "title": "Short Christmas Card Messages: 40 Quick Wishes & Greetings",
+   "meta": "Short Christmas card messages and quick Christmas wishes for cards, tags and texts. One line each, ready to copy or send on a free animated card.",
+   "h1": "Short Christmas card messages",
+   "intro": "Not every card needs a paragraph. These short Christmas card messages are one line each, written for gift tags, the inside of a small card, a text or a social media caption. Some are warm, some are cheerful, a few are faith-filled and a few will make someone smile. Short messages also look best on our animated card, because they appear in large, easy-to-read script under the person's name. Copy one, or tap Make this card to send it with a name, a painted theme and a carol.",
+   "preset": {
+    "theme": "snowy",
+    "music": "jingle"
+   },
+   "og": [
+    "QUICK CHRISTMAS WISHES",
+    "Short Messages"
+   ],
+   "items": [
+    "Merry Christmas and lots of love!",
+    "Wishing you a cosy Christmas.",
+    "Peace, love and joy to you this Christmas.",
+    "Merry Christmas! You're a gift.",
+    "Warm wishes for a bright Christmas.",
+    "Have a holly, jolly Christmas!",
+    "Merry everything and happy always.",
+    "Christmas hugs, sent with love.",
+    "May your Christmas sparkle.",
+    "Joy to you this Christmas and always.",
+    "Wishing you a calm and happy Christmas.",
+    "Love, light and laughter this Christmas.",
+    "Merry Christmas! Eat, rest and be merry.",
+    "Sending you all the Christmas cheer.",
+    "Merry Christmas to my favourite person.",
+    "Thinking of you this Christmas.",
+    "May your days be merry and bright.",
+    "Here's to a Christmas full of magic.",
+    "Season's greetings and warm wishes.",
+    "Merry Christmas! Thanks for everything.",
+    "Wishing you wonder this Christmas.",
+    "Have a sweet and simple Christmas.",
+    "Merry Christmas from my heart to yours.",
+    "May the peace of Christ be with you.",
+    "Blessed Christmas to you and yours.",
+    "Glory to God! Merry Christmas.",
+    "Emmanuel, God with us. Merry Christmas!",
+    "May your stockings be full and your heart fuller.",
+    "Cheers to cookies, carols and you.",
+    "Merry Christmas! Don't eat all the chocolate.",
+    "Wishing you a jingle-all-the-way Christmas.",
+    "Merry Christmas and a happy New Year!",
+    "Big hugs and a merry Christmas.",
+    "Christmas is better with you.",
+    "Have a cosy, candle-lit Christmas.",
+    "Peace on earth and in your home.",
+    "Merry Christmas! Stay warm and loved.",
+    "Rest, laugh, repeat. Merry Christmas!",
+    "Wishing you a Christmas as lovely as you.",
+    "Merry Christmas! Glad you exist."
+   ],
+   "faq": [
+    {
+     "q": "What is a short message to write in a Christmas card?",
+     "a": "Try: Merry Christmas from my heart to yours. Or: Wishing you a calm and happy Christmas. One warm line plus your name is enough."
+    },
+    {
+     "q": "What can I write on a Christmas gift tag?",
+     "a": "Keep it to a few words: Merry Christmas and lots of love! or Christmas hugs, sent with love. Add the person's name and yours."
+    },
+    {
+     "q": "What is a short Christmas greeting for social media?",
+     "a": "Try: Love, light and laughter this Christmas. It works as a caption under a family or tree photo."
+    },
+    {
+     "q": "Why do short messages look better on the card?",
+     "a": "The card fits up to 160 characters, but shorter messages are shown in larger script, which is easier to read on a phone."
+    },
+    {
+     "q": "Is there a short religious Christmas message?",
+     "a": "Yes: Emmanuel, God with us. Merry Christmas! or May the peace of Christ be with you. For scripture, see our short Christmas Bible verses."
+    }
+   ],
+   "related": [
+    "bible-verses/short/",
+    "wishes/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/"
+   ]
+  },
+  {
+   "path": "wishes/quotes/",
+   "kind": "quotes",
+   "kw": "christmas wishes quotes",
+   "title": "Christmas Wishes Quotes: Classic & Original Christmas Quotes",
+   "meta": "Merry Christmas wishes quotes: classic lines from Dickens, Longfellow and carols, plus original Christmas quotes to share on a card or WhatsApp status.",
+   "h1": "Christmas wishes quotes",
+   "intro": "A good Christmas quote says in one line what a whole card is trying to say. This page has two kinds. First, classic Christmas quotes from books and carols that are old enough to be in the public domain, such as Charles Dickens's A Christmas Carol and Longfellow's Christmas Bells, each with its source. Then original Christmas quotes written for this site, ready to share as merry Christmas wishes, a status or a card caption. Tap Copy to use one, or Make this card to put it on an animated card with a name and a carol.",
+   "preset": {
+    "theme": "goldnight",
+    "music": "silent"
+   },
+   "og": [
+    "CHRISTMAS QUOTES TO SHARE",
+    "Christmas Quotes"
+   ],
+   "items": [
+    {
+     "h": "Classic Christmas quotes (public domain)"
+    },
+    {
+     "t": "I will honour Christmas in my heart, and try to keep it all the year.",
+     "by": "Charles Dickens, A Christmas Carol (1843)"
+    },
+    {
+     "t": "God bless us, every one!",
+     "by": "Tiny Tim, in Charles Dickens, A Christmas Carol (1843)"
+    },
+    {
+     "t": "It is good to be children sometimes, and never better than at Christmas, when its mighty Founder was a child himself.",
+     "by": "Charles Dickens, A Christmas Carol (1843)"
+    },
+    {
+     "t": "I heard the bells on Christmas Day, their old familiar carols play.",
+     "by": "Henry Wadsworth Longfellow, Christmas Bells (1863)"
+    },
+    {
+     "t": "Silent night, holy night, all is calm, all is bright.",
+     "by": "Joseph Mohr, Silent Night (English by John F. Young)"
+    },
+    {
+     "t": "Joy to the world, the Lord is come! Let earth receive her King.",
+     "by": "Isaac Watts, Joy to the World (1719)"
+    },
+    {
+     "t": "O little town of Bethlehem, how still we see thee lie.",
+     "by": "Phillips Brooks, O Little Town of Bethlehem (1868)"
+    },
+    {
+     "t": "Hark! the herald angels sing, Glory to the new-born King.",
+     "by": "Charles Wesley, Hark! The Herald Angels Sing"
+    },
+    {
+     "h": "Christmas quotes to share (original)"
+    },
+    "Christmas isn't a season you find in a calendar. It's a feeling you find in people.",
+    "The best gifts can't be wrapped: time, kindness and a seat at the table.",
+    "Christmas is the one night the whole world agrees to be a little kinder.",
+    "A candle loses nothing by lighting another. That's the whole idea of Christmas.",
+    "The lights come down in January. The love is meant to stay up all year.",
+    "Christmas magic is just love that's had a little extra time to shine.",
+    "Home is wherever someone saves you a plate on Christmas Day.",
+    "Peace on earth starts with peace at the dinner table.",
+    "The stable was small, but the love inside was big enough for the world.",
+    "Christmas reminds us that the darkest nights can hold the brightest stars.",
+    "We remember Christmases not for the gifts but for the people who gave them.",
+    "Snow melts and trees come down, but a kind word at Christmas lasts.",
+    "The wise men followed a star. Some of us just follow the smell of cookies.",
+    "Christmas is a reminder that hope can arrive in the smallest package.",
+    "May your Christmas be less about the rush and more about the hush.",
+    "The real Christmas list is the people you'd want around the tree."
+   ],
+   "faq": [
+    {
+     "q": "What is a famous Christmas quote?",
+     "a": "God bless us, every one! from Tiny Tim in Charles Dickens's A Christmas Carol (1843) is one of the best known. Dickens also wrote: I will honour Christmas in my heart, and try to keep it all the year."
+    },
+    {
+     "q": "Can I use these quotes on a card?",
+     "a": "Yes. The classic quotes come from works that are in the public domain, and the original quotes were written for this site and are free to use."
+    },
+    {
+     "q": "What is a short Christmas quote for Instagram or WhatsApp status?",
+     "a": "Try: Christmas reminds us that the darkest nights can hold the brightest stars. Or the carol line: Silent night, holy night, all is calm, all is bright."
+    },
+    {
+     "q": "How do I turn a quote into a Christmas wish?",
+     "a": "Add a greeting and a name: Merry Christmas, Anna! The best gifts can't be wrapped: time, kindness and a seat at the table."
+    },
+    {
+     "q": "Are the carol lines exact?",
+     "a": "They follow the traditional English texts. Silent Night is quoted from John F. Young's English translation of Joseph Mohr's German carol."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/",
+    "wishes/funny/"
+   ]
+  },
+  {
+   "path": "wishes/christmas-and-new-year/",
+   "kw": "christmas and new year wishes",
+   "title": "Christmas and New Year Wishes: 28 Messages for the Season",
+   "meta": "Christmas and New Year wishes in one message: happy Christmas and New Year greetings for family, friends and colleagues. Copy or send on a free card.",
+   "h1": "Christmas and New Year wishes",
+   "intro": "Most of us send one message for the whole season, so it needs to cover both Christmas and the year ahead. These Christmas and New Year wishes do exactly that: a warm word for the holidays plus a hope for the months to come. There are wishes for family and friends, more formal ones for colleagues and clients, and faith-filled ones that ask God's blessing on the New Year. Copy one, or put it on an animated card with a name and a carol. A card sent in the last week of December works for both days.",
+   "preset": {
+    "theme": "goldnight",
+    "music": "wish"
+   },
+   "og": [
+    "SEASON'S GREETINGS",
+    "Christmas & New Year"
+   ],
+   "items": [
+    "Merry Christmas and a happy New Year! May both be full of love and laughter.",
+    "Wishing you a joyful Christmas and a New Year full of good news.",
+    "Merry Christmas! May the New Year bring you health, peace and plenty of reasons to smile.",
+    "Happy Christmas and a happy New Year to you and your family.",
+    "May this Christmas end the year on a warm note and the New Year begin with hope.",
+    "Merry Christmas! Here's to closing this year with gratitude and opening the next with joy.",
+    "Wishing you a cosy Christmas and a fresh, happy start to the New Year.",
+    "Merry Christmas and a prosperous New Year. Thank you for being part of my year.",
+    "Season's greetings! May the coming year be your best one yet.",
+    "Merry Christmas! May the New Year open every door you're hoping for.",
+    "Peace this Christmas and courage for the New Year. Love to you all.",
+    "Merry Christmas and happy New Year! Same time next year, with even more cake.",
+    "Wishing you a Christmas full of light and a New Year full of good surprises.",
+    "May God bless your Christmas and guide every step of your New Year.",
+    "Merry Christmas! May the Saviour's peace carry you through the New Year.",
+    "Christmas blessings and a New Year of answered prayers.",
+    "Merry Christmas and a happy New Year from all of us to all of you.",
+    "Happy holidays! May the New Year be kind, calm and full of good people.",
+    "Merry Christmas! Let's make next year our best chapter yet.",
+    "Wishing you joy this Christmas and success in everything next year.",
+    "Thank you for a wonderful year of working together. Merry Christmas and a happy New Year.",
+    "Season's greetings and best wishes for a successful New Year from our team.",
+    "Merry Christmas! May your New Year resolutions be easy and your coffee strong.",
+    "Here's to fewer worries and more adventures in the New Year. Merry Christmas!",
+    "Merry Christmas and happy New Year! Missing you, and hoping to see you soon.",
+    "May the magic of Christmas stay with you all through the New Year.",
+    "Wishing you a merry Christmas now and a happy New Year in a few sleeps.",
+    "Merry Christmas! Thank you for this year. I can't wait for the next one with you."
+   ],
+   "faq": [
+    {
+     "q": "How do I write a Christmas and New Year wish together?",
+     "a": "Start with a Christmas greeting, then add a hope for the year ahead: Merry Christmas! May the New Year bring you health, peace and plenty of reasons to smile."
+    },
+    {
+     "q": "What is a professional Christmas and New Year message?",
+     "a": "Try: Thank you for a wonderful year of working together. Merry Christmas and a happy New Year. It suits colleagues and clients alike."
+    },
+    {
+     "q": "When should I send Christmas and New Year wishes?",
+     "a": "Any time from mid-December to Christmas Eve. If you send them between Christmas and New Year's Eve, a combined message works best."
+    },
+    {
+     "q": "Is it Happy New Year or happy New Year in a card?",
+     "a": "Both are fine. Many people capitalise New Year when it refers to the holiday, as in Merry Christmas and a Happy New Year."
+    },
+    {
+     "q": "Can I send this as a video for my status?",
+     "a": "Yes. Tap Make this card, then Make video to save a short Christmas video with your message and a carol."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/",
+    "wishes/funny/"
+   ]
+  },
+  {
+   "path": "wishes/friends/",
+   "kw": "christmas wishes for friends",
+   "title": "Christmas Wishes for Friends: 28 Messages for Friendship",
+   "meta": "Christmas wishes for friends and best friends, funny and heartfelt. Christmas messages for friendship you can copy or send on a free animated card.",
+   "h1": "Christmas wishes for friends",
+   "intro": "Friends are the family we choose, and Christmas is the perfect excuse to tell them so. These Christmas wishes for friends range from heartfelt thank-yous for the friend who got you through the year, to funny lines for the group chat, to short greetings for old friends you only hear from in December. Pick the one that sounds like your friendship. Then put it on a card with your friend's name on a warm kraft-paper theme: they open the envelope, a carol plays and your message appears just for them.",
+   "preset": {
+    "theme": "kraft",
+    "music": "wish"
+   },
+   "og": [
+    "CHRISTMAS WISHES FOR FRIENDS",
+    "For Friends"
+   ],
+   "items": [
+    {
+     "h": "For your best friend"
+    },
+    "Merry Christmas to my best friend, my partner in crime and my emergency contact.",
+    "Thank you for being the friend who answers at 2 am. Merry Christmas!",
+    "Merry Christmas! You're the family I got to choose.",
+    "Here's to another year of terrible decisions and great memories. Merry Christmas, bestie.",
+    "May your Christmas be merry and your phone battery never drop below 20%.",
+    "Merry Christmas to the person who knows all my secrets and still likes me.",
+    "Life is better with you in it. Merry Christmas, my friend.",
+    "I'd share my Christmas chocolates with you. Only the coconut ones, but still.",
+    "Merry Christmas! Thank you for every laugh, every rant and every voice note.",
+    "Friends like you are the real gift. Merry Christmas and a happy New Year.",
+    "Wishing my favourite human a Christmas full of food, naps and zero drama.",
+    "Merry Christmas to my best friend. No card could fit all our inside jokes.",
+    "You make the hard days lighter and the good days brighter. Merry Christmas!",
+    "Merry Christmas! Let's make next year our most legendary yet.",
+    "Thanks for putting up with me all year. Your reward is this card. Merry Christmas!",
+    "May Santa bring you everything you want and none of the socks.",
+    {
+     "h": "Christmas greetings for friends"
+    },
+    "Merry Christmas, old friend. Years go by, but you're always in my heart.",
+    "Christmas greetings to a friend who makes life so much richer.",
+    "Wishing my wonderful friends a Christmas full of laughter and good food.",
+    "Merry Christmas to the friends who became family.",
+    "Thank you for your friendship this year. It meant more than you know.",
+    "Merry Christmas to my group of misfits. I wouldn't trade you for anything.",
+    "Even when we don't talk for months, you're still one of my favourite people. Merry Christmas.",
+    "Friendship is the best gift under any tree. Merry Christmas!",
+    "Merry Christmas to the friend who feels like home.",
+    "Through every season, you've been there. Merry Christmas, dear friend.",
+    "Merry Christmas, bestie! Same time next year, same terrible jumpers?",
+    "Here's to the friend who makes ordinary days feel like a holiday. Merry Christmas!"
+   ],
+   "faq": [
+    {
+     "q": "What is a funny Christmas message for a best friend?",
+     "a": "Try: May your Christmas be merry and your phone battery never drop below 20%. Funny wishes work best with a warm line at the end."
+    },
+    {
+     "q": "What should I write in a Christmas card for a friend?",
+     "a": "Thank them for one moment from this year, add an inside joke if you have one, and wish them a good Christmas. Two or three sentences are enough."
+    },
+    {
+     "q": "Can I send a Christmas card to a group of friends?",
+     "a": "Yes. Type the group name, such as The Squad, as the name, then share the link in your group chat. Everyone who opens it sees the same card."
+    },
+    {
+     "q": "What is a Christmas message about friendship?",
+     "a": "Try: Friendship is the best gift under any tree. Merry Christmas! Or for an old friend: Years go by, but you're always in my heart."
+    },
+    {
+     "q": "Can I send a Christmas card to my friends' group chat?",
+     "a": "Yes. Type the group's name, such as The Squad, as the name, make the card and share the link in your group. Everyone sees the same card."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/family/",
+    "wishes/religious/",
+    "wishes/funny/"
+   ]
+  },
+  {
+   "path": "wishes/family/",
+   "kw": "christmas family card message",
+   "title": "Christmas Family Card Messages: What to Write (24 Ideas)",
+   "meta": "Christmas family card messages and greetings: what to write to relatives, parents and grandparents, or from the whole family. Copy or send on a free card.",
+   "h1": "Christmas family card messages",
+   "intro": "Family Christmas cards go two ways: cards to the family, and cards from the family. This page covers both. You will find warm Christmas messages for parents, grandparents and relatives near and far, and greetings to sign from the whole household, such as from the four of us or from our home to yours. Pick one, type the family name or a relative's name, and send it on a nativity-themed card with a carol, or add up to three family photos and save it as a short Christmas video for the family group.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "FAMILY CHRISTMAS GREETINGS",
+    "For Family"
+   ],
+   "items": [
+    {
+     "h": "To the whole family"
+    },
+    "Merry Christmas to our wonderful family. You're the reason this season feels like home.",
+    "Wishing every one of you a Christmas full of love, laughter and second helpings.",
+    "Merry Christmas from our home to yours. We're so blessed to call you family.",
+    "May our family be held in God's peace this Christmas and through the New Year.",
+    "Merry Christmas to the people who know us best and love us anyway.",
+    "Near or far, we're one family at Christmas. Sending love to all of you.",
+    "Merry Christmas, dear family! Thank you for every meal, every prayer and every laugh.",
+    "Wishing our whole family health, peace and joy this Christmas.",
+    "Merry Christmas to the aunties, uncles, cousins and everyone in between.",
+    "May this Christmas bring our family closer and the New Year bring us together often.",
+    "To my family: thank you for the traditions that make Christmas, Christmas.",
+    "Merry Christmas to the loudest, warmest, most wonderful family in the world.",
+    {
+     "h": "For Mom, Dad and grandparents"
+    },
+    "Merry Christmas, Mom. Every good thing about this season, I learned from you.",
+    "Thank you for every packed lunch, every late-night talk and every hug. Merry Christmas, Mom.",
+    "Merry Christmas, Dad. Thank you for showing me what a good man looks like.",
+    "Thank you for every early morning and every sacrifice I only understood later. Merry Christmas, Dad.",
+    "Merry Christmas, Grandma! Your kitchen is where Christmas lives.",
+    "Merry Christmas, Grandpa. Thank you for every story and every sweet you slipped us.",
+    {
+     "h": "From our family to yours"
+    },
+    "Merry Christmas from all four of us, with love and a few tired smiles.",
+    "From our home to yours: wishing you a warm and blessed Christmas.",
+    "With love from our family this Christmas. We're so glad you're part of our lives.",
+    "Merry Christmas from the whole crew! The dog says hello too.",
+    "Our family wishes your family peace, joy and plenty of leftovers.",
+    "Love and Christmas blessings from our little house to yours."
+   ],
+   "faq": [
+    {
+     "q": "What do you write in a family Christmas card?",
+     "a": "To a family: thank them for being part of your year and wish them a joyful Christmas. From a family: a short greeting signed with everyone's names, like Merry Christmas from all four of us, with love."
+    },
+    {
+     "q": "How do I sign a Christmas card from the whole family?",
+     "a": "Write the family name or list everyone, including pets if you like: The Thomas family, or Love from Sam, Priya, Leo and Max. On our card, type it in Your name."
+    },
+    {
+     "q": "Can I send one Christmas card to all my relatives?",
+     "a": "Yes. Make the card with a name such as The Family, then share the link in your family WhatsApp group."
+    },
+    {
+     "q": "Can I add family photos?",
+     "a": "Yes. Add up to three photos to the free video. They stay on your phone and are never uploaded."
+    },
+    {
+     "q": "Is there a religious family Christmas greeting?",
+     "a": "Yes, for example: May Christ's love bless our family this Christmas and always. See our religious Christmas messages for more."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/religious/",
+    "wishes/funny/"
+   ]
+  },
+  {
+   "path": "wishes/religious/",
+   "kw": "religious christmas messages",
+   "title": "Religious Christmas Messages: Christian Card Greetings",
+   "meta": "Religious Christmas messages and Christian card greetings for family, friends, church and pastors. Spiritual wishes you can send on a free nativity card.",
+   "h1": "Religious Christmas messages",
+   "intro": "For Christians, Christmas celebrates the birth of Jesus, and a card is a gentle way to share that hope. These religious Christmas messages are written for family, friends, church members and pastors. Some are short blessings, some are prayers for the year ahead, and some quote a line of scripture from the King James Version. Choose one that fits the person, then put it on the Nativity theme: a hand-painted stable with a warm glow, a carol and the name of the person you are praying for. It is free and takes a minute.",
+   "preset": {
+    "theme": "nativity",
+    "music": "silent"
+   },
+   "og": [
+    "CHRISTIAN CHRISTMAS GREETINGS",
+    "Religious Wishes"
+   ],
+   "items": [
+    {
+     "h": "Christian Christmas greetings"
+    },
+    "May the joy of Christ's birth fill your heart and your home this Christmas.",
+    "Wishing you a blessed Christmas. Emmanuel, God is with us.",
+    "May the Prince of Peace give you His peace this Christmas and always.",
+    "Merry Christmas! Celebrating the greatest gift ever given, Jesus our Saviour.",
+    "May the light that shone in Bethlehem shine on your path in the New Year.",
+    "Praying that this Christmas draws you closer to the One who came for us. God bless you.",
+    "Glory to God in the highest, and on earth peace. Merry Christmas! (Luke 2:14)",
+    "May the love of Jesus surround your family this Christmas season.",
+    "Merry Christmas! Unto us a Saviour is born. Rejoice!",
+    "Wishing you the hope of Advent, the joy of Christmas and the peace of Christ.",
+    "May God's grace be your strength and His promises your comfort this Christmas.",
+    "Joy to the world, the Lord is come! Have a blessed Christmas.",
+    {
+     "h": "For your pastor and church"
+    },
+    "Thank you, Pastor, for leading us faithfully this year. A blessed Christmas to you and your family.",
+    "Merry Christmas to our church family. Grateful to worship beside you.",
+    "Thank you for being a light for Jesus in my life. Blessed Christmas, dear friend.",
+    "Thank you for shepherding us so faithfully this year. Merry Christmas, Pastor.",
+    {
+     "h": "Spiritual Christmas messages"
+    },
+    "May the wonder of the manger stay with you long after Christmas Day.",
+    "Like the wise men, may you find what you are seeking: Jesus. Merry Christmas.",
+    "Wishing you a Christ-centred Christmas and a faith-filled New Year.",
+    "Merry Christmas! The greatest love story began in a manger.",
+    "May the Saviour's birth bring new hope to every part of your life.",
+    "Praying for your health, your family and your faith this Christmas. God bless you.",
+    "May the peace the angels sang about fill your heart tonight. Merry Christmas.",
+    "Merry Christmas! He came as a baby so we could know God's love.",
+    "May Christ be born anew in your heart this Christmas. God bless you.",
+    "May the quiet of the manger bring stillness to your soul this Christmas."
+   ],
+   "faq": [
+    {
+     "q": "What is a good Christian Christmas message?",
+     "a": "Try: May the joy of Christ's birth fill your heart and your home this Christmas. A short blessing that names Jesus and wishes peace works for almost anyone."
+    },
+    {
+     "q": "What should I write to my pastor at Christmas?",
+     "a": "Thank them for their care and teaching this year and pray a blessing over their family. For example: Thank you, Pastor, for leading us faithfully this year. A blessed Christmas to you and your family."
+    },
+    {
+     "q": "What is a spiritual Christmas message?",
+     "a": "Try: May the quiet of the manger bring stillness to your soul this Christmas. Spiritual messages focus on peace, light and hope."
+    },
+    {
+     "q": "Where can I find Bible verses for Christmas cards?",
+     "a": "See our Christmas Bible verses for cards page. Every verse is from the King James Version with its reference."
+    },
+    {
+     "q": "q",
+     "a": "a"
+    },
+    {
+     "q": "q",
+     "a": "a"
+    }
+   ],
+   "related": [
+    "bible-verses/",
+    "bible-verses/for-cards/",
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/"
+   ]
+  },
+  {
+   "path": "wishes/funny/",
+   "kw": "funny christmas card messages",
+   "title": "Funny Christmas Card Messages: 30 Jokes to Make Them Smile",
+   "meta": "Funny Christmas card messages and silly Christmas greetings for friends, family and coworkers. Copy a joke or send it on a free animated card.",
+   "h1": "Funny Christmas card messages",
+   "intro": "A Christmas card that makes someone laugh is a card they actually remember. These funny Christmas card messages are friendly, family-safe and written to be sent: jokes about too much food, tangled lights, terrible jumpers and the relative who always asks when you are getting married. Some suit your best friend, some your sibling, and a few are gentle enough for the office. Pick one, add their name, and send it on an animated card. Watching a carol play under a joke about sprouts is half the fun.",
+   "preset": {
+    "theme": "kraft",
+    "music": "jingle"
+   },
+   "og": [
+    "FUNNY CHRISTMAS GREETINGS",
+    "Funny Messages"
+   ],
+   "items": [
+    "Merry Christmas! Let's eat like nobody's counting, because nobody is.",
+    "May your Christmas be merry and your Wi-Fi strong.",
+    "Merry Christmas! I got you nothing, but I wrapped it beautifully.",
+    "Wishing you a Christmas with more cookies than calories. That's not how maths works, but still.",
+    "Merry Christmas! Remember: the sprouts are decorative.",
+    "Here's to a Christmas where the lights work on the first try. Ha.",
+    "Merry Christmas! I'm on the nice list. Mostly. Ask Santa.",
+    "May your Christmas be as warm as your laptop on your legs.",
+    "Merry Christmas! Stretchy trousers: on. Diet: off.",
+    "Wishing you a Christmas free of tangled lights and awkward questions.",
+    "Merry Christmas! Let's forget the gym until at least February.",
+    "My Christmas spirit is 10% joy and 90% chocolate. Merry Christmas!",
+    "Merry Christmas! If you need me, I'll be asleep under the tree.",
+    "Santa saw everything you did this year. Good luck. Merry Christmas!",
+    "Merry Christmas to the person who will definitely regift this card.",
+    "Have a holly jolly Christmas and a deep-fried New Year.",
+    "Merry Christmas! The reindeer and I agree: you're one of the good ones.",
+    "I'm dreaming of a nap Christmas. Merry Christmas!",
+    "May your turkey be juicy and your relatives brief.",
+    "Merry Christmas! Our family jumper photo is coming. Brace yourself.",
+    "Ho ho hold on, is it Christmas already? Merry Christmas!",
+    "Wishing you snow on the ground and nothing in your inbox.",
+    "Merry Christmas! The elf on the shelf is watching. Behave.",
+    "Merry Christmas! I'd share my chocolates, but I've already eaten them.",
+    "This card is 100% recyclable, like my Christmas jokes.",
+    "Merry Christmas to my favourite person to sit next to at the kids' table.",
+    "Merry Christmas! May your batteries be included.",
+    "Have a Christmas so relaxing you forget your password.",
+    "Merry Christmas! Yes, this counts as your present. You're welcome.",
+    "Merry Christmas! Let's be jolly, because we're definitely not slim."
+   ],
+   "faq": [
+    {
+     "q": "What is a funny thing to write in a Christmas card?",
+     "a": "Try: Merry Christmas! I got you nothing, but I wrapped it beautifully. A gentle joke followed by a warm sign-off works for almost anyone."
+    },
+    {
+     "q": "What is a funny Christmas message for coworkers?",
+     "a": "Keep it light and safe: Wishing you snow on the ground and nothing in your inbox. Avoid jokes about anyone in particular."
+    },
+    {
+     "q": "What is a funny Christmas greeting for family?",
+     "a": "Try: May your turkey be juicy and your relatives brief. It works best for family members who share your sense of humour."
+    },
+    {
+     "q": "Can I add a funny message to a video card?",
+     "a": "Yes. Tap Make this card under any message, type the name and tap Make video. The carol and the animation make the joke land even better."
+    },
+    {
+     "q": "Are these jokes suitable for kids?",
+     "a": "Yes. All messages on this page are family-friendly."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/"
+   ]
+  },
+  {
+   "path": "wishes/coworkers/",
+   "kw": "christmas messages for coworkers",
+   "title": "Christmas Messages for Coworkers, Staff and Clients",
+   "meta": "Christmas messages for coworkers, colleagues, staff and clients, plus business Christmas card messages. Professional wishes for a free animated card.",
+   "h1": "Christmas messages for coworkers",
+   "intro": "Work Christmas messages are tricky: too stiff and they read like a template, too personal and they feel odd. These Christmas messages for coworkers, staff and clients sit in the middle, warm, polite and easy to send to anyone at work. There are wishes for colleagues and your manager, thank-yous from a boss to the team, and business Christmas card messages for clients and partners. Pick one, type a name or the team's name, and send it on an elegant Gold Night card, or share the link in your team chat.",
+   "preset": {
+    "theme": "goldnight",
+    "music": "wish"
+   },
+   "og": [
+    "PROFESSIONAL CHRISTMAS WISHES",
+    "For Coworkers"
+   ],
+   "items": [
+    {
+     "h": "For coworkers and colleagues"
+    },
+    "Thank you for being a great colleague and an even better person. Merry Christmas!",
+    "Merry Christmas to the best desk neighbour. Enjoy the break, you've earned it.",
+    "Wishing you a calm inbox, a full plate and a very merry Christmas.",
+    "Merry Christmas! Thank you for making Mondays a little easier.",
+    "Here's to a well-deserved rest. Merry Christmas and see you in the New Year.",
+    "It's been a great year working alongside you. Merry Christmas and happy holidays.",
+    "Merry Christmas! May next year bring new wins and fewer meetings.",
+    "Wishing you a restful Christmas and a successful New Year. It's a pleasure working with you.",
+    {
+     "h": "For your boss"
+    },
+    "Merry Christmas and thank you for your support and guidance this year.",
+    "Thank you for leading with patience and kindness. Wishing you a very merry Christmas.",
+    "Merry Christmas! It's been a privilege to learn from you this year.",
+    "Thank you for your trust and encouragement this year. Merry Christmas.",
+    "Merry Christmas to a manager who brings out the best in everyone.",
+    {
+     "h": "From a manager to staff"
+    },
+    "Merry Christmas to a wonderful team. Thank you for every bit of effort this year.",
+    "Merry Christmas, team! Proud of what we built together this year.",
+    "Thank you for your hard work and good humour all year. Merry Christmas!",
+    "Merry Christmas! Switch off, rest well and enjoy every moment with your loved ones.",
+    "None of this year's wins happened without you. Merry Christmas to the best team.",
+    {
+     "h": "For clients and business partners"
+    },
+    "Merry Christmas to our wonderful clients. Thank you for your trust this year.",
+    "Thank you for your business and your trust this year. Wishing you a merry Christmas and a prosperous New Year.",
+    "Season's greetings from all of us. It's a pleasure to work with you.",
+    "Warm wishes for the holidays and continued success in the New Year.",
+    "Thank you for a great partnership this year. Merry Christmas from our team to yours."
+   ],
+   "faq": [
+    {
+     "q": "What is a good Christmas message for coworkers?",
+     "a": "Try: Thank you for being a great colleague and an even better person. Merry Christmas! Short, warm and not too personal works best."
+    },
+    {
+     "q": "What should a manager write to staff at Christmas?",
+     "a": "Thank the team for something specific from the year and tell them to rest: None of this year's wins happened without you. Merry Christmas to the best team."
+    },
+    {
+     "q": "What is a business Christmas card message for clients?",
+     "a": "Try: Thank you for your business and your trust this year. Wishing you a merry Christmas and a prosperous New Year."
+    },
+    {
+     "q": "Should I say Merry Christmas or Season's greetings at work?",
+     "a": "Use what fits your workplace. Merry Christmas suits colleagues who celebrate it; Season's greetings works for mixed teams and clients."
+    },
+    {
+     "q": "Can I send one card to my whole team?",
+     "a": "Yes. Type your team's name as the name, make the card and share the link in your team chat or by email."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/"
+   ]
+  },
+  {
+   "path": "wishes/kids/",
+   "kw": "christmas message for daughter",
+   "title": "Christmas Messages for Daughter, Son and Grandchildren",
+   "meta": "Christmas messages for your daughter, son, granddaughter and grandson, plus Christmas wishes for kids. Send one on a free animated card with their name.",
+   "h1": "Christmas messages for your daughter, son and grandchildren",
+   "intro": "Children of every age love a card with their own name on it, from toddlers who cannot read yet to grown-up sons and daughters far from home. These Christmas messages are written for your daughter, your son, your granddaughter and grandson, and for kids in general. Some are proud and tender, some are playful, and some suit adult children who now have homes of their own. Pick one, type their name, and send it on a snowy animated card. Children especially love twisting the seal to open the envelope.",
+   "preset": {
+    "theme": "snowy",
+    "music": "jingle"
+   },
+   "og": [
+    "FOR THE CHILDREN WE LOVE",
+    "For Kids"
+   ],
+   "items": [
+    {
+     "h": "For your daughter"
+    },
+    "Merry Christmas, my darling daughter. You are the brightest light on our tree.",
+    "To my daughter: watching you grow is the best gift I've ever been given. Merry Christmas!",
+    "Merry Christmas, sweetheart. I'm so proud of the woman you're becoming.",
+    "My girl, may your Christmas be as kind and lovely as you are.",
+    "Merry Christmas to my daughter and my forever best friend.",
+    "Far from home this year, but never far from my heart. Merry Christmas, my daughter.",
+    {
+     "h": "For your son"
+    },
+    "Merry Christmas, son. I'm proud of you every single day.",
+    "To my boy: may your Christmas be full of fun, food and family.",
+    "Merry Christmas, son. You make our family stronger and our laughter louder.",
+    "Watching you grow into a fine young man is my favourite gift. Merry Christmas!",
+    "Merry Christmas to my son. No matter how tall you get, you're still my little boy.",
+    "Son, wherever life takes you, home is always here. Merry Christmas.",
+    {
+     "h": "For your grandchildren"
+    },
+    "Merry Christmas, my precious granddaughter! Grandma loves you to the moon and back.",
+    "To my grandson: you make every Christmas magical. Love, Grandpa.",
+    "Merry Christmas to my wonderful grandchildren. You are my greatest joy.",
+    "Merry Christmas, little one! Grandma has saved the best cookies for you.",
+    "To my grandkids: thank you for making our house noisy and happy. Merry Christmas!",
+    "Merry Christmas, my dear grandchild. May God bless you and keep you always.",
+    {
+     "h": "For kids"
+    },
+    "Merry Christmas! I hope Santa brings you everything on your list.",
+    "Merry Christmas, superstar! You've been so good this year.",
+    "Ho ho ho! Merry Christmas to the best kid in the whole world!",
+    "May your Christmas be full of presents, snow and sweets. Merry Christmas!",
+    "Merry Christmas! Don't forget to leave cookies for Santa.",
+    "Merry Christmas! Jesus was a little child too, and he loves you very much."
+   ],
+   "faq": [
+    {
+     "q": "What do I write in a Christmas card for my daughter?",
+     "a": "Tell her one thing you are proud of and wish her a happy Christmas: Merry Christmas, sweetheart. I'm so proud of the woman you're becoming."
+    },
+    {
+     "q": "What is a good Christmas message for my son?",
+     "a": "Try: Merry Christmas, son. I'm proud of you every single day. For a grown-up son living away: Son, wherever life takes you, home is always here."
+    },
+    {
+     "q": "What should grandparents write in a grandchild's Christmas card?",
+     "a": "Something warm and simple they can read themselves: Merry Christmas, little one! Grandma has saved the best cookies for you."
+    },
+    {
+     "q": "Is the card safe for children?",
+     "a": "Yes. There are no ads inside the card, no sign-up and no data collection. A parent can type the names and send it."
+    },
+    {
+     "q": "Can I send a Christmas video to my grandchildren?",
+     "a": "Yes. Make the card with their name and tap Make video. You can add up to three family photos too."
+    }
+   ],
+   "related": [
+    "bible-verses/for-kids/",
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/"
+   ]
+  },
+  {
+   "path": "wishes/love/",
+   "kw": "merry christmas wishes for love",
+   "title": "Merry Christmas Wishes for Love: Wife, Husband, Partner",
+   "meta": "Romantic merry Christmas wishes for your love: messages for your wife, husband, girlfriend or boyfriend. Send one on a free card with their name.",
+   "h1": "Merry Christmas wishes for your love",
+   "intro": "Christmas is the most romantic time of year, and a few honest words from you can mean more than any present. These merry Christmas wishes for love are grouped for your wife, your husband, your girlfriend and your boyfriend, but most of them work for anyone you are in love with. Some are tender, some are playful, and some are short enough to whisper. Pick one, type their name or your pet name for them, and send it on a velvet card. They open the envelope themselves, and your words appear with a carol.",
+   "preset": {
+    "theme": "velvet",
+    "music": "silent",
+    "to": "My Love"
+   },
+   "og": [
+    "ROMANTIC CHRISTMAS WISHES",
+    "For My Love"
+   ],
+   "items": [
+    {
+     "h": "For your wife"
+    },
+    "Merry Christmas, my love. You are the best gift I've ever been given.",
+    "Every Christmas with you feels like the first one. I love you more than all the lights on the tree.",
+    "To my wife, my home and my favourite person: Merry Christmas.",
+    "I'd choose you in every season, but especially this one. Merry Christmas, darling.",
+    "Merry Christmas, beautiful. You still take my breath away.",
+    "Of all the blessings I count this Christmas, you're the first one, every time.",
+    "You carry so much for our family. This Christmas, let me carry you. I love you.",
+    {
+     "h": "For your husband"
+    },
+    "Merry Christmas to my husband, my best friend and my favourite person to share cocoa with.",
+    "Every Christmas with you is my favourite one so far. I love you.",
+    "Merry Christmas, husband. You're the gift I'd unwrap every year.",
+    "Merry Christmas, darling. Thank you for making our home so full of laughter.",
+    "Of all the gifts under the tree, none comes close to you. Merry Christmas.",
+    "You're my safe place, my laughter and my home. Merry Christmas, my love.",
+    "Growing old with you is the best adventure. Merry Christmas, husband.",
+    {
+     "h": "For your girlfriend"
+    },
+    "Merry Christmas, beautiful. You're the best thing that happened to me this year.",
+    "All I want for Christmas is more time with you. Merry Christmas, my love.",
+    "You make winter feel warm. Merry Christmas to my favourite girl.",
+    "I'd trade every present for one more walk in the cold with you.",
+    "You make every day feel like the first snow. Merry Christmas, my girl.",
+    "My heart's on the nice list because of you. Merry Christmas, love.",
+    {
+     "h": "For your boyfriend"
+    },
+    "Merry Christmas, babe. Thank you for being my calm, my fun and my home.",
+    "You're the best present I got this year, and I didn't even have to wrap you.",
+    "Being with you feels like Christmas lights on a dark evening. Merry Christmas, love.",
+    "Our first Christmas together. Let's make it one we'll talk about for years.",
+    "No matter where we are this Christmas, my heart is right there with you.",
+    "Merry Christmas, love. Here's to us, this year and every year."
+   ],
+   "faq": [
+    {
+     "q": "What is a romantic Christmas message?",
+     "a": "Try: Every Christmas with you feels like the first one. I love you more than all the lights on the tree. Mentioning a shared memory makes it even more personal."
+    },
+    {
+     "q": "What should I write to my wife or husband at Christmas?",
+     "a": "Thank them for something specific from this year, tell them what you love about them, and share one hope for the year ahead together."
+    },
+    {
+     "q": "What is a cute Christmas message for a girlfriend or boyfriend?",
+     "a": "Try: You're my favourite notification. Merry Christmas, cutie. Or: You're the best present I got this year, and I didn't even have to wrap you."
+    },
+    {
+     "q": "Can I put a pet name on the card?",
+     "a": "Yes. The card starts with My Love, but you can type any name or nickname up to 24 characters."
+    },
+    {
+     "q": "Can I add our photos?",
+     "a": "Yes, up to three photos in the free video. They stay on your phone and appear only in the video you save."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/"
+   ]
+  },
+  {
+   "path": "wishes/teacher/",
+   "kw": "christmas message for teachers",
+   "title": "Christmas Messages for Teachers: 24 Thank You Card Ideas",
+   "meta": "Christmas messages for teachers from students and parents: thank-you notes for a teacher's Christmas card. Send one on a free animated card.",
+   "h1": "Christmas messages for teachers",
+   "intro": "Teachers give a huge amount of themselves every term, and a thank-you at Christmas means more than most people realise. These Christmas messages for teachers are written for students of any age and for parents writing on behalf of a child. Some are simple and sweet, some thank a teacher for patience or for making a subject come alive, and some are for tutors, coaches and Sunday school teachers. Pick one, type your teacher's name, and send a snowy card that opens with music, or copy the words into a handwritten card.",
+   "preset": {
+    "theme": "snowy",
+    "music": "jingle"
+   },
+   "og": [
+    "THANK YOU, TEACHER",
+    "For Teachers"
+   ],
+   "items": [
+    "Merry Christmas! Thank you for making learning fun this year.",
+    "Thank you for your patience, your kindness and your encouragement. Merry Christmas!",
+    "Merry Christmas to the best teacher. You make every school day brighter.",
+    "Thank you for believing in me, even when I didn't. Merry Christmas!",
+    "Wishing you a restful Christmas. You've more than earned a break from marking!",
+    "Merry Christmas! Thank you for all the hard work you put into our class.",
+    "Thank you for helping our child grow in confidence this year. Merry Christmas from all of us.",
+    "Merry Christmas to a teacher who teaches with heart. We're so grateful for you.",
+    "May your Christmas be as bright as the ideas you put in our heads.",
+    "Thank you for every lesson, every smile and every second chance. Merry Christmas!",
+    "Merry Christmas! You've made a real difference this year.",
+    "To my favourite teacher: thank you for everything. Have a wonderful Christmas.",
+    "Wishing you peace, joy and a long lie-in this Christmas.",
+    "Thank you for making hard things feel possible. Merry Christmas!",
+    "Merry Christmas from a very grateful parent. Thank you for all you do.",
+    "Thank you for teaching our children with such care. Wishing you a blessed Christmas.",
+    "Merry Christmas, Coach! Thank you for pushing us and believing in us.",
+    "Thank you for your faithful teaching in Sunday school. Merry Christmas and God bless.",
+    "Merry Christmas! I promise to do my homework on time next year. Probably.",
+    "Your classroom feels like a second home. Thank you and Merry Christmas.",
+    "Wishing a happy Christmas to the teacher who turned my 'I can't' into 'I did'.",
+    "Merry Christmas! Thank you for every bit of extra time you gave me.",
+    "Good teachers are a gift. Thank you for being one. Merry Christmas!",
+    "Merry Christmas to a wonderful tutor. Thank you for your patience all year."
+   ],
+   "faq": [
+    {
+     "q": "What should I write in a Christmas card for my teacher?",
+     "a": "Say thank you for something specific: a lesson you loved, extra help or encouragement. Then wish them a restful Christmas. Teachers treasure specific thanks."
+    },
+    {
+     "q": "What can parents write to a teacher at Christmas?",
+     "a": "Try: Thank you for helping our child grow in confidence this year. Merry Christmas from all of us. Mention one change you have noticed in your child."
+    },
+    {
+     "q": "Is it okay to send a teacher a Christmas card online?",
+     "a": "Yes, if you already contact them by message or email. Send the card link through the school's usual channel."
+    },
+    {
+     "q": "Can a class send one card to the teacher?",
+     "a": "Yes. Type the teacher's name, choose a message such as Merry Christmas from all of us, and add the class name as the sender."
+    },
+    {
+     "q": "Is the card suitable for children to make?",
+     "a": "Yes. The card maker has no ads inside the card and no sign-up. A parent can help type the names and send it."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/",
+    "wishes/religious/"
+   ]
+  },
+  {
+   "path": "wishes/images/",
+   "kind": "images",
+   "kw": "christmas wishes images",
+   "title": "Christmas Wishes Images: 5 Free Cards to Download & Share",
+   "meta": "Free merry Christmas wishes images in 5 painted designs. Download a card image for WhatsApp or Instagram, or put your own name on it for free.",
+   "h1": "Christmas wishes images",
+   "intro": "Looking for merry Christmas wishes images to share? Here are our five hand-painted card designs as finished images: Velvet Plaid, Gold Night, Snowy Silver, Kraft and Nativity. Each comes as a tall image sized for a phone screen and WhatsApp status, and as a square image for Instagram and Facebook. Download one for free, or tap Put your name on it to turn the same design into a personal animated card: their name in lights, your message and a carol. Images are free to share for personal greetings.",
+   "preset": {
+    "theme": "velvet",
+    "music": "silent"
+   },
+   "og": [
+    "FREE CHRISTMAS GREETINGS IMAGES",
+    "Wishes Images"
+   ],
+   "items": [],
+   "faq": [
+    {
+     "q": "Can I download these Christmas wishes images for free?",
+     "a": "Yes. Tap Download under any design to save the tall (1080 x 1920) or square (1200 x 1200) image. They are free to share for personal Christmas greetings."
+    },
+    {
+     "q": "Which size should I use for WhatsApp status?",
+     "a": "Use the tall image. It is 1080 x 1920 pixels, the same shape as a phone screen and a WhatsApp or Instagram story. The square image suits Instagram and Facebook posts."
+    },
+    {
+     "q": "Can I add my own name to the image?",
+     "a": "Yes. Tap Put your name on it. The card maker opens with that design, and you can type any name and message, then save a video or send a link."
+    },
+    {
+     "q": "Why do the images say Merry Christmas to a group?",
+     "a": "The ready-made images are addressed to everyone, family or friends, so you can send them to anyone. For a single person, put their name on it."
+    },
+    {
+     "q": "How were these images made?",
+     "a": "Each image is a frame from our animated card, drawn in the browser with hand-painted backgrounds and frames. The illustrations were created with AI."
+    }
+   ],
+   "related": [
+    "wishes/",
+    "wishes/",
+    "wishes/short/",
+    "wishes/quotes/",
+    "wishes/christmas-and-new-year/",
+    "wishes/friends/",
+    "wishes/family/"
+   ]
+  }
+ ]
+}
