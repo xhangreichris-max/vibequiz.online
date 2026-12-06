@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Wishes images</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>body{margin:0;background:#111;color:#ddd;font:13px system-ui,sans-serif;padding:12px}#out{display:flex;gap:10px;flex-wrap:wrap}#out img{height:320px}</style>
+</head>
+<body>
+<p>Renders the 5 themes as finished cards with draw() (final frame) for /xmas/wishes/images/:
+  1080×1920 WebP, 540×960 preview WebP, 1200×1200 square JPEG. Driver: tools/render_wish_images.mjs (reads window.OUT).</p>
+<div id="out"></div>
+<script type="module">
+import { THEME_IDS, loadTheme, loadEnvelope, churchPhotos, loadImage } from '../js/pro/themes.js';
+import { build } from '../js/pro/timeline.js';
+import { loadFonts } from '../js/pro/fonts.js';
+import { draw } from '../js/pro/render.js';
+
+const CARDS = {
+  velvet: { to: 'My Family', msg: 'Merry Christmas! May your home be warm, your table full and your heart light this season.', s: 101 },
+  goldnight: { to: 'Dear Friend', msg: 'Wishing you a Christmas full of light and a New Year full of good surprises.', s: 202 },
+  snowy: { to: 'Everyone', msg: 'Merry Christmas! May your days be merry and bright, and your heart be light.', s: 303 },
+  kraft: { to: 'Friends & Family', msg: 'Warm wishes for a cosy Christmas full of good food, laughter and love.', s: 404 },
+  nativity: { to: 'You & Yours', msg: 'Glory to God in the highest, and on earth peace, good will toward men. (Luke 2:14 KJV)', s: 505 },
+};
+const FROM = 'With love';
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const blob = (c, type, q) => new Promise(r => c.toBlob(b => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }, type, q));
+
+window.OUT = {};
+async function run() {
+  const env = await loadEnvelope();
+  for (const id of THEME_IDS) {
+    const k = CARDS[id], theme = await loadTheme(id);
+    await loadFonts([k.to, FROM, k.msg]);
+    const files = await churchPhotos(k.s, 3);
+    const photos = await Promise.all(files.map(f => loadImage(new URL('../' + f, location.href).href)));
+    const T = build({ theme, env, to: k.to, from: FROM, msg: k.msg, photos, seed: k.s });
+    const tall = canvas(1080, 1920);
+    draw(tall.getContext('2d'), 1080, 1920, T, T.dur - 1, {});
+    const prev = canvas(540, 960);
+    prev.getContext('2d').drawImage(tall, 0, 0, 540, 960);
+    // poster for the SEO pages' tool box (shown before the card maker loads): <= 60 KB
+    const post = canvas(360, 640);
+    post.getContext('2d').drawImage(tall, 0, 0, 360, 640);
+    let poster = null;
+    for (let q = 0.8; q >= 0.3; q -= 0.05) { poster = await blob(post, 'image/webp', q); if (poster.length * 3 / 4 <= 60 * 1024) break; }
+    // square: blurred theme background + the card centred with a shadow
+    const sq = canvas(1200, 1200), x = sq.getContext('2d');
+    const bg = theme.bg, s = Math.max(1200 / bg.width, 1200 / bg.height);
+    x.filter = 'blur(22px) brightness(.55)';
+    x.drawImage(bg, (1200 - bg.width * s) / 2, (1200 - bg.height * s) / 2, bg.width * s, bg.height * s);
+    x.filter = 'none';
+    const ch = 1130, cw = ch * 9 / 16, cx = (1200 - cw) / 2, cy = (1200 - ch) / 2;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
+    x.beginPath(); x.roundRect(cx, cy, cw, ch, 18); x.fillStyle = '#000'; x.fill(); x.restore();
+    x.save(); x.beginPath(); x.roundRect(cx, cy, cw, ch, 18); x.clip(); x.drawImage(tall, cx, cy, cw, ch); x.restore();
+    OUT[id] = { tall: await blob(tall, 'image/webp', 0.86), preview: await blob(prev, 'image/webp', 0.8), poster, square: await blob(sq, 'image/jpeg', 0.86) };
+    const img = new Image(); img.src = OUT[id].tall; document.getElementById('out').appendChild(img);
+  }
+  document.body.dataset.done = '1';
+}
+run().catch(e => { document.body.dataset.done = 'error'; document.body.append(String(e)); });
+</script>
+</body>
+</html>
