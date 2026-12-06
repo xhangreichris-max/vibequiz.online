@@ -37,10 +37,10 @@ export function makeUrl(params = {}) {
 }
 
 // ---------- sender photos (Cloudinary; public, non-secret values only) ----------
-/** Unsigned upload preset "xmas_cards": asset folder xmas/, jpg/webp, c_limit,w_720,q_80, unique ids, no overwrite. */
+/** Unsigned upload preset "xmas_cards": asset folder xmas/, jpg/webp, c_limit,w_720,q_85, unique ids, no overwrite. */
 export const CLOUDINARY = { cloud: 'b1zugz3r', preset: 'xmas_cards', folder: 'xmas' };
 /** A card link stores only the short id (public_id minus "xmas/"). */
-export const photoUrl = id => `https://res.cloudinary.com/${CLOUDINARY.cloud}/image/upload/f_auto,q_auto,w_600/${CLOUDINARY.folder}/${id}`;
+export const photoUrl = id => `https://res.cloudinary.com/${CLOUDINARY.cloud}/image/upload/f_auto,q_auto:best,w_600/${CLOUDINARY.folder}/${id}`;
 
 /** "Report this card" (end of every Pro card). */
 export const REPORT_EMAIL = 'report@vibequiz.online';

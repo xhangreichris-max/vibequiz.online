@@ -1,10 +1,11 @@
 name: xmas photo cleanup
 
 # Deletes sender photos (Cloudinary folder xmas/) older than 60 days.
-# Runs monthly on the 1st; can also be started by hand (Actions → xmas photo cleanup → Run workflow).
+# Runs weekly (Monday 03:17 UTC), so a photo lives at most ~67 days; can also be started by hand
+# (Actions → xmas photo cleanup → Run workflow).
 on:
   schedule:
-    - cron: "17 3 1 * *"
+    - cron: "17 3 * * 1"
   workflow_dispatch:
     inputs:
       dry_run:

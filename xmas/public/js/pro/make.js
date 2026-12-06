@@ -155,7 +155,7 @@ function drawPhotos() {
 function jpeg(canvas) {
   return new Promise(res => {
     const tryQ = q => canvas.toBlob(b => (b && b.size > UPLOAD_MAX && q > 0.45 ? tryQ(q - 0.1) : res(b)), 'image/jpeg', q);
-    tryQ(0.8);
+    tryQ(0.85);   // same quality as the preset (q_85): re-encoding at a matched quality loses the least
   });
 }
 function uploadOne(blob, onProgress) {
