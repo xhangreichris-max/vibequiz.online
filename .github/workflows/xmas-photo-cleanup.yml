@@ -1,0 +1,30 @@
+name: xmas photo cleanup
+
+# Deletes sender photos (Cloudinary folder xmas/) older than 60 days.
+# Runs monthly on the 1st; can also be started by hand (Actions → xmas photo cleanup → Run workflow).
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only count, delete nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Delete photos older than 60 days
+        env:
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: python -I xmas/tools/cloudinary_cleanup.py --days 60 ${{ inputs.dry_run && '--dry-run' || '' }}

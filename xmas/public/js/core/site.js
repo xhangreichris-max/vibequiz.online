@@ -35,3 +35,16 @@ export function makeUrl(params = {}) {
   for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
   return u.href;
 }
+
+// ---------- sender photos (Cloudinary; public, non-secret values only) ----------
+/** Unsigned upload preset "xmas_cards": asset folder xmas/, jpg/webp, c_limit,w_720,q_80, unique ids, no overwrite. */
+export const CLOUDINARY = { cloud: 'b1zugz3r', preset: 'xmas_cards', folder: 'xmas' };
+/** A card link stores only the short id (public_id minus "xmas/"). */
+export const photoUrl = id => `https://res.cloudinary.com/${CLOUDINARY.cloud}/image/upload/f_auto,q_auto,w_600/${CLOUDINARY.folder}/${id}`;
+
+/** "Report this card" (end of every Pro card). */
+export const REPORT_EMAIL = 'report@vibequiz.online';
+export function reportUrl(cardLink) {
+  const q = `subject=${encodeURIComponent('Report a Christmas card')}&body=${encodeURIComponent(`Please check this card:\n${cardLink}\n\nWhat is wrong with it:\n`)}`;
+  return `mailto:${REPORT_EMAIL}?${q}`;
+}

@@ -30,9 +30,10 @@ export const EXTRA = {
     lay: { kick: 0.136, name: 0.152, merry: 0.4895, xmas: 0.5395, flour: 0.615, msg: 0.641, sig: 0.714 }, safe: { name: 0.62, sig: 0.56 } },
 };
 
-export function loadImage(src) {
+export function loadImage(src, { cors = false } = {}) {
   return new Promise(res => {
     const i = new Image();
+    if (cors) i.crossOrigin = 'anonymous';
     i.decoding = 'async';
     i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i));
     i.onerror = () => res(null);
