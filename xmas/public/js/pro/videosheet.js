@@ -5,6 +5,7 @@
 // openVideoSheet({ makeT(tier) → Promise<T>, music, link, to })
 
 import { exportVideo, NoVideoSupport } from './export.js';
+import { waUrl } from '../sender/share.js';
 
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 
@@ -16,6 +17,14 @@ export function track(event) {
     else if (typeof window.gtag === 'function') window.gtag('event', event);
   } catch (e) {}
   try { const k = 'vq-' + event; localStorage.setItem(k, String((+localStorage.getItem(k) || 0) + 1)); } catch (e) {}
+}
+
+/** A toast above the sheet (uses the page's #toast if there is one). */
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = el('div', 'toast', null, document.body); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 4000);
 }
 
 let open = null;
@@ -98,11 +107,16 @@ export function openVideoSheet(opts) {
     const save = el('a', 'btn', '⬇️ Save', row); save.href = url; save.download = r.file.name;
     const text = `🎄 ${opts.to}, I made you a Christmas card! Open it here: ${opts.link}`;
     share.addEventListener('click', async () => {
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [r.file] })) { await navigator.share({ files: [r.file], text }); return; }
-      } catch (e) { if (e && e.name === 'AbortError') return; }
-      save.click();   // no file sharing here: save it, the link is in the caption text below
-      try { await navigator.clipboard.writeText(text); share.textContent = '✓ Saved + caption copied'; } catch (e) {}
+      // decided synchronously inside the tap, so the WhatsApp tab below is not blocked as a popup
+      const canFiles = !!(navigator.canShare && navigator.canShare({ files: [r.file] }));
+      if (canFiles) {
+        try { await navigator.share({ files: [r.file], text }); } catch (e) { /* cancelled or failed: the Save button stays */ }
+        return;
+      }
+      // no file sharing on this device: save the MP4, then open WhatsApp with the text + link
+      save.click();
+      window.open(waUrl(`🎄 I made you a Christmas video card! Open yours: ${opts.link}`), '_blank', 'noopener');
+      toast('Video saved: attach it from your gallery in WhatsApp');
     });
     el('p', 'vs-note', 'Tip: share it to WhatsApp Status, or send it with the link so they can open the card too.', body);
   }

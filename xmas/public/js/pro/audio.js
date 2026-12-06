@@ -3,11 +3,42 @@
 //
 //   renderSoundtrack(T, rate, { music }) → Promise<AudioBuffer>
 //
-// SWAP POINT (Phase D): the two parts are plain functions in PARTS. Replace PARTS.music /
-// PARTS.sfx with versions that schedule decoded Freesound CC0 buffers instead of the synth.
+// Phase D: real CC0 recordings (audio/pro/<carol>.mp3, audio/sfx/seal-crack.mp3, audio/pro/envelope.mp3,
+// see ASSETS-LICENSES.md). They load lazily, on the first render (seal twist / play / "Make video"),
+// never on first paint. Any file that fails to load or decode falls back to the synth, per sound.
 // Seeded noise only (same card → same sound).
 
 import { rnd } from './timeline.js';
+
+const ROOT = new URL('../../', import.meta.url);   // = public/
+export const FILES = {
+  music: { silent: 'audio/pro/silent.mp3', jingle: 'audio/pro/jingle.mp3', wish: 'audio/pro/wish.mp3' },
+  crack: 'audio/sfx/seal-crack.mp3',
+  paper: 'audio/pro/envelope.mp3',
+};
+const FILE_GAIN = { music: 0.32, crack: 0.9, paper: 0.7 };   // music measured to match the synth's loudness
+
+const decoded = new Map();
+/** fetch + decode once per file; resolves to an AudioBuffer, or null (missing / blocked / undecodable). */
+function decodeFile(path) {
+  if (!path) return Promise.resolve(null);
+  if (!decoded.has(path)) {
+    decoded.set(path, fetch(new URL(path, ROOT).href)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => {
+        const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new OAC(1, 1, 44100);
+        return new Promise((res, rej) => c.decodeAudioData(b, res, rej));   // callback form: older Safari
+      })
+      .catch(() => null));
+  }
+  return decoded.get(path);
+}
+
+/** The recordings this card uses ({ music, crack, paper }, each AudioBuffer or null). */
+export async function loadSounds(musicId) {
+  const [music, crack, paper] = await Promise.all([decodeFile(FILES.music[musicId]), decodeFile(FILES.crack), decodeFile(FILES.paper)]);
+  return { music, crack, paper };
+}
 
 export const TRACKS = {
   silent: { label: '🎼 Silent Night', bpm: 84, inst: 'box', mel: [[67, 1.5], [69, 0.5], [67, 1], [64, 3], [67, 1.5], [69, 0.5], [67, 1], [64, 3], [74, 2], [74, 1], [71, 3], [72, 2], [72, 1], [67, 3], [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1], [67, 1.5], [69, 0.5], [67, 1], [64, 3], [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1], [67, 1.5], [69, 0.5], [67, 1], [64, 3], [74, 2], [74, 1], [77, 1.5], [74, 0.5], [71, 1], [72, 3], [76, 3], [72, 1], [67, 1], [64, 1], [67, 1.5], [65, 0.5], [62, 1], [60, 6]], bass: [[48, 6], [48, 6], [43, 6], [48, 6], [41, 6], [48, 6], [41, 6], [48, 6], [43, 6], [48, 6], [43, 6], [48, 6]] },
@@ -42,7 +73,16 @@ function kit(ac, bus, R) {
 
 /** The two swappable parts (see SWAP POINT above). */
 export const PARTS = {
-  music(ac, bus, K, T, dur, musicId) {
+  music(ac, bus, K, T, dur, musicId, S = {}, dry = bus) {
+    if (S.music) {   // the CC0 recording: trimmed to the video, 1.2 s fade-in, 2 s fade-out (loops if shorter)
+      const endT = dur - 0.3, src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = S.music; src.loop = S.music.duration < endT;
+      g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(FILE_GAIN.music, 1.2);
+      g.gain.setValueAtTime(FILE_GAIN.music, Math.max(1.3, endT - 2)); g.gain.linearRampToValueAtTime(0, endT);
+      src.connect(g).connect(dry);   // dry: the recording has its own room sound
+      src.start(0); src.stop(endT + 0.05);
+      return;
+    }
     const tr = TRACKS[musicId] || TRACKS[DEFAULT_MUSIC], mus = ac.createGain(); mus.connect(bus);
     const beat = 60 / tr.bpm, start = 0.15, endT = dur - 0.3, { osc, noise } = K;
     mus.gain.setValueAtTime(0, 0); mus.gain.linearRampToValueAtTime(0.85, 1.2); mus.gain.setValueAtTime(0.85, Math.max(1.3, endT - 2)); mus.gain.linearRampToValueAtTime(0, endT);
@@ -58,8 +98,9 @@ export const PARTS = {
     for (let base = start; base < endT; base += bassLen * beat) { let tt = base; for (const [m, b] of tr.bass) { if (tt > endT) break; osc('sine', mf(m), tt, b * beat * 0.95, 0.07, mus, 0.03); osc('triangle', mf(m + 7), tt, b * beat * 0.9, 0.018, mus, 0.05); tt += b * beat; } }
     if (tr.sleigh) for (let tt = start; tt < endT; tt += beat / 2) noise(tt, 0.09, 7000, 'highpass', tt % beat < 0.01 ? 0.05 : 0.03, null, mus);
   },
-  sfx(ac, bus, K, T, R) {
+  sfx(ac, bus, K, T, R, S = {}) {
     const { osc, noise, bell } = K;
+    const file = (buf, t, v) => { const s2 = ac.createBufferSource(), g = ac.createGain(); s2.buffer = buf; g.gain.value = v; s2.connect(g).connect(bus); s2.start(t); };
     for (const [ms, type, a] of sfxList(T)) {
       const t = ms / 1000;
       if (type === 'tick') osc('sine', 2200 + R() * 700, t, 0.05, 0.02);
@@ -67,8 +108,8 @@ export const PARTS = {
       else if (type === 'pop') { osc('sine', 660, t, 0.16, 0.07); osc('sine', 990, t + 0.04, 0.2, 0.05); }
       else if (type === 'shimmer') noise(t, 1.3, 5000, 'highpass', 0.04);
       else if (type === 'whoosh') noise(t, 1.2, 300, 'bandpass', 0.16, 2400);
-      else if (type === 'paper') noise(t, 0.5, 1800, 'bandpass', 0.08, 900);
-      else if (type === 'crack') { noise(t, 0.12, 2500, 'bandpass', 0.35); osc('square', 140, t, 0.08, 0.05); }
+      else if (type === 'paper') { if (S.paper) file(S.paper, t, FILE_GAIN.paper); else noise(t, 0.5, 1800, 'bandpass', 0.08, 900); }
+      else if (type === 'crack') { if (S.crack) file(S.crack, t, FILE_GAIN.crack); else { noise(t, 0.12, 2500, 'bandpass', 0.35); osc('square', 140, t, 0.08, 0.05); } }
       else if (type === 'launch') noise(t, 0.4, 600, 'bandpass', 0.05, 3500);
       else if (type === 'boom') { noise(t, 0.9, 180, 'lowpass', 0.22); noise(t + 0.05, 1.4, 6000, 'highpass', 0.03); }
     }
@@ -76,18 +117,21 @@ export const PARTS = {
 };
 
 /** The whole soundtrack (T.dur + 0.3 s), stereo. music = TRACKS key. */
-export function renderSoundtrack(T, rate = 44100, { music = DEFAULT_MUSIC } = {}) {
+export async function renderSoundtrack(T, rate = 44100, { music = DEFAULT_MUSIC } = {}) {
+  const S = await loadSounds(T.pro ? music : null);
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const dur = T.dur / 1000 + 0.3, ac = new OAC(2, Math.ceil(dur * rate), rate), R = rnd(T.seed ^ 0x5eed);
   const master = ac.createGain(); master.gain.value = 2.6;
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
   const ir = ac.createBuffer(2, rate * 2.2, rate);   // simple reverb
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / d.length, 3); }
-  const conv = ac.createConvolver(); conv.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.28; conv.connect(wet).connect(master); master.connect(comp).connect(ac.destination);
+  const conv = ac.createConvolver(); conv.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.28; conv.connect(wet).connect(master); const lim = ac.createDynamicsCompressor();   // brick-wall limiter: the finale booms peaked above full scale (clipped in the MP4)
+  lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
+  master.connect(comp).connect(lim).connect(ac.destination);
   const bus = ac.createGain(); bus.connect(master); bus.connect(conv);
   const K = kit(ac, bus, R);
-  if (T.pro) PARTS.music(ac, bus, K, T, dur, music);
-  PARTS.sfx(ac, bus, K, T, R);
+  if (T.pro) PARTS.music(ac, bus, K, T, dur, music, S, master);
+  PARTS.sfx(ac, bus, K, T, R, S);
   return ac.startRendering();
 }
 

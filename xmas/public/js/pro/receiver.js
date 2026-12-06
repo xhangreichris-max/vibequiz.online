@@ -39,7 +39,7 @@ async function main() {
 
   let sound = null;
   const soundtrack = () => (sound ||= renderSoundtrack(T, 44100, { music }));
-  setTimeout(soundtrack, 400);   // render the music in the background (no tap needed for offline rendering)
+  // the soundtrack (carol + sfx files) loads lazily: the player calls soundtrack() on the first touch (seal twist)
 
   player = createPlayer($('cv'), T, {
     interactive: true,
