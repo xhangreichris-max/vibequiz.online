@@ -15,6 +15,13 @@ export function cardUrl(win, payload, { preview = false } = {}) {
   return u.href;
 }
 
+/** Pro card link: /xmas/pro/#p3.<…> (payload from encodePro). */
+export function proUrl(payload) {
+  const u = new URL('pro/', ROOT);
+  u.hash = payload;
+  return u.href;
+}
+
 /** Sender flow, optionally pre-filled (used by "Send one back"). */
 export function senderUrl(params = {}) {
   const u = new URL('./', ROOT);
