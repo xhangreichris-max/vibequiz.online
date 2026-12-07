@@ -1,7 +1,7 @@
 // cdp.mjs: tiny Chrome DevTools Protocol driver (Node 22 built-in WebSocket, no npm packages).
 // Used by seo_shots.mjs and render_wish_images.mjs. Chrome: $CHROME or the newest Playwright Chromium.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
@@ -43,6 +43,11 @@ export async function launch(port = 9333) {
       await send('Page.navigate', { url }); await loaded;
     },
     async eval(expression) { const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); return r.result.value; },
-    close() { ws.close(); chrome.kill(); },
+    close() {
+      ws.close();
+      // Windows: kill the whole tree (renderer / GPU / audio children outlive the main process otherwise)
+      if (process.platform === 'win32') { try { spawnSync('taskkill', ['/pid', String(chrome.pid), '/T', '/F'], { stdio: 'ignore' }); } catch (e) { chrome.kill(); } }
+      else chrome.kill();
+    },
   };
 }

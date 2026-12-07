@@ -1,0 +1,39 @@
+// upload.js: unsigned uploads to Cloudinary (no secrets: only the cloud name + an unsigned preset).
+// Photos → image endpoint, preset xmas_cards. Voice messages + songs → video endpoint (Cloudinary's
+// resource type for audio), preset xmas_audio. Returns the short id (public_id minus the folder).
+
+import { CLOUDINARY, CLOUDINARY_AUDIO } from '../core/site.js';
+
+const ID_RE = /^[a-z0-9]{6,32}$/;
+const KINDS = {
+  image: { ...CLOUDINARY, type: 'image' },
+  audio: { ...CLOUDINARY_AUDIO, type: 'video' },
+};
+
+function uploadOnce(kind, blob, name, onProgress) {
+  const k = KINDS[kind];
+  return new Promise((res, rej) => {
+    const fd = new FormData();
+    fd.append('file', blob, name);
+    fd.append('upload_preset', k.preset);
+    const x = new XMLHttpRequest();
+    x.open('POST', `https://api.cloudinary.com/v1_1/${k.cloud}/${k.type}/upload`);
+    x.timeout = Math.max(25000, blob.size / 40);   // ≥ ~40 KB/s (a 15 MB song: ~6 min); a stalled upload is retried
+    x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => {
+      let id = '';
+      try { id = String(JSON.parse(x.responseText).public_id || ''); } catch (e) { /* bad reply */ }
+      id = id.startsWith(k.folder + '/') ? id.slice(k.folder.length + 1) : '';
+      if (x.status === 200 && ID_RE.test(id)) res(id); else rej(new Error('upload ' + x.status));
+    };
+    x.onerror = x.ontimeout = () => rej(new Error('network'));
+    x.send(fd);
+  });
+}
+
+/** Mobile networks stall uploads now and then: up to 3 tries. kind: 'image' | 'audio'. → short id */
+export async function upload(kind, blob, name, onProgress = () => {}) {
+  for (let i = 0; ; i++) {
+    try { return await uploadOnce(kind, blob, name, onProgress); } catch (e) { if (i >= 2) throw e; onProgress(0); }
+  }
+}

@@ -20,8 +20,9 @@ function saveMuted(m) { try { localStorage.setItem('wc-muted', m ? '1' : '0'); }
  * createPlayer(canvas, T, opts)
  * opts: soundtrack: () => Promise<AudioBuffer> (rendered lazily, once), interactive (bool),
  *       reduced (default: the media query), onEnd(), onCrack(), sealButton (an element to place over the seal),
- *       audioContext (optional, already unlocked inside a tap; not closed on destroy)
- * → { start(), replay(), crack(), setMuted(m), muted, destroy() }
+ *       audioContext (optional, already unlocked inside a tap; not closed on destroy),
+ *       onFrame(t, mode) (every drawn frame: card time in ms)
+ * → { start(), replay(), crack(), setMuted(m), muted, playClip(buffer) → Promise, swapSoundtrack(p), resetSoundtrack(), time, destroy() }
  */
 export function createPlayer(canvas, T, opts = {}) {
   const ctx = canvas.getContext('2d');
@@ -30,7 +31,7 @@ export function createPlayer(canvas, T, opts = {}) {
   let mode = 'idle';                                 // idle | hold | run | done
   let base = 0, at = 0, running = false;           // wall clock (used when there is no audio)
   let ac = null, out = null, src = null, acT0 = 0, acOff = 0, buf = null, bufP = null;
-  let muted = readMuted();
+  let muted = readMuted(), clip = null, clipGain = 1;
   const tilt = { x: 0, y: 0 }, tiltTo = { x: 0, y: 0 };
   const seal = { angle: 0, acc: 0, hint: false, taps: 0, drag: null, lastTick: 0 };
 
@@ -86,6 +87,7 @@ export function createPlayer(canvas, T, opts = {}) {
     if (opts.interactive && t < 2100) o.seal = { angle: seal.angle, hint: seal.hint };
     draw(ctx, W, H, T, t, o);
     placeSealButton(t);
+    if (opts.onFrame) opts.onFrame(t, mode);
   }
   function loop() {
     raf = 0;
@@ -217,6 +219,30 @@ export function createPlayer(canvas, T, opts = {}) {
     crack,
     /** Draw again now (e.g. a photo arrived while the card is paused on its final frame). */
     redraw() { if (!destroyed && (mode === 'done' || mode === 'idle' || reduced)) frame(); },
+    /** Play a clip on its own (the voice message's "Play again"; call inside a tap). Unmutes. Resolves when it ends. */
+    playClip(buffer) {
+      if (!buffer) return Promise.resolve();
+      if (!opts.soundtrack && !ac) { try { ac = opts.audioContext || new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination); } catch (e) { return Promise.resolve(); } }
+      ensureAudio();
+      if (!ac) return Promise.resolve();
+      if (muted) api.setMuted(false);
+      if (clip) { try { clip.stop(); } catch (e) {} }
+      clip = ac.createBufferSource(); clip.buffer = buffer;
+      const g = ac.createGain(); g.gain.value = clipGain; clip.connect(g).connect(out);
+      const me = clip;
+      return new Promise(r => { me.onended = () => { if (clip === me) clip = null; r(); }; me.start(); });
+    },
+    /** Replace the soundtrack while playing (same timeline, e.g. a voice message arrived late): continues at the current moment. */
+    swapSoundtrack(p) {
+      bufP = Promise.resolve(p).then(b => (b ? (buf = b) : buf)).catch(() => buf);
+      if (ac && mode === 'run') startAudio();
+    },
+    /** Forget the soundtrack: the next start / replay asks opts.soundtrack() again. */
+    resetSoundtrack() { bufP = null; buf = null; },
+    /** Card time now (ms). */
+    get time() { return now(); },
+    /** Level for playClip (the same as in the mix). */
+    set clipLevel(v) { clipGain = v; },
     setMuted(m) { muted = !!m; saveMuted(muted); if (out) out.gain.setTargetAtTime(muted ? 0 : 1, ac.currentTime, 0.03); },
     get muted() { return muted; },
     get mode() { return mode; },

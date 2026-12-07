@@ -1,4 +1,5 @@
-"""Delete sender photos (Cloudinary folder xmas/) older than N days (default 60). Stdlib only.
+"""Delete sender uploads older than N days (default 60): photos (image, folder xmas/) and voice messages + songs
+(video = audio in Cloudinary, folder xmas/audio/). Stdlib only.
 
   python -I xmas/tools/cloudinary_cleanup.py [--days 60] [--dry-run]
 
@@ -17,7 +18,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-PREFIX = "xmas/"
+# (resource type, folder prefix): images and audio are separate resource types in Cloudinary
+KINDS = (("image", "xmas/"), ("video", "xmas/audio/"))
 
 
 def creds():
@@ -52,34 +54,37 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     cloud, auth = creds()
-    api = f"https://api.cloudinary.com/v1_1/{cloud}/resources/image/upload"
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=a.days)
+    for rtype, prefix in KINDS:
+        clean(cloud, auth, rtype, prefix, cutoff, a.days, a.dry_run)
 
+
+def clean(cloud, auth, rtype, prefix, cutoff, days, dry_run):
+    api = f"https://api.cloudinary.com/v1_1/{cloud}/resources/{rtype}/upload"
     old, total, cursor = [], 0, None
     while True:
-        q = {"prefix": PREFIX, "max_results": 500}
+        q = {"prefix": prefix, "max_results": 500}
         if cursor:
             q["next_cursor"] = cursor
         r = call(auth, "GET", api + "?" + urllib.parse.urlencode(q))
         for res in r.get("resources", []):
             total += 1
             created = dt.datetime.strptime(res["created_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
-            if created < cutoff and res["public_id"].startswith(PREFIX):
+            if created < cutoff and res["public_id"].startswith(prefix):
                 old.append(res["public_id"])
         cursor = r.get("next_cursor")
         if not cursor:
             break
 
-    print(f"{total} photo(s) in {PREFIX}, {len(old)} older than {a.days} days")
-    if a.dry_run or not old:
+    print(f"{rtype}: {total} file(s) in {prefix}, {len(old)} older than {days} days")
+    if dry_run or not old:
         return
     deleted = 0
     for i in range(0, len(old), 100):   # API limit: 100 ids per call
         q = urllib.parse.urlencode([("public_ids[]", pid) for pid in old[i:i + 100]])
         r = call(auth, "DELETE", api + "?" + q)
         deleted += sum(1 for v in r.get("deleted", {}).values() if v == "deleted")
-    print(f"deleted {deleted}")
-
+    print(f"{rtype}: deleted {deleted}")
 
 if __name__ == "__main__":
     main()

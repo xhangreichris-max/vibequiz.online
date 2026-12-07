@@ -42,6 +42,14 @@ export const CLOUDINARY = { cloud: 'b1zugz3r', preset: 'xmas_cards', folder: 'xm
 /** A card link stores only the short id (public_id minus "xmas/"). */
 export const photoUrl = id => `https://res.cloudinary.com/${CLOUDINARY.cloud}/image/upload/f_auto,q_auto:best,w_600/${CLOUDINARY.folder}/${id}`;
 
+/** Pro audio: unsigned preset "xmas_audio" (Cloudinary resource type video), folder xmas/audio/. */
+export const CLOUDINARY_AUDIO = { cloud: 'b1zugz3r', preset: 'xmas_audio', folder: 'xmas/audio' };
+const AUDIO_BASE = `https://res.cloudinary.com/${CLOUDINARY_AUDIO.cloud}/video/upload`;
+/** Voice message, transcoded to MP3 (every browser decodes it; the recording may be webm/opus or mp4/aac). */
+export const voiceUrl = id => `${AUDIO_BASE}/br_64k/${CLOUDINARY_AUDIO.folder}/${id}.mp3`;
+/** Own song: the 30-second window the sender picked. */
+export const songUrl = (id, s) => `${AUDIO_BASE}/so_${s},du_30,br_96k/${CLOUDINARY_AUDIO.folder}/${id}.mp3`;
+
 /** "Report this card" (end of every Pro card). */
 export const REPORT_EMAIL = 'report@vibequiz.online';
 export function reportUrl(cardLink) {
