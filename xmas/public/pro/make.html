@@ -23,7 +23,8 @@
     <button type="button" data-step="1">2 Theme</button>
     <button type="button" data-step="2">3 Photos</button>
     <button type="button" data-step="3">4 Music</button>
-    <button type="button" data-step="4">5 Message</button>
+    <button type="button" data-step="4">5 🎙️ Voice 👑</button>
+    <button type="button" data-step="5">6 Message</button>
   </nav>
 
   <section class="panel" data-panel="0">
@@ -50,11 +51,23 @@
   <section class="panel" data-panel="3" hidden>
     <h2>Music</h2>
     <div class="row" id="music"></div>
-    <p class="hint">Tap ▶ 🔊 on the preview to hear it.</p>
-    <button class="btn next" type="button" data-next>Next: message →</button>
+    <p class="hint" id="musicHint">Tap ▶ 🔊 on the preview to hear it.</p>
+    <div class="own-song">
+      <button class="chip" id="songChip" type="button">🎵 Use my own song 👑</button>
+      <div class="lock" id="songLock" hidden>🔒 <b>Own song is a Pro feature.</b> Pro is coming soon.</div>
+      <div id="songBox" hidden></div>
+    </div>
+    <button class="btn next" type="button" data-next>Next: voice →</button>
   </section>
 
   <section class="panel" data-panel="4" hidden>
+    <h2>🎙️ Voice message <small>👑 Pro, optional</small></h2>
+    <div class="lock" id="voiceLock" hidden>🔒 <b>Voice messages are a Pro feature.</b> Say Merry Christmas in your own voice: it plays after your signature. Pro is coming soon.</div>
+    <div id="voiceBox" hidden></div>
+    <button class="btn next" type="button" data-next>Next: message →</button>
+  </section>
+
+  <section class="panel" data-panel="5" hidden>
     <h2>Message</h2>
     <div class="msgs" id="msgs"></div>
     <label class="own" id="ownBox" hidden>Your own words <textarea id="msg" maxlength="160" placeholder="Write your message (any language)"></textarea><span class="count" id="count">0 / 160</span></label>

@@ -18,6 +18,44 @@ export const FILES = {
 };
 const FILE_GAIN = { music: 0.32, crack: 0.9, paper: 0.7 };   // music measured to match the synth's loudness
 
+// ---------- Pro audio: own song + voice message (T.audio = { song, voice }, AudioBuffers) ----------
+// Both are mixed into the same offline soundtrack, so the live card and the MP4 sound the same.
+export const SONG_SECONDS = 30;
+const SONG_RMS = 0.025;    // own song loudness = the carol recordings (measured: carol RMS × FILE_GAIN.music = 0.024–0.028)
+const VOICE_RMS = 0.16;    // voice level before the master bus (clearly above the ducked music)
+const DUCK_MUSIC = 0.2, DUCK_SFX = 0.45;
+
+/** RMS over all channels (sampled every 4th frame: fast enough for minutes of audio). */
+export function rms(buf, from = 0, len = buf.length - from) {
+  let sum = 0, n = 0;
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const d = buf.getChannelData(ch), end = Math.min(d.length, from + len);
+    for (let i = from; i < end; i += 4) { sum += d[i] * d[i]; n++; }
+  }
+  return n ? Math.sqrt(sum / n) : 0;
+}
+const levelTo = (buf, target, max) => { const r = rms(buf); return r > 1e-4 ? Math.min(max, target / r) : 1; };
+function peak(buf) { let m = 0; for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i += 2) { const v = Math.abs(d[i]); if (v > m) m = v; } } return m; }
+/** The voice message on its own ("Play again"): about as loud as in the mix (master ×2.6), never clipping. */
+export function voiceClipLevel(buf) { const p = peak(buf); return Math.min(levelTo(buf, VOICE_RMS, 12) * 2.6, p > 0 ? 0.95 / p : 1); }
+
+/** decodeAudioData, callback form (older Safari); rate = the context's sample rate. */
+export function decodeAudio(arrayBuffer, rate = 44100) {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new OAC(2, 1, rate);
+  return new Promise((res, rej) => c.decodeAudioData(arrayBuffer, res, rej));
+}
+/** Fetch + decode (CORS); resolves to an AudioBuffer or null (404 / offline / undecodable). */
+export function fetchAudio(url) {
+  return fetch(url, { mode: 'cors', priority: 'high' }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => decodeAudio(b)).catch(() => null);
+}
+/** A copy of seconds [start, start + len) of buf (the sender's own-song window). */
+export function sliceAudio(buf, start, len = SONG_SECONDS) {
+  const r = buf.sampleRate, a = Math.max(0, Math.floor(start * r)), n = Math.max(1, Math.min(buf.length - a, Math.floor(len * r)));
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, out = new OAC(buf.numberOfChannels, n, r).createBuffer(buf.numberOfChannels, n, r);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) out.getChannelData(ch).set(buf.getChannelData(ch).subarray(a, a + n));
+  return out;
+}
+
 const decoded = new Map();
 /** fetch + decode once per file; resolves to an AudioBuffer, or null (missing / blocked / undecodable). */
 function decodeFile(path) {
@@ -74,11 +112,11 @@ function kit(ac, bus, R) {
 /** The two swappable parts (see SWAP POINT above). */
 export const PARTS = {
   music(ac, bus, K, T, dur, musicId, S = {}, dry = bus) {
-    if (S.music) {   // the CC0 recording: trimmed to the video, 1.2 s fade-in, 2 s fade-out (loops if shorter)
-      const endT = dur - 0.3, src = ac.createBufferSource(), g = ac.createGain();
+    if (S.music) {   // a recording (CC0 carol or the sender's song): trimmed to the video, fade in, 2 s fade-out (loops if shorter)
+      const endT = dur - 0.3, src = ac.createBufferSource(), g = ac.createGain(), v = S.musicGain ?? FILE_GAIN.music, fin = S.fadeIn ?? 1.2;
       src.buffer = S.music; src.loop = S.music.duration < endT;
-      g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(FILE_GAIN.music, 1.2);
-      g.gain.setValueAtTime(FILE_GAIN.music, Math.max(1.3, endT - 2)); g.gain.linearRampToValueAtTime(0, endT);
+      g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(v, fin);
+      g.gain.setValueAtTime(v, Math.max(fin + 0.1, endT - 2)); g.gain.linearRampToValueAtTime(0, endT);
       src.connect(g).connect(dry);   // dry: the recording has its own room sound
       src.start(0); src.stop(endT + 0.05);
       return;
@@ -118,7 +156,9 @@ export const PARTS = {
 
 /** The whole soundtrack (T.dur + 0.3 s), stereo. music = TRACKS key. */
 export async function renderSoundtrack(T, rate = 44100, { music = DEFAULT_MUSIC } = {}) {
-  const S = await loadSounds(T.pro ? music : null);
+  const X = T.audio || {}, song = T.pro ? X.song : null, voice = T.pro && T.voice ? X.voice : null;
+  const S = await loadSounds(T.pro && !song ? music : null);
+  if (song) Object.assign(S, { music: song, musicGain: levelTo(song, SONG_RMS, 4), fadeIn: 1 });
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const dur = T.dur / 1000 + 0.3, ac = new OAC(2, Math.ceil(dur * rate), rate), R = rnd(T.seed ^ 0x5eed);
   const master = ac.createGain(); master.gain.value = 2.6;
@@ -128,10 +168,20 @@ export async function renderSoundtrack(T, rate = 44100, { music = DEFAULT_MUSIC 
   const conv = ac.createConvolver(); conv.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.28; conv.connect(wet).connect(master); const lim = ac.createDynamicsCompressor();   // brick-wall limiter: the finale booms peaked above full scale (clipped in the MP4)
   lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
   master.connect(comp).connect(lim).connect(ac.destination);
-  const bus = ac.createGain(); bus.connect(master); bus.connect(conv);
+  const bus = ac.createGain(); bus.connect(master); bus.connect(conv);                 // sound effects
+  const mwet = ac.createGain(); mwet.connect(master); mwet.connect(conv);              // synth music (with reverb)
+  const mdry = ac.createGain(); mdry.connect(master);                                  // recorded music (dry)
   const K = kit(ac, bus, R);
-  if (T.pro) PARTS.music(ac, bus, K, T, dur, music, S, master);
+  if (T.pro) PARTS.music(ac, mwet, K, T, dur, music, S, mdry);
   PARTS.sfx(ac, bus, K, T, R, S);
+  if (voice) {   // the voice message after the signature; music ducks to 20 %, effects to ~45 %, then back
+    const at = T.voice.at / 1000, d = voice.duration;
+    const duck = (p, to) => { p.setValueAtTime(1, Math.max(0, at - 0.3)); p.linearRampToValueAtTime(to, at); p.setValueAtTime(to, at + d); p.linearRampToValueAtTime(1, at + d + 0.7); };
+    duck(mwet.gain, DUCK_MUSIC); duck(mdry.gain, DUCK_MUSIC); duck(bus.gain, DUCK_SFX);
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = voice; g.gain.value = levelTo(voice, VOICE_RMS, 12);
+    src.connect(g).connect(master); src.start(at);
+  }
   return ac.startRendering();
 }
 

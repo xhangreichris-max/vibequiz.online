@@ -1,6 +1,6 @@
 name: xmas photo cleanup
 
-# Deletes sender photos (Cloudinary folder xmas/) older than 60 days.
+# Deletes sender uploads older than 60 days: photos (xmas/) and voice messages + songs (xmas/audio/, resource type video).
 # Runs weekly (Monday 03:17 UTC), so a photo lives at most ~67 days; can also be started by hand
 # (Actions → xmas photo cleanup → Run workflow).
 on:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Delete photos older than 60 days
+      - name: Delete photos + audio older than 60 days
         env:
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
