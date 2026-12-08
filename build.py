@@ -333,6 +333,47 @@ def build_404(quizzes, site, footer_links_html, template):
 
 
 # --------------------------------------------------------------------------
+# Policy pages (/pricing/, /terms/, /privacy/, /refund/, /contact/): pages/<slug>.html
+# Each file starts with <!-- title: … --> <!-- description: … --> <!-- h1: … --> and then the body HTML.
+# --------------------------------------------------------------------------
+
+PAGE_SLUGS = ["pricing", "terms", "privacy", "refund", "contact"]
+
+
+def build_pages(quizzes, site, footer_links_html, template):
+    """→ [(url, lastmod)] for the sitemap."""
+    today = date.today().isoformat()
+    urls = []
+    for slug in PAGE_SLUGS:
+        with open(os.path.join(ROOT, "pages", slug + ".html"), "r", encoding="utf-8") as f:
+            src = f.read()
+        meta = dict(re.findall(r"<!--\s*(title|description|h1):\s*(.*?)\s*-->", src))
+        body = re.sub(r"<!--\s*(title|description|h1):.*?-->\n?", "", src).strip()
+        for k in ("title", "description", "h1"):
+            if not meta.get(k):
+                raise ValueError(f"pages/{slug}.html: missing <!-- {k}: … -->")
+        canonical = f"{site['base_url']}/{slug}/"
+        tokens = {
+            "PAGE_TITLE": esc(meta["title"]),
+            "META_DESCRIPTION": esc(meta["description"]),
+            "CANONICAL_URL": esc(canonical),
+            "OG_TITLE": esc(meta["title"]),
+            "OG_DESCRIPTION": esc(meta["description"]),
+            "OG_URL": esc(canonical),
+            "NAV_HTML": render_nav(quizzes, None),
+            "H1": esc(meta["h1"]),
+            "BODY_HTML": body,
+            "FOOTER_LINKS": footer_links_html,
+        }
+        out_dir = os.path.join(DIST, slug)
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(fill(template, tokens))
+        urls.append((canonical, today))
+    return urls
+
+
+# --------------------------------------------------------------------------
 # Sitemap / robots
 # --------------------------------------------------------------------------
 
@@ -382,6 +423,7 @@ def main():
     quiz_template = read_template("template.html")
     index_template = read_template("template_index.html")
     notfound_template = read_template("template_404.html")
+    page_template = read_template("template_page.html")
 
     footer_links_html = render_footer_links(quizzes)
 
@@ -394,6 +436,9 @@ def main():
 
     build_404(quizzes, site, footer_links_html, notfound_template)
     print("  built /404.html")
+
+    page_urls = build_pages(quizzes, site, footer_links_html, page_template)
+    print(f"  built {len(page_urls)} policy pages")
 
     build_robots(site)
     build_cname(site)
@@ -438,7 +483,7 @@ def main():
         xmas_urls = seo_pages.build(os.path.join(DIST, "xmas"), site)
         print(f"  built {len(xmas_urls)} xmas SEO pages")
 
-    build_sitemap(quizzes, site, xmas_urls)
+    build_sitemap(quizzes, site, page_urls + xmas_urls)
 
     print(f"\nBuild complete: {len(quizzes)} quiz pages + homepage written to {DIST}")
 

@@ -206,7 +206,8 @@ def links_list(paths, by_path):
 def foot():
     return """<footer class="foot">
 <p><a href="/xmas/">Christmas e-cards</a> · <a href="/xmas/bible-verses/">Bible verses</a> · <a href="/xmas/wishes/">Christmas wishes</a> · <a href="/">vibequiz quizzes</a></p>
-<p>Free, no sign-up. Photos never leave your phone. Bible verses: King James Version (public domain). Illustrations created with AI.</p>
+<p>Free, no sign-up. Photos stay on your phone unless you add them to your card link (then deleted after 60 days). Bible verses: King James Version (public domain). Illustrations created with AI.</p>
+<p><a href="/pricing/">Pricing</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/contact/">Contact</a></p>
 </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
