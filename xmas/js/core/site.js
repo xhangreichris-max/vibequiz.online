@@ -51,7 +51,7 @@ export const voiceUrl = id => `${AUDIO_BASE}/br_64k/${CLOUDINARY_AUDIO.folder}/$
 export const songUrl = (id, s) => `${AUDIO_BASE}/so_${s},du_30,br_96k/${CLOUDINARY_AUDIO.folder}/${id}.mp3`;
 
 /** "Report this card" (end of every Pro card). */
-export const REPORT_EMAIL = 'report@vibequiz.online';
+export const REPORT_EMAIL = 'vibequizcards@gmail.com';
 export function reportUrl(cardLink) {
   const q = `subject=${encodeURIComponent('Report a Christmas card')}&body=${encodeURIComponent(`Please check this card:\n${cardLink}\n\nWhat is wrong with it:\n`)}`;
   return `mailto:${REPORT_EMAIL}?${q}`;
