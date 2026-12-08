@@ -1616,3 +1616,30 @@ main.wrap > * {
     --max-width: 520px;
   }
 }
+
+/* ==========================================================================
+   Policy pages (/pricing/, /terms/, /privacy/, /refund/, /contact/): template_page.html
+   ========================================================================== */
+
+.legal { padding: 8px 0 24px; line-height: 1.6; font-family: var(--font-body); color: var(--ink); }
+.legal h1 { font-size: 30px; margin: 12px 0 10px; }
+.legal h2 { font-size: 19px; margin: 26px 0 8px; }
+.legal p, .legal li { font-size: 15px; }
+.legal ul, .legal ol { padding-left: 20px; margin: 8px 0; }
+.legal li { margin: 5px 0; }
+.legal a { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 2px; }
+.legal-lead { font-size: 16px !important; color: var(--ink); margin: 0 0 6px; }
+.legal :target { scroll-margin-top: 16px; background: #f3ecff; border-radius: 6px; }
+
+.price-grid { display: grid; gap: 12px; margin: 18px 0 8px; }
+.price-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; }
+.price-card h2 { margin: 0 0 4px; }
+.price-card ul { margin: 10px 0 6px; }
+.legal .price { font-family: var(--font-display, inherit); font-size: 32px; line-height: 1.2; font-weight: 700; margin: 0; }
+.legal .price span { font-size: 14px; font-weight: 500; color: var(--muted); }
+.price-note { font-size: 13px !important; color: var(--muted); margin: 6px 0 0; }
+.price-card-pro { border: 2px solid var(--accent); }
+
+.contact-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 18px; margin: 14px 0; }
+
+.footer-legal { margin-top: -2px; }

@@ -78,6 +78,8 @@ body.snd{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .msg{text-align:left;padding:11px 12px;border-radius:12px;border:1px solid rgba(243,207,114,.25);background:rgba(0,0,0,.3);color:#e9dcc4;font:500 14px/1.4 var(--ui)}
 .msg.on{border-color:var(--gold);background:rgba(243,207,114,.12);color:#fff}
 .linkish{align-self:center;border:0;background:none;color:#bfae92;text-decoration:underline;font:600 13px var(--ui);min-height:40px}
+.snd-legal{text-align:center;font:600 12px var(--ui);color:#8f8270;padding:8px 0 4px}
+.snd-legal a{color:#bfae92}
 .snd-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;justify-content:center;
   padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#0b0404 70%,rgba(11,4,4,0))}
 .snd-bar .btn{flex:1;max-width:250px;padding:12px 10px;font-size:14px}
