@@ -20,8 +20,8 @@ jobs:
   cleanup:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5          # Node 24 runtime
+      - uses: actions/setup-python@v6      # Node 24 runtime
         with:
           python-version: "3.12"
       - name: Delete photos + audio older than 60 days
