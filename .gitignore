@@ -3,3 +3,8 @@ node_modules/
 __pycache__/
 .claude/
 .env
+
+# Cloudflare Worker local state (wrangler)
+worker/.wrangler/
+worker/.dev.vars
+worker/node_modules/

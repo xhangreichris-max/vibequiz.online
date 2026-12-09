@@ -5,7 +5,7 @@
 // (t = seconds into the file), so the 30-second window that plays and the ducking can be measured exactly.
 //
 // 1) free user: 🔒 on Voice + own song, no recorder, no song picker.
-// 2) Pro (?pro=test): record → song at 0:40 → link refused until "I have the right…" is ticked → consent →
+// 2) Pro (a paid card token, as /verify stores it): record → song at 0:40 → link refused until "I have the right…" is ticked → consent →
 //    upload → link with vo/vd/mu.
 // 3) the MP4: container (codecs, rate, channels, duration: stdlib parser, no ffprobe) + its audio decoded:
 //    the song window (pitch), the voice (envelope vs the recording) and the ducking (tone level before/during/after).
@@ -110,12 +110,12 @@ const ONLY_RECEIVERS = process.env.LINK;   // LINK=<a card link made by this tes
   await open(b, `${BASE}/xmas/pro/make.html?to=Anna&from=Chris`);
   for (let i = 0; i < 120 && !(await b.eval(`!!document.querySelector('#themes .th')`)); i++) await sleep(250);
   if (!(await b.eval(`!!document.querySelector('#themes .th')`))) console.log('      (the sender page did not start within 30 s)');
-  const r = JSON.parse(await b.eval(`(async () => { document.getElementById('songChip').click(); await new Promise(r => setTimeout(r, 200)); return JSON.stringify({
-    pro: (await import('/xmas/js/pro/pro.js')).isPro(), voiceLock: !document.getElementById('voiceLock').hidden, recorder: document.querySelectorAll('#voiceBox button').length,
+  const r = JSON.parse(await b.eval(`(async () => { document.getElementById('songChip').click(); for (let i = 0; i < 40 && !document.querySelector('.vs-sheet'); i++) await new Promise(r => setTimeout(r, 250)); return JSON.stringify({
+    pro: !document.getElementById('proBadge').hidden, sheet: /Make this card Pro/.test((document.querySelector('.vs-sheet') || {}).textContent || ''), voiceLock: !document.getElementById('voiceLock').hidden, recorder: document.querySelectorAll('#voiceBox button').length,
     songLock: !document.getElementById('songLock').hidden, picker: document.querySelectorAll('#songBox input').length, chip: document.getElementById('songChip').textContent,
     step: document.querySelector('#steps [data-step="4"]').textContent }); })()`));
-  check(!r.pro && r.voiceLock && r.recorder === 0 && r.songLock && r.picker === 0 && /🔒/.test(r.chip) && /🔒/.test(r.step),
-    `free user: 🔒 shown (${r.step} / ${r.chip}), no recorder (${r.recorder} buttons), no song picker (${r.picker} inputs)`);
+  check(!r.pro && r.voiceLock && r.recorder === 0 && r.songLock && r.picker === 0 && /🔒/.test(r.chip) && /🔒/.test(r.step) && r.sheet,
+    `free user: 🔒 shown (${r.step} / ${r.chip}), no recorder (${r.recorder} buttons), no song picker (${r.picker} inputs), own song → the upgrade sheet opens`);
   b.close();
 }
 
@@ -128,10 +128,17 @@ if (!ONLY_RECEIVERS) {
   await b.send('Emulation.setDeviceMetricsOverride', { width: 400, height: 860, deviceScaleFactor: 1, mobile: true });
   const ups = [];
   b.on(m => { if (m.method === 'Network.responseReceived' && /api\.cloudinary\.com/.test(m.params.response.url) && m.params.type !== 'Preflight') ups.push(m.params.response.status + ' ' + m.params.response.url.split('/').slice(-2).join('/')); });
-  await open(b, `${BASE}/xmas/pro/make.html?pro=test&to=Anna&from=Chris`);
-  await sleep(1500);
+  // a paid Pro card, as /verify leaves it on the phone (a card token + its saved settings), then "Continue"
+  await open(b, `${BASE}/xmas/pro/make.html`);
+  await b.eval(`(() => { const p = { v: 1, t: 'card', card: '777001', oid: 'order_TEST', pid: 'pay_TEST', exp: Math.floor(Date.now() / 1000) + 86400 };
+    const tok = btoa(JSON.stringify(p)).replace(/[+]/g, '-').replace(/[/]/g, '_').replace(/=+$/, '') + '.test';
+    localStorage.setItem('vq-pay', JSON.stringify({ cards: { '777001': tok }, family: null, left: null,
+      drafts: { '777001': { to: 'Anna', from: 'Chris', msgPick: 0, msg: '', theme: 'velvet', music: 'silent', at: Date.now() } } })); })()`);
+  await open(b, `${BASE}/xmas/pro/make.html`);
+  for (let i = 0; i < 80 && !(await b.eval(`!!document.querySelector('#themes .th') && !document.getElementById('contB').hidden`)); i++) await sleep(250);
+  await b.eval(`document.getElementById('contB').click()`); await sleep(500);
   const shot = async n => { const r = await b.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, n), Buffer.from(r.data, 'base64')); };
-  check(await b.eval(`localStorage.getItem('vq-pro') === 'test' && !/pro=/.test(location.search)`), 'Pro test unlock: ?pro=test saved to localStorage and removed from the URL');
+  check(await b.eval(`!document.getElementById('proBadge').hidden && !document.getElementById('voiceBox').hidden && document.getElementById('to').value === 'Anna'`), 'paid Pro card (as left by /verify): "Continue" opens it, Pro unlocked');
   // record (the fake mic plays voice.wav)
   await b.eval(`document.querySelector('#steps [data-step="4"]').click()`); await sleep(200);
   await b.eval(`[...document.querySelectorAll('#voiceBox button')].find(b => /Record/.test(b.textContent)).click()`);
