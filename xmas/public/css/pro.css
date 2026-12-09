@@ -78,6 +78,13 @@ body.snd{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .msg{text-align:left;padding:11px 12px;border-radius:12px;border:1px solid rgba(243,207,114,.25);background:rgba(0,0,0,.3);color:#e9dcc4;font:500 14px/1.4 var(--ui)}
 .msg.on{border-color:var(--gold);background:rgba(243,207,114,.12);color:#fff}
 .linkish{align-self:center;border:0;background:none;color:#bfae92;text-decoration:underline;font:600 13px var(--ui);min-height:40px}
+.pro-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:linear-gradient(180deg,#fff2b0,#d69a1c);color:#2a1600;font:800 10.5px var(--ui)}
+.cont{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--gold);background:rgba(243,207,114,.12);color:var(--gold);font:800 14px var(--ui)}
+.gold-chip{display:inline-block;margin-top:8px;background:linear-gradient(180deg,#fff2b0,#f3cf72 50%,#d69a1c);color:#2a1600;border:0}
+.up-msg{background:rgba(243,207,114,.08);border-radius:10px;padding:8px 10px}
+.up-fine{font-size:12px!important;color:#bfae92!important}.up-fine a{color:#e9dcc4}
+.up-wait{font-size:16px!important;padding:24px 0}
+.up-field input{width:100%;font:600 16px var(--ui);padding:11px 12px;border-radius:12px;border:2px solid rgba(243,207,114,.35);background:rgba(0,0,0,.45);color:#fff}
 .snd-legal{text-align:center;font:600 12px var(--ui);color:#8f8270;padding:8px 0 4px}
 .snd-legal a{color:#bfae92}
 .snd-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;justify-content:center;
@@ -109,7 +116,7 @@ body.snd{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .vs-tier b{font:800 15px var(--ui);color:#fff}.vs-tier small{grid-column:1;color:#bfae92;font:600 12px var(--ui)}
 .vs-tier .vs-p{grid-row:1 / span 2;grid-column:2;font:800 18px var(--ui);color:var(--gold)}
 .vs-tier.gold{background:linear-gradient(180deg,#fff2b0,#f3cf72 50%,#d69a1c);border:0}
-.vs-tier.gold b,.vs-tier.gold small{color:#2a1600}
+.vs-tier.gold b,.vs-tier.gold small,.vs-tier.gold .vs-p{color:#2a1600}
 .vs-note{margin:0;color:#d8c9ae;font:500 13px/1.4 var(--ui)}
 .vs-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;color:#e9dcc4}
 .vs-bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}

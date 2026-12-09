@@ -1,8 +1,8 @@
 // videosheet.js: "Make video" bottom sheet for the Pro sender.
-// Free video (live): 480p, music, watermark, max 3 photos. Pro (locked at launch): "coming soon"
-// button that only counts interest (event 'pro_interest'); this is the Razorpay go/no-go signal.
+// Free video: 480p, music, watermark, max 3 photos. HD Pro (paid card, see pro.js): 720p, no watermark, 6 photos.
+// A card that is not Pro: the Pro option opens the upgrade sheet (onUpgrade).
 //
-// openVideoSheet({ makeT(tier) → Promise<T>, music, link, to })
+// openVideoSheet({ makeT(tier) → Promise<T>, music, link, to, isPro() → bool, onUpgrade(close) })
 
 import { exportVideo, NoVideoSupport } from './export.js';
 import { waUrl } from '../sender/share.js';
@@ -50,22 +50,19 @@ export function openVideoSheet(opts) {
     body.textContent = ''; title.textContent = '🎬 Your video';
     const free = el('button', 'vs-tier', null, body); free.type = 'button';
     el('b', '', 'Free video', free); el('small', '', '480p · music · up to 3 photos · small watermark', free); el('span', 'vs-p', '₹0', free);
+    const isPro = !!(opts.isPro && opts.isPro());
     const pro = el('button', 'vs-tier gold', null, body); pro.type = 'button';
-    el('b', '', '👑 HD Pro: ₹49, coming soon', pro); el('small', '', '720p HD · no watermark · up to 6 photos', pro);
+    el('b', '', isPro ? '👑 HD Pro video' : '👑 HD Pro: ₹49 for this card', pro);
+    el('small', '', '720p HD · no watermark · up to 6 photos · voice + your own song', pro);
+    if (isPro) el('span', 'vs-p', '✓', pro);
     el('p', 'vs-note', 'Made on your phone. Nothing is uploaded for the video.', body);
     free.addEventListener('click', () => make('free'));
-    pro.addEventListener('click', () => { track('pro_interest'); interest(); });
-  }
-
-  function interest() {
-    body.textContent = ''; title.textContent = '👑 HD Pro is coming soon';
-    const ul = el('ul', 'vs-list', null, body);
-    ['720p HD video', 'No watermark', 'Up to 6 photos in the reel', 'Same music, reveal and fireworks'].forEach(t => el('li', '', '✓ ' + t, ul));
-    el('p', 'vs-note', 'Want it? Tap below and HD Pro will show up right here as soon as it is ready.', body);
-    const b = el('button', 'btn gold', '🔔 Yes, I want HD Pro', body); b.type = 'button';
-    const back = el('button', 'btn', '← Make the free video', body); back.type = 'button';
-    b.addEventListener('click', () => { track('pro_interest_yes'); b.disabled = true; b.textContent = '✓ Thanks! We’ll add it soon'; });
-    back.addEventListener('click', choose);
+    pro.addEventListener('click', () => {
+      if (isPro) { make('pro'); return; }
+      track('pro_interest');
+      close();
+      if (opts.onUpgrade) opts.onUpgrade();
+    });
   }
 
   async function make(tier) {

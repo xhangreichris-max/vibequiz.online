@@ -1,0 +1,14 @@
+# vibequiz-pay: Razorpay payments for vibequiz.online/xmas (Cloudflare Workers free plan).
+# Deploy steps: worker/README.md. Secrets are set with `wrangler secret put`, never written here.
+name = "vibequiz-pay"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true      # https://vibequiz-pay.vibequiz.workers.dev
+preview_urls = false
+
+# Paid orders (for /verify, /claim, /restore, disputes).
+# Create it once with:  npx wrangler kv namespace create ORDERS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "72af33aeabc149c190173aba9bf19dff"

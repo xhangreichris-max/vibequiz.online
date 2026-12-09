@@ -14,10 +14,11 @@
 <header class="snd-top">
   <div class="snd-prev"><canvas id="cv" aria-label="Live preview of your card"></canvas>
     <button class="snd-play" id="playB" type="button" aria-label="Play the preview with sound">▶ 🔊</button></div>
-  <p class="snd-cap" id="prevCap">Live preview</p>
+  <p class="snd-cap"><span id="prevCap">Live preview</span> <span class="pro-badge" id="proBadge" hidden>👑 Pro card</span></p>
 </header>
 
 <main class="snd-main">
+  <button class="cont" id="contB" type="button" hidden></button>
   <nav class="steps" id="steps" aria-label="Steps">
     <button type="button" data-step="0" class="on">1 Names</button>
     <button type="button" data-step="1">2 Theme</button>
@@ -41,7 +42,7 @@
   </section>
 
   <section class="panel" data-panel="2" hidden>
-    <h2>Photos <small>(optional, up to 3)</small></h2>
+    <h2>Photos <small id="phMax">(optional, up to 3)</small></h2>
     <p class="hint">📸 Photos appear in your video, and in your link if you agree when you send it (saved for 60 days, then deleted). Without photos the card shows church paintings.</p>
     <div class="phs" id="phs"></div>
     <div class="row"><button class="btn" id="addPh" type="button">➕ Add photos</button><input type="file" id="file" accept="image/*" multiple hidden></div>
@@ -54,7 +55,7 @@
     <p class="hint" id="musicHint">Tap ▶ 🔊 on the preview to hear it.</p>
     <div class="own-song">
       <button class="chip" id="songChip" type="button">🎵 Use my own song 👑</button>
-      <div class="lock" id="songLock" hidden>🔒 <b>Own song is a Pro feature.</b> Pro is coming soon.</div>
+      <div class="lock" id="songLock" hidden>🔒 <b>Your own song is a Pro feature.</b> <button class="chip gold-chip" id="songUp" type="button">👑 Pro ₹49 for this card</button></div>
       <div id="songBox" hidden></div>
     </div>
     <button class="btn next" type="button" data-next>Next: voice →</button>
@@ -62,7 +63,7 @@
 
   <section class="panel" data-panel="4" hidden>
     <h2>🎙️ Voice message <small>👑 Pro, optional</small></h2>
-    <div class="lock" id="voiceLock" hidden>🔒 <b>Voice messages are a Pro feature.</b> Say Merry Christmas in your own voice: it plays after your signature. Pro is coming soon.</div>
+    <div class="lock" id="voiceLock" hidden>🔒 <b>Voice messages are a Pro feature.</b> Say Merry Christmas in your own voice: it plays after your signature. <button class="chip gold-chip" id="voiceUp" type="button">👑 Pro ₹49 for this card</button></div>
     <div id="voiceBox" hidden></div>
     <button class="btn next" type="button" data-next>Next: message →</button>
   </section>
@@ -72,6 +73,7 @@
     <div class="msgs" id="msgs"></div>
     <label class="own" id="ownBox" hidden>Your own words <textarea id="msg" maxlength="160" placeholder="Write your message (any language)"></textarea><span class="count" id="count">0 / 160</span></label>
     <button class="linkish" id="copyB" type="button">📋 Copy the link instead</button>
+    <button class="linkish" id="qrB" type="button" hidden>🖨️ Printable QR card (5×7)</button>
   </section>
   <footer class="snd-legal"><a href="/pricing/">Pricing</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/contact/">Contact</a></footer>
 </main>
