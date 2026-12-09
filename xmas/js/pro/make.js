@@ -3,7 +3,8 @@
 // Sender photos are downscaled to 720 px here. The preview and the video never upload anything. Only when the
 // link is created (WhatsApp / Copy) and the sender agrees, uploads go to Cloudinary (unsigned presets, deleted
 // after 60 days): photos → "ph", the voice message → "vo"/"vd", the own song → "mu" {id, s}.
-// Voice message + own song are Pro (isPro(); a temporary ?pro=test unlock until payments are live).
+// Pro is per card (the card id = its seed): HD video, 6 photos, voice message, own song. Paid with Razorpay
+// (pro.js + upgrade.js, through the vibequiz-pay Worker). A paid card's settings are kept so it can be continued.
 
 import { encodePro, PRO_MAX_MSG } from '../core/payload.js';
 import { proUrl } from '../core/site.js';
@@ -13,18 +14,16 @@ import { build, defaultMessage } from './timeline.js';
 import { renderSoundtrack, TRACKS, DEFAULT_MUSIC } from './audio.js';
 import { createPlayer } from './player.js';
 import { loadFonts } from './fonts.js';
-import { isPro } from './pro.js';
+import { isProCard, isFamilyCard, saveDraft, proCards } from './pro.js';
 import { upload } from './upload.js';
 import { initVoice, initSong } from './proaudio.js';
 // the video code (sheet + exporter + mp4-muxer, ~95 KB) loads only when "Make video" is tapped
-const FREE_PHOTOS = 3, PHOTOS = { free: 3, pro: 6 };   // same as export.js TIERS; also photos per link (free 3 / pro 6)
-const LINK_PHOTOS = PHOTOS.free;   // Pro video is not live yet
+const PHOTOS = { free: 3, pro: 6 };   // same as export.js TIERS; also photos per link
 const UPLOAD_MAX = 500 * 1024;     // a photo's limit
 const STEP_MSG = 5;
 
 const $ = s => document.getElementById(s);
 const ROOT = new URL('../../', import.meta.url);
-const MAX_PHOTOS = FREE_PHOTOS;   // free video: 3
 
 /** Ready-made messages. 0 = the card's default (not stored in the link). */
 const READY = [
@@ -37,6 +36,9 @@ const st = { theme: DEFAULT_THEME, music: DEFAULT_MUSIC, seed: newSeed(), msgPic
 /** photo canvas / voice blob / song file → Cloudinary short id (only set by an upload at link creation) */
 const uploaded = new WeakMap();
 let player = null, gen = 0, toastT = 0, AC = null, voice = null, song = null;
+/** This card is Pro (paid, or one of a Family Pack's cards). */
+const isPro = () => isProCard(st.seed);
+const maxPhotos = () => (isPro() ? PHOTOS.pro : PHOTOS.free);
 
 /**
  * Query-param prefill (SEO pages: "Make this card" + the embedded tool): ?to=&from=&msg=&theme=&music=
@@ -68,7 +70,7 @@ const hasVoice = () => isPro() && !!(voice && voice.blob);
 const hasSong = () => isPro() && !!(song && song.file);
 /** Uploads the link would carry (photos, voice, song), each { kind, key, blob, name }. */
 function wanted() {
-  const L = st.photos.slice(0, LINK_PHOTOS).map(c => ({ kind: 'photo', key: c }));
+  const L = st.photos.slice(0, maxPhotos()).map(c => ({ kind: 'photo', key: c }));
   if (hasVoice()) L.push({ kind: 'voice', key: voice.blob });
   if (hasSong()) L.push({ kind: 'song', key: song.file });
   return L;
@@ -118,7 +120,7 @@ async function makeT(c, nPhotos, { lazy = false, onPhoto } = {}) {
 async function preview(withSound = false) {
   const my = ++gen, c = card();
   updateActions();
-  const T = await makeT(c, MAX_PHOTOS, { lazy: true, onPhoto: () => player && player.redraw() });
+  const T = await makeT(c, maxPhotos(), { lazy: true, onPhoto: () => player && player.redraw() });
   if (my !== gen) return;   // a newer change came in while loading
   if (player) player.destroy();
   let sound = null;
@@ -134,7 +136,12 @@ async function preview(withSound = false) {
 let deb = 0;
 const later = () => { clearTimeout(deb); deb = setTimeout(() => preview(false), 400); };
 
-function updateActions() { $('waB').href = waUrl(caption(card().to, link())); }
+function updateActions() { $('waB').href = waUrl(caption(card().to, link())); persist(); }
+/** A Pro card's settings stay on this phone (continue it / make its video again until 31 Jan). */
+function persist() {
+  if (!isPro()) return;
+  saveDraft(st.seed, { to: $('to').value, from: $('from').value, msgPick: st.msgPick, msg: $('msg').value, theme: st.theme, music: st.music });
+}
 
 // ---------- steps ----------
 function go(i) {
@@ -153,15 +160,16 @@ function downscale(img) {
   return c;
 }
 async function addPhotos(files) {
-  const room = MAX_PHOTOS - st.photos.length;
-  if (room <= 0) { toast(`Up to ${MAX_PHOTOS} photos in the free video`); return; }
+  const room = maxPhotos() - st.photos.length;
+  const full = () => toast(isPro() ? `Up to ${PHOTOS.pro} photos` : `Up to ${PHOTOS.free} photos free · 👑 Pro: ${PHOTOS.pro}`);
+  if (room <= 0) { full(); return; }
   const list = files.filter(f => f.type.startsWith('image/')).slice(0, room);
   for (const f of list) {
     const u = URL.createObjectURL(f);
     try { const img = await loadImage(u); if (img) st.photos.push(downscale(img)); }
     finally { URL.revokeObjectURL(u); }
   }
-  if (files.length > room) toast(`Up to ${MAX_PHOTOS} photos in the free video`);
+  if (files.length > room) full();
   st.skip = false;
   drawPhotos(); preview(false);
 }
@@ -176,7 +184,8 @@ function drawPhotos() {
     x.addEventListener('click', () => { st.photos.splice(i, 1); drawPhotos(); preview(false); });
     w.append(t, x); box.appendChild(w);
   });
-  $('addPh').disabled = st.photos.length >= MAX_PHOTOS;
+  $('addPh').disabled = st.photos.length >= maxPhotos();
+  $('phMax').textContent = `(optional, up to ${maxPhotos()})`;
 }
 
 // ---------- uploads (only at link creation, only with consent) ----------
@@ -262,6 +271,9 @@ function linkSheet(kind) {
     if (kind === 'wa') {
       const a = el('a', 'btn wa', '💬 Send link on WhatsApp', body); a.href = waUrl(text); a.target = '_blank'; a.rel = 'noopener';
       a.addEventListener('click', () => setTimeout(close, 300));
+    } else if (kind === 'qr') {
+      const b = el('button', 'btn gold', '🖨️ Download the QR card (5×7)', body); b.type = 'button';
+      b.addEventListener('click', async () => { await qrCard(); close(); });
     } else {
       const b = el('button', 'btn gold', '📋 Copy the link', body); b.type = 'button';
       b.addEventListener('click', async () => { await copy(text); close(); });
@@ -292,29 +304,80 @@ function drawMusicHint() {
     ? `Your song plays. If it can’t load, ${TRACKS[st.music].label.replace(/^\S+\s/, '')} (selected above) plays instead.`
     : 'Tap ▶ 🔊 on the preview to hear it.';
 }
-function initPro() {
-  const pro = isPro();
+/** Lock / unlock everything Pro for the current card (called at start and after a purchase / restore). */
+function applyPro() {
+  const pro = isPro(), fam = pro && isFamilyCard(st.seed);
   $('voiceLock').hidden = pro; $('voiceBox').hidden = !pro;
   $('songChip').textContent = pro ? '🎵 Use my own song 👑' : '🔒 Use my own song 👑';
-  $('songChip').addEventListener('click', () => {
-    if (!isPro()) { $('songLock').hidden = false; toast('👑 Own song is a Pro feature (coming soon)'); return; }
-    $('songBox').hidden = !$('songBox').hidden;
-  });
-  if (!pro) {
-    document.querySelector('#steps [data-step="4"]').textContent = '5 🎙️ Voice 🔒';
-    return;
+  if (!pro) { $('songBox').hidden = true; } else $('songLock').hidden = true;
+  document.querySelector('#steps [data-step="4"]').textContent = pro ? '5 🎙️ Voice 👑' : '5 🎙️ Voice 🔒';
+  $('proBadge').hidden = !pro; $('proBadge').textContent = fam ? '👑 Pro card · Family Pack' : '👑 Pro card';
+  $('qrB').hidden = !fam;
+  if (pro && !voice) {
+    const getAC = () => unlockAudio();
+    voice = initVoice($('voiceBox'), { toast, getAC, onChange: () => { changed(); preview(false); } });
+    song = initSong($('songBox'), { toast, getAC, onChange: () => { changed(); drawMusicHint(); later(); } });
   }
-  const getAC = () => unlockAudio();
-  voice = initVoice($('voiceBox'), { toast, getAC, onChange: () => { changed(); preview(false); } });
-  song = initSong($('songBox'), { toast, getAC, onChange: () => { changed(); drawMusicHint(); later(); } });
+  drawPhotos(); drawMusicHint(); drawContinue();
+}
+
+/** The upgrade sheet (Pro ₹49 / Family ₹99 / restore). */
+async function upgrade(why) {
+  let m;
+  try { m = await import('./upgrade.js'); } catch (e) { toast('Could not load. Check your connection.'); return; }
+  m.openUpgrade({
+    card: st.seed, why,
+    onUnlocked: () => { applyPro(); updateActions(); preview(false); },
+    onRestored: d => {
+      if (d.plan === 'pro' && d.card) adopt(d.card);
+      else if (d.plan === 'family' && d.cards && d.cards[String(st.seed)] == null && Object.keys(d.cards).length && !isPro()) adopt(Object.keys(d.cards)[0]);
+      applyPro(); updateActions(); preview(false);
+    },
+  });
+}
+
+/** Open a paid card in the editor (its saved settings, if this phone has them). */
+function adopt(cardId) {
+  st.seed = Number(cardId) >>> 0;
+  const d = (proCards().find(x => x.card === String(cardId)) || {}).draft;
+  if (d) {
+    $('to').value = d.to || ''; $('from').value = d.from || ''; $('msg').value = d.msg || '';
+    st.msgPick = d.msgPick ?? 0; $('ownBox').hidden = st.msgPick !== 'own';
+    $('count').textContent = `${$('msg').value.length} / ${PRO_MAX_MSG}`;
+    if (THEME_IDS.includes(d.theme)) st.theme = d.theme;
+    if (Object.prototype.hasOwnProperty.call(TRACKS, d.music)) st.music = d.music;
+    document.querySelectorAll('#themes .th').forEach(x => { const on = x.dataset.theme === st.theme; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    document.querySelectorAll('#music .chip').forEach(x => x.classList.toggle('on', x.dataset.music === st.music));
+    drawMessages();
+  }
+  st.skip = false;
+  applyPro();
+}
+
+/** "👑 Continue your Pro card for Anna" (paid cards on this phone, not the one open now). */
+function drawContinue() {
+  const other = proCards().filter(x => x.card !== String(st.seed) && x.draft);
+  const b = $('contB');
+  b.hidden = !other.length;
+  if (other.length) b.textContent = `👑 Continue your Pro card for ${other[0].draft.to || 'your friend'}`.slice(0, 80);
+  b.onclick = () => { if (other.length) { adopt(other[0].card); updateActions(); preview(false); toast('Your Pro card is open'); } };
+}
+
+/** Family Pack: a printable 5×7 QR card for this name. */
+async function qrCard() {
+  try {
+    const m = await import('./qrcard.js');
+    await m.downloadQrCard({ to: card().to, from: card().from, link: link() });
+    toast('QR card saved: print it at 5×7 in');
+  } catch (e) { toast('Could not make the QR card'); }
 }
 
 async function main() {
   const ready = prefill();
-  initPro();   // first: the 🔒 / Pro state is right before anything loads
+  applyPro();   // first: the 🔒 / Pro state is right before anything loads
   const tj = await themesJson();
   THEME_IDS.forEach(k => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'th' + (k === st.theme ? ' on' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'th' + (k === st.theme ? ' on' : ''); b.dataset.theme = k;
     b.setAttribute('aria-pressed', String(k === st.theme));
     const img = document.createElement('img'); img.src = new URL(`art/themes/${k}/thumb.webp`, ROOT).href; img.alt = ''; img.width = 72; img.height = 128; img.loading = 'lazy';
     const s = document.createElement('span'); s.textContent = tj[k].name;
@@ -327,12 +390,19 @@ async function main() {
     $('themes').appendChild(b);
   });
   Object.entries(TRACKS).forEach(([k, v]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (k === st.music ? ' on' : ''); b.textContent = v.label;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (k === st.music ? ' on' : ''); b.textContent = v.label; b.dataset.music = k;
     b.addEventListener('click', () => { st.music = k; document.querySelectorAll('#music .chip').forEach(x => x.classList.toggle('on', x === b)); drawMusicHint(); updateActions(); });
     $('music').appendChild(b);
   });
   drawMessages(); drawPhotos();
   if (ready) go(STEP_MSG);
+  $('songChip').addEventListener('click', () => {
+    if (!isPro()) { $('songLock').hidden = false; upgrade('Your own song is a Pro feature.'); return; }
+    $('songBox').hidden = !$('songBox').hidden;
+  });
+  $('voiceUp').addEventListener('click', () => upgrade('A voice message is a Pro feature.'));
+  $('songUp').addEventListener('click', () => upgrade('Your own song is a Pro feature.'));
+  $('qrB').addEventListener('click', () => { if (needsUpload()) linkSheet('qr'); else qrCard(); });
 
   $('steps').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (b) go(+b.dataset.step); });
   document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => go(+b.closest('.panel').dataset.panel + 1)));
@@ -356,7 +426,8 @@ async function main() {
     b.disabled = true;
     try {
       const { openVideoSheet } = await import('./videosheet.js');
-      openVideoSheet({ to: c.to, music: c.m, link: link(), makeT: tier => makeT(c, PHOTOS[tier] || FREE_PHOTOS) });
+      openVideoSheet({ to: c.to, music: c.m, link: link(), makeT: tier => makeT(c, PHOTOS[tier] || PHOTOS.free),
+        isPro, onUpgrade: () => upgrade('HD 720p video without the watermark is a Pro feature.') });
     } catch (e) { toast('Could not load the video maker. Check your connection.'); }
     finally { b.disabled = false; }
   });

@@ -56,3 +56,10 @@ export function reportUrl(cardLink) {
   const q = `subject=${encodeURIComponent('Report a Christmas card')}&body=${encodeURIComponent(`Please check this card:\n${cardLink}\n\nWhat is wrong with it:\n`)}`;
   return `mailto:${REPORT_EMAIL}?${q}`;
 }
+
+/** Payments: the vibequiz-pay Cloudflare Worker (worker/). Local pages use `node worker/dev.mjs` (TEST keys). */
+const PAY_API_LIVE = 'https://vibequiz-pay.vibequiz.workers.dev';   // Cloudflare Worker (worker/), from `wrangler deploy`
+const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+/** Local pages use the local Worker; on localhost only, localStorage "vq-pay-api" = "live" tests the deployed one. */
+export const PAY_API = LOCAL && (() => { try { return localStorage.getItem('vq-pay-api') !== 'live'; } catch (e) { return true; } })()
+  ? 'http://localhost:8787' : PAY_API_LIVE;
