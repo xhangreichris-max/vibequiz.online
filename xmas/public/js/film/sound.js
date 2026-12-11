@@ -6,10 +6,20 @@
 import { DUR, hash, orbToT, puOf, mulberry32 } from './timeline.js';
 import { kitOf } from './mg/kits.js';
 
-/** Schedule the whole 30 s soundtrack on ctx starting at t0. Returns the master gain (fade-out already set). */
-export function schedule(F, ctx, t0, { muted = false, music = true } = {}) {
-  const AC = ctx, rnd = mulberry32(20261225);
-  const MG = AC.createGain(); MG.gain.value = muted ? 0 : .9; const comp = AC.createDynamicsCompressor(); MG.connect(comp).connect(AC.destination);
+/** Where the voice message starts: over the keepsake card. The film holds that frame until the voice ends. */
+export const VOICE_AT = 27.6;
+/** Length of the soundtrack (s): 30, or longer when a voice message runs past the end. */
+export const soundLength = voice => Math.max(DUR, voice ? VOICE_AT + voice.duration + .4 : 0);
+
+/**
+ * Schedule the whole soundtrack on ctx starting at t0. song: the sender's own song (AudioBuffer, 30 s window) replaces
+ * the music box; voice: the voice message (AudioBuffer), from 27.6 s over the keepsake, never faded, with the music
+ * ducked under it. Returns the output gain (mute it to silence everything).
+ */
+export function schedule(F, ctx, t0, { muted = false, song = null, voice = null } = {}) {
+  const AC = ctx, rnd = mulberry32(20261225), music = !song;
+  const OUT = AC.createGain(); OUT.gain.value = muted ? 0 : 1; OUT.connect(AC.destination);
+  const MG = AC.createGain(); MG.gain.value = .9; const comp = AC.createDynamicsCompressor(); MG.connect(comp).connect(OUT);
   const bus = AC.createGain(); bus.gain.value = .8; const ir = AC.createBuffer(2, AC.sampleRate * 2, AC.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const dd = ir.getChannelData(ch); for (let i = 0; i < dd.length; i++) dd[i] = (rnd() * 2 - 1) * Math.pow(1 - i / dd.length, 3); }
   const cvr = AC.createConvolver(); cvr.buffer = ir; const wet = AC.createGain(); wet.gain.value = .4; bus.connect(MG); bus.connect(cvr); cvr.connect(wet).connect(MG);
@@ -42,15 +52,26 @@ export function schedule(F, ctx, t0, { muted = false, music = true } = {}) {
   }
   /* per-style sound effects */
   const mod = F.mod(); if (mod && mod.sfx) mod.sfx({ t0, n: F.PH.length, noise, tone, click, thud, orbToT });
-  MG.gain.setValueAtTime(muted ? 0 : .9, t0 + DUR - 1.6); MG.gain.linearRampToValueAtTime(0, t0 + DUR);
-  return MG;
+  /* the sender's own song (instead of the music box) */
+  if (song) {
+    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = song; g.gain.value = .75; s.connect(g).connect(MG); s.start(t0, 0, Math.min(song.duration, DUR));
+    if (voice) { g.gain.setValueAtTime(.75, t0 + VOICE_AT - .3); g.gain.linearRampToValueAtTime(.2, t0 + VOICE_AT); }
+  }
+  /* the voice message over the keepsake (its own path: not compressed with the music, not faded) */
+  if (voice) {
+    const v = AC.createBufferSource(), g = AC.createGain(); v.buffer = voice; g.gain.value = 1; v.connect(g).connect(OUT); v.start(t0 + VOICE_AT);
+    if (!song) { MG.gain.setValueAtTime(.9, t0 + VOICE_AT - .3); MG.gain.linearRampToValueAtTime(.3, t0 + VOICE_AT); }
+  }
+  MG.gain.setValueAtTime(voice ? .3 : .9, t0 + DUR - 1.6); MG.gain.linearRampToValueAtTime(0, t0 + DUR);
+  return OUT;
 }
 
 /** Live playback: one AudioContext for the page (created on the first tap). */
 let AC = null, MG = null;
-export function playLive(F, { muted = false, offset = 0 } = {}) {
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { return null; }
-  stopLive(); MG = schedule(F, AC, AC.currentTime + .05 - offset, { muted }); return MG;
+/** ctx: an AudioContext already unlocked inside a tap (iOS), else one is made here. */
+export function playLive(F, { muted = false, offset = 0, song = null, voice = null, ctx = null } = {}) {
+  try { AC = ctx || AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { return null; }
+  stopLive(); MG = schedule(F, AC, AC.currentTime + .05 - offset, { muted, song, voice }); return MG;
 }
 export function stopLive() { if (MG) { try { MG.disconnect(); } catch (e) { /* gone */ } MG = null; } }
-export function setMuted(m) { if (MG && AC) { MG.gain.cancelScheduledValues(AC.currentTime); MG.gain.setValueAtTime(m ? 0 : .9, AC.currentTime); } }
+export function setMuted(m) { if (MG && AC) { MG.gain.cancelScheduledValues(AC.currentTime); MG.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); } }

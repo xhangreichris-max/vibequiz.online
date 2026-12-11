@@ -5,9 +5,11 @@ import { prog, io, oc, hash } from './timeline.js';
 import { CIN, COR, PIN, UI, words } from './fonts.js';
 
 export function createNotes(F) {
-  const { THREE, scene } = F, P = F.P;
+  const { THREE, scene } = F, P = F.P || {};
   function mkNote(w, h) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const t = P.TX(c);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    if (!THREE) return { c, t: { needsUpdate: false }, m: { visible: false } };   // 2D only (cover / keepsake without Three.js)
+    const t = P.TX(c);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     m.visible = false; m.renderOrder = 8; scene.add(m); return { c, t, m };
   }

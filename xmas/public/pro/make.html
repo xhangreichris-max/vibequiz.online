@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070505">
-<title>Make a Christmas video card</title>
+<title>Make a Christmas film card</title>
 <link rel="stylesheet" href="../vendor/fonts/fonts.css">
 <link rel="stylesheet" href="../css/pro.css">
 </head>
 <body class="snd">
-<!-- live preview: always visible -->
+<!-- live preview: the film's cover while you edit; "▶ Preview film" plays the 30-second film here -->
 <header class="snd-top">
-  <div class="snd-prev"><canvas id="cv" aria-label="Live preview of your card"></canvas>
-    <button class="snd-play" id="playB" type="button" aria-label="Play the preview with sound">▶ 🔊</button></div>
+  <div class="snd-prev"><canvas id="cv" aria-label="Preview of your film card"></canvas>
+    <button class="snd-play" id="playB" type="button" aria-label="Preview the film with sound">▶ Preview film</button>
+    <div class="fm-load" id="fmLoad" hidden><i></i><span>Loading the film…</span></div></div>
   <p class="snd-cap"><span id="prevCap">Live preview</span> <span class="pro-badge" id="proBadge" hidden>👑 Pro card</span></p>
 </header>
 
@@ -21,38 +22,54 @@
   <button class="cont" id="contB" type="button" hidden></button>
   <nav class="steps" id="steps" aria-label="Steps">
     <button type="button" data-step="0" class="on">1 Names</button>
-    <button type="button" data-step="1">2 Theme</button>
-    <button type="button" data-step="2">3 Photos</button>
-    <button type="button" data-step="3">4 Music</button>
-    <button type="button" data-step="4">5 🎙️ Voice 👑</button>
-    <button type="button" data-step="5">6 Message</button>
+    <button type="button" data-step="1">2 Style</button>
+    <button type="button" data-step="2">3 Theme</button>
+    <button type="button" data-step="3">4 Photos</button>
+    <button type="button" data-step="4">5 Music</button>
+    <button type="button" data-step="5" data-k="voice">6 🎙️ Voice 👑</button>
+    <button type="button" data-step="6">7 Message</button>
   </nav>
 
   <section class="panel" data-panel="0">
     <h2>Who is it for?</h2>
     <label>Their name <input id="to" maxlength="24" autocomplete="off" placeholder="e.g. Jake" enterkeyhint="next"></label>
     <label>Your name <input id="from" maxlength="24" autocomplete="off" placeholder="e.g. Emma" enterkeyhint="done"></label>
-    <button class="btn next" type="button" data-next>Next: theme →</button>
+    <button class="btn next" type="button" data-next>Next: film style →</button>
   </section>
 
   <section class="panel" data-panel="1" hidden>
+    <h2>Film style</h2>
+    <p class="hint" id="styleHint">Each style is its own 30-second film. 🎄 Ornament tree is free · 👑 Pro unlocks all 10.</p>
+    <div class="fm-styles" id="styles"></div>
+    <div class="fm-fam" id="famBox" hidden>
+      <h3>🍽️ Dinner Table: your family</h3>
+      <label>Family name <input id="famName" maxlength="20" autocomplete="off" placeholder="e.g. Shangrei"></label>
+      <div class="fm-members" id="famMembers"></div>
+      <button class="chip" id="famAdd" type="button">➕ Add a family member</button>
+      <p class="hint">Up to 10 names. Each gets a place card at the table; the person you send it to is always seated.</p>
+    </div>
+    <button class="btn next" type="button" data-next>Next: theme →</button>
+  </section>
+
+  <section class="panel" data-panel="2" hidden>
     <h2>Choose a theme</h2>
+    <p class="hint">The theme is the film's cover, its note paper and the keepsake card at the end.</p>
     <div class="thumbs" id="themes"></div>
     <button class="btn next" type="button" data-next>Next: photos →</button>
   </section>
 
-  <section class="panel" data-panel="2" hidden>
+  <section class="panel" data-panel="3" hidden>
     <h2>Photos <small id="phMax">(optional, up to 3)</small></h2>
-    <p class="hint">📸 Photos appear in your video, and in your link if you agree when you send it (saved for 60 days, then deleted). Without photos the card shows church paintings.</p>
-    <div class="phs" id="phs"></div>
-    <div class="row"><button class="btn" id="addPh" type="button">➕ Add photos</button><input type="file" id="file" accept="image/*" multiple hidden></div>
+    <p class="hint">📸 Any shape: nothing is cropped. Give each photo a one-line memory (any language): it appears as the camera passes. Photos go into your link only if you agree when you send it (saved for 60 days, then deleted). Without photos the film shows church paintings.</p>
+    <div class="fm-phs" id="phs"></div>
+    <div class="row fm-addrow"><label class="btn" id="addPh">➕ Add photos<input type="file" id="file" accept="image/*" multiple></label><span class="count" id="capCount">0 / 300</span></div>
+    <p class="hint fm-stat" id="phStat" role="status" aria-live="polite"></p>
     <button class="btn next" type="button" data-next>Next: music →</button>
   </section>
 
-  <section class="panel" data-panel="3" hidden>
+  <section class="panel" data-panel="4" hidden>
     <h2>Music</h2>
-    <div class="row" id="music"></div>
-    <p class="hint" id="musicHint">Tap ▶ 🔊 on the preview to hear it.</p>
+    <p class="hint" id="musicHint">🎶 A music-box carol plays under the film, with sounds for every scene. Tap ▶ Preview film to hear it.</p>
     <div class="own-song">
       <button class="chip" id="songChip" type="button">🎵 Use my own song 👑</button>
       <div class="lock" id="songLock" hidden>🔒 <b>Your own song is a Pro feature.</b> <button class="chip gold-chip" id="songUp" type="button">👑 Pro ₹49 for this card</button></div>
@@ -61,14 +78,14 @@
     <button class="btn next" type="button" data-next>Next: voice →</button>
   </section>
 
-  <section class="panel" data-panel="4" hidden>
+  <section class="panel" data-panel="5" hidden>
     <h2>🎙️ Voice message <small>👑 Pro, optional</small></h2>
-    <div class="lock" id="voiceLock" hidden>🔒 <b>Voice messages are a Pro feature.</b> Say Merry Christmas in your own voice: it plays after your signature. <button class="chip gold-chip" id="voiceUp" type="button">👑 Pro ₹49 for this card</button></div>
+    <div class="lock" id="voiceLock" hidden>🔒 <b>Voice messages are a Pro feature.</b> Say Merry Christmas in your own voice: it plays over the keepsake card at the end. <button class="chip gold-chip" id="voiceUp" type="button">👑 Pro ₹49 for this card</button></div>
     <div id="voiceBox" hidden></div>
     <button class="btn next" type="button" data-next>Next: message →</button>
   </section>
 
-  <section class="panel" data-panel="5" hidden>
+  <section class="panel" data-panel="6" hidden>
     <h2>Message</h2>
     <div class="msgs" id="msgs"></div>
     <label class="own" id="ownBox" hidden>Your own words <textarea id="msg" maxlength="160" placeholder="Write your message (any language)"></textarea><span class="count" id="count">0 / 160</span></label>
@@ -84,6 +101,16 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="text-align:center">This page needs JavaScript.</p></noscript>
-<script type="module" src="../js/pro/make.js"></script>
+<!-- if a script of the page fails to load (a dropped connection), reload once by itself; then offer a retry -->
+<script>
+  function mkLoadFail() {
+    var k = 'vq-make-reload';
+    try { if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); return; } sessionStorage.removeItem(k); } catch (e) {}
+    var d = document.createElement('div'); d.className = 'toast on'; d.setAttribute('role', 'alert');
+    d.innerHTML = 'Couldn’t load the card maker. <button type="button" class="chip" onclick="location.reload()">Tap to try again</button>';
+    document.body.appendChild(d);
+  }
+</script>
+<script type="module" src="../js/pro/make.js" onerror="mkLoadFail()"></script>
 </body>
 </html>

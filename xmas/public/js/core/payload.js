@@ -185,3 +185,58 @@ export function decodePro(hash) {
     return null;
   }
 }
+
+// ---------------- f1: the 3D film card (/xmas/pro/#f1.<base64url JSON>) ----------------
+// {v:'f1', st: style, t: theme, to, from, msg?, s: seed, ph?: [photo id], cp?: [caption per photo],
+//  fam?: {n: family name, m: [member names]} (Dinner Table, Family Pack), vo?/vd? (voice), mu?: {id, s} (own song)}
+// Captions: one line per photo, max FILM_MAX_CAP characters each and FILM_MAX_CAPS in total (any language).
+// No ph → the church paintings, no captions. Old p3 links keep opening the 2D card.
+export const FILM_MAX_CAP = 70;
+export const FILM_MAX_CAPS = 300;
+export const FILM_MAX_FAM = 20;
+export const FILM_MAX_MEMBERS = 10;
+export const FILM_MAX_MEMBER = 16;
+const filmText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+/** Captions cleaned and capped (per line and in total); trailing empty lines dropped. */
+export function filmCaps(a) {
+  if (!Array.isArray(a)) return [];
+  let left = FILM_MAX_CAPS; const r = a.slice(0, PRO_MAX_PHOTOS).map(x => { const c = filmText(x, Math.min(FILM_MAX_CAP, left)); left -= c.length; return c; });
+  while (r.length && !r[r.length - 1]) r.pop();
+  return r;
+}
+function filmFam(f) {
+  if (!f || typeof f !== 'object') return null;
+  const n = filmText(f.n, FILM_MAX_FAM), m = (Array.isArray(f.m) ? f.m : []).map(x => filmText(x, FILM_MAX_MEMBER)).filter(Boolean).slice(0, FILM_MAX_MEMBERS);
+  return n || m.length ? { n, m } : null;
+}
+
+/** card: { st, t, to, from, msg?, s, ph?, cp?, fam?, vo?, vd?, mu? } → "f1.<base64url JSON>" */
+export function encodeFilm(card) {
+  const o = { v: 'f1', st: ID_RE.test(card.st) ? card.st : 'tree', t: ID_RE.test(card.t) ? card.t : 'velvet', to: proName(card.to), from: proName(card.from) };
+  const msg = proMsg(card.msg); if (msg) o.msg = msg;
+  o.s = (Number.isInteger(card.s) ? card.s : 0) >>> 0;
+  const ph = proPh(card.ph); if (ph.length) o.ph = ph;
+  const cp = filmCaps(card.cp).slice(0, Math.max(ph.length, 0)); if (cp.some(Boolean)) o.cp = cp;
+  const fam = o.st === 'dinner' ? filmFam(card.fam) : null; if (fam) o.fam = fam;
+  Object.assign(o, proAudio(card));
+  return 'f1.' + b64urlEncode(JSON.stringify(o));
+}
+
+/** "#f1.<…>" → { v: 'f1', st, t, to, from, msg, s, ph, cp, fam, vo?, vd?, mu? } or null. Style/theme ids are checked again by the page. */
+export function decodeFilm(hash) {
+  try {
+    const raw = String(hash || '').replace(/^#/, '').trim();
+    const m = /^f1\.([A-Za-z0-9_-]{8,6000})$/.exec(raw);
+    if (!m) return null;
+    const o = JSON.parse(b64urlDecode(m[1]));
+    if (!o || typeof o !== 'object' || o.v !== 'f1') return null;
+    const to = proName(o.to), from = proName(o.from);
+    if (!to || !from || !ID_RE.test(o.st) || !ID_RE.test(o.t)) return null;
+    const s = Number(o.s);
+    if (!Number.isInteger(s) || s < 0 || s > 4294967295) return null;
+    const ph = proPh(o.ph);
+    return { v: 'f1', st: o.st, t: o.t, to, from, msg: proMsg(o.msg), s, ph, cp: filmCaps(o.cp).slice(0, ph.length), fam: o.st === 'dinner' ? filmFam(o.fam) : null, ...proAudio(o) };
+  } catch (e) {
+    return null;
+  }
+}

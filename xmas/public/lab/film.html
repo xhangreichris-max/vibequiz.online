@@ -41,7 +41,11 @@ const stat = m => { $('#stat').textContent = m; };
 const MEM = ['Our first snowy evening together ❄️', 'That cosy night by the fire', 'The night the whole town lit up', 'You always make a place feel like home', 'Remember these December walks?', 'More memories to make in 2027 ✨'];
 const n = Math.max(1, Math.min(6, +q.get('n') || 6));
 let photos = [];
-if (q.get('photos') !== 'none') {
+if (q.get('photos') === 'church') {   /* the site's own church paintings (style previews: nothing personal) */
+  const { churchPhotos } = await import('../js/pro/themes.js');
+  const files = await churchPhotos(20261225, n);
+  photos = preparePhotos(await Promise.all(files.map(f => loadImg(new URL(f, new URL('../', location.href)).href))));
+} else if (q.get('photos') !== 'none') {
   const imgs = await Promise.all(Array.from({ length: n }, (_, i) => loadImg(`../../_ref/film-reference/demo/${i + 1}.jpg`)));
   photos = preparePhotos(imgs);
 }

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab · Export profile</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>
+  body{margin:0;background:#111;color:#ddd;font:13px system-ui,sans-serif;padding:12px 16px}
+  table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #333;padding:4px 8px;text-align:right}th{background:#1c1c1c}td:first-child,th:first-child{text-align:left}
+  pre{white-space:pre-wrap;color:#9c9}button{font:inherit;padding:8px 12px;margin-right:6px}canvas{max-width:120px;border:1px solid #333}
+</style>
+</head>
+<body>
+<p>Times every step of an MP4 export, per frame. <b>?what=card</b> (the current 2D card exporter) or <b>?what=film&amp;style=tree</b> (the 3D film),
+  <b>&amp;enc=current|hw</b> (encoder settings), <b>&amp;fps=30</b>, <b>&amp;frames=900</b> (default: the whole film). Nothing is saved.</p>
+<button id="go" type="button">▶ Profile</button><span id="st"></span>
+<div id="out"></div><pre id="log"></pre>
+<script type="module">
+const q = new URLSearchParams(location.search), $ = s => document.querySelector(s), log = s => { $('#log').textContent += s + '\n'; };
+const what = q.get('what') === 'card' ? 'card' : 'film', enc = q.get('enc') === 'hw' ? 'hw' : 'current', FPS = +q.get('fps') || 30, W = 720, H = 1280;
+const ENC = {
+  current: [{ codec: 'avc1.640028' }, { codec: 'avc1.4d0028' }, { codec: 'avc1.42001f' }].map(c => ({ ...c, bitrate: 3_000_000 })),   // as export.js today
+  hw: [{ codec: 'avc1.4D401F' }, { codec: 'avc1.42E01F' }].map(c => ({ ...c, bitrate: 5_000_000, hardwareAcceleration: 'prefer-hardware', latencyMode: 'quality' })),
+};
+async function vcfg() {
+  for (const c of ENC[enc]) { const k = { ...c, width: W, height: H, framerate: FPS, avc: { format: 'avc' } }; try { const s = await VideoEncoder.isConfigSupported(k); if (s.supported) return k; } catch (e) { /* next */ } }
+  return null;
+}
+const stats = a => { const s = [...a].sort((x, y) => x - y), n = s.length, sum = s.reduce((p, v) => p + v, 0); return { mean: sum / n, p50: s[n >> 1], p95: s[Math.floor(n * .95)], max: s[n - 1], sum }; };
+const f1 = v => v.toFixed(1);
+
+async function setup() {
+  if (what === 'card') {
+    const [{ loadTheme, loadEnvelope, churchPhotos, loadImage }, { build }, { loadFonts }, { draw }, { renderSoundtrack, DEFAULT_MUSIC }] = await Promise.all([import('../js/pro/themes.js'), import('../js/pro/timeline.js'), import('../js/pro/fonts.js'), import('../js/pro/render.js'), import('../js/pro/audio.js')]);
+    await loadFonts(['Anna', 'Chris']);
+    const [theme, env, files] = await Promise.all([loadTheme('velvet'), loadEnvelope(), churchPhotos(4242, 6)]);
+    const photos = await Promise.all(files.map(f => loadImage(new URL('../' + f, location.href).href)));
+    const T = build({ theme, env, to: 'Anna', from: 'Chris', msg: 'Wishing you a Christmas full of warmth and joy.', photos, seed: 4242 });
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    return { cv, N: Math.ceil(T.dur / 1000 * FPS), render: i => draw(c, W, H, T, i * 1000 / FPS, { wm: false }), parts: null,
+      audio: async () => { const t = performance.now(); await renderSoundtrack(T, 44100, { music: DEFAULT_MUSIC }); return performance.now() - t; } };
+  }
+  const [{ createFilm, preparePhotos }, { loadImg }, { churchPhotos }, { schedule, soundLength }] = await Promise.all([import('../js/film/engine.js'), import('../js/film/photos.js'), import('../js/pro/themes.js'), import('../js/film/sound.js')]);
+  const files = await churchPhotos(4242, 6), photos = preparePhotos(await Promise.all(files.map(f => loadImg(new URL('../' + f, location.href).href))));
+  const cv = document.createElement('canvas');
+  const film = await createFilm({ canvas: cv, state: { to: 'Anna', from: 'Chris', msg: 'Wishing you a Christmas full of warmth and joy.', style: q.get('style') || 'tree', theme: 'velvet', photos,
+    captions: ['Our first snowy evening together', 'That cosy night by the fire', 'The night the whole town lit up', 'You always make a place feel like home', 'Remember these December walks?', 'More memories to make in 2027'] } });
+  film.F.prof = { sky: 0, update: 0, render: 0, composite: 0, overlay: 0 };
+  return { cv, N: Math.round(30 * FPS), render: i => film.frame(i / FPS), parts: film.F.prof, film,
+    audio: async () => { const t = performance.now(), len = soundLength(null), oac = new OfflineAudioContext(2, Math.ceil(len * 48000), 48000); schedule(film.F, oac, 0); await oac.startRendering(); return performance.now() - t; } };
+}
+
+async function run() {
+  $('#go').disabled = true; const S = await setup(), cfg = await vcfg();
+  if (!cfg) { log('No supported encoder config for ' + enc); return; }
+  const N = Math.min(S.N, +q.get('frames') || S.N);
+  const gl = document.createElement('canvas').getContext('webgl'), dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+  log(`${what}${what === 'film' ? ' · ' + (q.get('style') || 'tree') : ''} · ${W}×${H} @ ${FPS} fps · ${N} frames · encoder ${cfg.codec} ${cfg.bitrate / 1e6} Mbps hw=${cfg.hardwareAcceleration || 'no-preference'}`);
+  log('GPU: ' + (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown'));
+  const T = { render: [], frame: [], encode: [], wait: [], loop: [] }; let chunks = 0, bytes = 0, err = null;
+  const ve = new VideoEncoder({ output: ch => { chunks++; bytes += ch.byteLength; }, error: e => { err = e; } }); ve.configure(cfg);
+  const start = performance.now();
+  for (let i = 0; i < N; i++) {
+    if (err) throw err;
+    const a = performance.now(); S.render(i); const b = performance.now();
+    const fr = new VideoFrame(S.cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); const c = performance.now();
+    ve.encode(fr, { keyFrame: i % (FPS * 2) === 0 }); fr.close(); const d = performance.now();
+    while (ve.encodeQueueSize > 5) await new Promise(r => setTimeout(r, 1));
+    const e = performance.now();
+    T.render.push(b - a); T.frame.push(c - b); T.encode.push(d - c); T.wait.push(e - d); T.loop.push(e - a);
+    if (i % 10 === 0) { $('#st').textContent = ` ${Math.round(i / N * 100)}%`; await new Promise(r => setTimeout(r, 0)); }
+  }
+  const fs = performance.now(); await ve.flush(); const flushMs = performance.now() - fs; ve.close();
+  const wall = (performance.now() - start) / 1000, audioMs = await S.audio();
+  const rows = [['render (frame(tr) / draw)', T.render], ['canvas → VideoFrame', T.frame], ['encoder.encode() call', T.encode], ['wait (queue > 5)', T.wait], ['whole loop per frame', T.loop]];
+  if (S.parts) Object.entries(S.parts).forEach(([k, v]) => rows.splice(1 + Object.keys(S.parts).indexOf(k), 0, ['  · ' + k, Array.from({ length: N }, () => v / N)]));
+  $('#out').innerHTML = '<table><tr><th>step (ms per frame)</th><th>mean</th><th>p50</th><th>p95</th><th>max</th><th>total s</th></tr>' +
+    rows.map(([k, a]) => { const s = stats(a); return `<tr><td>${k}</td><td>${f1(s.mean)}</td><td>${f1(s.p50)}</td><td>${f1(s.p95)}</td><td>${f1(s.max)}</td><td>${(s.sum / 1000).toFixed(1)}</td></tr>`; }).join('') + '</table>';
+  log(`flush ${flushMs.toFixed(0)} ms · video ${(bytes / 1e6).toFixed(1)} MB in ${chunks} chunks · wall ${wall.toFixed(1)} s for ${N} frames (${(wall / N * 1000).toFixed(1)} ms/frame) · offline audio ${audioMs.toFixed(0)} ms`);
+  window.__prof = { what, style: q.get('style') || 'tree', enc: cfg.codec, hw: cfg.hardwareAcceleration || 'no-preference', N, wall, flushMs, audioMs, mb: bytes / 1e6,
+    steps: Object.fromEntries(rows.map(([k, a]) => [k.trim(), stats(a)])), gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '' };
+  $('#go').disabled = false;
+}
+$('#go').onclick = () => run().catch(e => log('ERROR ' + (e && e.stack || e)));
+if (q.get('auto')) $('#go').click();
+window.__ready = true;
+</script>
+</body>
+</html>

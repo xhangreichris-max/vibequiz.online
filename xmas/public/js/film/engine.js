@@ -14,26 +14,16 @@ import { createSky } from './fireworks.js';
 import { createMG } from './mg/kits.js';
 import { createCaptions } from './captions.js';
 import { fontFor, loadFilmFonts, LATIN, CIN, UI } from './fonts.js';
-import { enhance, placeholder, loadImg } from './photos.js';
+import { enhance, placeholder } from './photos.js';
+import { THEME_IDS, themesJson, loadArt } from './assets.js';
 
-/** The style chips (naughty stays in the code but has no chip). Free users get tree; Pro unlocks the rest. */
-export const STYLES = [
-  { id: 'tree', label: '🎄 Ornament tree', free: true }, { id: 'garland', label: '✨ Fairy-light garland' }, { id: 'polaroid', label: '📷 Polaroid develop' },
-  { id: 'carousel', label: '🎠 Starlight carousel' }, { id: 'stars', label: '💫 Constellation of us' }, { id: 'advent', label: '🚪 Advent calendar' },
-  { id: 'globe', label: '🔮 Snow globe' }, { id: 'train', label: '🚂 Christmas train' }, { id: 'lanterns', label: '🏮 Wish lanterns' }, { id: 'book', label: '📖 Pop-up storybook' }];
-export const FAMILY_STYLE = 'dinner';
-export const STYLE_IDS = [...STYLES.map(s => s.id), 'dinner', 'naughty'];
+export { STYLES, FAMILY_STYLE, STYLE_IDS } from './styles.js';
 const LOAD = {
   garland: () => import('./styles/garland.js'), tree: () => import('./styles/tree.js'), polaroid: () => import('./styles/polaroid.js'), carousel: () => import('./styles/carousel.js'),
   stars: () => import('./styles/stars.js'), advent: () => import('./styles/advent.js'), globe: () => import('./styles/globe.js'), train: () => import('./styles/train.js'),
   lanterns: () => import('./styles/lanterns.js'), book: () => import('./styles/book.js'), dinner: () => import('./styles/dinner.js'), naughty: () => import('./styles/naughty.js'),
 };
-export const THEME_IDS = ['velvet', 'goldnight', 'snowy', 'kraft', 'nativity'];
-const ART = new URL('../../art/themes/', import.meta.url);
-let TJp = null;
-const themesJson = () => TJp || (TJp = fetch(new URL('themes.json', ART)).then(r => r.json()));
-const artCache = {};
-const loadArt = id => artCache[id] || (artCache[id] = Promise.all([loadImg(new URL(`${id}/bg.webp`, ART).href), loadImg(new URL(`${id}/corner.webp`, ART).href)]).then(([bg, co]) => ({ bg, co })));
+export { THEME_IDS };
 let THREEp = null;
 const loadThree = () => THREEp || (THREEp = import('../../vendor/three.module.min.js'));
 
@@ -187,11 +177,18 @@ export async function createFilm({ canvas, state }) {
   }
   function frame(tr) {
     if (!F.ok) { fallbackFrame(tr); return; }
+    const P = F.prof, now = P ? () => performance.now() : null; let m0 = P && now();   // optional timing (lab/export-profile.html)
     const t = ST(tr); if (F.fwStyle !== F.style) { F.sky.buildShowFor(F.style, F.txt().to, F.NF); F.fwStyle = F.style; }
     const [L] = F.sky.draw(tr); o.drawImage(F.sky.canvas, 0, 0);
+    if (P) { const m = now(); P.sky += m - m0; m0 = m; }
     update(t, tr); amb.intensity = (1.25 + L * .6) * F.AMBK; key.intensity = 1.7 * F.AMBK; rim.intensity = 25 * F.AMBK;
+    if (P) { const m = now(); P.update += m - m0; m0 = m; }
     const TK = TKs(F.style, F.PRINTS.length); R.render(scene, cam);
-    F.mg.drawGL(tr, TK); memories(tr); F.mg.post(tr, TK); overlay2(tr); F.mg.top(tr);
+    if (P) { const m = now(); P.render += m - m0; m0 = m; }
+    F.mg.drawGL(tr, TK);
+    if (P) { const m = now(); P.composite += m - m0; m0 = m; }
+    memories(tr); F.mg.post(tr, TK); overlay2(tr); F.mg.top(tr);
+    if (P) { P.overlay += now() - m0; }
   }
 
   /* ---------- playback: rAF, pauses when the tab is hidden, stops on the keepsake ---------- */

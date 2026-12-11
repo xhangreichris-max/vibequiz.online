@@ -1,16 +1,16 @@
-// qr.js: tiny QR Code generator (byte mode, ECC M with L fallback, versions 1–25). No network.
+// qr.js: tiny QR Code generator (byte mode, ECC M with L fallback, versions 1–40). No network.
 // Written for this project following the QR Code spec (ISO/IEC 18004); tables as in the standard.
 
 const ECC_CW = { // EC codewords per block, index = version
-  L: [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26],
-  M: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28],
+  L: [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  M: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
 };
 const ECC_BLOCKS = { // number of EC blocks, index = version
-  L: [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12],
-  M: [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21],
+  L: [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+  M: [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
 };
 const ECL_BITS = { L: 1, M: 0 };
-const MAX_V = 25;
+const MAX_V = 40;
 
 function rawModules(v) {
   let r = (16 * v + 128) * v + 64;
@@ -52,12 +52,13 @@ function alignPos(v) {
   return res;
 }
 
-/** Returns { size, get(x, y) → bool } for the text. Throws if it does not fit in version 25. */
+/** Returns { size, get(x, y) → bool } for the text: ECC M up to version 25, else ECC L up to version 40 (long film
+ *  links, ~2.9 KB). Throws if it does not fit. */
 export function qrMatrix(text) {
   const bytes = Array.from(new TextEncoder().encode(text));
   let v = 0, e = 'M';
   for (const ecl of ['M', 'L']) {
-    for (let ver = 1; ver <= MAX_V; ver++) {
+    for (let ver = 1; ver <= (ecl === 'M' ? 25 : MAX_V); ver++) {
       const bits = 4 + (ver < 10 ? 8 : 16) + bytes.length * 8;
       if (bits <= dataCodewords(ver, ecl) * 8) { v = ver; e = ecl; break; }
     }
