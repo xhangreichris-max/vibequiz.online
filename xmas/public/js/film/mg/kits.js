@@ -131,7 +131,9 @@ export function createMG(F) {
         case 'rise': { o.translate(0, (1 - oc(p)) * 90); if (p < 1) { o.save(); o.globalAlpha = A * (1 - p); o.globalCompositeOperation = 'lighter'; star4(0, -fs * .7 + (1 - p) * 40, 10, tr * 4, '#fff'); o.restore(); } break; }
         case 'type': al = 1; break;
         case 'wave': { const s = lerp(.2, 1, spring(p)); o.translate(0, Math.sin(tr * 4 + i * .55) * 7); o.scale(s, s); break; }
-        case 'twinkle': { const f = 1 - cl(p * 2); if (f > 0) { o.save(); o.globalAlpha = A * f; o.globalCompositeOperation = 'lighter'; star4(0, 0, fs * .9 * f + 6, tr * 2, '#fff'); o.restore(); } al = cl(p * 2); break; }
+        /* a small "+" sparkle above each letter as it appears (fixed in the port: the reference's spinning flash sat on
+           the letter and read as an ✕ through it) */
+        case 'twinkle': { const f = 1 - cl(p * 2); if (f > 0 && p < .5) { o.save(); o.globalAlpha = A * f * .6; o.globalCompositeOperation = 'lighter'; star4(0, -fs * .55, fs * .35 * f + 4, 0, '#fff'); o.restore(); } al = cl(p * 2); break; }
         case 'flip': o.scale(1, Math.max(.02, spring(p))); break;
         case 'frost': { o.filter = `blur(${(1 - oc(p)) * 12}px)`; o.translate(0, (1 - oc(p)) * -10); al = oc(p); break; }
         case 'flap': { if (p < 1 && c.trim()) c2 = FLAPS[Math.floor(hash(i * 13 + Math.floor(tr * 24)) * 36)]; if (c.trim()) { o.save(); o.globalAlpha = A * .85; o.fillStyle = '#141414'; o.fillRect(-w / 2 - 2, -fs * .62, w + 4, fs * 1.24); o.strokeStyle = '#000'; o.beginPath(); o.moveTo(-w / 2, 0); o.lineTo(w / 2, 0); o.stroke(); o.restore(); } al = 1; break; }
@@ -161,14 +163,18 @@ export function createMG(F) {
   }
 
   /* ---------- confetti: one shape and motion per style ---------- */
-  function confetti(t0, tr, seed, n = 70) {
-    const a = tr - t0; if (a < 0 || a > 3.2) return; const K = kit().conf, A = acc(), C2 = ['#f3cf72', '#e0453a', '#3fa34d', '#ffffff', '#7fb8ff', '#ff8fb1']; o.save();
+  /** opts.band: keep to the outer side bands and fade out by opts.end (the keepsake: the message and the signature
+      in the middle stay readable; fixed in the port, the reference covered them). */
+  function confetti(t0, tr, seed, n = 70, opts = {}) {
+    const a = tr - t0; if (a < 0 || a > 3.2) return; if (opts.end && tr >= opts.end) return; const K = kit().conf, A = acc(), C2 = ['#f3cf72', '#e0453a', '#3fa34d', '#ffffff', '#7fb8ff', '#ff8fb1']; o.save();
     for (let i = 0; i < n; i++) {
       let x, y; const h1 = hash(i + seed), h2 = hash(i * 2 + seed), h3 = hash(i * 3 + seed);
-      if (K === 'snow') { x = W * h1 + Math.sin(a * 2 + i) * 30; y = -30 + a * (120 + h2 * 160) * 1.6 + h3 * -200; }
-      else if (K === 'embers') { x = W * h1 + Math.sin(a * 2.5 + i) * 30; y = H + 20 - a * (160 + h2 * 260) + h3 * 120; }
-      else { x = W * h1 + (h2 - .5) * 260 * a + Math.sin(a * 4 + i) * 30; y = H * 1.02 - (380 + h3 * 520) * a + 420 * a * a; }
-      if (y > H + 40 || y < -60) continue; const rot = a * (4 + h1 * 8); o.globalAlpha = Math.min(1, (3.2 - a) * 1.2); o.save(); o.translate(x, y);
+      const bx = opts.band ? (h1 < .5 ? W * h1 * .36 : W * (1 - (1 - h1) * .36)) : W * h1, sway = opts.band ? .25 : 1;
+      if (K === 'snow') { x = bx + Math.sin(a * 2 + i) * 30 * sway; y = -30 + a * (120 + h2 * 160) * 1.6 + h3 * -200; }
+      else if (K === 'embers') { x = bx + Math.sin(a * 2.5 + i) * 30 * sway; y = H + 20 - a * (160 + h2 * 260) + h3 * 120; }
+      else { x = bx + ((h2 - .5) * 260 * a + Math.sin(a * 4 + i) * 30) * sway; y = H * 1.02 - (380 + h3 * 520) * a + 420 * a * a; }
+      if (y > H + 40 || y < -60) continue; const rot = a * (4 + h1 * 8);
+      o.globalAlpha = opts.end ? Math.min(1, (3.2 - a) * 1.2, (opts.end - tr) / .5) : Math.min(1, (3.2 - a) * 1.2); o.save(); o.translate(x, y);
       switch (K) {
         case 'bulbs': o.fillStyle = C2[i % 5]; o.shadowColor = C2[i % 5]; o.shadowBlur = 14; o.beginPath(); o.arc(0, 0, 6, 0, 7); o.fill(); break;
         case 'stars': starShape(0, 0, 9, rot, 1, i % 2 ? '#fff' : A); break;
@@ -194,7 +200,7 @@ export function createMG(F) {
   }
   /** On top of everything: confetti at the name reveal and the keepsake, and the keepsake's light rays. */
   function top(tr) {
-    confetti(20.4, tr, 11, 60); confetti(27.7, tr, 29, 90);
+    confetti(20.4, tr, 11, 60); confetti(27.7, tr, 29, 60, { band: true, end: 29.4 });
     if (tr > 27.6 && tr < 30) {
       const a = io(prog(tr, 27.6, .8)) * cl((30 - tr)); o.save(); o.globalCompositeOperation = 'lighter'; o.translate(W / 2, H * .37); o.rotate(tr * .25);
       for (let i = 0; i < 12; i++) { o.rotate(Math.PI / 6); const g = o.createLinearGradient(0, 0, 0, -H * .7); g.addColorStop(0, `rgba(255,230,170,${.16 * a})`); g.addColorStop(1, 'rgba(255,230,170,0)'); o.fillStyle = g; o.beginPath(); o.moveTo(-18, 0); o.lineTo(18, 0); o.lineTo(90, -H * .7); o.lineTo(-90, -H * .7); o.fill(); }

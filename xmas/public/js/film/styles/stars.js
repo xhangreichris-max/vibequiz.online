@@ -13,11 +13,15 @@ export default function create(F) {
 
   function build(n) {
     if (CON) SPACE.remove(CON); STARS.forEach(s => SPACE.remove(s)); STARS = []; CONPTS = [];
-    if (dust) { SPACE.remove(dust.obj); spaceMats = spaceMats.filter(m => m !== dust.m); }
+    if (dust) { dust.forEach(d => { SPACE.remove(d.obj); spaceMats = spaceMats.filter(m => m !== d.m); }); }
     for (let i = 0; i < n; i++) CONPTS.push(heartPos(i, n));
     const pts = []; for (let k = 0; k <= 300; k++) pts.push(HA(Math.PI + k / 300 * Math.PI * 2)); CON = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), conMat); CON.geometry.setDrawRange(0, 0); SPACE.add(CON);
-    const m = P.ptsObj(160, i => { const v = HA(Math.PI + hash(i + 1.1) * Math.PI * 2); return { p: [v.x + (hash(i) - .5) * .3, v.y + (hash(i + .3) - .5) * .3, v.z], c: [1, .9, .7], h: 0 }; }, 200, true, SPACE, 10);
-    dust = { m, obj: SPACE.children[SPACE.children.length - 1] }; spaceMats.push(m);
+    /* the heart's gold dust, drawn twice: the approved reference built it on page load and again on Play (two identical
+       additive layers), so that is the brightness it was approved at */
+    dust = [0, 1].map(() => {
+      const m = P.ptsObj(160, i => { const v = HA(Math.PI + hash(i + 1.1) * Math.PI * 2); return { p: [v.x + (hash(i) - .5) * .3, v.y + (hash(i + .3) - .5) * .3, v.z], c: [1, .9, .7], h: 0 }; }, 200, true, SPACE, 10);
+      spaceMats.push(m); return { m, obj: SPACE.children[SPACE.children.length - 1] };
+    });
     for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: P.starTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); sp.position.copy(CONPTS[i]); SPACE.add(sp); STARS.push(sp); }
   }
   function update(tr, t, c) {

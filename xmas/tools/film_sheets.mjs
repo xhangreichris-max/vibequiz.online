@@ -36,8 +36,9 @@ async function open(port, url) {
 }
 const grab = "document.querySelector('#cv').toDataURL('image/jpeg', .86)";
 
-const ref = await open(9341, `${BASE}/xmas/_ref/film-reference/index.html`);
-const port = await open(9342, `${BASE}/xmas/public/lab/film.html`);
+const PORT0 = 9400 + (process.pid % 250) * 2;   // fresh debugging ports per run (a dying Chrome from the last run can still hold the old ones)
+const ref = await open(PORT0, `${BASE}/xmas/_ref/film-reference/index.html`);
+const port = await open(PORT0 + 1, `${BASE}/xmas/public/lab/film.html`);
 console.log('both pages ready');
 
 /* comparison + sheet drawing run inside the port's browser (no npm image libraries) */
@@ -63,7 +64,11 @@ window.__sheet = async (title, pairs) => {
 };`);
 
 const summary = [];
+const REF_URL = `${BASE}/xmas/_ref/film-reference/index.html`;
 for (const st of STYLES) {
+  /* a fresh reference page per style = exactly the approved "open, then Play" state (the reference's buildSpace adds
+     the heart dust again on every prep, so a page reused across styles drifts brighter) */
+  await ref.b.goto(REF_URL); for (let i = 0; i < 600 && !(await ref.b.eval('!!window.__ready')); i++) await sleep(200);
   await ref.b.eval(`(async () => { window.__style(${JSON.stringify(st)}); await window.__prep(); return 1; })()`);
   await port.b.eval(`window.__style(${JSON.stringify(st)})`);
   const pairs = [];
@@ -78,6 +83,15 @@ for (const st of STYLES) {
   const worst = Math.max(...pairs.map(p => p.mean)), avg = pairs.reduce((a, p) => a + p.mean, 0) / pairs.length;
   summary.push({ st, avg: +avg.toFixed(2), worst, fails: pairs.filter(p => !p.ok).map(p => `${p.t}s:${p.mean}%`) });
   console.log(`${pairs.every(p => p.ok) ? 'PASS' : 'FAIL'}  ${st.padEnd(9)} avg ${avg.toFixed(2)} %  worst ${worst} %  ${pairs.map(p => p.t + 's ' + p.mean).join(' · ')}`);
+}
+
+/* the keepsake at 28.2 s in every style (port), side by side: the message and the signature must be readable */
+if (arg('keep') !== '0') {
+  const shots = [];
+  for (const st of ['garland', 'tree', 'polaroid', 'carousel', 'stars', 'advent', 'globe', 'train', 'lanterns', 'book']) { await port.b.eval(`window.__style(${JSON.stringify(st)})`); shots.push({ st, src: await port.b.eval(`(() => { window.__shot(28.2); return ${grab}; })()`) }); }
+  const png = await port.b.eval(`(async s => { const load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }); const cw = 360, ch = 640, c = document.createElement('canvas'); c.width = cw * 5 + 60; c.height = ch * 2 + 90; const x = c.getContext('2d'); x.fillStyle = '#1d1f26'; x.fillRect(0, 0, c.width, c.height); x.font = '700 18px system-ui';
+    for (let i = 0; i < s.length; i++) { const X = 10 + (i % 5) * (cw + 10), Y = 34 + Math.floor(i / 5) * (ch + 44); x.fillStyle = '#f3ead8'; x.fillText(s[i].st + ' · t = 28.2 s (port)', X, Y - 8); x.drawImage(await load(s[i].src), X, Y, cw, ch); } return c.toDataURL('image/png'); })(${JSON.stringify(shots)})`);
+  writeFileSync(join(OUT, 'keepsake-28.2.png'), Buffer.from(png.split(',')[1], 'base64')); console.log('keepsake strip: keepsake-28.2.png');
 }
 
 /* every style 0..30 s and every theme in the port: no console errors */
