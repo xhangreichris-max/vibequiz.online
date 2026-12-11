@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lab · 3D film</title>
+<style>
+  [hidden]{display:none!important}
+  *{box-sizing:border-box}
+  body{margin:0;background:#07060c;color:#f3ead8;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 16px 28px}
+  .wrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+  .cw{position:relative;width:min(380px,100%);margin:0 auto;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#05040a;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+  canvas{width:100%;height:100%;display:block}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .chip,.btn{flex:0 0 auto;padding:7px 11px;border-radius:99px;border:1px solid rgba(243,207,114,.35);background:rgba(0,0,0,.3);color:#e6dac4;font:inherit;cursor:pointer}
+  .chip.on{background:rgba(243,207,114,.18);border-color:#f3cf72;color:#ffe3a3}
+  .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .lbl{font-size:11px;color:#9a8e7c}
+  #t{flex:1;min-width:120px}
+  #stat{color:#f3cf72;font-size:12px;min-height:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cw"><canvas id="cv"></canvas></div>
+  <div class="row"><button class="btn" id="play">▶ Play</button><button class="btn" id="snd">🔊</button><input id="t" type="range" min="0" max="30" step="0.1" value="0" aria-label="Time"><span id="tv">0.0 s</span></div>
+  <div id="stat"></div>
+  <div class="lbl">Style</div><div class="chips" id="styles"></div>
+  <div class="lbl">Theme</div><div class="chips" id="themes"></div>
+  <p class="lbl">Noindex check page for the film engine (js/film/). Photos: the reference demo photos when available locally, else the placeholder.</p>
+</div>
+<script type="module">
+import { createFilm, preparePhotos, STYLES, THEME_IDS } from '../js/film/engine.js';
+import { loadImg } from '../js/film/photos.js';
+import { playLive, stopLive, setMuted } from '../js/film/sound.js';
+
+const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
+const stat = m => { $('#stat').textContent = m; };
+/* the reference's default content, so its contact sheets compare 1:1 */
+const MEM = ['Our first snowy evening together ❄️', 'That cosy night by the fire', 'The night the whole town lit up', 'You always make a place feel like home', 'Remember these December walks?', 'More memories to make in 2027 ✨'];
+const n = Math.max(1, Math.min(6, +q.get('n') || 6));
+let photos = [];
+if (q.get('photos') !== 'none') {
+  const imgs = await Promise.all(Array.from({ length: n }, (_, i) => loadImg(`../../_ref/film-reference/demo/${i + 1}.jpg`)));
+  photos = preparePhotos(imgs);
+}
+const state = {
+  to: q.get('to') || 'Anna', from: q.get('from') || 'Chris',
+  msg: q.get('msg') || "Wishing you a Christmas full of warmth, laughter and quiet joy. I'm so grateful for you this year.",
+  captions: q.get('captions') ? q.get('captions').split('|') : MEM.slice(0, n), style: q.get('style') || 'tree', theme: q.get('theme') || 'velvet',
+  fam: { name: 'Shangrei', members: ['Mom', 'Dad', 'Didi', 'Rahul', 'Anna', 'Grandma'] }, photos,
+};
+stat('Loading…');
+const film = await createFilm({ canvas: $('#cv'), state });
+stat(film.ok ? `${photos.length || 'placeholder'} photo(s) · WebGL ok` : 'No WebGL: static keepsake fallback');
+film.cover();
+let muted = false;
+const chips = (el, items, cur, on) => { el.innerHTML = ''; items.forEach(([id, label]) => { const b = document.createElement('button'); b.className = 'chip' + (id === cur ? ' on' : ''); b.textContent = label; b.onclick = async () => { [...el.children].forEach(x => x.classList.toggle('on', x === b)); await on(id); }; el.appendChild(b); }); };
+chips($('#styles'), [...STYLES.map(s => [s.id, s.label]), ['dinner', '🍽️ Dinner table · Family Pack']], state.style, async id => { stopLive(); film.stop(); await film.set({ style: id }); film.cover(); });
+chips($('#themes'), THEME_IDS.map(t => [t, t]), state.theme, async id => { stopLive(); film.stop(); await film.set({ theme: id }); film.cover(); });
+$('#play').onclick = () => { film.play({ ended: () => stopLive() }); playLive(film.F, { muted }); };
+$('#snd').onclick = () => { muted = !muted; $('#snd').textContent = muted ? '🔇' : '🔊'; setMuted(muted); };
+$('#t').oninput = e => { stopLive(); film.stop(); const t = +e.target.value; $('#tv').textContent = t.toFixed(1) + ' s'; film.frame(t); };
+/* hooks for tools/film_sheets.mjs */
+window.__film = film;
+window.__shot = t => { film.stop(); film.frame(t); };
+window.__style = async (id, extra = {}) => { film.stop(); await film.set({ style: id, ...extra }); };
+window.__ready = true;
+</script>
+</body>
+</html>
