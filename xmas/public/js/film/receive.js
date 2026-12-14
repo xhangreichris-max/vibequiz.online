@@ -90,6 +90,9 @@ export async function start() {
     if (!f.ok) {   // no WebGL: the keepsake card at once, and the voice message (if any) straight away
       f.frame(30); voiceInMix = false; ended(); if (v) playClip(); return;
     }
+    // start picture and sound together: the AudioContext can take a moment to wake up on a busy phone (its clock does
+    // not run until then), so wait for it (max 1 s) instead of letting the music trail the film
+    if (ac && ac.state !== 'running') await upTo(ac.resume().catch(() => {}), 1000);
     f.play({ ended });
     s.playLive(f.F, { ctx: ac, song: sg, voice: v, muted }); playStart = ac ? ac.currentTime : 0;
   }
@@ -108,7 +111,8 @@ export async function start() {
     if (!voiceBuf) return;
     const now = AC ? AC.currentTime : 0, from = playStart + VOICE_AT, done = !$('ends').hidden;
     const active = voiceInMix && AC && now >= from && now < from + voiceBuf.duration;
-    if (!done && !active && (!voiceInMix || now < from)) { $('voice').hidden = true; return; }
+    if (voiceInMix && AC && now < from) { $('voice').hidden = true; return; }   // not yet (also when the film ended first)
+    if (!voiceInMix && !done) { $('voice').hidden = true; return; }             // arrived too late: offered at the end
     $('voice').hidden = false;
     if (clip) return;
     vb.textContent = active && !muted ? '🔊 Playing…' : (voiceInMix ? '🔁 Play again' : '▶ Play'); vb.disabled = active && !muted;

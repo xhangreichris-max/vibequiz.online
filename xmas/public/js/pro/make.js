@@ -1,7 +1,7 @@
 // make.js: the Pro sender (pro/make.html) for the 3D film card ("The Card That Comes Alive").
 // Steps: names → film style → theme → photos (+ one memory line each) → music → 🎙️ voice → message.
 // The preview on top shows the film's cover while you edit; "▶ Preview film" plays the 30-second film there (Three.js
-// loads only then). Two actions: send the #f1 link on WhatsApp, or make the MP4 video.
+// loads only then). Two actions: send the #f1 link on WhatsApp, or make the film as an MP4 (js/film/export.js).
 // Photos are read here (createImageBitmap, object URL or FileReader), downscaled to 720 px and brightened; nothing is
 // cropped. The preview and the video never upload anything. Only when the link is created (WhatsApp / Copy / QR) and
 // the sender agrees, uploads go to Cloudinary (unsigned presets, deleted after 60 days): photos → "ph", the voice
@@ -13,10 +13,8 @@
 import { encodeFilm, PRO_MAX_MSG, FILM_MAX_CAP, FILM_MAX_CAPS, FILM_MAX_FAM, FILM_MAX_MEMBERS, FILM_MAX_MEMBER } from '../core/payload.js';
 import { proUrl, photoUrl } from '../core/site.js';
 import { caption, waUrl } from '../sender/share.js';
-import { loadTheme, loadEnvelope, churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME, themesJson } from './themes.js';
-import { build, defaultMessage } from './timeline.js';
-import { DEFAULT_MUSIC } from './audio.js';
-import { loadFonts } from './fonts.js';
+import { churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME, themesJson } from './themes.js';
+import { defaultMessage } from './timeline.js';
 import { isProCard, isFamilyCard, saveDraft, proCards } from './pro.js';
 import { upload } from './upload.js';
 import { initVoice, initSong } from './proaudio.js';
@@ -504,15 +502,13 @@ async function qrCard() {
   } catch (e) { toast(/too long/i.test(String(e && e.message)) ? 'This link is too long for a QR code: shorten the memory lines or the message' : 'Could not make the QR card'); }
 }
 
-/** The 2D card for the video maker (until the film export replaces it). */
-async function makeT(c, nPhotos) {
-  const [theme, env, files] = await Promise.all([loadTheme(c.t), loadEnvelope(), photosUsed().length ? null : churchPhotos(c.s, nPhotos)]);
-  const photos = photosUsed().length ? photosUsed().slice(0, nPhotos).map(p => p.c) : await Promise.all(files.map(f => loadImage(new URL(f, ROOT).href)));
-  await loadFonts([c.to, c.from, c.msg]);
-  const vbuf = hasVoice() ? voice.buffer : null;
-  const T = build({ theme, env, to: c.to, from: c.from, msg: c.msg, photos, seed: c.s, voiceDur: vbuf ? vbuf.duration : 0 });
-  T.audio = { voice: vbuf, song: hasSong() ? song.segment() : null };
-  return T;
+/** "🎬 Make video": the film as an MP4 (js/film/export.js). The preview's WebGL is released first (one GPU context at a
+ *  time on low-memory phones) and made again on the next "▶ Preview film". */
+async function makeVideo(tier, { onProgress, signal }) {
+  stopFilm();
+  if (film) { film.destroy(); film = null; filmState = ''; if (cover) cover.show(); }
+  const [{ exportFilm }, inp] = await Promise.all([importRetry('../film/export.js'), filmInput()]);
+  return exportFilm({ state: inp, tier, onProgress, signal, song: hasSong() && tier !== 'free' ? song.segment() : null, voice: hasVoice() && tier !== 'free' ? voice.buffer : null });
 }
 
 async function main() {
@@ -562,19 +558,18 @@ async function main() {
     copy(caption(card().to, link()));
   });
   $('videoB').addEventListener('click', async () => {
-    const c = { t: st.theme, to: card().to, from: card().from, msg: message(), m: DEFAULT_MUSIC, s: st.seed }, b = $('videoB');
-    b.disabled = true; stopFilm();
+    const b = $('videoB'); b.disabled = true; stopFilm();
     try {
-      const { openVideoSheet } = await import('./videosheet.js');
-      openVideoSheet({ to: c.to, music: c.m, link: link(), makeT: tier => makeT(c, PHOTOS[tier] || PHOTOS.free),
-        isPro, onUpgrade: () => upgrade('HD 720p video without the watermark is a Pro feature.') });
+      const [{ openVideoSheet }, { lowMemory }] = await Promise.all([importRetry('./videosheet.js'), importRetry('../film/export.js')]);
+      openVideoSheet({ to: card().to, link: link(), make: makeVideo, isPro, lowMemory: lowMemory(),
+        onUpgrade: () => upgrade('HD video without the watermark is a Pro feature.') });
     } catch (e) { toast('Could not load the video maker. Check your connection.'); }
     finally { b.disabled = false; }
   });
   updateActions(); paintCover();
   try { sessionStorage.removeItem('vq-make-reload'); } catch (e) { /* private mode */ }   // loaded fine: a later failure may reload again
   /* test hooks (no effect on the page) */
-  window.__maker = { st, card, link, isPro, filmInput, get playing() { return playing; }, get film() { return film; } };
+  window.__maker = { st, card, link, isPro, filmInput, makeVideo, get playing() { return playing; }, get film() { return film; } };
 }
 
 main();

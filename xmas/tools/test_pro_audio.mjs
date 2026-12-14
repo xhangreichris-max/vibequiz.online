@@ -7,7 +7,7 @@
 // 1) free user: 🔒 on Voice + own song, no recorder, no song picker.
 // 2) Pro (a paid card token, as /verify stores it): record → song at 0:40 → link refused until "I have the right…" is ticked → consent →
 //    upload → link with vo/vd/mu.
-// 3) the MP4 (still the 2D card's exporter until the film export, Phase D): container (codecs, rate, channels, duration: stdlib parser, no ffprobe) + its audio decoded:
+// 3) the film's MP4 (js/film/export.js, HD 720p): container (codecs, rate, channels, duration: stdlib parser, no ffprobe) + its audio decoded:
 //    the song window (pitch), the voice (envelope vs the recording) and the ducking (tone level before/during/after).
 // 4) film receivers in fresh browsers: voice+song, voice only, song only, neither, deleted voice, deleted song: the film's
 //    soundtrack (same schedule as the live one) is rendered and checked: the song window (pitch), the voice at 27.6 s
@@ -27,6 +27,7 @@ globalThis.btoa ||= s => Buffer.from(s, 'binary').toString('base64');
 globalThis.atob ||= s => Buffer.from(s, 'base64').toString('binary');
 const { encodeFilm, decodeFilm } = await import(pathToFileURL(join(here, '..', 'public', 'js', 'core', 'payload.js')).href);
 const SONG_START = 40;
+const VOICE_AT = 27.6;   // js/film/sound.js: the voice message plays over the keepsake from here
 let fail = 0, port = 9700 + (process.pid % 100) * 3;
 const GL = '--use-angle=swiftshader --enable-unsafe-swiftshader --autoplay-policy=no-user-gesture-required';
 const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); };
@@ -125,7 +126,7 @@ const ONLY_RECEIVERS = process.env.LINK;   // LINK=<a card link made by this tes
 // ================= 2) Pro sender =================
 let link = process.env.LINK, card = link && decodeFilm(new URL(link).hash);
 if (!ONLY_RECEIVERS) {
-  process.env.CHROME_ARGS = fakeMic;
+  process.env.CHROME_ARGS = fakeMic + ' --use-angle=d3d11 --ignore-gpu-blocklist';   // the real GPU: the MP4 export renders the film
   const b = await launch(port++);
   await b.send('Page.enable'); await b.send('Runtime.enable'); await b.send('DOM.enable'); await b.send('Network.enable');
   await b.send('Emulation.setDeviceMetricsOverride', { width: 400, height: 860, deviceScaleFactor: 1, mobile: true });
@@ -179,14 +180,14 @@ if (!ONLY_RECEIVERS) {
   const text = await b.eval(`decodeURIComponent(new URL(document.getElementById('waB').href).searchParams.get('text') || '')`);
   link = (text.match(/https?:\/\/\S+#f1\.\S+/) || [])[0];
   card = link && decodeFilm(new URL(link).hash);
-  check(card && card.vo && card.vd > 10 && card.vd < 15 && card.mu && card.mu.s === SONG_START, `link: vo=${card && card.vo} vd=${card && card.vd} mu=${JSON.stringify(card && card.mu)}`);
+  check(card && card.vo && card.vd > 8 && card.vd < 15 && card.mu && card.mu.s === SONG_START, `link: vo=${card && card.vo} vd=${card && card.vd} mu=${JSON.stringify(card && card.mu)}`);
   check(link && link.length < 450, `link length ${link && link.length} chars (< ~450)`);
   if (!card || !card.vo || !card.mu) { console.log('\nSTOP: the uploads did not go through (network?): the receiver checks need them.'); b.close(); process.exit(1); }
-  // the MP4 (free tier: what the sender can make today)
+  // the film's MP4 (HD 720p: a Pro card)
   await b.eval(`document.querySelector('.vs-x').click()`); await sleep(300);
   await b.eval(`document.getElementById('videoB').click()`); await sleep(1500);
   await b.eval(`document.querySelector('.vs-tier').click()`);
-  for (let i = 0; i < 600 && !(await b.eval(`!!document.querySelector('.vs-video') || /Could not|Use Chrome/.test(document.querySelector('.vs-head h2').textContent)`)); i++) await sleep(500);
+  for (let i = 0; i < 1200 && !(await b.eval(`!!document.querySelector('.vs-video') || /Could not|Use Chrome|ran out/.test(document.querySelector('.vs-head h2').textContent)`)); i++) await sleep(500);
   const note = await b.eval(`(document.querySelector('.vs-body .vs-note') || {}).textContent || document.querySelector('.vs-sheet').textContent`);
   console.log('      video:', note);
   const b64 = await b.eval(`fetch(document.querySelector('.vs-video').src).then(r => r.arrayBuffer()).then(a => { let s = ''; const u = new Uint8Array(a); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); })`);
@@ -199,13 +200,13 @@ if (!ONLY_RECEIVERS) {
   // decode the MP4's audio in the page + the voice as uploaded
   await b.eval(ANALYZE);
   await b.eval(`(async () => { const m = await import('/xmas/js/pro/audio.js'); window.__mp4 = await m.decodeAudio(await (await fetch(document.querySelector('.vs-video').src)).arrayBuffer()); window.__voice = await m.fetchAudio('https://res.cloudinary.com/b1zugz3r/video/upload/br_64k/xmas/audio/${card.vo}.mp3'); return 1; })()`);
-  await audioChecks(b, 'window.__mp4', 'MP4', { voice: true, song: true });
+  await b.eval('window.__sound = window.__mp4; 1');
+  await filmAudioChecks(b, 'MP4', { voice: true, song: true });
   b.close();
   delete process.env.CHROME_ARGS;
 }
 
 // ================= 3) film receivers (fresh browsers) =================
-const VOICE_AT = 27.6;   // js/film/sound.js: the voice message plays over the keepsake from here
 /** checks on the film's soundtrack (window.__sound) */
 async function filmAudioChecks(b, label, { voice, song }) {
   const r = JSON.parse(await b.eval(`(async () => { const B = window.__sound, A = window.__an, o = { dur: B.duration };

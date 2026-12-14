@@ -1,22 +1,23 @@
-// videosheet.js: "Make video" bottom sheet for the Pro sender.
-// Free video: 480p, music, watermark, max 3 photos. HD Pro (paid card, see pro.js): 720p, no watermark, 6 photos.
-// A card that is not Pro: the Pro option opens the upgrade sheet (onUpgrade).
+// videosheet.js: the "Make video" bottom sheet of the film maker (pro/make.html).
+// Free video: 480p, small watermark, up to 3 photos. Pro (paid card, see pro.js): HD 720p (default, fits WhatsApp) or
+// Full HD 1080p, no watermark, 6 photos, voice + own song. A card that is not Pro: the Pro option opens the upgrade sheet.
+// While it works: progress %, the time left and Cancel. The video is made on the phone; nothing is uploaded.
 //
-// openVideoSheet({ makeT(tier) → Promise<T>, music, link, to, isPro() → bool, onUpgrade(close) })
+// openVideoSheet({ make(tier, { onProgress, signal }) → Promise<result>, link, to, isPro() → bool, onUpgrade(), lowMemory })
 
-import { exportVideo, NoVideoSupport } from './export.js';
 import { waUrl } from '../sender/share.js';
 
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
-/** Interest counter: analytics if the page has one (Phase 7), else localStorage. Never sends names. */
+/** Interest counter: analytics if the page has one, else localStorage. Never sends names. */
 export function track(event) {
   try {
     if (typeof window.vqTrack === 'function') window.vqTrack(event);
     else if (typeof window.plausible === 'function') window.plausible(event);
     else if (typeof window.gtag === 'function') window.gtag('event', event);
-  } catch (e) {}
-  try { const k = 'vq-' + event; localStorage.setItem(k, String((+localStorage.getItem(k) || 0) + 1)); } catch (e) {}
+  } catch (e) { /* analytics is optional */ }
+  try { const k = 'vq-' + event; localStorage.setItem(k, String((+localStorage.getItem(k) || 0) + 1)); } catch (e) { /* private mode */ }
 }
 
 /** A toast above the sheet (uses the page's #toast if there is one). */
@@ -44,51 +45,53 @@ export function openVideoSheet(opts) {
   const esc = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', esc);
   x.addEventListener('click', close);
-  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  ov.addEventListener('click', e => { if (e.target === ov && !ctrl) close(); });
 
+  function tierBtn(cls, name, small, price) {
+    const b = el('button', 'vs-tier' + (cls ? ' ' + cls : ''), null, body); b.type = 'button';
+    el('b', '', name, b); el('small', '', small, b); if (price) el('span', 'vs-p', price, b); return b;
+  }
   function choose() {
     body.textContent = ''; title.textContent = '🎬 Your video';
-    const free = el('button', 'vs-tier', null, body); free.type = 'button';
-    el('b', '', 'Free video', free); el('small', '', '480p · music · up to 3 photos · small watermark', free); el('span', 'vs-p', '₹0', free);
     const isPro = !!(opts.isPro && opts.isPro());
-    const pro = el('button', 'vs-tier gold', null, body); pro.type = 'button';
-    el('b', '', isPro ? '👑 HD Pro video' : '👑 HD Pro: ₹49 for this card', pro);
-    el('small', '', '720p HD · no watermark · up to 6 photos · voice + your own song', pro);
-    if (isPro) el('span', 'vs-p', '✓', pro);
-    el('p', 'vs-note', 'Made on your phone. Nothing is uploaded for the video.', body);
-    free.addEventListener('click', () => make('free'));
-    pro.addEventListener('click', () => {
-      if (isPro) { make('pro'); return; }
-      track('pro_interest');
-      close();
-      if (opts.onUpgrade) opts.onUpgrade();
-    });
+    if (isPro) {
+      tierBtn('gold', '👑 HD 720p video', 'No watermark · 6 photos · voice + your own song · ~15 MB, fits WhatsApp', '✓').addEventListener('click', () => make('hd'));
+      tierBtn('', '👑 Full HD 1080p', 'Sharper text · bigger file (~30 MB) · takes longer', '✓').addEventListener('click', () => make('fhd'));
+    } else {
+      tierBtn('', 'Free video', '480p · up to 3 photos · small watermark', '₹0').addEventListener('click', () => make('free'));
+      tierBtn('gold', '👑 HD Pro: ₹49 for this card', '720p or 1080p · no watermark · 6 photos · voice + your own song').addEventListener('click', () => { track('pro_interest'); close(); if (opts.onUpgrade) opts.onUpgrade(); });
+    }
+    el('p', 'vs-note', 'Made on your phone. Nothing is uploaded for the video.' + (opts.lowMemory ? ' Low-memory mode: 24 frames a second, lighter sparkles.' : ''), body);
   }
 
   async function make(tier) {
     body.textContent = ''; title.textContent = 'Making your video…';
     const lab = el('p', 'vs-note', 'Getting ready…', body);
     const bar = el('div', 'vs-bar', null, body), fill = el('i', '', null, bar);
-    const pct = el('div', 'vs-pct', '0%', body);
-    const stop = el('button', 'btn', 'Stop', body); stop.type = 'button';
+    const row = el('div', 'vs-row', null, body), pct = el('span', 'vs-pct', '0%', row), eta = el('span', 'vs-pct vs-eta', '', row);
+    const stop = el('button', 'btn', 'Cancel', body); stop.type = 'button';
+    el('p', 'vs-note', 'Keep this page open until it is ready.', body);
     ctrl = new AbortController();
-    stop.addEventListener('click', () => ctrl.abort());
+    stop.addEventListener('click', () => ctrl && ctrl.abort());
     try {
-      const T = await opts.makeT(tier);
-      const r = await exportVideo(T, {
-        tier, music: opts.music, signal: ctrl.signal,
-        onProgress: (p, label) => { const v = Math.round(p * 100); fill.style.width = v + '%'; pct.textContent = v + '%'; if (label) lab.textContent = label; },
+      const r = await opts.make(tier, {
+        signal: ctrl.signal,
+        onProgress: (p, label, left) => {
+          const v = Math.round(p * 100); fill.style.width = v + '%'; pct.textContent = v + '%'; if (label) lab.textContent = label;
+          eta.textContent = left != null && left > 0 ? `about ${mmss(left)} left` : '';
+        },
       });
       ctrl = null;
       done(r);
     } catch (e) {
       ctrl = null;
       body.textContent = '';
-      if (e && e.name === 'AbortError') { choose(); return; }
-      title.textContent = e instanceof NoVideoSupport ? '📱 Use Chrome to make the video' : '❌ Could not make the video';
-      el('p', 'vs-note', e instanceof NoVideoSupport
-        ? 'This browser can’t make videos yet. Open this page in Chrome (Android or computer) and try again. You can still send the link.'
-        : String(e && e.message || e), body);
+      if (e && e.name === 'AbortError') { choose(); toast('Video cancelled'); return; }
+      const lost = e && e.name === 'ContextLost', noSupport = e && e.name === 'NoVideoSupport';
+      title.textContent = noSupport ? '📱 Use Chrome to make the video' : lost ? '📱 Your phone ran out of graphics memory' : '❌ Could not make the video';
+      el('p', 'vs-note', noSupport ? 'This browser can’t make videos yet. Open this page in Chrome (Android or computer) and try again. You can still send the link.'
+        : lost ? 'Close other apps and browser tabs, then try again. HD 720p needs less memory than 1080p. You can still send the link.'
+          : String(e && e.message || e), body);
       const back = el('button', 'btn', '← Back', body); back.type = 'button'; back.addEventListener('click', choose);
     }
   }
@@ -98,24 +101,20 @@ export function openVideoSheet(opts) {
     url = URL.createObjectURL(r.file);
     const v = el('video', 'vs-video', null, body);
     v.src = url; v.controls = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
-    el('p', 'vs-note', `${(r.file.size / 1048576).toFixed(1)} MB · made in ${Math.round(r.seconds)} s${r.hasAudio ? ' · 🎵 music' : ' · no sound on this device'}`, body);
+    el('p', 'vs-note', `${Math.min(r.w, r.h)}p · ${r.fps} fps · ${(r.file.size / 1048576).toFixed(1)} MB · made in ${Math.round(r.seconds)} s${r.hasAudio ? ' · 🎵 music' : ' · no sound on this device'}`, body);
     const row = el('div', 'vs-row', null, body);
     const share = el('button', 'btn gold', '📤 Share', row); share.type = 'button';
     const save = el('a', 'btn', '⬇️ Save', row); save.href = url; save.download = r.file.name;
-    const text = `🎄 ${opts.to}, I made you a Christmas card! Open it here: ${opts.link}`;
+    const text = `🎄 ${opts.to}, I made you a Christmas film! Open it here: ${opts.link}`;
     share.addEventListener('click', async () => {
       // decided synchronously inside the tap, so the WhatsApp tab below is not blocked as a popup
       const canFiles = !!(navigator.canShare && navigator.canShare({ files: [r.file] }));
-      if (canFiles) {
-        try { await navigator.share({ files: [r.file], text }); } catch (e) { /* cancelled or failed: the Save button stays */ }
-        return;
-      }
-      // no file sharing on this device: save the MP4, then open WhatsApp with the text + link
+      if (canFiles) { try { await navigator.share({ files: [r.file], text }); } catch (e) { /* cancelled: the Save button stays */ } return; }
       save.click();
-      window.open(waUrl(`🎄 I made you a Christmas video card! Open yours: ${opts.link}`), '_blank', 'noopener');
+      window.open(waUrl(`🎄 I made you a Christmas film! Open yours: ${opts.link}`), '_blank', 'noopener');
       toast('Video saved: attach it from your gallery in WhatsApp');
     });
-    el('p', 'vs-note', 'Tip: share it to WhatsApp Status, or send it with the link so they can open the card too.', body);
+    el('p', 'vs-note', 'Tip: share it to WhatsApp Status, or send it with the link so they can open the film too.', body);
   }
 
   choose();
