@@ -1,5 +1,5 @@
-// test_pro_audio.mjs: Pro voice message + own song, end to end (real Cloudinary uploads).
-//   python -m http.server 8765 --directory dist     (in another terminal, after python build.py)
+// test_pro_audio.mjs: Pro voice message + own song, end to end (real Cloudinary uploads), for the 3D film (#f1 links).
+//   node xmas/tools/serve.mjs 8765 dist     (in another terminal, after python build.py)
 //   node xmas/tools/test_pro_audio.mjs <voice.wav> <song.wav> [out dir]
 // voice.wav: speech (fed to Chrome's fake microphone). song.wav: a TEST TONE whose pitch is 220 + 4·t Hz
 // (t = seconds into the file), so the 30-second window that plays and the ducking can be measured exactly.
@@ -7,13 +7,15 @@
 // 1) free user: 🔒 on Voice + own song, no recorder, no song picker.
 // 2) Pro (a paid card token, as /verify stores it): record → song at 0:40 → link refused until "I have the right…" is ticked → consent →
 //    upload → link with vo/vd/mu.
-// 3) the MP4: container (codecs, rate, channels, duration: stdlib parser, no ffprobe) + its audio decoded:
+// 3) the MP4 (still the 2D card's exporter until the film export, Phase D): container (codecs, rate, channels, duration: stdlib parser, no ffprobe) + its audio decoded:
 //    the song window (pitch), the voice (envelope vs the recording) and the ducking (tone level before/during/after).
-// 4) receivers in fresh browsers: voice+song, voice only, song only, neither, deleted voice, deleted song:
-//    the soundtrack each one renders is captured and checked the same way; plus the bubble + fallbacks.
-// Uploaded test files stay in xmas/ + xmas/audio/ until the cleanup (or: cloudinary_cleanup.py --days 0).
+// 4) film receivers in fresh browsers: voice+song, voice only, song only, neither, deleted voice, deleted song: the film's
+//    soundtrack (same schedule as the live one) is rendered and checked: the song window (pitch), the voice at 27.6 s
+//    (envelope), the song ducked under it; plus the voice bubble and the fallbacks (song -> the music box).
+// The uploaded voice + song are deleted at the end (cloudinary_cleanup.py --audio-ids).
 
 import { launch, sleep } from './cdp.mjs';
+import { spawnSync } from 'node:child_process';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,9 +25,10 @@ const [voiceWav, songWav, out = '.'] = process.argv.slice(2);
 const here = dirname(fileURLToPath(import.meta.url));
 globalThis.btoa ||= s => Buffer.from(s, 'binary').toString('base64');
 globalThis.atob ||= s => Buffer.from(s, 'base64').toString('binary');
-const { encodePro, decodePro } = await import(pathToFileURL(join(here, '..', 'public', 'js', 'core', 'payload.js')).href);
+const { encodeFilm, decodeFilm } = await import(pathToFileURL(join(here, '..', 'public', 'js', 'core', 'payload.js')).href);
 const SONG_START = 40;
-let fail = 0, port = 9700;
+let fail = 0, port = 9700 + (process.pid % 100) * 3;
+const GL = '--use-angle=swiftshader --enable-unsafe-swiftshader --autoplay-policy=no-user-gesture-required';
 const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); };
 const fakeMic = `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=${voiceWav.replace(/\\/g, '/')}%noloop`;
 
@@ -113,14 +116,14 @@ const ONLY_RECEIVERS = process.env.LINK;   // LINK=<a card link made by this tes
   const r = JSON.parse(await b.eval(`(async () => { document.getElementById('songChip').click(); for (let i = 0; i < 40 && !document.querySelector('.vs-sheet'); i++) await new Promise(r => setTimeout(r, 250)); return JSON.stringify({
     pro: !document.getElementById('proBadge').hidden, sheet: /Make this card Pro/.test((document.querySelector('.vs-sheet') || {}).textContent || ''), voiceLock: !document.getElementById('voiceLock').hidden, recorder: document.querySelectorAll('#voiceBox button').length,
     songLock: !document.getElementById('songLock').hidden, picker: document.querySelectorAll('#songBox input').length, chip: document.getElementById('songChip').textContent,
-    step: document.querySelector('#steps [data-step="4"]').textContent }); })()`));
+    step: document.querySelector('#steps [data-k="voice"]').textContent }); })()`));
   check(!r.pro && r.voiceLock && r.recorder === 0 && r.songLock && r.picker === 0 && /🔒/.test(r.chip) && /🔒/.test(r.step) && r.sheet,
     `free user: 🔒 shown (${r.step} / ${r.chip}), no recorder (${r.recorder} buttons), no song picker (${r.picker} inputs), own song → the upgrade sheet opens`);
   b.close();
 }
 
 // ================= 2) Pro sender =================
-let link = process.env.LINK, card = link && decodePro(new URL(link).hash);
+let link = process.env.LINK, card = link && decodeFilm(new URL(link).hash);
 if (!ONLY_RECEIVERS) {
   process.env.CHROME_ARGS = fakeMic;
   const b = await launch(port++);
@@ -140,7 +143,7 @@ if (!ONLY_RECEIVERS) {
   const shot = async n => { const r = await b.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, n), Buffer.from(r.data, 'base64')); };
   check(await b.eval(`!document.getElementById('proBadge').hidden && !document.getElementById('voiceBox').hidden && document.getElementById('to').value === 'Anna'`), 'paid Pro card (as left by /verify): "Continue" opens it, Pro unlocked');
   // record (the fake mic plays voice.wav)
-  await b.eval(`document.querySelector('#steps [data-step="4"]').click()`); await sleep(200);
+  await b.eval(`document.querySelector('#steps [data-k="voice"]').click()`); await sleep(200);
   await b.eval(`[...document.querySelectorAll('#voiceBox button')].find(b => /Record/.test(b.textContent)).click()`);
   await sleep(2500);
   const counting = await b.eval(`document.querySelector('#voiceBox .hint').textContent`);
@@ -150,7 +153,7 @@ if (!ONLY_RECEIVERS) {
   check(/Recording… 0:2\d left/.test(counting) && /Your voice message: 0:1\d/.test(await b.eval(`document.querySelector('#voiceBox .hint').textContent`)), `recorder: countdown ("${counting}"), then "${await b.eval(`document.querySelector('#voiceBox .hint').textContent`)}"`);
   console.log('      recording format:', await b.eval(`import('/xmas/js/pro/proaudio.js').then(m => JSON.stringify(m.recFormat()))`));
   // song, window at 0:40
-  await b.eval(`document.querySelector('#steps [data-step="3"]').click(); document.getElementById('songChip').click()`); await sleep(200);
+  await b.eval(`document.querySelector('#steps [data-step="4"]').click(); document.getElementById('songChip').click()`); await sleep(200);
   const { root } = await b.send('DOM.getDocument');
   const { nodeId } = await b.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#songBox input[type=file]' });
   await b.send('DOM.setFileInputFiles', { nodeId, files: [songWav] });
@@ -174,8 +177,8 @@ if (!ONLY_RECEIVERS) {
   for (let i = 0; i < 900 && !/✓|did not work/.test(await b.eval(`(document.querySelector('.vs-head h2') || {}).textContent || ''`)); i++) await sleep(500);
   console.log(`      upload: ${((Date.now() - t0) / 1000).toFixed(0)} s, ${ups.join(', ')}`);
   const text = await b.eval(`decodeURIComponent(new URL(document.getElementById('waB').href).searchParams.get('text') || '')`);
-  link = (text.match(/https?:\/\/\S+#p3\.\S+/) || [])[0];
-  card = link && decodePro(new URL(link).hash);
+  link = (text.match(/https?:\/\/\S+#f1\.\S+/) || [])[0];
+  card = link && decodeFilm(new URL(link).hash);
   check(card && card.vo && card.vd > 10 && card.vd < 15 && card.mu && card.mu.s === SONG_START, `link: vo=${card && card.vo} vd=${card && card.vd} mu=${JSON.stringify(card && card.mu)}`);
   check(link && link.length < 450, `link length ${link && link.length} chars (< ~450)`);
   if (!card || !card.vo || !card.mu) { console.log('\nSTOP: the uploads did not go through (network?): the receiver checks need them.'); b.close(); process.exit(1); }
@@ -201,57 +204,73 @@ if (!ONLY_RECEIVERS) {
   delete process.env.CHROME_ARGS;
 }
 
-// ================= 3) receivers (fresh browsers) =================
-const CAPTURE = `(() => { const R = OfflineAudioContext.prototype.startRendering; OfflineAudioContext.prototype.startRendering = function () { const p = R.call(this); p.then(b => { if (b.duration > 8) window.__sound = b; }); return p; }; })();`;
+// ================= 3) film receivers (fresh browsers) =================
+const VOICE_AT = 27.6;   // js/film/sound.js: the voice message plays over the keepsake from here
+/** checks on the film's soundtrack (window.__sound) */
+async function filmAudioChecks(b, label, { voice, song }) {
+  const r = JSON.parse(await b.eval(`(async () => { const B = window.__sound, A = window.__an, o = { dur: B.duration };
+    o.peaks = [5, 9].map(t => A.peak(B, t));
+    if (window.__voice) { const V = window.__voice; o.vdur = V.duration; Object.assign(o, A.bestShift(B, ${VOICE_AT}, V, Math.min(V.duration, 10)));
+      const f = t => 220 + 4 * (${SONG_START} + (t % 30)), vs = ${VOICE_AT} + o.shift;
+      o.before = A.tone(B, vs - 1.6, f(vs - 1.6)); o.during = A.tone(B, vs + 0.45, f(vs + 0.45));   // before the film's fade-out (28.4 s)
+      o.total = A.rmsWin(B, vs, vs + V.duration); }
+    return JSON.stringify(o); })()`));
+  const want = [5, 9].map(songHz);
+  if (song) check(r.peaks.every((p, i) => Math.abs(p - want[i]) <= 3), `${label}: own song window plays (pitch at 5 s / 9 s: ${r.peaks.join(' / ')} Hz, expected ${want.join(' / ')} = song 0:${SONG_START + 5} / 0:${SONG_START + 9})`);
+  else check(!r.peaks.every((p, i) => Math.abs(p - want[i]) <= 3), `${label}: no own song (pitch ${r.peaks.join(' / ')} Hz ≠ song ${want.join(' / ')})`);
+  if (voice) {
+    check(r.corr > 0.7, `${label}: voice audible at ${(VOICE_AT + r.shift).toFixed(2)} s over the keepsake (expected ${VOICE_AT} s; envelope match ${r.corr.toFixed(2)}), soundtrack ${r.dur.toFixed(1)} s long`);
+    if (song) {
+      const duck = r.during / r.before, snr = 20 * Math.log10(r.total / (r.during / Math.SQRT2 + 1e-9));
+      check(duck > 0.15 && duck < 0.4, `${label}: the song ducked to ${(duck * 100).toFixed(0)} % under the voice`);
+      check(snr > 10, `${label}: voice ${snr.toFixed(1)} dB above the ducked song`);
+    }
+  }
+}
 async function receiver(name, c, expect, retry = true) {
+  process.env.CHROME_ARGS = GL;
   const b = await launch(port++);
   await b.send('Page.enable'); await b.send('Runtime.enable'); await b.send('Network.enable');
-  await b.send('Page.addScriptToEvaluateOnNewDocument', { source: CAPTURE });
-  await b.send('Emulation.setDeviceMetricsOverride', { width: 400, height: 760, deviceScaleFactor: 1, mobile: true });
+  await b.send('Emulation.setDeviceMetricsOverride', { width: 400, height: 780, deviceScaleFactor: 1, mobile: true });
   const net = [], audioReq = new Map(), audioDone = new Set();
   b.on(m => {
     if (m.method === 'Network.responseReceived') net.push([m.params.response.status, m.params.response.url]);
     if (m.method === 'Network.requestWillBeSent' && /res\.cloudinary\.com\/b1zugz3r\/video/.test(m.params.request.url)) audioReq.set(m.params.requestId, 1);
     if ((m.method === 'Network.loadingFinished' || m.method === 'Network.loadingFailed') && audioReq.has(m.params.requestId)) audioDone.add(m.params.requestId);
   });
-  const url = BASE + '/xmas/pro/#' + encodePro(c);
-  await open(b, url);
-  for (let i = 0; i < 40 && !(await b.eval(`document.getElementById('loading').hidden`)); i++) await sleep(500);
-  // like a person reading the envelope: twist once the card's audio has downloaded (or failed), max 90 s.
-  // (This keeps the mixing checks independent of this network's speed; the deleted-id cases cover the fallbacks.)
+  await open(b, BASE + '/xmas/pro/#' + encodeFilm(c));
+  for (let i = 0; i < 80 && (await b.eval(`document.getElementById('openB').hidden && document.getElementById('broken').hidden`)); i++) await sleep(500);
+  // like a person looking at the cover: open once the card's audio has downloaded (or failed), max 90 s
   const want = (c.vo ? 1 : 0) + (c.mu ? 1 : 0);
   for (let i = 0; i < 180 && audioDone.size < want; i++) await sleep(500);
-  await sleep(1000);
-  await b.eval(`document.getElementById('sealB').click()`);
-  for (let i = 0; i < 60 && !(await b.eval('!!window.__sound')); i++) await sleep(500);
-  const at = await b.eval(voiceAtExpr(c.to, c.from, ''));
-  // wait until the voice's moment (card time = audio time; the card starts at the crack, 1.5 s in)
-  const bubble = [];
-  for (let i = 0; i < 70; i++) {
+  await sleep(500);
+  await b.eval(`document.getElementById('openB').click()`);
+  for (let i = 0; i < 480 && !(await b.eval(`!!(window.__filmRx && __filmRx.film && !document.getElementById('fv').hidden)`)); i++) await sleep(250);
+  const bubble = [];   // the film: 30 s, then the voice keeps playing over the held keepsake
+  for (let i = 0; i < 150; i++) {
     const s = JSON.parse(await b.eval(`JSON.stringify({ shown: !document.getElementById('voice').hidden, text: document.getElementById('voiceT').textContent, btn: document.getElementById('voiceB').textContent, ends: !document.getElementById('ends').hidden })`));
     bubble.push(s);
-    if (s.ends) break;
-    if (s.shown && i % 4 === 0 && bubble.filter(x => x.shown).length === 3) { const r = await b.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, `pa-recv-${name}.png`), Buffer.from(r.data, 'base64')); }
+    if (s.shown && bubble.filter(x => x.shown).length === 3) { const r = await b.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, `pa-recv-${name}.png`), Buffer.from(r.data, 'base64')); }
+    if (s.ends && (!expect.voice ? bubble.filter(x => x.ends).length > 4 : s.btn === '🔁 Play again')) break;
     await sleep(500);
   }
+  await b.eval(`__filmRx.renderSound().then(B => { window.__sound = B; return 1; })`);
   await b.eval(ANALYZE);
   if (c.vo) await b.eval(`import('/xmas/js/pro/audio.js').then(async m => { window.__voice = await m.fetchAudio('https://res.cloudinary.com/b1zugz3r/video/upload/br_64k/xmas/audio/${c.vo}.mp3'); return 1; })`);
-  const hasSound = await b.eval('!!window.__sound');
-  const broken = await b.eval(`!document.getElementById('broken').hidden`);
-  if (!hasSound && !broken && retry) { b.close(); console.log(`      (${name}: no soundtrack in this test browser (${net.length} responses): retried once in a fresh browser)`); return receiver(name, c, expect, false); }
-  const carol = net.some(([s, u]) => s === 200 && /\/audio\/pro\/silent\.mp3/.test(u));
-  const songReq = net.filter(([, u]) => /video\/upload\/so_/.test(u)).map(([s]) => s);
-  const voiceReq = net.filter(([, u]) => /video\/upload\/br_64k/.test(u)).map(([s]) => s);
+  const hasSound = await b.eval('!!window.__sound'), broken = await b.eval(`!document.getElementById('broken').hidden`);
+  if (!hasSound && !broken && retry) { b.close(); console.log(`      (${name}: no soundtrack in this test browser: retried once in a fresh browser)`); return receiver(name, c, expect, false); }
+  const mix = JSON.parse(await b.eval(`JSON.stringify({ song: __filmRx.songInMix, voice: __filmRx.voiceInMix })`));
+  const songReq = net.filter(([, u]) => /video\/upload\/so_/.test(u)).map(([s]) => s), voiceReq = net.filter(([, u]) => /video\/upload\/br_64k/.test(u)).map(([s]) => s);
   const shown = bubble.filter(x => x.shown), states = [...new Set(shown.map(x => x.btn))];
-  check(hasSound && !broken, `${name}: opens (soundtrack rendered ${hasSound}, broken screen ${broken}); song ${songReq.join(',') || '-'}, voice ${voiceReq.join(',') || '-'}, carol file ${carol ? 'loaded' : 'not loaded'}`);
-  if (expect.song) check(songReq[0] === 200, `${name}: own song loaded${carol ? ' (it came late: the carol was fetched first; the pitch check below shows what the card plays)' : ''}`);
-  else check(carol, `${name}: the carol plays${c.mu ? ' (song failed → silent fallback)' : ''}`);
-  if (expect.voice) check(shown.length > 0 && shown[0].text === '🎙️ Chris sent you a voice message' && states.includes('🔊 Playing…') && states.includes('🔁 Play again'), `${name}: bubble "${shown[0] && shown[0].text}" → ${states.join(' → ')}`);
+  check(hasSound && !broken, `${name}: the film opens (soundtrack ${hasSound}, broken screen ${broken}); song ${songReq.join(',') || '-'}, voice ${voiceReq.join(',') || '-'}`);
+  if (expect.song) check(songReq[0] === 200 && mix.song, `${name}: own song in the film's soundtrack`);
+  else check(!mix.song, `${name}: the music box plays${c.mu ? ' (song failed → silent fallback)' : ''}`);
+  if (expect.voice) check(mix.voice && shown.length > 0 && shown[0].text === '🎙️ Chris sent you a voice message' && states.includes('🔊 Playing…') && states.includes('🔁 Play again'), `${name}: bubble "${shown[0] && shown[0].text}" → ${states.join(' → ')}`);
   else check(shown.length === 0, `${name}: no voice bubble${c.vo ? ' (voice failed → silently left out)' : ''}`);
-  if (hasSound) await audioChecks(b, 'window.__sound', name, expect);
+  if (hasSound) await filmAudioChecks(b, name, expect);
   b.close();
 }
-const base = { t: 'goldnight', to: 'Anna', from: 'Chris', m: 'silent', s: card ? card.s : 7 };
+const base = { st: 'polaroid', t: 'goldnight', to: 'Anna', from: 'Chris', s: card ? card.s : 7 };
 const V = card ? { vo: card.vo, vd: card.vd } : {}, M = card ? { mu: card.mu } : {};
 await receiver('voice+song', { ...base, ...V, ...M }, { voice: true, song: true });
 await receiver('voice only', { ...base, ...V }, { voice: true, song: false });
@@ -259,6 +278,8 @@ await receiver('song only', { ...base, ...M }, { voice: false, song: true });
 await receiver('neither', { ...base }, { voice: false, song: false });
 await receiver('deleted voice', { ...base, vo: 'deleted0000000000000', vd: 12.6, ...M }, { voice: false, song: true });
 await receiver('deleted song', { ...base, ...V, mu: { id: 'deleted0000000000000', s: SONG_START } }, { voice: true, song: false });
+
+if (!ONLY_RECEIVERS && card) { const r = spawnSync('python', ['-I', join(here, 'cloudinary_cleanup.py'), '--audio-ids', [card.vo, card.mu && card.mu.id].filter(Boolean).join(',')], { encoding: 'utf8' }); console.log('      cleanup:', (r.stdout || r.stderr).trim()); }
 
 console.log(fail ? `\n${fail} failed` : '\nall passed');
 console.log('link:', link);

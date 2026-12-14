@@ -6,6 +6,14 @@
 import { DUR, hash, orbToT, puOf, mulberry32 } from './timeline.js';
 import { kitOf } from './mg/kits.js';
 
+/* own song + voice levels (the same targets as the 2D card's mix, js/pro/audio.js) */
+const SONG_RMS = 0.06, VOICE_RMS = 0.2, DUCK = 0.2;
+function rms(buf) { let s = 0, n = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 4) { s += d[i] * d[i]; n++; } } return n ? Math.sqrt(s / n) : 0; }
+function peak(buf) { let m = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 2) { const v = Math.abs(d[i]); if (v > m) m = v; } } return m; }
+const levelTo = (buf, target, max) => { const r = rms(buf); return r > 1e-4 ? Math.min(max, target / r) : 1; };
+/** Gain for the voice message: to VOICE_RMS (max ×12), never above 0.95 peak. Also used for "Play again". */
+export function voiceGain(buf) { const p = peak(buf); return Math.min(levelTo(buf, VOICE_RMS, 12), p > 0 ? .95 / p : 1); }
+
 /** Where the voice message starts: over the keepsake card. The film holds that frame until the voice ends. */
 export const VOICE_AT = 27.6;
 /** Length of the soundtrack (s): 30, or longer when a voice message runs past the end. */
@@ -16,9 +24,9 @@ export const soundLength = voice => Math.max(DUR, voice ? VOICE_AT + voice.durat
  * the music box; voice: the voice message (AudioBuffer), from 27.6 s over the keepsake, never faded, with the music
  * ducked under it. Returns the output gain (mute it to silence everything).
  */
-export function schedule(F, ctx, t0, { muted = false, song = null, voice = null } = {}) {
+export function schedule(F, ctx, t0, { muted = false, song = null, voice = null, dest = null } = {}) {
   const AC = ctx, rnd = mulberry32(20261225), music = !song;
-  const OUT = AC.createGain(); OUT.gain.value = muted ? 0 : 1; OUT.connect(AC.destination);
+  const OUT = AC.createGain(); OUT.gain.value = muted ? 0 : 1; OUT.connect(dest || AC.destination);   // dest: a MediaStream destination (video recording)
   const MG = AC.createGain(); MG.gain.value = .9; const comp = AC.createDynamicsCompressor(); MG.connect(comp).connect(OUT);
   const bus = AC.createGain(); bus.gain.value = .8; const ir = AC.createBuffer(2, AC.sampleRate * 2, AC.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const dd = ir.getChannelData(ch); for (let i = 0; i < dd.length; i++) dd[i] = (rnd() * 2 - 1) * Math.pow(1 - i / dd.length, 3); }
@@ -52,17 +60,18 @@ export function schedule(F, ctx, t0, { muted = false, song = null, voice = null 
   }
   /* per-style sound effects */
   const mod = F.mod(); if (mod && mod.sfx) mod.sfx({ t0, n: F.PH.length, noise, tone, click, thud, orbToT });
-  /* the sender's own song (instead of the music box) */
+  /* the sender's own song (instead of the music box), levelled like the music box; ducked to 20 % under the voice */
   if (song) {
-    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = song; g.gain.value = .75; s.connect(g).connect(MG); s.start(t0, 0, Math.min(song.duration, DUR));
-    if (voice) { g.gain.setValueAtTime(.75, t0 + VOICE_AT - .3); g.gain.linearRampToValueAtTime(.2, t0 + VOICE_AT); }
+    const s = AC.createBufferSource(), g = AC.createGain(), sg = levelTo(song, SONG_RMS, 6); s.buffer = song; g.gain.value = sg; s.connect(g).connect(MG); s.start(t0, 0, Math.min(song.duration, DUR));
+    if (voice) { g.gain.setValueAtTime(sg, t0 + VOICE_AT - .3); g.gain.linearRampToValueAtTime(sg * DUCK, t0 + VOICE_AT); }
   }
-  /* the voice message over the keepsake (its own path: not compressed with the music, not faded) */
+  /* the voice message over the keepsake (its own path: not compressed with the music, not faded), levelled so a quiet
+     phone recording is clearly heard (as on the 2D card), never clipping */
   if (voice) {
-    const v = AC.createBufferSource(), g = AC.createGain(); v.buffer = voice; g.gain.value = 1; v.connect(g).connect(OUT); v.start(t0 + VOICE_AT);
+    const v = AC.createBufferSource(), g = AC.createGain(); v.buffer = voice; g.gain.value = voiceGain(voice); v.connect(g).connect(OUT); v.start(t0 + VOICE_AT);
     if (!song) { MG.gain.setValueAtTime(.9, t0 + VOICE_AT - .3); MG.gain.linearRampToValueAtTime(.3, t0 + VOICE_AT); }
   }
-  MG.gain.setValueAtTime(voice ? .3 : .9, t0 + DUR - 1.6); MG.gain.linearRampToValueAtTime(0, t0 + DUR);
+  MG.gain.setValueAtTime(voice && !song ? .3 : .9, t0 + DUR - 1.6); MG.gain.linearRampToValueAtTime(0, t0 + DUR);   // fade from the level it is at (with a song, only the song is ducked)
   return OUT;
 }
 

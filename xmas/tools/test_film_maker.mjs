@@ -24,7 +24,7 @@ const PH = resolve(process.argv[2] || '.'), OUT = resolve(process.argv[3] || '.'
 process.env.EXTRA_CHROME_ARGS = '--use-angle=swiftshader --enable-unsafe-swiftshader --autoplay-policy=no-user-gesture-required';
 let fail = 0; const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); };
 const shot = (b, n) => shotTo(b, OUT, n);
-const CAP = { en: 'Our first snowy evening together ❄️', hi: 'हमारी पहली बर्फ़ीली शाम', tk: 'Shirui Kashong, Ukhrul', ar: 'أمسيتنا الثلجية الأولى' };
+const CAP = { en: 'Our first snowy evening together ❄️', hi: 'हमारी पहली बर्फ़ीली शाम', tk: 'Ringkapha Christmaas ngasarano', ar: 'أمسيتنا الثلجية الأولى' };
 const MAKER = `${BASE}/xmas/pro/make.html?to=Anna&from=Chris`;
 const uploadedIds = [];
 

@@ -27,27 +27,34 @@ export { THEME_IDS };
 let THREEp = null;
 const loadThree = () => THREEp || (THREEp = import('../../vendor/three.module.min.js'));
 
-export async function createFilm({ canvas, state }) {
-  canvas.width = W; canvas.height = H; const o = canvas.getContext('2d');
+/**
+ * scale: { x, y } output size relative to 720×1280 (the MP4 export: 480p / 720p / 1080p); the 2D layers are drawn at the
+ * output size (sharp text), the 3D layer is rendered at 720×1280 and scaled. lite: fewer particles (low-memory devices).
+ */
+export async function createFilm({ canvas, state, scale = { x: 1, y: 1 }, lite = false }) {
+  canvas.width = Math.round(W * scale.x); canvas.height = Math.round(H * scale.y); const o = canvas.getContext('2d');
+  const base = () => o.setTransform(scale.x, 0, 0, scale.y, 0, 0);
   const THREE = await loadThree();
   const glc = document.createElement('canvas'); glc.width = W; glc.height = H;
   let R = null;
-  try { R = new THREE.WebGLRenderer({ canvas: glc, alpha: true, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 0); R.outputColorSpace = THREE.SRGBColorSpace; } catch (e) { R = null; }
+  try { R = new THREE.WebGLRenderer({ canvas: glc, alpha: true, antialias: !lite, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 0); R.outputColorSpace = THREE.SRGBColorSpace; } catch (e) { R = null; }
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, W / H, .1, 100);
   const F = {
-    THREE, R, scene, cam, glc, o, state: { ...state }, PRINTS: [], PH: [], PU: [], MEM: [], ORB: 0, AMBK: 1, NF: LATIN, MF: LATIN, SF: LATIN,
+    THREE, R, scene, cam, glc, o, lite, lost: false, state: { ...state }, PRINTS: [], PH: [], PU: [], MEM: [], ORB: 0, AMBK: 1, NF: LATIN, MF: LATIN, SF: LATIN,
     TJ: await themesJson(), ART: {}, theme: state.theme || 'velvet', style: state.style || 'tree', ok: !!R,
     txt() { const s = F.state; return { to: String(s.to || '').trim().slice(0, 16), from: String(s.from || '').trim().slice(0, 18), msg: String(s.msg || '').trim() }; },
     qFace: (rx = 0, ry = 0, rz = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
     mod: () => mods[F.style],
   };
-  const P = F.P = createProps(THREE, R); const V3 = P.V3;
-  F.notes = createNotes(F); F.sky = createSky();
+  const P = F.P = createProps(THREE, R, { lite }); const V3 = P.V3;
+  F.notes = createNotes(F); F.sky = createSky({ lite });
+  /* the GPU took the WebGL context back (out of graphics memory…): frames stop; the export reports it */
+  glc.addEventListener('webglcontextlost', e => { e.preventDefault(); F.lost = true; });
   const mods = {};
 
   /* lights + snow with real depth */
   const amb = new THREE.AmbientLight(0xfff1dd, 1.25), key = new THREE.DirectionalLight(0xfff0d8, 1.7); key.position.set(-3, 4, 7); const rim = new THREE.PointLight(0xffc27a, 25, 30); rim.position.set(3, 2, 4); scene.add(amb, key, rim);
-  const SN = 900, sp = new Float32Array(SN * 3), ss = new Float32Array(SN), sph = new Float32Array(SN);
+  const SN = lite ? 540 : 900, sp = new Float32Array(SN * 3), ss = new Float32Array(SN), sph = new Float32Array(SN);
   for (let i = 0; i < SN; i++) { sp[i * 3] = (hash(i) - .5) * 16; sp[i * 3 + 1] = (hash(i + .5) - .5) * 12; sp[i * 3 + 2] = (hash(i + .7) - .5) * 14 - 1; ss[i] = .25 + hash(i + .9) * .6; sph[i] = hash(i + 1.3) * 6.28; }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('sp', new THREE.BufferAttribute(ss, 1)); sg.setAttribute('ph', new THREE.BufferAttribute(sph, 1));
   const snowMat = new THREE.ShaderMaterial({
@@ -58,7 +65,7 @@ export async function createFilm({ canvas, state }) {
   scene.add(new THREE.Points(sg, snowMat));
 
   /* particles that fly together into the name (garland, stars, lanterns endings) */
-  const TPN = 1100, tpS = new Float32Array(TPN * 3), tpT = new Float32Array(TPN * 3), tpD = new Float32Array(TPN); const tpG = new THREE.BufferGeometry();
+  const TPN = lite ? 700 : 1100, tpS = new Float32Array(TPN * 3), tpT = new Float32Array(TPN * 3), tpD = new Float32Array(TPN); const tpG = new THREE.BufferGeometry();
   tpG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TPN * 3), 3)); tpG.setAttribute('aS', new THREE.BufferAttribute(tpS, 3)); tpG.setAttribute('aT', new THREE.BufferAttribute(tpT, 3)); tpG.setAttribute('aD', new THREE.BufferAttribute(tpD, 1));
   const tpMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uK: { value: 0 }, uT: { value: 0 }, uC: { value: new THREE.Color(1, .8, .45) }, uSz: { value: 160 }, uA: { value: 1 } },
@@ -176,6 +183,7 @@ export async function createFilm({ canvas, state }) {
     const cv2 = 1 - io(prog(tr, .25, 1.0)); if (cv2 > 0) { o.save(); o.globalAlpha = cv2; o.drawImage(F.notes.COVC, 0, 0, W, H); o.restore(); }
   }
   function frame(tr) {
+    base();
     if (!F.ok) { fallbackFrame(tr); return; }
     const P = F.prof, now = P ? () => performance.now() : null; let m0 = P && now();   // optional timing (lab/export-profile.html)
     const t = ST(tr); if (F.fwStyle !== F.style) { F.sky.buildShowFor(F.style, F.txt().to, F.NF); F.fwStyle = F.style; }
@@ -213,9 +221,14 @@ export async function createFilm({ canvas, state }) {
     get ok() { return F.ok; }, get style() { return F.style; },
     /** Change any part of the state ({style, theme, to, captions, photos…}) and rebuild. */
     async set(patch) { Object.assign(F.state, patch); await prep(); },
-    cover() { o.drawImage(F.notes.COVC, 0, 0, W, H); },
+    cover() { base(); o.drawImage(F.notes.COVC, 0, 0, W, H); },
     keepsake: () => F.notes.KEEPC,
-    destroy() { stop(); document.removeEventListener('visibilitychange', onVis); if (R) R.dispose(); },
+    /** Free the GPU now (textures, geometry, the WebGL context): before an export, and after it. */
+    destroy() {
+      stop(); document.removeEventListener('visibilitychange', onVis);
+      scene.traverse(x => { if (x.geometry) x.geometry.dispose(); const ms = x.material ? [].concat(x.material) : []; ms.forEach(m => { Object.values(m).forEach(v => { if (v && v.isTexture) v.dispose(); }); m.dispose(); }); });
+      if (R) { R.dispose(); R.forceContextLoss(); }
+    },
   };
 }
 

@@ -27,7 +27,7 @@ function ringOf(o) {
   return { ...o, st };
 }
 
-export function createSky() {
+export function createSky({ lite = false } = {}) {
   const sky = document.createElement('canvas'); sky.width = W; sky.height = H; const k = sky.getContext('2d');
   const g1 = document.createElement('canvas'); g1.width = W / 4; g1.height = H / 4; const x1 = g1.getContext('2d');
   const g2 = document.createElement('canvas'); g2.width = W / 12; g2.height = H / 12; const x2 = g2.getContext('2d');
@@ -41,7 +41,7 @@ export function createSky() {
 
   /** The show for a style (tree, lanterns) with the name written in sparks. nf = {latin, fam}. */
   function buildShowFor(style, name, NF) {
-    let sd2 = 1; const Sh = (t0, x0, tb, bx, by, rings, boom = 1) => ({ t0, x0, tb, bx, by, boom, rings: rings.map(r => ringOf({ ...r, seed: (sd2 += 17) })) });
+    let sd2 = 1; const Sh = (t0, x0, tb, bx, by, rings, boom = 1) => ({ t0, x0, tb, bx, by, boom, rings: rings.map(r => ringOf({ ...r, n: lite && r.n ? Math.round(r.n * .6) : r.n, seed: (sd2 += 17) })) });
     const nf = NF.latin ? `900 SZpx ${UI}` : `600 SZpx ${NF.fam}`;
     const war = (t0, x, tb, y, a, b, boom = 1) => Sh(t0, x, tb, x, y, [{ n: 160, speed: 110, k: 1.5, g: 30, life: 1.4, cols: [C.white, a, b], trail: .22, size: 1 }, { n: 380, speed: 340, k: 1.15, g: 46, life: 3, cols: [C.white, a, b], trail: .8, size: 1, glitter: 1 }], boom);
     if (style === 'tree') SHOW = [war(18.8, W * .25, 19.6, H * .16, C.gold, C.red), war(19.4, W * .78, 20.2, H * .13, C.cyan, C.blue), Sh(20.3, W * .5, 21.2, W * .5, H * .09, [{ shape: namePts(name, nf), k: 2.5, g: 14, life: 3.6, cols: [C.white, C.gold, C.gold, C.amber], trail: .28, size: 1.2, glitter: 1 }], 1.2), Sh(23.6, W * .5, 24.5, W * .5, H * .14, [{ n: 520, speed: 430, k: 1.05, g: 60, life: 4, cols: [C.white, C.gold, C.amber, C.ember], trail: 1.35, size: 1, glitter: 1 }], 1.2)];

@@ -11,7 +11,7 @@
 // upgrade.js, through the vibequiz-pay Worker; nothing here changes the payment code).
 
 import { encodeFilm, PRO_MAX_MSG, FILM_MAX_CAP, FILM_MAX_CAPS, FILM_MAX_FAM, FILM_MAX_MEMBERS, FILM_MAX_MEMBER } from '../core/payload.js';
-import { proUrl } from '../core/site.js';
+import { proUrl, photoUrl } from '../core/site.js';
 import { caption, waUrl } from '../sender/share.js';
 import { loadTheme, loadEnvelope, churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME, themesJson } from './themes.js';
 import { build, defaultMessage } from './timeline.js';
@@ -314,11 +314,16 @@ function dragRow(row, h, i) {
 }
 
 // ---------- uploads (only at link creation, only with consent) ----------
+/**
+ * The photo as an upload-ready JPEG data: URL, encoded right now with toDataURL (≤ 500 KB of JPEG). It is uploaded as a
+ * text field, not a Blob: on low-memory devices Chrome can stall handing a Blob to the network ("UPLOAD_DATA_STREAM_INIT"
+ * waits until the 25 s timeout, 3 tries, "The upload did not work"); text goes inline with the form.
+ */
 function jpeg(canvas) {
-  return new Promise(res => {
-    const tryQ = q => canvas.toBlob(b => (b && b.size > UPLOAD_MAX && q > 0.45 ? tryQ(q - 0.1) : res(b)), 'image/jpeg', q);
-    tryQ(0.85);   // same quality as the preset (q_85): re-encoding at a matched quality loses the least
-  });
+  let q = 0.85, s = canvas.toDataURL('image/jpeg', q);   // same quality as the preset (q_85): re-encoding at a matched quality loses the least
+  const bytes = u => Math.floor((u.length - u.indexOf(',') - 1) * 3 / 4);
+  while (bytes(s) > UPLOAD_MAX && q > 0.45) { q -= 0.1; s = canvas.toDataURL('image/jpeg', q); }
+  return Promise.resolve(s.startsWith('data:image/jpeg') ? s : null);
 }
 async function uploadAll(onProgress) {
   const todo = wanted().filter(x => !uploaded.has(x.key));
@@ -328,12 +333,14 @@ async function uploadAll(onProgress) {
     else if (x.kind === 'voice') { x.blob = voice.blob; x.name = voice.name; }
     else { x.blob = song.file; x.name = 'song.' + (song.file.name.split('.').pop() || 'mp3').toLowerCase(); }
   }
-  const total = todo.reduce((a, x) => a + x.blob.size, 0) || 1;
+  const size = x => (typeof x.blob === 'string' ? x.blob.length : x.blob.size);
+  const total = todo.reduce((a, x) => a + size(x), 0) || 1;
   let done = 0;
   for (const x of todo) {
-    const id = await upload(x.kind === 'photo' ? 'image' : 'audio', x.blob, x.name, f => onProgress((done + f * x.blob.size) / total));
+    const id = await upload(x.kind === 'photo' ? 'image' : 'audio', x.blob, x.name, f => onProgress((done + f * size(x)) / total));
     uploaded.set(x.key, id);
-    done += x.blob.size; onProgress(done / total);
+    if (x.kind === 'photo') fetch(photoUrl(id), { mode: 'no-cors' }).catch(() => {});   // Cloudinary makes the receiver's size now, not when they open it (first make: ~8 s)
+    done += size(x); onProgress(done / total);
   }
 }
 

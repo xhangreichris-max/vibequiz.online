@@ -2,7 +2,7 @@
 
 import { hash } from './timeline.js';
 
-export function createProps(THREE, R) {
+export function createProps(THREE, R, { lite = false } = {}) {
   const V3 = (a, b, c) => new THREE.Vector3(a, b, c);
   const TX = img => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
   const canvasTex = (w, h, draw) => { const k = document.createElement('canvas'); k.width = w; k.height = h; draw(k.getContext('2d'), k); return new THREE.CanvasTexture(k); };
@@ -33,6 +33,7 @@ export function createProps(THREE, R) {
 
   /** Glowing point clouds (tree needles, fairy lights, stars). h = grow height 0..1 (uGrow reveals them bottom-up). */
   function ptsObj(n, fn, size, add, parent, maxPx = 0) {
+    if (lite) n = Math.max(1, Math.round(n * .6));   // low-memory mode: 40 % fewer points (the first n of the same set)
     const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), hy = new Float32Array(n), ph = new Float32Array(n);
     for (let i = 0; i < n; i++) { const v = fn(i); pos.set(v.p, i * 3); col.set(v.c, i * 3); hy[i] = v.h; ph[i] = hash(i * 1.37 + size) * 6.28; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('hy', new THREE.BufferAttribute(hy, 1)); g.setAttribute('ph', new THREE.BufferAttribute(ph, 1));

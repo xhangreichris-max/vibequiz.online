@@ -155,3 +155,20 @@ body.snd{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #addPh.off{opacity:.45;pointer-events:none}
 .count.over{color:#ff9a8a}
 .fm-stat:empty{display:none}
+/* ---- film receiver (Phase C) ---- */
+.fm-open{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:4;min-height:52px;padding:13px 26px;border-radius:99px;border:0;
+  background:linear-gradient(180deg,#fff2b0,#f3cf72 50%,#d69a1c);color:#2a1600;font:800 17px var(--ui);box-shadow:0 6px 0 #8a5a06,0 14px 34px rgba(0,0,0,.55);white-space:nowrap}
+.fm-open:disabled{opacity:.9}
+.fm-open:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ends.fm{gap:8px;padding:0 10px}
+.ends.fm .btn{min-height:44px;padding:9px 14px;font-size:14px;white-space:nowrap}
+.ends.fm #replayB{padding:9px 12px}
+/* film end screen: 🎁 Send a card back (biggest) / 💾 Save card · 🎄 Make your own / ↺ Watch again · Report */
+.pv.fm .cw{height:min(calc(100svh - 168px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),calc(100vw * 16 / 9))}
+@supports not (height:100svh){.pv.fm .cw{height:min(calc(100vh - 168px),calc(100vw * 16 / 9))}}
+.ends.fm{gap:8px;row-gap:6px;padding:0 12px;max-width:440px}
+.ends.fm #backB{order:0;flex:1 1 100%;min-height:52px;font-size:17px;font-weight:800}
+.ends.fm #saveB,.ends.fm #makeB{order:1;flex:1 1 0;min-height:44px;padding:9px 10px;font-size:14px;white-space:nowrap}
+.ends.fm #makeB{background:transparent;color:var(--gold);border:1px solid rgba(243,207,114,.55);box-shadow:none}
+.ends.fm #replayB{order:2;min-height:32px;padding:4px 10px;border:0;background:transparent;color:#bfae92;font:700 13px var(--ui);box-shadow:none}
+.ends.fm .report{order:3;flex-basis:auto;padding:4px 10px}
