@@ -69,9 +69,9 @@
 /* the sticky bar: 56px (+ the phone's safe area), shown only when no other Make / Start button is on screen */
 .sticky-cta { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 6px var(--gutter) calc(env(safe-area-inset-bottom) + 6px);
   background: color-mix(in srgb, var(--ground-deep) 94%, transparent); box-shadow: 0 -1px 0 rgba(201, 162, 74, .22), 0 -10px 24px -8px rgba(0, 0, 0, .5);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); translate: 0 110%;
-  transition: translate 280ms var(--ease-out-strong); pointer-events: none; }
-.sticky-cta.on { translate: 0 0; pointer-events: auto; }
+  translate: 0 110%;
+  transition: translate 180ms var(--ease-out); pointer-events: none; }   /* leaving: quick */
+.sticky-cta.on { translate: 0 0; pointer-events: auto; transition: translate 280ms var(--ease-out-strong); }
 .lx-btn--slim { min-height: 44px; font-size: .98rem; }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 70px); translate: -50% 20px; opacity: 0;
   padding: 10px 16px; border-radius: var(--r-pill); font: 600 var(--t-sm)/1.2 var(--f-ui); color: var(--on-paper); background: var(--paper);
@@ -92,7 +92,7 @@
 .maker-x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(243, 234, 216, .08); font-size: 1.1rem; cursor: pointer; }
 .maker iframe { flex: 1 1 auto; width: 100%; border: 0; background: #120807; }
 html.sheet-open { overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { .maker[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .maker[open] { animation: none; } .sticky-cta, .sticky-cta.on { transition: none; } }
 
 /* ───────────── "Turn this into a card for [Name]": the tagged envelope ───────────── */
 .name-banner { padding-top: 36px; }

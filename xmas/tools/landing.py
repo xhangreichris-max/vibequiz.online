@@ -203,7 +203,7 @@ def build_landing(sp, site, p, by_path, prices, season):
 <section class="hero lx-velvet" aria-labelledby="h1">
 {pine.replace('<picture', '<picture aria-hidden="true"', 1) if pine else ''}
 <div class="hero-in">
-<button class="env" id="env" type="button" aria-expanded="false" aria-label="Open the sample card">
+<button class="env" id="env" type="button" aria-expanded="false">
 <span class="env-glow"></span><span class="env-back lx-paper"></span>
 <span class="card lx-paper"><span class="lx-sample">Sample</span><span class="card-photo">{photo}<span class="card-play" aria-hidden="true"></span></span>
 <span class="card-words"><small>Merry Christmas</small><b>Anna</b><span>with love from the Rao family</span></span></span>

@@ -165,6 +165,8 @@
   .env-seal { animation: none; }
   .play .reel picture { animation: none; }
   .js .steps li { opacity: 1; translate: none; }
+  /* the sealed letter: no flip, no rise; it simply changes state when tapped */
+  .env, .env * { transition-duration: 1ms !important; transition-delay: 0s !important; }
 }
 
 /* the New Year season swaps the hero's tree seal for the gold star */

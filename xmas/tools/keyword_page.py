@@ -111,7 +111,7 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
 <p class="kw-lede">{esc((p.get("lede") or "").replace("{n}", str(n)))}</p>
 <div class="kw-cta"><a class="lx-btn" id="topCta" href="{esc(make_top)}" data-make rel="nofollow">Make your free card</a>
 <p class="lx-fine">Free, no sign-up. Opens the card maker right here.</p></div>
-<a class="kw-poster" href="{esc(make_top)}" data-make rel="nofollow" aria-label="Make a card like this one"><span class="lx-sample">Sample</span>{poster}</a>
+<a class="kw-poster" href="{esc(make_top)}" data-make rel="nofollow" aria-label="Sample card: make one like it"><span class="lx-sample">Sample</span>{poster}</a>
 </div>
 </section>
 <section class="sec lede"><p>{esc(p["intro"])}</p>{"".join(tips.get("intro", []))}</section>""")

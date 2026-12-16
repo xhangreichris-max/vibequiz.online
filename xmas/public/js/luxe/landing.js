@@ -9,7 +9,6 @@ if (env) env.addEventListener('click', () => {
   const open = !hero.classList.contains('is-open');
   hero.classList.toggle('is-open', open);
   env.setAttribute('aria-expanded', open);
-  env.setAttribute('aria-label', open ? 'Close the sample card' : 'Open the sample card');
 });
 
 const io = new IntersectionObserver(entries => {
