@@ -295,6 +295,23 @@ def _module(name):
     return mod
 
 
+def load_pages():
+    """Every page, in site order: data/pages.json (an entry {"path", "file"} is read from xmas/data/<file>), then any
+    xmas/data/pages/*.json whose path isn't listed: a NEW page (adding a page = adding one file + building).
+    Shared by the build, make_seo_og.py and make_pins.py."""
+    with open(os.path.join(DATA, "pages.json"), encoding="utf-8") as f:
+        pages = json.load(f)["pages"]
+    listed = {p["path"] for p in pages}
+    pages = [_page_file(p["file"]) if "file" in p else p for p in pages]
+    pdir = os.path.join(DATA, "pages")
+    for fn in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
+        if fn.endswith(".json"):
+            q = _page_file("pages/" + fn)
+            if q["path"] not in listed:
+                pages.append(q)
+    return pages
+
+
 def build(dist_xmas, site, prices=None):
     """prices: build.read_prices() ({pro, family, familyCards}, already checked against the Worker)."""
     import types
@@ -302,17 +319,7 @@ def build(dist_xmas, site, prices=None):
     keyword = _module("keyword_page")
     with open(os.path.join(DATA, "site.json"), encoding="utf-8") as f:
         season = json.load(f)
-    with open(os.path.join(DATA, "pages.json"), encoding="utf-8") as f:
-        pages = json.load(f)["pages"]
-    # one file per page: an entry {"path", "file"} is read from xmas/data/<file>; any xmas/data/pages/*.json whose path
-    # isn't listed is a NEW page, added at the end (adding a page = adding one file + building)
-    listed = {p["path"] for p in pages}
-    pages = [_page_file(p["file"]) if "file" in p else p for p in pages]
-    for fn in sorted(os.listdir(os.path.join(DATA, "pages"))) if os.path.isdir(os.path.join(DATA, "pages")) else []:
-        if fn.endswith(".json"):
-            q = _page_file("pages/" + fn)
-            if q["path"] not in listed:
-                pages.append(q)
+    pages = load_pages()
     with open(os.path.join(DATA, "verses.json"), encoding="utf-8") as f:
         verses = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
     with open(os.path.join(PUBLIC, "css", "seo.css"), encoding="utf-8") as f:

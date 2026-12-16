@@ -1,0 +1,88 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "bible-verses/for-cards/",
+ "template": "luxe",
+ "kind": "verses",
+ "kw": "christmas bible verses for cards",
+ "title": "Christmas Bible Verses for Cards: 24 Card Verses (KJV)",
+ "meta": "Christmas card Bible verses that fit on a card, each with its KJV reference. Copy a verse or put it on a free animated Christmas card with a name.",
+ "h1": "Christmas Bible verses for cards",
+ "lede": "{n} short King James verses that fit inside a Christmas card, each with its reference.",
+ "intro": "A good card verse is short enough to read at a glance and warm enough to mean something. These Christmas Bible verses for cards were chosen for exactly that, and each one fits on our card with its reference. Many people in India and around the world send Christmas wishes with Bible verses, so you will also find verses that work as a blessing over the person receiving the card. Tap Make this card under a verse to place it on the Nativity theme, type the name, and send it as a link or a short video.",
+ "blurb": "Verses that fit inside a Christmas card, with the reference.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "CHRISTMAS CARD BIBLE VERSES",
+  "For Cards"
+ ],
+ "pin": {
+  "title": "Bible verses for Christmas cards",
+  "sub": "{n} KJV verses that fit inside a card"
+ },
+ "items": [
+  "Luke 2:11",
+  "Luke 2:14",
+  "Isaiah 9:6",
+  "Luke 2:10",
+  "Matthew 1:23",
+  "John 1:14",
+  "John 3:16",
+  "John 1:5",
+  "Matthew 2:10",
+  "Isaiah 9:2",
+  "Isaiah 7:14",
+  "Matthew 1:21",
+  "2 Corinthians 9:15",
+  "Romans 15:13",
+  "Numbers 6:24-26",
+  "Philippians 4:7",
+  "John 8:12",
+  "Luke 1:37",
+  "1 John 4:9",
+  "Isaiah 60:1",
+  "John 14:27",
+  "Psalm 118:24",
+  "Zephaniah 3:17",
+  "James 1:17"
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "Sending it by phone instead? Our [Christmas wishes images](wishes/images/) are finished cards you can download and share."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a good Bible verse for a Christmas card?",
+   "a": "Luke 2:11, Luke 2:14 and Isaiah 9:6 are the classic choices. For a blessing over the person, Romans 15:13 or Numbers 6:24-26 work beautifully."
+  },
+  {
+   "q": "How do I write a Christmas card with a Bible verse?",
+   "a": "Write a short greeting, add the verse, and put the reference underneath, for example: Merry Christmas, Grace! Glory to God in the highest, and on earth peace, good will toward men. (Luke 2:14 KJV)"
+  },
+  {
+   "q": "How do I send Christmas wishes with a Bible verse on WhatsApp?",
+   "a": "Tap Make this card under a verse, type the name, then tap Send link on WhatsApp. They receive an animated nativity card with the verse inside."
+  },
+  {
+   "q": "Which Bible translation do you use?",
+   "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
+  },
+  {
+   "q": "What do the three dots mean?",
+   "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/short/",
+  "bible-verses/kjv/",
+  "bible-verses/for-kids/",
+  "bible-verses/christmas-story/",
+  "bible-verses/christmas-eve/",
+  "bible-verses/joy-hope-peace/"
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/quotes/",
+ "template": "luxe",
+ "kind": "quotes",
+ "kw": "christmas wishes quotes",
+ "title": "Christmas Wishes Quotes: Classic & Original Christmas Quotes",
+ "meta": "Merry Christmas wishes quotes: classic lines from Dickens, Longfellow and carols, plus original Christmas quotes to share on a card or WhatsApp status.",
+ "h1": "Christmas wishes quotes",
+ "lede": "{n} Christmas quotes: classics from books and carols, plus original lines to share.",
+ "intro": "A good Christmas quote says in one line what a whole card is trying to say. This page has two kinds. First, classic Christmas quotes from books and carols that are old enough to be in the public domain, such as Charles Dickens's A Christmas Carol and Longfellow's Christmas Bells, each with its source. Then original Christmas quotes written for this site, ready to share as merry Christmas wishes, a status or a card caption. Tap Copy to use one, or Make this card to put it on an animated card with a name and a carol.",
+ "blurb": "Classic and original quotes, with who said them.",
+ "preset": {
+  "theme": "goldnight",
+  "music": "silent"
+ },
+ "og": [
+  "CHRISTMAS QUOTES TO SHARE",
+  "Christmas Quotes"
+ ],
+ "pin": {
+  "title": "Christmas wishes quotes",
+  "sub": "Classic and original lines to share"
+ },
+ "items": [
+  {
+   "h": "Classic Christmas quotes (public domain)"
+  },
+  {
+   "t": "I will honour Christmas in my heart, and try to keep it all the year.",
+   "by": "Charles Dickens, A Christmas Carol (1843)"
+  },
+  {
+   "t": "God bless us, every one!",
+   "by": "Tiny Tim, in Charles Dickens, A Christmas Carol (1843)"
+  },
+  {
+   "t": "It is good to be children sometimes, and never better than at Christmas, when its mighty Founder was a child himself.",
+   "by": "Charles Dickens, A Christmas Carol (1843)"
+  },
+  {
+   "t": "I heard the bells on Christmas Day, their old familiar carols play.",
+   "by": "Henry Wadsworth Longfellow, Christmas Bells (1863)"
+  },
+  {
+   "t": "Silent night, holy night, all is calm, all is bright.",
+   "by": "Joseph Mohr, Silent Night (English by John F. Young)"
+  },
+  {
+   "t": "Joy to the world, the Lord is come! Let earth receive her King.",
+   "by": "Isaac Watts, Joy to the World (1719)"
+  },
+  {
+   "t": "O little town of Bethlehem, how still we see thee lie.",
+   "by": "Phillips Brooks, O Little Town of Bethlehem (1868)"
+  },
+  {
+   "t": "Hark! the herald angels sing, Glory to the new-born King.",
+   "by": "Charles Wesley, Hark! The Herald Angels Sing"
+  },
+  {
+   "h": "Christmas quotes to share (original)"
+  },
+  "Christmas isn't a season you find in a calendar. It's a feeling you find in people.",
+  "The best gifts can't be wrapped: time, kindness and a seat at the table.",
+  "Christmas is the one night the whole world agrees to be a little kinder.",
+  "A candle loses nothing by lighting another. That's the whole idea of Christmas.",
+  "The lights come down in January. The love is meant to stay up all year.",
+  "Christmas magic is just love that's had a little extra time to shine.",
+  "Home is wherever someone saves you a plate on Christmas Day.",
+  "Peace on earth starts with peace at the dinner table.",
+  "The stable was small, but the love inside was big enough for the world.",
+  "Christmas reminds us that the darkest nights can hold the brightest stars.",
+  "We remember Christmases not for the gifts but for the people who gave them.",
+  "Snow melts and trees come down, but a kind word at Christmas lasts.",
+  "The wise men followed a star. Some of us just follow the smell of cookies.",
+  "Christmas is a reminder that hope can arrive in the smallest package.",
+  "May your Christmas be less about the rush and more about the hush.",
+  "The real Christmas list is the people you'd want around the tree."
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "A quote fits almost any card. For romance, see [Christmas wishes for your love](wishes/love/); for the office, [Christmas messages for coworkers](wishes/coworkers/); for school, [Christmas messages for teachers](wishes/teacher/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a famous Christmas quote?",
+   "a": "God bless us, every one! from Tiny Tim in Charles Dickens's A Christmas Carol (1843) is one of the best known. Dickens also wrote: I will honour Christmas in my heart, and try to keep it all the year."
+  },
+  {
+   "q": "Can I use these quotes on a card?",
+   "a": "Yes. The classic quotes come from works that are in the public domain, and the original quotes were written for this site and are free to use."
+  },
+  {
+   "q": "What is a short Christmas quote for Instagram or WhatsApp status?",
+   "a": "Try: Christmas reminds us that the darkest nights can hold the brightest stars. Or the carol line: Silent night, holy night, all is calm, all is bright."
+  },
+  {
+   "q": "How do I turn a quote into a Christmas wish?",
+   "a": "Add a greeting and a name: Merry Christmas, Anna! The best gifts can't be wrapped: time, kindness and a seat at the table."
+  },
+  {
+   "q": "Are the carol lines exact?",
+   "a": "They follow the traditional English texts. Silent Night is quoted from John F. Young's English translation of Joseph Mohr's German carol."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/",
+  "wishes/funny/"
+ ]
+}

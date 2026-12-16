@@ -89,7 +89,15 @@
 @media (min-width: 700px) {
   .lx-velvet { background-image: image-set(url(../../art/luxe/bg-velvet-hero-1024.avif) type('image/avif'), url(../../art/luxe/bg-velvet-hero-1024.webp) type('image/webp')); }
 }
-:root[data-season="newyear"] .lx-velvet { background: radial-gradient(120% 80% at 50% 0%, #1B2C5C 0%, #0E1A3A 45%, #060C1F 100%); }
+/* New Year: the midnight sky (gradient under it while it loads), and the forest-green velvet for the FAQ */
+:root[data-season="newyear"] .lx-velvet { background: image-set(url(../../art/luxe/bg-midnight-newyear-800.avif) type('image/avif'), url(../../art/luxe/bg-midnight-newyear-800.webp) type('image/webp')) center top / cover no-repeat,
+  radial-gradient(120% 80% at 50% 0%, #1B2C5C 0%, #0E1A3A 45%, #060C1F 100%); }
+@media (min-width: 700px) {
+  :root[data-season="newyear"] .lx-velvet { background-image: image-set(url(../../art/luxe/bg-midnight-newyear-1024.avif) type('image/avif'), url(../../art/luxe/bg-midnight-newyear-1024.webp) type('image/webp')), radial-gradient(120% 80% at 50% 0%, #1B2C5C 0%, #0E1A3A 45%, #060C1F 100%); }
+}
+:root[data-season="newyear"] .faq-sec { padding-bottom: 44px; background: linear-gradient(180deg, var(--ground-deep), rgba(6, 12, 31, 0) 90px),
+  image-set(url(../../art/luxe/bg-forest-green-800.avif) type('image/avif'), url(../../art/luxe/bg-forest-green-800.webp) type('image/webp')) center / cover no-repeat, #17301F; }
+@media (min-width: 760px) { :root[data-season="newyear"] .faq-sec { border-radius: var(--r-card); } }
 :root[data-season="default"] .lx-velvet { background: radial-gradient(120% 80% at 50% 0%, #2C4E3A 0%, var(--forest) 50%, #0F2017 100%); }
 .lx-paper { background: var(--paper) image-set(url(../../art/luxe/tex-paper-embossed-480.avif) type('image/avif'), url(../../art/luxe/tex-paper-embossed-480.webp) type('image/webp')) center / 190%; }
 @media (min-width: 700px) {

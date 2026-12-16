@@ -69,6 +69,12 @@ def build(verbose=True):
         if man.get(s["slot"], {}).get("src_mtime") == stamp:
             continue
         im = Image.open(src)
+        if s["alpha"] and not (im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info):
+            # quality gate: a cut-out slot needs real transparency (a painted checkerboard is not)
+            print(f"  luxe assets: SKIPPED {s['file']}: the slot needs a transparent background and this file has none")
+            if s["slot"] not in man:
+                missing.append(s["slot"])
+            continue
         im = im.convert("RGBA") if s["alpha"] else im.convert("RGB")
         base = os.path.join(out_dir, s["slot"])
         entry = {"src_mtime": stamp, "alpha": s["alpha"]}

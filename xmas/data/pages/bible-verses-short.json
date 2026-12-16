@@ -1,0 +1,84 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "bible-verses/short/",
+ "template": "luxe",
+ "kind": "verses",
+ "kw": "short christmas bible verses",
+ "title": "Short Christmas Bible Verses: 24 One-Line Scriptures",
+ "meta": "Short Christmas Bible verses for cards, captions and gift tags, each one line long with its KJV reference. Copy one or send it on a free card.",
+ "h1": "Short Christmas Bible verses",
+ "lede": "{n} one-line Christmas scriptures for a gift tag, a text or a WhatsApp status.",
+ "intro": "Sometimes one line of scripture says it all. These short Christmas Bible verses are perfect for a gift tag, a social media caption, a WhatsApp status or the inside of a small card. Most are complete verses, and a few are the most quoted part of a longer verse, marked with dots and always given with the reference so the full passage is easy to find. Every verse is from the King James Version. Tap Copy to use one anywhere, or Make this card to send it on a nativity card with a name and a carol.",
+ "blurb": "One-line scriptures for a tag, a text or a caption.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "ONE-LINE CHRISTMAS SCRIPTURE",
+  "Short Verses"
+ ],
+ "pin": {
+  "title": "Short Christmas Bible verses",
+  "sub": "One-line scriptures for tags and texts"
+ },
+ "items": [
+  "Luke 1:37",
+  "2 Corinthians 9:15",
+  "Matthew 2:10",
+  "John 1:5",
+  "Luke 2:14",
+  "Luke 2:19",
+  "Philippians 4:4",
+  "1 John 4:19",
+  "Hebrews 13:8",
+  "Isaiah 9:7",
+  "Galatians 4:4",
+  "Nehemiah 8:10",
+  "Psalm 30:5",
+  "Psalm 46:10",
+  "John 1:4",
+  "Luke 2:11",
+  "Psalm 126:3",
+  "Psalm 119:105",
+  "1 John 4:8",
+  "John 15:12",
+  "Isaiah 60:1",
+  "Revelation 22:16",
+  "Luke 2:52",
+  "Psalm 118:24"
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "For a status picture rather than words, take one of our [Christmas wishes images](wishes/images/) and add a verse when you share it."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is the shortest Christmas Bible verse?",
+   "a": "Luke 1:37 is one of the shortest: For with God nothing shall be impossible. 2 Corinthians 9:15 is another: Thanks be unto God for his unspeakable gift."
+  },
+  {
+   "q": "What short verse can I use as a Christmas caption?",
+   "a": "Matthew 2:10 works well: When they saw the star, they rejoiced with exceeding great joy. Add a photo of your tree or your family."
+  },
+  {
+   "q": "Are these verses complete?",
+   "a": "Most are complete verses. A few are the best-known part of a longer verse and are marked with dots (...). The reference is always given."
+  },
+  {
+   "q": "Which Bible translation do you use?",
+   "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/for-cards/",
+  "bible-verses/kjv/",
+  "bible-verses/for-kids/",
+  "bible-verses/christmas-story/",
+  "bible-verses/christmas-eve/",
+  "bible-verses/joy-hope-peace/"
+ ]
+}

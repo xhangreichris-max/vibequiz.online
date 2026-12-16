@@ -1,0 +1,80 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "bible-verses/christmas-eve/",
+ "template": "luxe",
+ "kind": "verses",
+ "kw": "christmas eve bible verses",
+ "title": "Christmas Eve Bible Verses: Scriptures for the Holy Night",
+ "meta": "Bible verses for Christmas Eve: the shepherds by night, the angels' song and the light in the darkness. KJV, with references, ready to read or send.",
+ "h1": "Christmas Eve Bible verses",
+ "lede": "{n} verses for the holy night, the shepherds and the candlelight service.",
+ "intro": "Christmas Eve belongs to the night of the shepherds: watching their flocks in the dark until the sky filled with light and the angels sang. These Christmas Eve Bible verses follow that night, from Bethlehem waiting quietly to the shepherds hurrying to the manger, together with the verses about a great light shining in darkness. They are ideal for a candlelight service, a family reading before bed or a card sent on the 24th. Every verse is from the King James Version, with its reference.",
+ "blurb": "Scriptures for the holy night and the candlelight service.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "FOR THE HOLY NIGHT",
+  "Christmas Eve"
+ ],
+ "pin": {
+  "title": "Christmas Eve Bible verses",
+  "sub": "Scriptures for the holy night"
+ },
+ "items": [
+  "Micah 5:2",
+  "Luke 2:6",
+  "Luke 2:7",
+  "Luke 2:8",
+  "Luke 2:9",
+  "Luke 2:10",
+  "Luke 2:11",
+  "Luke 2:12",
+  "Luke 2:13-14",
+  "Luke 2:15",
+  "Luke 2:16",
+  "Luke 2:19",
+  "Isaiah 9:2",
+  "Isaiah 9:6",
+  "John 1:5",
+  "John 1:9",
+  "Luke 1:79",
+  "Matthew 2:9",
+  "Matthew 2:10",
+  "Psalm 46:10",
+  "Psalm 30:5",
+  "Isaiah 60:1"
+ ],
+ "faq": [
+  {
+   "q": "What Bible passage is read on Christmas Eve?",
+   "a": "Luke 2:1-20 is the traditional Christmas Eve reading: the journey to Bethlehem, the birth of Jesus, and the angels' announcement to the shepherds."
+  },
+  {
+   "q": "What verse is good for a candlelight service?",
+   "a": "John 1:5 (And the light shineth in darkness; and the darkness comprehended it not) and Isaiah 9:2 (The people that walked in darkness have seen a great light) are both much loved for candlelight."
+  },
+  {
+   "q": "Was Jesus born at night?",
+   "a": "The Bible does not give the hour, but Luke 2:8 says the shepherds were keeping watch over their flock by night when the angel announced the birth."
+  },
+  {
+   "q": "Can I send a Christmas Eve card with a verse?",
+   "a": "Yes. Tap Make this card under any verse, type the name and send the link on the evening of the 24th."
+  },
+  {
+   "q": "Which Bible translation do you use?",
+   "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/for-cards/",
+  "bible-verses/short/",
+  "bible-verses/kjv/",
+  "bible-verses/for-kids/",
+  "bible-verses/christmas-story/",
+  "bible-verses/joy-hope-peace/"
+ ]
+}

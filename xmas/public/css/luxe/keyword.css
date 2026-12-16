@@ -5,7 +5,7 @@
 /* ── top section ── */
 .kw-top { position: relative; padding: calc(env(safe-area-inset-top) + 58px) var(--gutter) 30px; overflow: hidden; isolation: isolate; }
 .kw-top::before { content: ''; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(180deg, rgba(20, 3, 8, .15), rgba(20, 3, 8, .45) 70%, var(--ground-deep)); }
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ground-deep) 15%, transparent), color-mix(in srgb, var(--ground-deep) 45%, transparent) 70%, var(--ground-deep)); }
 .kw-top .crumbs { padding: 0; }
 .kw-top .crumbs ol { flex-wrap: wrap; }
 .kw-top h1 { margin: 14px 0 0; max-width: 14ch; font: 700 clamp(2.1rem, 9.6vw, 3.2rem)/1.05 var(--f-display); letter-spacing: -.015em; text-wrap: balance;
@@ -27,7 +27,7 @@
 /* ── chips: sticky, filter in place ── */
 .items-sec { padding-bottom: 0; }
 .chips { position: sticky; top: 0; z-index: 15; margin-top: 14px; padding: calc(env(safe-area-inset-top) + 8px) 0 8px;
-  background: rgba(30, 5, 11, .96); border-bottom: 1px solid rgba(201, 162, 74, .18); }
+  background: color-mix(in srgb, var(--ground-deep) 96%, transparent); border-bottom: 1px solid rgba(201, 162, 74, .18); }
 .chips ul { display: flex; gap: 8px; margin: 0; padding: 2px var(--gutter); list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .chips ul::-webkit-scrollbar { display: none; }
 .chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border-radius: var(--r-pill); white-space: nowrap;
@@ -59,3 +59,31 @@
 .ic:active { transform: scale(.95); }
 
 .related .tiles { margin-top: 18px; }
+
+/* ── contextual links ("tips" in the page data) ── */
+.tip { margin: 16px 0 0; padding-left: 14px; border-left: 2px solid var(--accent); font-size: var(--t-sm); line-height: 1.6; color: var(--on-ground-dim); max-width: 62ch; }
+.tip a { color: var(--accent-hi); text-underline-offset: 3px; }
+.grp .tip { margin-top: 18px; }
+.tips-end { padding-top: 8px; }
+
+/* ── kind "images": the finished card images as paper cards ── */
+.imgs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.img-item { padding: 10px 10px 12px; }
+.img-item figure { margin: 0; }
+.img-item img { width: 100%; border-radius: 4px; box-shadow: 0 1px 3px rgba(42, 7, 16, .25); }
+.img-item h3 { margin: 10px 0 0; font: 700 1rem/1.2 var(--f-display); color: var(--burgundy); }
+.img-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.img-acts .btn.sm.gold { flex: 1 1 100%; justify-content: center; min-height: 44px; padding: 6px 8px; font-size: .8rem; line-height: 1.15; text-align: center; white-space: normal; }
+.img-acts .ic { flex: 1 1 0; min-width: 0; }
+@media (min-width: 700px) { .imgs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ── New Year season: gold fireworks behind the top (one bloom on load, then still) ── */
+.ny-burst { display: none; }
+:root[data-season="newyear"] .ny-burst { display: block; position: absolute; z-index: -1; top: calc(env(safe-area-inset-top) + 8px); right: 0;
+  width: min(100%, 520px); height: auto; fill: var(--accent-hi); stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; opacity: .75; pointer-events: none; }
+:root[data-season="newyear"] .ny-burst g { animation: ny-bloom 900ms var(--ease-out-strong) both; }
+:root[data-season="newyear"] .ny-burst .b1 { animation-delay: 160ms; }
+:root[data-season="newyear"] .ny-burst .b2 { animation-delay: 260ms; }
+@keyframes ny-bloom { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: none; } }
+:root[data-season="newyear"] .kw-poster { box-shadow: 0 0 0 1px rgba(242, 220, 151, .45), var(--sh-lift); }
+@media (prefers-reduced-motion: reduce) { :root[data-season="newyear"] .ny-burst g { animation: none; } }

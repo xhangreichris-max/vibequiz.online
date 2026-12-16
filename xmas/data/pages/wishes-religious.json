@@ -1,0 +1,102 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/religious/",
+ "template": "luxe",
+ "kw": "religious christmas messages",
+ "title": "Religious Christmas Messages: Christian Card Greetings",
+ "meta": "Religious Christmas messages and Christian card greetings for family, friends, church and pastors. Spiritual wishes you can send on a free nativity card.",
+ "h1": "Religious Christmas messages",
+ "lede": "{n} Christian Christmas greetings for family, friends, your pastor and church.",
+ "intro": "For Christians, Christmas celebrates the birth of Jesus, and a card is a gentle way to share that hope. These religious Christmas messages are written for family, friends, church members and pastors. Some are short blessings, some are prayers for the year ahead, and some quote a line of scripture from the King James Version. Choose one that fits the person, then put it on the Nativity theme: a hand-painted stable with a warm glow, a carol and the name of the person you are praying for. It is free and takes a minute.",
+ "blurb": "Christian greetings for church, pastor and family.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "CHRISTIAN CHRISTMAS GREETINGS",
+  "Religious Wishes"
+ ],
+ "pin": {
+  "title": "Religious Christmas messages",
+  "sub": "Christian greetings for the season"
+ },
+ "items": [
+  {
+   "h": "Christian Christmas greetings"
+  },
+  "May the joy of Christ's birth fill your heart and your home this Christmas.",
+  "Wishing you a blessed Christmas. Emmanuel, God is with us.",
+  "May the Prince of Peace give you His peace this Christmas and always.",
+  "Merry Christmas! Celebrating the greatest gift ever given, Jesus our Saviour.",
+  "May the light that shone in Bethlehem shine on your path in the New Year.",
+  "Praying that this Christmas draws you closer to the One who came for us. God bless you.",
+  "Glory to God in the highest, and on earth peace. Merry Christmas! (Luke 2:14)",
+  "May the love of Jesus surround your family this Christmas season.",
+  "Merry Christmas! Unto us a Saviour is born. Rejoice!",
+  "Wishing you the hope of Advent, the joy of Christmas and the peace of Christ.",
+  "May God's grace be your strength and His promises your comfort this Christmas.",
+  "Joy to the world, the Lord is come! Have a blessed Christmas.",
+  {
+   "h": "For your pastor and church"
+  },
+  "Thank you, Pastor, for leading us faithfully this year. A blessed Christmas to you and your family.",
+  "Merry Christmas to our church family. Grateful to worship beside you.",
+  "Thank you for being a light for Jesus in my life. Blessed Christmas, dear friend.",
+  "Thank you for shepherding us so faithfully this year. Merry Christmas, Pastor.",
+  {
+   "h": "Spiritual Christmas messages"
+  },
+  "May the wonder of the manger stay with you long after Christmas Day.",
+  "Like the wise men, may you find what you are seeking: Jesus. Merry Christmas.",
+  "Wishing you a Christ-centred Christmas and a faith-filled New Year.",
+  "Merry Christmas! The greatest love story began in a manger.",
+  "May the Saviour's birth bring new hope to every part of your life.",
+  "Praying for your health, your family and your faith this Christmas. God bless you.",
+  "May the peace the angels sang about fill your heart tonight. Merry Christmas.",
+  "Merry Christmas! He came as a baby so we could know God's love.",
+  "May Christ be born anew in your heart this Christmas. God bless you.",
+  "May the quiet of the manger bring stillness to your soul this Christmas."
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "For a godchild or grandchild, [Christmas messages for your daughter, son and grandchildren](wishes/kids/) has gentle lines a child can read."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a good Christian Christmas message?",
+   "a": "Try: May the joy of Christ's birth fill your heart and your home this Christmas. A short blessing that names Jesus and wishes peace works for almost anyone."
+  },
+  {
+   "q": "What should I write to my pastor at Christmas?",
+   "a": "Thank them for their care and teaching this year and pray a blessing over their family. For example: Thank you, Pastor, for leading us faithfully this year. A blessed Christmas to you and your family."
+  },
+  {
+   "q": "What is a spiritual Christmas message?",
+   "a": "Try: May the quiet of the manger bring stillness to your soul this Christmas. Spiritual messages focus on peace, light and hope."
+  },
+  {
+   "q": "Where can I find Bible verses for Christmas cards?",
+   "a": "See our Christmas Bible verses for cards page. Every verse is from the King James Version with its reference."
+  },
+  {
+   "q": "q",
+   "a": "a"
+  },
+  {
+   "q": "q",
+   "a": "a"
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/for-cards/",
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/"
+ ]
+}

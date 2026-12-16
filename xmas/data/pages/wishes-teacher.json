@@ -1,0 +1,87 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/teacher/",
+ "template": "luxe",
+ "kw": "christmas message for teachers",
+ "title": "Christmas Messages for Teachers: 24 Thank You Card Ideas",
+ "meta": "Christmas messages for teachers from students and parents: thank-you notes for a teacher's Christmas card. Send one on a free animated card.",
+ "h1": "Christmas messages for teachers",
+ "lede": "{n} thank-you Christmas messages for teachers.",
+ "intro": "Teachers give a huge amount of themselves every term, and a thank-you at Christmas means more than most people realise. These Christmas messages for teachers are written for students of any age and for parents writing on behalf of a child. Some are simple and sweet, some thank a teacher for patience or for making a subject come alive, and some are for tutors, coaches and Sunday school teachers. Pick one, type your teacher's name, and send a snowy card that opens with music, or copy the words into a handwritten card.",
+ "blurb": "Thank-you messages for teachers, from parents and pupils.",
+ "preset": {
+  "theme": "snowy",
+  "music": "jingle"
+ },
+ "og": [
+  "THANK YOU, TEACHER",
+  "For Teachers"
+ ],
+ "pin": {
+  "title": "Christmas messages for teachers",
+  "sub": "Thank-yous for the class gift"
+ },
+ "items": [
+  "Merry Christmas! Thank you for making learning fun this year.",
+  "Thank you for your patience, your kindness and your encouragement. Merry Christmas!",
+  "Merry Christmas to the best teacher. You make every school day brighter.",
+  "Thank you for believing in me, even when I didn't. Merry Christmas!",
+  "Wishing you a restful Christmas. You've more than earned a break from marking!",
+  "Merry Christmas! Thank you for all the hard work you put into our class.",
+  "Thank you for helping our child grow in confidence this year. Merry Christmas from all of us.",
+  "Merry Christmas to a teacher who teaches with heart. We're so grateful for you.",
+  "May your Christmas be as bright as the ideas you put in our heads.",
+  "Thank you for every lesson, every smile and every second chance. Merry Christmas!",
+  "Merry Christmas! You've made a real difference this year.",
+  "To my favourite teacher: thank you for everything. Have a wonderful Christmas.",
+  "Wishing you peace, joy and a long lie-in this Christmas.",
+  "Thank you for making hard things feel possible. Merry Christmas!",
+  "Merry Christmas from a very grateful parent. Thank you for all you do.",
+  "Thank you for teaching our children with such care. Wishing you a blessed Christmas.",
+  "Merry Christmas, Coach! Thank you for pushing us and believing in us.",
+  "Thank you for your faithful teaching in Sunday school. Merry Christmas and God bless.",
+  "Merry Christmas! I promise to do my homework on time next year. Probably.",
+  "Your classroom feels like a second home. Thank you and Merry Christmas.",
+  "Wishing a happy Christmas to the teacher who turned my 'I can't' into 'I did'.",
+  "Merry Christmas! Thank you for every bit of extra time you gave me.",
+  "Good teachers are a gift. Thank you for being one. Merry Christmas!",
+  "Merry Christmas to a wonderful tutor. Thank you for your patience all year."
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "Writing for your own children as well? See [Christmas messages for kids](wishes/kids/). For the staff room, try [Christmas messages for coworkers](wishes/coworkers/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What should I write in a Christmas card for my teacher?",
+   "a": "Say thank you for something specific: a lesson you loved, extra help or encouragement. Then wish them a restful Christmas. Teachers treasure specific thanks."
+  },
+  {
+   "q": "What can parents write to a teacher at Christmas?",
+   "a": "Try: Thank you for helping our child grow in confidence this year. Merry Christmas from all of us. Mention one change you have noticed in your child."
+  },
+  {
+   "q": "Is it okay to send a teacher a Christmas card online?",
+   "a": "Yes, if you already contact them by message or email. Send the card link through the school's usual channel."
+  },
+  {
+   "q": "Can a class send one card to the teacher?",
+   "a": "Yes. Type the teacher's name, choose a message such as Merry Christmas from all of us, and add the class name as the sender."
+  },
+  {
+   "q": "Is the card suitable for children to make?",
+   "a": "Yes. The card maker has no ads inside the card and no sign-up. A parent can help type the names and send it."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/"
+ ]
+}

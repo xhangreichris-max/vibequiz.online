@@ -1,0 +1,98 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/coworkers/",
+ "template": "luxe",
+ "kw": "christmas messages for coworkers",
+ "title": "Christmas Messages for Coworkers, Staff and Clients",
+ "meta": "Christmas messages for coworkers, colleagues, staff and clients, plus business Christmas card messages. Professional wishes for a free animated card.",
+ "h1": "Christmas messages for coworkers",
+ "lede": "{n} Christmas messages for coworkers, your boss, your team and clients.",
+ "intro": "Work Christmas messages are tricky: too stiff and they read like a template, too personal and they feel odd. These Christmas messages for coworkers, staff and clients sit in the middle, warm, polite and easy to send to anyone at work. There are wishes for colleagues and your manager, thank-yous from a boss to the team, and business Christmas card messages for clients and partners. Pick one, type a name or the team's name, and send it on an elegant Gold Night card, or share the link in your team chat.",
+ "blurb": "Friendly, professional wishes for colleagues, your boss and clients.",
+ "preset": {
+  "theme": "goldnight",
+  "music": "wish"
+ },
+ "og": [
+  "PROFESSIONAL CHRISTMAS WISHES",
+  "For Coworkers"
+ ],
+ "pin": {
+  "title": "Christmas messages for coworkers",
+  "sub": "Friendly, professional and never stiff"
+ },
+ "items": [
+  {
+   "h": "For coworkers and colleagues"
+  },
+  "Thank you for being a great colleague and an even better person. Merry Christmas!",
+  "Merry Christmas to the best desk neighbour. Enjoy the break, you've earned it.",
+  "Wishing you a calm inbox, a full plate and a very merry Christmas.",
+  "Merry Christmas! Thank you for making Mondays a little easier.",
+  "Here's to a well-deserved rest. Merry Christmas and see you in the New Year.",
+  "It's been a great year working alongside you. Merry Christmas and happy holidays.",
+  "Merry Christmas! May next year bring new wins and fewer meetings.",
+  "Wishing you a restful Christmas and a successful New Year. It's a pleasure working with you.",
+  {
+   "h": "For your boss"
+  },
+  "Merry Christmas and thank you for your support and guidance this year.",
+  "Thank you for leading with patience and kindness. Wishing you a very merry Christmas.",
+  "Merry Christmas! It's been a privilege to learn from you this year.",
+  "Thank you for your trust and encouragement this year. Merry Christmas.",
+  "Merry Christmas to a manager who brings out the best in everyone.",
+  {
+   "h": "From a manager to staff"
+  },
+  "Merry Christmas to a wonderful team. Thank you for every bit of effort this year.",
+  "Merry Christmas, team! Proud of what we built together this year.",
+  "Thank you for your hard work and good humour all year. Merry Christmas!",
+  "Merry Christmas! Switch off, rest well and enjoy every moment with your loved ones.",
+  "None of this year's wins happened without you. Merry Christmas to the best team.",
+  {
+   "h": "For clients and business partners"
+  },
+  "Merry Christmas to our wonderful clients. Thank you for your trust this year.",
+  "Thank you for your business and your trust this year. Wishing you a merry Christmas and a prosperous New Year.",
+  "Season's greetings from all of us. It's a pleasure to work with you.",
+  "Warm wishes for the holidays and continued success in the New Year.",
+  "Thank you for a great partnership this year. Merry Christmas from our team to yours."
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "Signing a card for school staff? [Christmas messages for teachers](wishes/teacher/) has thank-yous that suit any teacher."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a good Christmas message for coworkers?",
+   "a": "Try: Thank you for being a great colleague and an even better person. Merry Christmas! Short, warm and not too personal works best."
+  },
+  {
+   "q": "What should a manager write to staff at Christmas?",
+   "a": "Thank the team for something specific from the year and tell them to rest: None of this year's wins happened without you. Merry Christmas to the best team."
+  },
+  {
+   "q": "What is a business Christmas card message for clients?",
+   "a": "Try: Thank you for your business and your trust this year. Wishing you a merry Christmas and a prosperous New Year."
+  },
+  {
+   "q": "Should I say Merry Christmas or Season's greetings at work?",
+   "a": "Use what fits your workplace. Merry Christmas suits colleagues who celebrate it; Season's greetings works for mixed teams and clients."
+  },
+  {
+   "q": "Can I send one card to my whole team?",
+   "a": "Yes. Type your team's name as the name, make the card and share the link in your team chat or by email."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/"
+ ]
+}

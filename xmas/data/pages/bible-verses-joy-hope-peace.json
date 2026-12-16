@@ -1,0 +1,98 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "bible-verses/joy-hope-peace/",
+ "template": "luxe",
+ "kind": "verses",
+ "kw": "bible verses about joy christmas",
+ "title": "Christmas Bible Verses About Joy, Hope, Peace and Love",
+ "meta": "Bible verses about joy, hope, peace and love for Christmas and Advent, from the KJV with references. Copy a verse or send it on a free Christmas card.",
+ "h1": "Christmas Bible verses about joy, hope, peace and love",
+ "lede": "{n} verses grouped like the four Advent candles: joy, hope, peace and love.",
+ "intro": "Many churches light four Advent candles before Christmas, for hope, peace, joy and love. These Bible verses are grouped the same way, so you can read one each week of Advent or choose the word you most want to give someone this year. The joy verses include the angel's good tidings, the hope verses include the God of hope in Romans, the peace verses include the Prince of Peace, and the love verses include John 3:16. All are from the King James Version. Tap Make this card to send one with a name and a carol.",
+ "blurb": "Verses about joy, hope, peace and love for the season.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "JOY · HOPE · PEACE · LOVE",
+  "Advent Verses"
+ ],
+ "pin": {
+  "title": "Bible verses for joy, hope, peace and love",
+  "sub": "For the four Advent candles"
+ },
+ "items": [
+  {
+   "h": "Joy"
+  },
+  "Luke 2:10",
+  "Matthew 2:10",
+  "Psalm 16:11",
+  "Nehemiah 8:10",
+  "John 15:11",
+  "Psalm 98:4",
+  "Philippians 4:4",
+  "Psalm 126:3",
+  {
+   "h": "Hope"
+  },
+  "Romans 15:13",
+  "Jeremiah 29:11",
+  "Lamentations 3:22-23",
+  "Lamentations 3:24",
+  "Psalm 31:24",
+  "Hebrews 11:1",
+  {
+   "h": "Peace"
+  },
+  "Isaiah 9:6",
+  "Luke 2:14",
+  "John 14:27",
+  "Philippians 4:7",
+  "Isaiah 26:3",
+  "2 Thessalonians 3:16",
+  "Colossians 3:15",
+  "Psalm 29:11",
+  {
+   "h": "Love"
+  },
+  "John 3:16",
+  "1 John 4:9",
+  "1 John 4:16",
+  "1 John 4:19",
+  "John 15:12",
+  "1 Corinthians 13:13"
+ ],
+ "faq": [
+  {
+   "q": "What Bible verse talks about joy at Christmas?",
+   "a": "Luke 2:10: Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. Matthew 2:10 also describes the wise men's exceeding great joy at seeing the star."
+  },
+  {
+   "q": "What are the four Advent candles?",
+   "a": "Many churches light candles for hope, peace, joy and love on the four Sundays before Christmas, often with a fifth, white candle for Christ on Christmas Day. Traditions vary between churches."
+  },
+  {
+   "q": "What is a Christmas verse about hope?",
+   "a": "Romans 15:13: Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."
+  },
+  {
+   "q": "Why does the KJV say charity instead of love?",
+   "a": "In 1 Corinthians 13 the King James translators used charity for the Greek word agape, meaning self-giving love. Most modern translations say love."
+  },
+  {
+   "q": "What do the three dots mean?",
+   "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/for-cards/",
+  "bible-verses/short/",
+  "bible-verses/kjv/",
+  "bible-verses/for-kids/",
+  "bible-verses/christmas-story/",
+  "bible-verses/christmas-eve/"
+ ]
+}

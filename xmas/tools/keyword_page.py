@@ -8,6 +8,9 @@ the intro, every item and every internal link. Layout:
   → paper item cards: ✨ Make it a card · 📋 Copy · 💬 WhatsApp · 📌 Pin (+ "Share as verse card" for verses)
   → mid-page "Turn this into a card for [Name]" banner (the tagged envelope, live name)
   → FAQ → related pages as paper tiles → footer, sticky CTA, and the maker sheet (opens full-screen on any Make link).
+Page data (one file per page, see xmas/_ref/HOW-TO-ADD-A-PAGE.md) can add: "lede" ({n} = the item count), "tips"
+(contextual links: [anchor](path) inside a sentence, placed after the intro, after a group, or at the end), "season"
+(this page only), "pin" (make_pins.py). kind "images" shows the finished card images instead of messages.
 """
 
 import os
@@ -20,6 +23,31 @@ PUBLIC = os.path.join(XMAS, "public")
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def tip_html(esc, sp, by_path, t, where):
+    """'Text with [anchor](wishes/teacher/) links.' → <p class="tip">…</p>; every link must be a real page."""
+    out, pos = [], 0
+    for m in re.finditer(r"\[([^\]]+)\]\(([^)]*)\)", t):
+        if m.group(2) not in by_path:
+            raise ValueError(f"tip on {where}: no page {m.group(2)!r}")
+        out.append(esc(t[pos:m.start()]) + f'<a href="{esc(sp.url_path(by_path[m.group(2)]))}">{esc(m.group(1))}</a>')
+        pos = m.end()
+    return '<p class="tip">' + "".join(out) + esc(t[pos:]) + "</p>"
+
+
+def ny_burst():
+    """New Year season only (CSS shows it under data-season="newyear"): three gold firework bursts behind the top."""
+    import math
+    parts = []
+    for cx, cy, r, rays, d in ((322, 142, 46, 14, 0), (384, 62, 26, 10, 1), (240, 106, 16, 9, 2)):
+        rays_d = "".join(
+            f"M{cx + math.cos(a) * r * .38:.1f} {cy + math.sin(a) * r * .38:.1f}L{cx + math.cos(a) * r:.1f} {cy + math.sin(a) * r:.1f}"
+            for a in (2 * math.pi * i / rays + .2 for i in range(rays)))
+        dots = "".join(f'<circle cx="{cx + math.cos(a) * r * 1.16:.1f}" cy="{cy + math.sin(a) * r * 1.16:.1f}" r="1.6"/>'
+                       for a in (2 * math.pi * (i + .5) / rays + .2 for i in range(rays)))
+        parts.append(f'<g class="b{d}" style="transform-origin:{cx}px {cy}px"><path d="{rays_d}"/>{dots}</g>')
+    return f'<svg class="ny-burst" viewBox="0 0 400 220" aria-hidden="true" focusable="false">{"".join(parts)}</svg>'
 
 
 def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
@@ -46,30 +74,12 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     out = [sp.head(site, title=p["title"], meta=p["meta"], path=path, og_image=f"/xmas/og/seo/{sp.og_file(p)}.jpg",
                    og_alt=p["h1"], ld_blocks=[crumb_ld, faq_ld],
                    css=lx.inline_css("tokens.css", "base.css", "components.css", "keyword.css"),
-                   html_attrs=lx.season_attrs(esc, season, p), extra=lx.head_extra(season_inline=True, hero_img=False),
+                   html_attrs=lx.season_attrs(esc, season, p), extra=lx.head_extra(season_inline=True, hero_img=False, bg="bg-midnight-newyear" if p.get("season") == "newyear" else "bg-velvet-hero"),
                    theme_color="#2A0710", body_open="")]
-
-    # ── top section: H1, one-line lede, the button, and the theme's finished card as a preview ──
-    make_top = sp.make_href(theme=preset["theme"], music=preset.get("music"))
-    poster = (f'<img src="/xmas/art/wishes/{esc(preset["theme"])}-poster.webp" width="360" height="640" decoding="async" '
-              f'fetchpriority="high" alt="{esc(sp.THEME_NAMES[preset["theme"]])} Christmas card made with the free card maker">')
-    out.append(f"""<header class="lx-top"><a class="lx-mark" href="/">vibequiz<i>.</i></a></header>
-<main>
-<section class="kw-top lx-velvet" aria-labelledby="h1">
-{crumbs_html}
-<h1 id="h1">{esc(p["h1"])}</h1>
-<div class="kw-row">
-<p class="kw-lede">{esc(p.get("lede") or "")}</p>
-<div class="kw-cta"><a class="lx-btn" id="topCta" href="{esc(make_top)}" data-make rel="nofollow">Make your free card</a>
-<p class="lx-fine">Free, no sign-up. Opens the card maker right here.</p></div>
-<a class="kw-poster" href="{esc(make_top)}" data-make rel="nofollow" aria-label="Make a card like this one"><span class="lx-sample">Sample</span>{poster}</a>
-</div>
-</section>
-<section class="sec lede"><p>{esc(p["intro"])}</p></section>""")
 
     # ── items, grouped by the data's {h: …} headings = the categories ──
     groups, cur = [], None
-    for it in p["items"]:
+    for it in p.get("items", []):
         if isinstance(it, dict) and "h" in it:
             cur = {"h": it["h"], "id": "g-" + slug(it["h"]), "items": []}
             groups.append(cur)
@@ -79,7 +89,31 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
             groups.append(cur)
         cur["items"].append(it)
     n = sum(len(g["items"]) for g in groups)
-    noun = {"verses": "Christmas Bible verses", "quotes": "Christmas quotes"}.get(kind, "Christmas messages")
+    tips = {}
+    for t in p.get("tips", []):
+        tips.setdefault(t.get("at", "end"), []).append(tip_html(esc, sp, by_path, t["t"], p["path"]))
+
+    # ── top section: H1, one-line lede, the button, and the theme's finished card as a preview ──
+    make_top = sp.make_href(theme=preset["theme"], music=preset.get("music"))
+    poster = (f'<img src="/xmas/art/wishes/{esc(preset["theme"])}-poster.webp" width="360" height="640" decoding="async" '
+              f'fetchpriority="high" alt="{esc(sp.THEME_NAMES[preset["theme"]])} Christmas card made with the free card maker">')
+    out.append(f"""<header class="lx-top"><a class="lx-mark" href="/">vibequiz<i>.</i></a></header>
+<main>
+<section class="kw-top lx-velvet" aria-labelledby="h1">
+{ny_burst()}
+{crumbs_html}
+<h1 id="h1">{esc(p["h1"])}</h1>
+<div class="kw-row">
+<p class="kw-lede">{esc((p.get("lede") or "").replace("{n}", str(n)))}</p>
+<div class="kw-cta"><a class="lx-btn" id="topCta" href="{esc(make_top)}" data-make rel="nofollow">Make your free card</a>
+<p class="lx-fine">Free, no sign-up. Opens the card maker right here.</p></div>
+<a class="kw-poster" href="{esc(make_top)}" data-make rel="nofollow" aria-label="Make a card like this one"><span class="lx-sample">Sample</span>{poster}</a>
+</div>
+</section>
+<section class="sec lede"><p>{esc(p["intro"])}</p>{"".join(tips.get("intro", []))}</section>""")
+
+    noun = ("New Year messages" if p.get("season") == "newyear" else
+            {"verses": "Christmas Bible verses", "quotes": "Christmas quotes"}.get(kind, "Christmas messages"))
 
     def item_card(it, gid):
         if kind == "verses":
@@ -119,20 +153,39 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
                 f'<a class="ic" href="{esc(wa)}" target="_blank" rel="noopener nofollow"><span aria-hidden="true">💬</span>WhatsApp</a>'
                 f'<a class="ic" href="{esc(pin)}" target="_blank" rel="noopener nofollow"><span aria-hidden="true">📌</span>Pin</a></div></li>')
 
-    chips = "".join(f'<li><a class="chip" href="#{g["id"]}" data-g="{g["id"]}">{esc(g["h"])}</a></li>' for g in groups if g["h"])
-    out.append(f"""<section class="sec items-sec" aria-labelledby="items-h">
+    banner = lx.name_banner(man, esc, sp.make_href(theme=preset["theme"], music=preset.get("music")))
+    if kind == "images":
+        out.append(images_section(sp, esc, page_url))
+        out.append(banner)
+    else:
+        named = [g for g in groups if g["h"]]
+        chips = "".join(f'<li><a class="chip" href="#{g["id"]}" data-g="{g["id"]}">{esc(g["h"])}</a></li>' for g in named)
+        out.append(f"""<section class="sec items-sec" aria-labelledby="items-h">
 <h2 id="items-h">{esc(p.get("items_h2") or f"{n} {noun}")}</h2>
 <p class="sec-sub">Make it a card puts it on your card in one tap. Copy, WhatsApp and Pin share the words as they are.</p>
-</section>
-<nav class="chips" aria-label="Categories"><ul><li><a class="chip" href="#items-h" data-g="all" aria-current="true">All {n}</a></li>{chips}</ul></nav>""")
-
-    banner_at = 1 if len(groups) > 2 else len(groups)
-    for gi, g in enumerate(groups):
-        out.append(f'<section class="sec grp" id="{g["id"]}" data-grp="{g["id"]}">'
-                   + (f'<h3 class="grp-h">{esc(g["h"])} <small>{len(g["items"])}</small></h3>' if g["h"] else "")
-                   + '<ul class="items">' + "".join(item_card(it, g["id"]) for it in g["items"]) + "</ul></section>")
-        if gi == banner_at - 1:
-            out.append(lx.name_banner(man, esc, sp.make_href(theme=preset["theme"], music=preset.get("music"))))
+</section>""" + (f"""
+<nav class="chips" aria-label="Categories"><ul><li><a class="chip" href="#items-h" data-g="all" aria-current="true">All {n}</a></li>{chips}</ul></nav>""" if len(named) >= 2 else ""))
+        # one section per group; a flat list is split in two so the name banner sits mid-list
+        if len(groups) == 1 and not groups[0]["h"]:
+            g = groups[0]
+            k = min(8, max(3, len(g["items"]) // 3))
+            parts = [(g, g["items"][:k], True), (g, g["items"][k:], False)]
+            banner_after = 0
+        else:
+            parts = [(g, g["items"], True) for g in groups]
+            banner_after = 0 if len(groups) > 2 else len(groups) - 1
+        for i, (g, its, first) in enumerate(parts):
+            if not its:
+                continue
+            attrs = f' id="{g["id"]}" data-grp="{g["id"]}"' if first else f' data-grp="{g["id"]}"'
+            out.append(f'<section class="sec grp"{attrs}>'
+                       + (f'<h3 class="grp-h">{esc(g["h"])} <small>{len(its)}</small></h3>' if g["h"] and first else "")
+                       + '<ul class="items">' + "".join(item_card(it, g["id"]) for it in its) + "</ul>"
+                       + "".join(tips.get(i, [])) + "</section>")
+            if i == banner_after:
+                out.append(banner)
+    if tips.get("end"):
+        out.append('<section class="sec tips-end">' + "".join(tips["end"]) + "</section>")
 
     # ── FAQ (same questions as the schema) ──
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>'
@@ -146,13 +199,21 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     else:
         rel_all = list(dict.fromkeys(p["related"] + [""]))
     rel_all = [r for r in rel_all if r in by_path and r != p["path"]]
-    tiles = [r for r in rel_all if by_path[r].get("blurb") and r != ""][:6]
+    with_blurb = [r for r in rel_all if by_path[r].get("blurb") and r != ""]
+    if p["path"] in sp.SECTIONS:   # a section hub: all of its own pages as tiles, then others up to 6
+        own = [r for r in with_blurb if r.startswith(p["path"])]
+        tiles = own + [r for r in with_blurb if r not in own][:max(0, 6 - len(own))]
+    else:
+        tiles = with_blurb[:6]
     rest = [r for r in rel_all if r not in tiles]
 
     def count(q):
         e = by_path[q]
         c = sum(1 for it in e.get("items", []) if not (isinstance(it, dict) and "h" in it))
-        return f'{c} {"verses" if e.get("kind") == "verses" else "messages"}' if c else ""
+        if e.get("kind") == "images":
+            return f"{len(sp.WISH_IMAGES)} images"
+        word = {"verses": "verses", "quotes": "quotes"}.get(e.get("kind"), "messages")
+        return f"{c} {word}" if c else ""
     tiles_html = "".join(f'<li><a class="tile lx-paper" href="{esc(sp.url_path(by_path[r]))}"><b>{esc(by_path[r]["h1"])}</b>'
                          f'<span>{esc(by_path[r]["blurb"])}</span><small>{count(r)}</small></a></li>' for r in tiles)
     rest_html = ", ".join(f'<a href="{esc(sp.url_path(by_path[r]))}">{esc(by_path[r]["h1"] if r else "Free animated Christmas e-cards")}</a>' for r in rest)
@@ -164,3 +225,27 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
 </main>""")
     out.append(lx.page_end(esc, make_top, "keyword.js"))
     return path, "\n".join(out)
+
+
+def images_section(sp, esc, page_url):
+    """kind "images": the 5 themes as finished card images (same files, names and alt text as the old page), as paper
+    cards with ✨ Put your name on it · ⬇️ Download (1080×1920) · ⬇️ Square (1200×1200) · 📌 Pin."""
+    site = page_url.split("/xmas/")[0]
+    lis = []
+    for theme, name, alt in sp.WISH_IMAGES:
+        src = f"/xmas/art/wishes/{theme}"
+        pin = ("https://www.pinterest.com/pin/create/button/?url=" + quote(f"{page_url}#img-{theme}", safe="")
+               + "&media=" + quote(f"{site}{src}-square.jpg", safe="") + "&description=" + quote(alt, safe=""))
+        lis.append(
+            f'<li class="item lx-paper img-item" id="img-{theme}"><figure>'
+            f'<img src="{src}-preview.webp" width="540" height="960" loading="lazy" decoding="async" alt="{esc(alt)}">'
+            f'<figcaption><h3>{esc(name)}</h3></figcaption></figure>'
+            f'<div class="img-acts"><a class="btn sm gold" href="{esc(sp.make_href(theme=theme))}" data-make rel="nofollow">✨ Put your name on it</a>'
+            f'<a class="ic" href="{src}.webp" download="merry-christmas-{theme}-1080x1920.webp"><span aria-hidden="true">⬇️</span>Tall</a>'
+            f'<a class="ic" href="{src}-square.jpg" download="merry-christmas-{theme}-square.jpg"><span aria-hidden="true">⬇️</span>Square</a>'
+            f'<a class="ic" href="{esc(pin)}" target="_blank" rel="noopener nofollow"><span aria-hidden="true">📌</span>Pin</a></div></li>')
+    return (f"""<section class="sec items-sec" aria-labelledby="items-h">
+<h2 id="items-h">{len(sp.WISH_IMAGES)} Christmas wishes images to download</h2>
+<p class="sec-sub">Tall images (1080×1920) fit a phone screen and WhatsApp status; square images (1200×1200) fit Instagram and Facebook posts.</p>
+</section>
+<section class="sec grp"><ul class="items imgs">{"".join(lis)}</ul></section>""")

@@ -60,7 +60,7 @@
 .foot-cta .lx-btn { width: min(100%, 360px); color: #2A1606; }
 .foot-small { max-width: 52ch; margin: 12px auto; line-height: 1.6; }
 .sticky-cta { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 10px var(--gutter) calc(env(safe-area-inset-bottom) + 10px);
-  background: linear-gradient(180deg, rgba(42, 7, 16, 0), rgba(42, 7, 16, .92) 35%); translate: 0 110%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ground-deep) 0%, transparent), color-mix(in srgb, var(--ground-deep) 92%, transparent) 35%); translate: 0 110%;
   transition: translate 280ms var(--ease-out-strong); pointer-events: none; }
 .sticky-cta.on { translate: 0 0; pointer-events: auto; }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); translate: -50% 20px; opacity: 0;

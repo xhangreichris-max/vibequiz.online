@@ -34,7 +34,7 @@
       "sprite": { "cols": 3, "rows": 1, "names": ["photos", "write", "send"], "widths": [112, 224] },
       "used": "landing 'How it works' (add photos, write, send)", "placeholder": "emoji in a gold ring" },
     { "slot": "icons-categories", "file": "icons-categories.png", "alpha": true, "q": [60, 80],
-      "sprite": { "cols": 4, "rows": 2, "names": ["family", "friends", "love", "kids", "faith", "funny", "work", "short"], "widths": [72, 144] },
+      "sprite": { "cols": 3, "rows": 2, "names": ["verses", "family", "friends", "faith", "gift", "newyear"], "widths": [72, 144] },
       "used": "category chips, 'Popular right now' tiles", "placeholder": "emoji" },
     { "slot": "mock-phone-hand", "file": "mock-phone-hand.png", "widths": [480, 800], "alpha": false, "q": [52, 74],
       "used": "(not used yet: shows a photographic hand, see the skill's no-people rule)", "placeholder": "none" },

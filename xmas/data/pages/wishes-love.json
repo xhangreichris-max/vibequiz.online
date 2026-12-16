@@ -1,0 +1,102 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/love/",
+ "template": "luxe",
+ "kw": "merry christmas wishes for love",
+ "title": "Merry Christmas Wishes for Love: Wife, Husband, Partner",
+ "meta": "Romantic merry Christmas wishes for your love: messages for your wife, husband, girlfriend or boyfriend. Send one on a free card with their name.",
+ "h1": "Merry Christmas wishes for your love",
+ "lede": "{n} romantic Christmas wishes for your wife, husband, girlfriend or boyfriend.",
+ "intro": "Christmas is the most romantic time of year, and a few honest words from you can mean more than any present. These merry Christmas wishes for love are grouped for your wife, your husband, your girlfriend and your boyfriend, but most of them work for anyone you are in love with. Some are tender, some are playful, and some are short enough to whisper. Pick one, type their name or your pet name for them, and send it on a velvet card. They open the envelope themselves, and your words appear with a carol.",
+ "blurb": "Romantic wishes for your wife, husband or partner.",
+ "preset": {
+  "theme": "velvet",
+  "music": "silent",
+  "to": "My Love"
+ },
+ "og": [
+  "ROMANTIC CHRISTMAS WISHES",
+  "For My Love"
+ ],
+ "pin": {
+  "title": "Christmas wishes for your love",
+  "sub": "Romantic words for your partner"
+ },
+ "items": [
+  {
+   "h": "For your wife"
+  },
+  "Merry Christmas, my love. You are the best gift I've ever been given.",
+  "Every Christmas with you feels like the first one. I love you more than all the lights on the tree.",
+  "To my wife, my home and my favourite person: Merry Christmas.",
+  "I'd choose you in every season, but especially this one. Merry Christmas, darling.",
+  "Merry Christmas, beautiful. You still take my breath away.",
+  "Of all the blessings I count this Christmas, you're the first one, every time.",
+  "You carry so much for our family. This Christmas, let me carry you. I love you.",
+  {
+   "h": "For your husband"
+  },
+  "Merry Christmas to my husband, my best friend and my favourite person to share cocoa with.",
+  "Every Christmas with you is my favourite one so far. I love you.",
+  "Merry Christmas, husband. You're the gift I'd unwrap every year.",
+  "Merry Christmas, darling. Thank you for making our home so full of laughter.",
+  "Of all the gifts under the tree, none comes close to you. Merry Christmas.",
+  "You're my safe place, my laughter and my home. Merry Christmas, my love.",
+  "Growing old with you is the best adventure. Merry Christmas, husband.",
+  {
+   "h": "For your girlfriend"
+  },
+  "Merry Christmas, beautiful. You're the best thing that happened to me this year.",
+  "All I want for Christmas is more time with you. Merry Christmas, my love.",
+  "You make winter feel warm. Merry Christmas to my favourite girl.",
+  "I'd trade every present for one more walk in the cold with you.",
+  "You make every day feel like the first snow. Merry Christmas, my girl.",
+  "My heart's on the nice list because of you. Merry Christmas, love.",
+  {
+   "h": "For your boyfriend"
+  },
+  "Merry Christmas, babe. Thank you for being my calm, my fun and my home.",
+  "You're the best present I got this year, and I didn't even have to wrap you.",
+  "Being with you feels like Christmas lights on a dark evening. Merry Christmas, love.",
+  "Our first Christmas together. Let's make it one we'll talk about for years.",
+  "No matter where we are this Christmas, my heart is right there with you.",
+  "Merry Christmas, love. Here's to us, this year and every year."
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "Want to send a picture with your words? Download one of our [Christmas wishes images](wishes/images/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a romantic Christmas message?",
+   "a": "Try: Every Christmas with you feels like the first one. I love you more than all the lights on the tree. Mentioning a shared memory makes it even more personal."
+  },
+  {
+   "q": "What should I write to my wife or husband at Christmas?",
+   "a": "Thank them for something specific from this year, tell them what you love about them, and share one hope for the year ahead together."
+  },
+  {
+   "q": "What is a cute Christmas message for a girlfriend or boyfriend?",
+   "a": "Try: You're my favourite notification. Merry Christmas, cutie. Or: You're the best present I got this year, and I didn't even have to wrap you."
+  },
+  {
+   "q": "Can I put a pet name on the card?",
+   "a": "Yes. The card starts with My Love, but you can type any name or nickname up to 24 characters."
+  },
+  {
+   "q": "Can I add our photos?",
+   "a": "Yes, up to three photos in the free video. They stay on your phone and appear only in the video you save."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/"
+ ]
+}

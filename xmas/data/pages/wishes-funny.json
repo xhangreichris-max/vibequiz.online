@@ -1,0 +1,97 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/funny/",
+ "template": "luxe",
+ "kw": "funny christmas card messages",
+ "title": "Funny Christmas Card Messages: 30 Jokes to Make Them Smile",
+ "meta": "Funny Christmas card messages and silly Christmas greetings for friends, family and coworkers. Copy a joke or send it on a free animated card.",
+ "h1": "Funny Christmas card messages",
+ "lede": "{n} family-safe funny Christmas messages that get a laugh.",
+ "intro": "A Christmas card that makes someone laugh is a card they actually remember. These funny Christmas card messages are friendly, family-safe and written to be sent: jokes about too much food, tangled lights, terrible jumpers and the relative who always asks when you are getting married. Some suit your best friend, some your sibling, and a few are gentle enough for the office. Pick one, add their name, and send it on an animated card. Watching a carol play under a joke about sprouts is half the fun.",
+ "blurb": "Family-safe jokes for cards that get a laugh.",
+ "preset": {
+  "theme": "kraft",
+  "music": "jingle"
+ },
+ "og": [
+  "FUNNY CHRISTMAS GREETINGS",
+  "Funny Messages"
+ ],
+ "pin": {
+  "title": "Funny Christmas card messages",
+  "sub": "Family-safe lines that get a laugh"
+ },
+ "items": [
+  "Merry Christmas! Let's eat like nobody's counting, because nobody is.",
+  "May your Christmas be merry and your Wi-Fi strong.",
+  "Merry Christmas! I got you nothing, but I wrapped it beautifully.",
+  "Wishing you a Christmas with more cookies than calories. That's not how maths works, but still.",
+  "Merry Christmas! Remember: the sprouts are decorative.",
+  "Here's to a Christmas where the lights work on the first try. Ha.",
+  "Merry Christmas! I'm on the nice list. Mostly. Ask Santa.",
+  "May your Christmas be as warm as your laptop on your legs.",
+  "Merry Christmas! Stretchy trousers: on. Diet: off.",
+  "Wishing you a Christmas free of tangled lights and awkward questions.",
+  "Merry Christmas! Let's forget the gym until at least February.",
+  "My Christmas spirit is 10% joy and 90% chocolate. Merry Christmas!",
+  "Merry Christmas! If you need me, I'll be asleep under the tree.",
+  "Santa saw everything you did this year. Good luck. Merry Christmas!",
+  "Merry Christmas to the person who will definitely regift this card.",
+  "Have a holly jolly Christmas and a deep-fried New Year.",
+  "Merry Christmas! The reindeer and I agree: you're one of the good ones.",
+  "I'm dreaming of a nap Christmas. Merry Christmas!",
+  "May your turkey be juicy and your relatives brief.",
+  "Merry Christmas! Our family jumper photo is coming. Brace yourself.",
+  "Ho ho hold on, is it Christmas already? Merry Christmas!",
+  "Wishing you snow on the ground and nothing in your inbox.",
+  "Merry Christmas! The elf on the shelf is watching. Behave.",
+  "Merry Christmas! I'd share my chocolates, but I've already eaten them.",
+  "This card is 100% recyclable, like my Christmas jokes.",
+  "Merry Christmas to my favourite person to sit next to at the kids' table.",
+  "Merry Christmas! May your batteries be included.",
+  "Have a Christmas so relaxing you forget your password.",
+  "Merry Christmas! Yes, this counts as your present. You're welcome.",
+  "Merry Christmas! Let's be jolly, because we're definitely not slim."
+ ],
+ "tips": [
+  {
+   "at": "intro",
+   "t": "Need it office-safe? [Christmas messages for coworkers](wishes/coworkers/) keeps the jokes light. Writing to the little ones? See [Christmas messages for kids](wishes/kids/)."
+  },
+  {
+   "at": "end",
+   "t": "Want a picture with your joke? Our [Christmas wishes images](wishes/images/) are free to download."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a funny thing to write in a Christmas card?",
+   "a": "Try: Merry Christmas! I got you nothing, but I wrapped it beautifully. A gentle joke followed by a warm sign-off works for almost anyone."
+  },
+  {
+   "q": "What is a funny Christmas message for coworkers?",
+   "a": "Keep it light and safe: Wishing you snow on the ground and nothing in your inbox. Avoid jokes about anyone in particular."
+  },
+  {
+   "q": "What is a funny Christmas greeting for family?",
+   "a": "Try: May your turkey be juicy and your relatives brief. It works best for family members who share your sense of humour."
+  },
+  {
+   "q": "Can I add a funny message to a video card?",
+   "a": "Yes. Tap Make this card under any message, type the name and tap Make video. The carol and the animation make the joke land even better."
+  },
+  {
+   "q": "Are these jokes suitable for kids?",
+   "a": "Yes. All messages on this page are family-friendly."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/"
+ ]
+}

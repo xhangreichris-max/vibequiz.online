@@ -1,0 +1,99 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/kids/",
+ "template": "luxe",
+ "kw": "christmas message for daughter",
+ "title": "Christmas Messages for Daughter, Son and Grandchildren",
+ "meta": "Christmas messages for your daughter, son, granddaughter and grandson, plus Christmas wishes for kids. Send one on a free animated card with their name.",
+ "h1": "Christmas messages for your daughter, son and grandchildren",
+ "lede": "{n} Christmas messages for your daughter, son, grandchildren and little ones.",
+ "intro": "Children of every age love a card with their own name on it, from toddlers who cannot read yet to grown-up sons and daughters far from home. These Christmas messages are written for your daughter, your son, your granddaughter and grandson, and for kids in general. Some are proud and tender, some are playful, and some suit adult children who now have homes of their own. Pick one, type their name, and send it on a snowy animated card. Children especially love twisting the seal to open the envelope.",
+ "blurb": "For your daughter, son, grandchildren and little ones.",
+ "preset": {
+  "theme": "snowy",
+  "music": "jingle"
+ },
+ "og": [
+  "FOR THE CHILDREN WE LOVE",
+  "For Kids"
+ ],
+ "pin": {
+  "title": "Christmas messages for kids",
+  "sub": "For daughters, sons and grandchildren"
+ },
+ "items": [
+  {
+   "h": "For your daughter"
+  },
+  "Merry Christmas, my darling daughter. You are the brightest light on our tree.",
+  "To my daughter: watching you grow is the best gift I've ever been given. Merry Christmas!",
+  "Merry Christmas, sweetheart. I'm so proud of the woman you're becoming.",
+  "My girl, may your Christmas be as kind and lovely as you are.",
+  "Merry Christmas to my daughter and my forever best friend.",
+  "Far from home this year, but never far from my heart. Merry Christmas, my daughter.",
+  {
+   "h": "For your son"
+  },
+  "Merry Christmas, son. I'm proud of you every single day.",
+  "To my boy: may your Christmas be full of fun, food and family.",
+  "Merry Christmas, son. You make our family stronger and our laughter louder.",
+  "Watching you grow into a fine young man is my favourite gift. Merry Christmas!",
+  "Merry Christmas to my son. No matter how tall you get, you're still my little boy.",
+  "Son, wherever life takes you, home is always here. Merry Christmas.",
+  {
+   "h": "For your grandchildren"
+  },
+  "Merry Christmas, my precious granddaughter! Grandma loves you to the moon and back.",
+  "To my grandson: you make every Christmas magical. Love, Grandpa.",
+  "Merry Christmas to my wonderful grandchildren. You are my greatest joy.",
+  "Merry Christmas, little one! Grandma has saved the best cookies for you.",
+  "To my grandkids: thank you for making our house noisy and happy. Merry Christmas!",
+  "Merry Christmas, my dear grandchild. May God bless you and keep you always.",
+  {
+   "h": "For kids"
+  },
+  "Merry Christmas! I hope Santa brings you everything on your list.",
+  "Merry Christmas, superstar! You've been so good this year.",
+  "Ho ho ho! Merry Christmas to the best kid in the whole world!",
+  "May your Christmas be full of presents, snow and sweets. Merry Christmas!",
+  "Merry Christmas! Don't forget to leave cookies for Santa.",
+  "Merry Christmas! Jesus was a little child too, and he loves you very much."
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "Their teacher deserves a card too: see [Christmas messages for teachers](wishes/teacher/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What do I write in a Christmas card for my daughter?",
+   "a": "Tell her one thing you are proud of and wish her a happy Christmas: Merry Christmas, sweetheart. I'm so proud of the woman you're becoming."
+  },
+  {
+   "q": "What is a good Christmas message for my son?",
+   "a": "Try: Merry Christmas, son. I'm proud of you every single day. For a grown-up son living away: Son, wherever life takes you, home is always here."
+  },
+  {
+   "q": "What should grandparents write in a grandchild's Christmas card?",
+   "a": "Something warm and simple they can read themselves: Merry Christmas, little one! Grandma has saved the best cookies for you."
+  },
+  {
+   "q": "Is the card safe for children?",
+   "a": "Yes. There are no ads inside the card, no sign-up and no data collection. A parent can type the names and send it."
+  },
+  {
+   "q": "Can I send a Christmas video to my grandchildren?",
+   "a": "Yes. Make the card with their name and tap Make video. You can add up to three family photos too."
+  }
+ ],
+ "related": [
+  "bible-verses/for-kids/",
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/"
+ ]
+}

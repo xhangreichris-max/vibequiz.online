@@ -1,0 +1,96 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/family/",
+ "template": "luxe",
+ "kw": "christmas family card message",
+ "title": "Christmas Family Card Messages: What to Write (24 Ideas)",
+ "meta": "Christmas family card messages and greetings: what to write to relatives, parents and grandparents, or from the whole family. Copy or send on a free card.",
+ "h1": "Christmas family card messages",
+ "lede": "{n} Christmas messages to your family, and from your family to others.",
+ "intro": "Family Christmas cards go two ways: cards to the family, and cards from the family. This page covers both. You will find warm Christmas messages for parents, grandparents and relatives near and far, and greetings to sign from the whole household, such as from the four of us or from our home to yours. Pick one, type the family name or a relative's name, and send it on a nativity-themed card with a carol, or add up to three family photos and save it as a short Christmas video for the family group.",
+ "blurb": "Messages to the family, and from yours to theirs.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "FAMILY CHRISTMAS GREETINGS",
+  "For Family"
+ ],
+ "pin": {
+  "title": "Christmas family card messages",
+  "sub": "To the family, and from yours"
+ },
+ "items": [
+  {
+   "h": "To the whole family"
+  },
+  "Merry Christmas to our wonderful family. You're the reason this season feels like home.",
+  "Wishing every one of you a Christmas full of love, laughter and second helpings.",
+  "Merry Christmas from our home to yours. We're so blessed to call you family.",
+  "May our family be held in God's peace this Christmas and through the New Year.",
+  "Merry Christmas to the people who know us best and love us anyway.",
+  "Near or far, we're one family at Christmas. Sending love to all of you.",
+  "Merry Christmas, dear family! Thank you for every meal, every prayer and every laugh.",
+  "Wishing our whole family health, peace and joy this Christmas.",
+  "Merry Christmas to the aunties, uncles, cousins and everyone in between.",
+  "May this Christmas bring our family closer and the New Year bring us together often.",
+  "To my family: thank you for the traditions that make Christmas, Christmas.",
+  "Merry Christmas to the loudest, warmest, most wonderful family in the world.",
+  {
+   "h": "For Mom, Dad and grandparents"
+  },
+  "Merry Christmas, Mom. Every good thing about this season, I learned from you.",
+  "Thank you for every packed lunch, every late-night talk and every hug. Merry Christmas, Mom.",
+  "Merry Christmas, Dad. Thank you for showing me what a good man looks like.",
+  "Thank you for every early morning and every sacrifice I only understood later. Merry Christmas, Dad.",
+  "Merry Christmas, Grandma! Your kitchen is where Christmas lives.",
+  "Merry Christmas, Grandpa. Thank you for every story and every sweet you slipped us.",
+  {
+   "h": "From our family to yours"
+  },
+  "Merry Christmas from all four of us, with love and a few tired smiles.",
+  "From our home to yours: wishing you a warm and blessed Christmas.",
+  "With love from our family this Christmas. We're so glad you're part of our lives.",
+  "Merry Christmas from the whole crew! The dog says hello too.",
+  "Our family wishes your family peace, joy and plenty of leftovers.",
+  "Love and Christmas blessings from our little house to yours."
+ ],
+ "tips": [
+  {
+   "at": 1,
+   "t": "Writing to one of the children? See [Christmas messages for your daughter, son and grandchildren](wishes/kids/). For your husband or wife, see [Christmas wishes for your love](wishes/love/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What do you write in a family Christmas card?",
+   "a": "To a family: thank them for being part of your year and wish them a joyful Christmas. From a family: a short greeting signed with everyone's names, like Merry Christmas from all four of us, with love."
+  },
+  {
+   "q": "How do I sign a Christmas card from the whole family?",
+   "a": "Write the family name or list everyone, including pets if you like: The Thomas family, or Love from Sam, Priya, Leo and Max. On our card, type it in Your name."
+  },
+  {
+   "q": "Can I send one Christmas card to all my relatives?",
+   "a": "Yes. Make the card with a name such as The Family, then share the link in your family WhatsApp group."
+  },
+  {
+   "q": "Can I add family photos?",
+   "a": "Yes. Add up to three photos to the free video. They stay on your phone and are never uploaded."
+  },
+  {
+   "q": "Is there a religious family Christmas greeting?",
+   "a": "Yes, for example: May Christ's love bless our family this Christmas and always. See our religious Christmas messages for more."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/religious/",
+  "wishes/funny/"
+ ]
+}

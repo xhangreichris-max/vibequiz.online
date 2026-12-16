@@ -107,13 +107,13 @@ def season_attrs(esc, season, p):
             + (f' data-season-page="{esc(p["season"])}"' if p.get("season") else ""))
 
 
-def head_extra(season_inline=True, hero_img=True):
-    """season.js inlined (so the colours never flash) + preloads for the first screen."""
+def head_extra(season_inline=True, hero_img=True, bg="bg-velvet-hero"):
+    """season.js inlined (so the colours never flash) + preloads for the first screen (bg: the hero ground's slot)."""
     js = open(os.path.join(PUBLIC, "js", "core", "season.js"), encoding="utf-8").read()
     js = re.sub(r"/\*.*?\*/", "", js, flags=re.S).strip()
     out = (f'<script>{js}</script>\n' if season_inline else "")
     out += '<link rel="preload" href="/xmas/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
-    out += '<link rel="preload" href="/xmas/art/luxe/bg-velvet-hero-800.avif" as="image" type="image/avif" media="(max-width: 699px)">\n'
+    out += f'<link rel="preload" href="/xmas/art/luxe/{bg}-800.avif" as="image" type="image/avif" media="(max-width: 699px)">\n'
     if hero_img:
         out += '<link rel="preload" href="/xmas/art/luxe/tex-paper-embossed-480.avif" as="image" type="image/avif" media="(max-width: 699px)">\n'
     return out
