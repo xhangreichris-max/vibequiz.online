@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-season-mode="auto" data-season-dates="11-01,12-26,01-15">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A0710">
+<title>Hero B · the gift on the table (prototype)</title>
+<script src="../js/core/season.js"></script>
+<link rel="preload" href="../fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/luxe/tokens.css">
+<link rel="stylesheet" href="../css/luxe/base.css">
+<style>
+/* ── Hero B: the gift on the table. A still life seen from above: the ribboned envelope lies tilted across the top of
+   the screen, bleeding off the edge, with their name on the tag. The headline is set left, like a magazine cover
+   line. One moment: tap the envelope → it slides aside and the photo card slides out from under it. ── */
+.hb { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; }
+.hb::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(20, 3, 8, 0) 40%, rgba(20, 3, 8, .55) 72%, rgba(20, 3, 8, .82) 100%); }
+
+/* the still life */
+.sl { position: relative; flex: 0 0 auto; height: clamp(330px, 50svh, 440px); border: 0; padding: 0; background: none; cursor: pointer;
+  width: 100%; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.sl:focus-visible { outline-offset: -6px; }
+.sl-env { position: absolute; z-index: 2; width: 122vw; max-width: 560px; left: 2vw; top: 64px;
+  rotate: -7deg; filter: drop-shadow(0 22px 26px rgba(12, 2, 5, .55));
+  transition: translate 360ms var(--ease-in-out), rotate 360ms var(--ease-in-out); }
+.sl-env img { width: 100%; }
+.sl-tag { position: absolute; left: 60%; top: 74%; translate: -50% -50%; rotate: -29deg; pointer-events: none;
+  font: 400 clamp(1.05rem, 5.2vw, 1.5rem)/1 var(--f-script); color: var(--wine); white-space: nowrap; }
+
+/* the card: a photo print with a deckled cream border, waiting under the envelope */
+.sl-card { position: absolute; z-index: 1; left: 36vw; top: 84px; width: min(42vw, 200px); padding: 7px 7px 0;
+  border-radius: var(--r-paper); box-shadow: var(--sh-lift); rotate: -7deg;
+  opacity: 0; transition: translate 300ms var(--ease-in-out), rotate 300ms var(--ease-in-out), opacity 1ms linear 300ms; }
+.sl-card .ph { position: relative; aspect-ratio: 4 / 5; border-radius: 2px; overflow: hidden; }
+.sl-card .ph img { width: 100%; height: 100%; object-fit: cover; }
+.sl-card .play { position: absolute; right: 7px; bottom: 7px; width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(42, 7, 16, .72); box-shadow: 0 0 0 1px rgba(230, 200, 119, .6); }
+.sl-card .play::after { content: ''; position: absolute; left: 12px; top: 9px; border: 6px solid transparent; border-left: 9px solid var(--gold-hi); border-right: 0; }
+.sl-card p { margin: 0; padding: 6px 0 8px; text-align: center; color: var(--on-paper); line-height: 1; }
+.sl-card p small { display: block; font: 700 .68rem/1.2 var(--f-display); color: var(--wine); }
+.sl-card p b { display: block; font: 400 1.9rem/1.05 var(--f-script); color: var(--burgundy); }
+
+.hb-hint { position: absolute; z-index: 3; right: var(--gutter); bottom: 8px; margin: 0;
+  font: 600 var(--t-sm)/1.4 var(--f-ui); color: var(--accent-hi); transition: opacity 200ms var(--ease-out) 300ms; }
+
+/* open: the envelope (support) makes room, the card (lead) slides out from under it */
+.is-open .sl-env { translate: 34vw 18px; rotate: -2deg; transition: translate 460ms var(--ease-out-strong), rotate 460ms var(--ease-out-strong); }
+.is-open .sl-card { translate: -29vw 34px; rotate: -12deg; opacity: 1;
+  transition: translate 640ms var(--ease-spring) 70ms, rotate 640ms var(--ease-spring) 70ms, opacity 1ms linear; }
+.is-open .hb-hint { opacity: 0; transition: opacity 120ms linear; }
+
+.hb-in { position: relative; z-index: 3; padding: 8px var(--gutter) calc(env(safe-area-inset-bottom) + 26px); }
+.hb h1 { margin: 0; max-width: 11ch; font: 800 calc(var(--t-hero) * 1.06)/1.02 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.hb-sub { margin: 14px 0 0; max-width: 30ch; font: 500 1.02rem/1.5 var(--f-ui); color: var(--on-ground-dim); }
+.hb .lx-btn { margin-top: 22px; }
+.hb .rule { width: 56px; height: 2px; margin: 0 0 16px; background: linear-gradient(90deg, var(--accent), transparent); }
+
+@media (prefers-reduced-motion: reduce) { .is-open .sl-card, .is-open .sl-env { transition-duration: 1ms; } }
+</style>
+</head>
+<body>
+<header class="lx-top"><a class="lx-mark" href="/">vibequiz<i>.</i></a></header>
+<main>
+  <section class="hb lx-velvet" aria-labelledby="h1">
+    <button class="sl" id="sl" type="button" aria-expanded="false" aria-label="Open the sample card">
+      <span class="sl-card lx-paper">
+        <span class="lx-sample">Sample</span>
+        <span class="ph">
+          <picture>
+            <source type="image/avif" srcset="../art/luxe/sample-family-1-360.avif">
+            <img src="../art/luxe/sample-family-1-360.webp" alt="A family in Christmas pyjamas laughing on the sofa" width="360" height="450">
+          </picture>
+          <span class="play" aria-hidden="true"></span>
+        </span>
+        <p><small>Merry Christmas</small><b>Anna</b></p>
+      </span>
+      <span class="sl-env">
+        <picture>
+          <source type="image/avif" srcset="../art/luxe/deco-envelope-480.avif 480w, ../art/luxe/deco-envelope-800.avif 800w" sizes="122vw">
+          <img src="../art/luxe/deco-envelope-800.webp" srcset="../art/luxe/deco-envelope-480.webp 480w, ../art/luxe/deco-envelope-800.webp 800w" sizes="122vw" alt="" width="800" height="533" fetchpriority="high">
+        </picture>
+        <span class="sl-tag" aria-hidden="true">for Anna</span>
+      </span>
+      <span class="hb-hint">Tap the envelope</span>
+    </button>
+    <div class="hb-in">
+      <div class="rule" aria-hidden="true"></div>
+      <h1 id="h1">Free animated Christmas e-card</h1>
+      <p class="hb-sub">Your photos and their name, in a short film they open like a letter.</p>
+      <a class="lx-btn lx-btn--wide" href="/xmas/pro/make.html">Make your free card</a>
+      <p class="lx-fine">Free. No sign-up, no app. Send it on WhatsApp.</p>
+    </div>
+  </section>
+</main>
+<script>
+  const sl = document.getElementById('sl'), hero = sl.closest('.hb');
+  sl.addEventListener('click', () => {
+    const open = !hero.classList.contains('is-open');
+    hero.classList.toggle('is-open', open);
+    sl.setAttribute('aria-expanded', open);
+    sl.setAttribute('aria-label', open ? 'Close the sample card' : 'Open the sample card');
+  });
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import sys
 from datetime import date
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -340,13 +341,35 @@ def build_404(quizzes, site, footer_links_html, template):
 PAGE_SLUGS = ["pricing", "terms", "privacy", "refund", "contact"]
 
 
+def read_prices():
+    """The frontend price config (xmas/public/js/core/prices.js), checked against what the Worker really charges
+    (worker/src/index.js PLANS in paise + FAMILY_CARDS). Read-only on the Worker. A mismatch stops the build."""
+    with open(os.path.join(ROOT, "xmas", "public", "js", "core", "prices.js"), encoding="utf-8") as f:
+        js = f.read()
+    with open(os.path.join(ROOT, "worker", "src", "index.js"), encoding="utf-8") as f:
+        worker = f.read()
+    num = lambda pat, text, what: int(re.search(pat, text).group(1)) if re.search(pat, text) else sys.exit(f"build: can't read {what}")
+    prices = {k: num(rf"\b{k}:\s*(\d+)", js, f"{k} in prices.js") for k in ("pro", "family", "familyCards")}
+    real = {"pro": num(r"pro:\s*\{\s*amount:\s*(\d+)", worker, "the Worker's pro amount") // 100,
+            "family": num(r"family:\s*\{\s*amount:\s*(\d+)", worker, "the Worker's family amount") // 100,
+            "familyCards": num(r"FAMILY_CARDS\s*=\s*(\d+)", worker, "the Worker's FAMILY_CARDS")}
+    if prices != real:
+        sys.exit(f"build: xmas/public/js/core/prices.js {prices} differs from the Worker {real}. Fix prices.js.")
+    return prices
+
+
 def build_pages(quizzes, site, footer_links_html, template):
     """→ [(url, lastmod)] for the sitemap."""
     today = date.today().isoformat()
     urls = []
+    prices = read_prices()
+    price_tokens = {"{{PRICE_PRO}}": f"₹{prices['pro']}", "{{PRICE_FAMILY}}": f"₹{prices['family']}",
+                    "{{FAMILY_CARDS}}": str(prices["familyCards"])}
     for slug in PAGE_SLUGS:
         with open(os.path.join(ROOT, "pages", slug + ".html"), "r", encoding="utf-8") as f:
             src = f.read()
+        for k, v in price_tokens.items():
+            src = src.replace(k, v)
         meta = dict(re.findall(r"<!--\s*(title|description|h1):\s*(.*?)\s*-->", src))
         body = re.sub(r"<!--\s*(title|description|h1):.*?-->\n?", "", src).strip()
         for k in ("title", "description", "h1"):
@@ -470,6 +493,13 @@ def main():
     # Window Card: copy the static xmas/public/ folder to dist/xmas/ as-is.
     xmas_src = os.path.join(ROOT, "xmas", "public")
     if os.path.isdir(xmas_src):
+        # Redesign images: xmas/_ref/assets/*.png → public/art/luxe/*.avif/.webp (local only; the deploy has no
+        # Pillow and no _ref/, so it skips this and copies the committed files). See xmas/data/assets.json.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("luxe_assets", os.path.join(ROOT, "xmas", "tools", "luxe_assets.py"))
+        luxe = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(luxe)
+        luxe.build()
         shutil.copytree(xmas_src, os.path.join(DIST, "xmas"),
                         ignore=shutil.ignore_patterns(".gitkeep", "lab"))
 
@@ -480,7 +510,7 @@ def main():
         spec = importlib.util.spec_from_file_location("seo_pages", os.path.join(ROOT, "xmas", "tools", "seo_pages.py"))
         seo_pages = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(seo_pages)
-        xmas_urls = seo_pages.build(os.path.join(DIST, "xmas"), site)
+        xmas_urls = seo_pages.build(os.path.join(DIST, "xmas"), site, prices=read_prices())
         print(f"  built {len(xmas_urls)} xmas SEO pages")
 
     build_sitemap(quizzes, site, page_urls + xmas_urls)

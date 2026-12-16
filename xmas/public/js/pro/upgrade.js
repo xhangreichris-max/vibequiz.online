@@ -1,10 +1,11 @@
-// upgrade.js: the "👑 Make this card Pro" sheet (make.html). Pro ₹49 for this card, Family Pack ₹99 (10 cards),
+// upgrade.js: the "👑 Make this card Pro" sheet (make.html). Pro for this card, Family Pack (prices: js/core/prices.js),
 // a Family Pack card if this device has one, and "Restore my purchase". Payments: pro.js (Razorpay via the Worker).
 // Prices shown here are only labels: the Worker sets the real amount.
 //
 // openUpgrade({ card, why, onUnlocked(result), onRestored(result), toast })
 
 import { buy, claimCard, restorePurchase, familyPack, PayError } from './pro.js';
+import { PRICES, inr } from '../core/prices.js';
 
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const btn = (cls, text, parent) => { const b = el('button', cls, text, parent); b.type = 'button'; return b; };
@@ -34,18 +35,18 @@ export function openUpgrade({ card, why = '', onUnlocked = () => {}, onRestored 
     if (fam && fam.left !== 0) {
       const f = btn('vs-tier gold', null, body);
       el('b', '', '👨‍👩‍👧 Use a Family Pack card', f);
-      el('small', '', fam.left == null ? 'From the Family Pack on this phone' : `${fam.left} of 10 left in your Family Pack`, f);
+      el('small', '', fam.left == null ? 'From the Family Pack on this phone' : `${fam.left} of ${PRICES.familyCards} left in your Family Pack`, f);
       el('span', 'vs-p', '✓', f);
       f.addEventListener('click', useFamily);
     }
     const pro = btn('vs-tier gold', null, body);
     el('b', '', '👑 Pro for this card', pro);
     el('small', '', 'HD 720p video · no watermark · 6 photos · voice message · your own song · re-download until 31 Jan', pro);
-    el('span', 'vs-p', '₹49', pro);
+    el('span', 'vs-p', inr(PRICES.pro), pro);
     const family = btn('vs-tier', null, body);
-    el('b', '', '👨‍👩‍👧 Family Pack: 10 cards', family);
-    el('small', '', 'Pro for 10 names (this card is the first) · a printable 5×7 QR card for each', family);
-    el('span', 'vs-p', '₹99', family);
+    el('b', '', `👨‍👩‍👧 Family Pack: ${PRICES.familyCards} cards`, family);
+    el('small', '', `Pro for ${PRICES.familyCards} names (this card is the first) · a printable 5×7 QR card for each`, family);
+    el('span', 'vs-p', inr(PRICES.family), family);
     pro.addEventListener('click', () => pay('pro'));
     family.addEventListener('click', () => pay('family'));
     const fine = el('p', 'vs-note up-fine', 'One-time payment, no subscription. Secure checkout by Razorpay (UPI, cards, net banking). ', body);
@@ -81,7 +82,7 @@ export function openUpgrade({ card, why = '', onUnlocked = () => {}, onRestored 
     title.textContent = res.plan === 'family' ? '✓ Family Pack unlocked' : '✓ Pro unlocked for this card';
     const left = res.plan === 'family' ? res.left : res.plan === 'family-card' ? res.left : null;
     el('p', 'vs-note', 'HD 720p video, no watermark, up to 6 photos, a voice message and your own song are now on for this card.', body);
-    if (left != null) el('p', 'vs-note', `Family Pack: ${left} of 10 cards left. Each new card can use one. You also get a printable QR card for each.`, body);
+    if (left != null) el('p', 'vs-note', `Family Pack: ${left} of ${PRICES.familyCards} cards left. Each new card can use one. You also get a printable QR card for each.`, body);
     el('p', 'vs-note up-fine', 'Your purchase is saved on this phone. Keep your payment ID (pay_…) from the Razorpay receipt to restore it on another device.', body);
     const ok = btn('btn gold', 'Continue', body);
     ok.addEventListener('click', close);
@@ -111,7 +112,7 @@ export function openUpgrade({ card, why = '', onUnlocked = () => {}, onRestored 
         const d = await restorePurchase(v);
         setBusy(false);
         body.textContent = ''; title.textContent = '✓ Purchase restored';
-        el('p', 'vs-note', d.plan === 'pro' ? 'Your Pro card is back on this phone. It is now open in the editor.' : `Your Family Pack is back on this phone (${d.left} of 10 cards left).`, body);
+        el('p', 'vs-note', d.plan === 'pro' ? 'Your Pro card is back on this phone. It is now open in the editor.' : `Your Family Pack is back on this phone (${d.left} of ${PRICES.familyCards} cards left).`, body);
         btn('btn gold', 'Continue', body).addEventListener('click', close);
         onRestored(d);
       } catch (e) { setBusy(false); go.disabled = false; msg.textContent = e instanceof PayError ? e.message : 'Something went wrong.'; }
