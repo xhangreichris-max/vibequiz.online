@@ -14,11 +14,13 @@ function uploadOnce(kind, blob, name, onProgress) {
   const k = KINDS[kind];
   return new Promise((res, rej) => {
     const fd = new FormData();
-    fd.append('file', blob, name);
+    // a data: URL (photos) goes as a plain text field: no Blob for the browser to hand to the network (on a low-memory
+    // device that hand-off can stall: "UPLOAD_DATA_STREAM_INIT" waits until the timeout); files (voice, song) as files
+    if (typeof blob === 'string') fd.append('file', blob); else fd.append('file', blob, name);
     fd.append('upload_preset', k.preset);
     const x = new XMLHttpRequest();
     x.open('POST', `https://api.cloudinary.com/v1_1/${k.cloud}/${k.type}/upload`);
-    x.timeout = Math.max(25000, blob.size / 40);   // ≥ ~40 KB/s (a 15 MB song: ~6 min); a stalled upload is retried
+    x.timeout = Math.max(25000, (typeof blob === 'string' ? blob.length : blob.size) / 40);   // ≥ ~40 KB/s (a 15 MB song: ~6 min); a stalled upload is retried
     x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
     x.onload = () => {
       let id = '';
@@ -31,7 +33,8 @@ function uploadOnce(kind, blob, name, onProgress) {
   });
 }
 
-/** Mobile networks stall uploads now and then: up to 3 tries. kind: 'image' | 'audio'. → short id */
+/** Mobile networks stall uploads now and then: up to 3 tries. kind: 'image' | 'audio'. blob: a Blob / File, or a data: URL
+ *  string (photos). → short id */
 export async function upload(kind, blob, name, onProgress = () => {}) {
   for (let i = 0; ; i++) {
     try { return await uploadOnce(kind, blob, name, onProgress); } catch (e) { if (i >= 2) throw e; onProgress(0); }

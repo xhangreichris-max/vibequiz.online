@@ -2,6 +2,8 @@
 (video = audio in Cloudinary, folder xmas/audio/). Stdlib only.
 
   python -I xmas/tools/cloudinary_cleanup.py [--days 60] [--dry-run]
+  python -I xmas/tools/cloudinary_cleanup.py --ids abc123,def456    (tests: delete just these photo ids in xmas/)
+  python -I xmas/tools/cloudinary_cleanup.py --audio-ids abc123     (tests: delete just these voice / song ids)
 
 Credentials: env CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET (GitHub Action: repo secrets). Locally, if they are not
 in the environment, the repo-root .env is read. Credentials are never printed.
@@ -52,8 +54,25 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=60)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--ids", default="", help="comma-separated photo ids (folder xmas/) to delete, nothing else")
+    ap.add_argument("--audio-ids", default="", help="comma-separated voice / song ids (folder xmas/audio/) to delete")
     a = ap.parse_args()
     cloud, auth = creds()
+    if a.audio_ids:
+        ids = [x for x in a.audio_ids.split(",") if x.isalnum()]
+        api = f"https://api.cloudinary.com/v1_1/{cloud}/resources/video/upload"
+        q = urllib.parse.urlencode([("public_ids[]", "xmas/audio/" + x) for x in ids[:100]])
+        r = {} if a.dry_run or not ids else call(auth, "DELETE", api + "?" + q)
+        print(f"audio: deleted {sum(1 for v in r.get('deleted', {}).values() if v == 'deleted')} of {len(ids)} test file(s)")
+        if not a.ids:
+            return
+    if a.ids:
+        ids = [x for x in a.ids.split(",") if x.isalnum() and x.islower() or x.isdigit()]
+        api = f"https://api.cloudinary.com/v1_1/{cloud}/resources/image/upload"
+        q = urllib.parse.urlencode([("public_ids[]", "xmas/" + x) for x in ids[:100]])
+        r = {} if a.dry_run or not ids else call(auth, "DELETE", api + "?" + q)
+        print(f"image: deleted {sum(1 for v in r.get('deleted', {}).values() if v == 'deleted')} of {len(ids)} test photo(s)")
+        return
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=a.days)
     for rtype, prefix in KINDS:
         clean(cloud, auth, rtype, prefix, cutoff, a.days, a.dry_run)

@@ -47,7 +47,7 @@ export function initVoice(box, { onChange = () => {}, toast = () => {}, getAC })
       return;
     }
     if (v.blob) {
-      info.textContent = `🎙️ Your voice message: ${mmss(v.duration)}. It plays after your signature.`;
+      info.textContent = `🎙️ Your voice message: ${mmss(v.duration)}. It plays over the keepsake card at the end of the film.`;
       const play = btn('btn', audio && !audio.paused ? '■ Stop' : '▶ Play', row);
       play.addEventListener('click', () => {
         if (audio && !audio.paused) { audio.pause(); audio.currentTime = 0; render(); return; }
@@ -59,7 +59,7 @@ export function initVoice(box, { onChange = () => {}, toast = () => {}, getAC })
       drawWave();
       return;
     }
-    info.textContent = `Record up to ${VOICE_MAX} seconds. It plays after your signature (the music goes quiet).`;
+    info.textContent = `Record up to ${VOICE_MAX} seconds. It plays over the keepsake card at the end of the film (the music goes quiet).`;
     btn('btn gold', '● Record', row).addEventListener('click', start);
     clearMeter();
   }

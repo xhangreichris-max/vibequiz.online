@@ -5,15 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070505">
-<title>A Christmas card for you ✉️</title>
-<meta name="description" content="Someone made you a Christmas card. Open the envelope, sound on.">
+<title>You've got a Christmas card 🎁</title>
+<meta name="description" content="Someone made you a Christmas card with your name in it. Tap to open, sound on 🔊">
+<!-- link preview (WhatsApp, Telegram, Facebook, X…): the same for every card, because the #f1 / #p3 part of the link
+     never reaches the server -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="A Christmas card for you ✉️">
-<meta property="og:description" content="Someone made you a Christmas card. Open the envelope, sound on 🔊">
+<meta property="og:site_name" content="Vibequiz">
+<meta property="og:url" content="https://vibequiz.online/xmas/pro/">
+<meta property="og:title" content="You've got a Christmas card 🎁">
+<meta property="og:description" content="Someone made you a Christmas card with your name in it. Tap to open, sound on 🔊">
 <meta property="og:image" content="https://vibequiz.online/xmas/og/pro.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Christmas card for you: Merry Christmas, open me">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="You've got a Christmas card 🎁">
+<meta name="twitter:description" content="Someone made you a Christmas card with your name in it. Tap to open, sound on 🔊">
+<meta name="twitter:image" content="https://vibequiz.online/xmas/og/pro.jpg">
 <link rel="preload" href="../vendor/fonts/cinzel-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../vendor/fonts/pinyon-script-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../vendor/fonts/fonts.css">
@@ -24,13 +32,17 @@
 <main class="pv" id="pv">
   <div class="cw" id="cw">
     <canvas id="cv" role="img" aria-label="Your Christmas card"></canvas>
+    <canvas id="fv" role="img" aria-label="Your Christmas film" hidden></canvas>
+    <button class="fm-open" id="openB" type="button" hidden>▶ Tap to open</button>
     <button class="seal" id="sealB" type="button" aria-label="Open the envelope: twist the seal, or tap it 3 times" hidden></button>
     <div class="loading" id="loading">✉️ Opening your card…</div>
     <div class="voice" id="voice" hidden><span id="voiceT"></span><button class="btn" id="voiceB" type="button">▶ Play</button></div>
   </div>
   <!-- after the card has ended (no ads before this point) -->
   <div class="ends" id="ends" hidden>
+    <a class="btn gold" id="backB" href="./make.html" hidden>🎁 Send a card back</a>
     <button class="btn" id="replayB" type="button">🔁 Replay</button>
+    <button class="btn" id="saveB" type="button" hidden>💾 Save card</button>
     <a class="btn gold" id="makeB" href="../">🎁 Make your own card</a>
     <a class="report" id="reportB" href="mailto:vibequizcards@gmail.com">Report this card</a>
   </div>
