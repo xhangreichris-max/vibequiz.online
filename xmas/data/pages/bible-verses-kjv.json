@@ -1,0 +1,82 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "bible-verses/kjv/",
+ "template": "luxe",
+ "kind": "verses",
+ "kw": "christmas bible verses kjv",
+ "title": "Christmas Bible Verses KJV: King James Christmas Verses",
+ "meta": "Christmas Bible verses in the King James Version, quoted word for word with references. The KJV Christmas passages from Isaiah, Luke, Matthew and John.",
+ "h1": "Christmas Bible verses (KJV)",
+ "lede": "{n} Christmas verses in the King James words people know from carols and church.",
+ "intro": "For many families, the Christmas story only sounds right in the words of the King James Version: good tidings of great joy, swaddling clothes, the heavenly host. These KJV Christmas verses are quoted word for word, with the old spelling and punctuation kept as printed. Where a verse is long, the full text is shown here and a shortened version is used on the card. Read them aloud on Christmas Eve, copy one into a message, or tap Make this card to send a King James verse on a nativity card.",
+ "blurb": "The King James words people know from carols and church.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "KING JAMES VERSION",
+  "KJV Verses"
+ ],
+ "pin": {
+  "title": "Christmas Bible verses (KJV)",
+  "sub": "The King James words of the Christmas story"
+ },
+ "items": [
+  "Isaiah 9:6",
+  "Isaiah 7:14",
+  "Micah 5:2",
+  "Luke 1:28",
+  "Luke 1:46-47",
+  "Luke 2:7",
+  "Luke 2:8",
+  "Luke 2:9",
+  "Luke 2:10",
+  "Luke 2:11",
+  "Luke 2:13-14",
+  "Luke 2:15",
+  "Luke 2:20",
+  "Luke 2:30-32",
+  "Matthew 1:20",
+  "Matthew 1:23",
+  "Matthew 2:2",
+  "Matthew 2:11",
+  "John 1:1",
+  "John 1:14",
+  "John 3:16",
+  "Galatians 4:4",
+  "James 1:17",
+  "Numbers 6:24-26"
+ ],
+ "faq": [
+  {
+   "q": "Why use the King James Version at Christmas?",
+   "a": "The KJV wording of Luke 2 is the version many people grew up hearing in carol services and nativity plays, and it is in the public domain, so it can be freely shared."
+  },
+  {
+   "q": "What does swaddling clothes mean?",
+   "a": "Strips of cloth wrapped snugly around a newborn baby. Luke 2:12 gives them to the shepherds as the sign: they would find the babe wrapped in swaddling clothes, lying in a manger."
+  },
+  {
+   "q": "What does good tidings mean in Luke 2:10?",
+   "a": "Good news. The angel tells the shepherds he brings good tidings of great joy, which shall be to all people."
+  },
+  {
+   "q": "Is the text exactly as in the King James Bible?",
+   "a": "Yes. Spelling and punctuation follow the printed KJV. Where a verse is shortened for the card, the dots (...) show where words were left out."
+  },
+  {
+   "q": "Can I put a KJV verse on a video card?",
+   "a": "Yes. Tap Make this card under any verse, type the name, and tap Make video to save it as a short Christmas video."
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/for-cards/",
+  "bible-verses/short/",
+  "bible-verses/for-kids/",
+  "bible-verses/christmas-story/",
+  "bible-verses/christmas-eve/",
+  "bible-verses/joy-hope-peace/"
+ ]
+}

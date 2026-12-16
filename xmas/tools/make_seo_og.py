@@ -114,15 +114,19 @@ def save(img, path):
 
 
 def main():
-    with open(os.path.join(XMAS, "data", "pages.json"), encoding="utf-8") as f:
-        pages = json.load(f)["pages"]
+    """No arguments: every page. With page paths (e.g. wishes/new-year-2027/): only those pages' images."""
+    only = set(sys.argv[1:])
+    pages = seo_pages.load_pages()
     with open(os.path.join(PUB, "assets", "art", "manifest.json"), encoding="utf-8") as f:
         churches = [e["file"] for e in json.load(f) if e.get("group") == "hero" and e.get("window") == "church"]
-    out = [("og/pro.jpg", render("goldnight", "A CHRISTMAS CARD FOR YOU", "Merry Christmas", "Open Me", painting=churches[1 % len(churches)]))]
+    out = [] if only else [("og/pro.jpg", render("goldnight", "A CHRISTMAS CARD FOR YOU", "Merry Christmas", "Open Me", painting=churches[1 % len(churches)]))]
     for i, p in enumerate(pages):
+        if only and p["path"] not in only:
+            continue
         kicker, big = p["og"]
+        greeting = "Happy New Year" if p.get("season") == "newyear" else "Merry Christmas"
         out.append((f"og/seo/{seo_pages.og_file(p)}.jpg",
-                    render(p["preset"]["theme"], kicker, "Merry Christmas", big, painting=churches[i % len(churches)])))
+                    render(p["preset"]["theme"], kicker, greeting, big, painting=churches[i % len(churches)])))
     worst = 0
     for rel, img in out:
         size, q = save(img, os.path.join(PUB, rel))

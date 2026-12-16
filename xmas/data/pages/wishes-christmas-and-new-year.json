@@ -1,0 +1,91 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/christmas-and-new-year/",
+ "template": "luxe",
+ "kw": "christmas and new year wishes",
+ "title": "Christmas and New Year Wishes: 28 Messages for the Season",
+ "meta": "Christmas and New Year wishes in one message: happy Christmas and New Year greetings for family, friends and colleagues. Copy or send on a free card.",
+ "h1": "Christmas and New Year wishes",
+ "lede": "{n} wishes that cover Christmas and the New Year in one message.",
+ "intro": "Most of us send one message for the whole season, so it needs to cover both Christmas and the year ahead. These Christmas and New Year wishes do exactly that: a warm word for the holidays plus a hope for the months to come. There are wishes for family and friends, more formal ones for colleagues and clients, and faith-filled ones that ask God's blessing on the New Year. Copy one, or put it on an animated card with a name and a carol. A card sent in the last week of December works for both days.",
+ "blurb": "One message for Christmas and the year ahead.",
+ "preset": {
+  "theme": "goldnight",
+  "music": "wish"
+ },
+ "og": [
+  "SEASON'S GREETINGS",
+  "Christmas & New Year"
+ ],
+ "pin": {
+  "title": "Christmas and New Year wishes",
+  "sub": "One message for the whole season"
+ },
+ "items": [
+  "Merry Christmas and a happy New Year! May both be full of love and laughter.",
+  "Wishing you a joyful Christmas and a New Year full of good news.",
+  "Merry Christmas! May the New Year bring you health, peace and plenty of reasons to smile.",
+  "Happy Christmas and a happy New Year to you and your family.",
+  "May this Christmas end the year on a warm note and the New Year begin with hope.",
+  "Merry Christmas! Here's to closing this year with gratitude and opening the next with joy.",
+  "Wishing you a cosy Christmas and a fresh, happy start to the New Year.",
+  "Merry Christmas and a prosperous New Year. Thank you for being part of my year.",
+  "Season's greetings! May the coming year be your best one yet.",
+  "Merry Christmas! May the New Year open every door you're hoping for.",
+  "Peace this Christmas and courage for the New Year. Love to you all.",
+  "Merry Christmas and happy New Year! Same time next year, with even more cake.",
+  "Wishing you a Christmas full of light and a New Year full of good surprises.",
+  "May God bless your Christmas and guide every step of your New Year.",
+  "Merry Christmas! May the Saviour's peace carry you through the New Year.",
+  "Christmas blessings and a New Year of answered prayers.",
+  "Merry Christmas and a happy New Year from all of us to all of you.",
+  "Happy holidays! May the New Year be kind, calm and full of good people.",
+  "Merry Christmas! Let's make next year our best chapter yet.",
+  "Wishing you joy this Christmas and success in everything next year.",
+  "Thank you for a wonderful year of working together. Merry Christmas and a happy New Year.",
+  "Season's greetings and best wishes for a successful New Year from our team.",
+  "Merry Christmas! May your New Year resolutions be easy and your coffee strong.",
+  "Here's to fewer worries and more adventures in the New Year. Merry Christmas!",
+  "Merry Christmas and happy New Year! Missing you, and hoping to see you soon.",
+  "May the magic of Christmas stay with you all through the New Year.",
+  "Wishing you a merry Christmas now and a happy New Year in a few sleeps.",
+  "Merry Christmas! Thank you for this year. I can't wait for the next one with you."
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "Sending season's greetings at work? [Christmas messages for coworkers](wishes/coworkers/) has lines for your team, your boss and clients. For the one you love, see [Christmas wishes for your love](wishes/love/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "How do I write a Christmas and New Year wish together?",
+   "a": "Start with a Christmas greeting, then add a hope for the year ahead: Merry Christmas! May the New Year bring you health, peace and plenty of reasons to smile."
+  },
+  {
+   "q": "What is a professional Christmas and New Year message?",
+   "a": "Try: Thank you for a wonderful year of working together. Merry Christmas and a happy New Year. It suits colleagues and clients alike."
+  },
+  {
+   "q": "When should I send Christmas and New Year wishes?",
+   "a": "Any time from mid-December to Christmas Eve. If you send them between Christmas and New Year's Eve, a combined message works best."
+  },
+  {
+   "q": "Is it Happy New Year or happy New Year in a card?",
+   "a": "Both are fine. Many people capitalise New Year when it refers to the holiday, as in Merry Christmas and a Happy New Year."
+  },
+  {
+   "q": "Can I send this as a video for my status?",
+   "a": "Yes. Tap Make this card, then Make video to save a short Christmas video with your message and a carol."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/",
+  "wishes/funny/"
+ ]
+}

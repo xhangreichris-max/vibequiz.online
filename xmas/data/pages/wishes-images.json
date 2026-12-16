@@ -1,0 +1,58 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/images/",
+ "template": "luxe",
+ "kind": "images",
+ "kw": "christmas wishes images",
+ "title": "Christmas Wishes Images: 5 Free Cards to Download & Share",
+ "meta": "Free merry Christmas wishes images in 5 painted designs. Download a card image for WhatsApp or Instagram, or put your own name on it for free.",
+ "h1": "Christmas wishes images",
+ "lede": "5 finished Christmas card images to download, in phone and square sizes.",
+ "intro": "Looking for merry Christmas wishes images to share? Here are our five hand-painted card designs as finished images: Velvet Plaid, Gold Night, Snowy Silver, Kraft and Nativity. Each comes as a tall image sized for a phone screen and WhatsApp status, and as a square image for Instagram and Facebook. Download one for free, or tap Put your name on it to turn the same design into a personal animated card: their name in lights, your message and a carol. Images are free to share for personal greetings.",
+ "blurb": "Five finished card designs to download and share.",
+ "preset": {
+  "theme": "velvet",
+  "music": "silent"
+ },
+ "og": [
+  "FREE CHRISTMAS GREETINGS IMAGES",
+  "Wishes Images"
+ ],
+ "pin": {
+  "title": "Christmas wishes images",
+  "sub": "5 card designs to download free",
+  "image": "velvet"
+ },
+ "items": [],
+ "faq": [
+  {
+   "q": "Can I download these Christmas wishes images for free?",
+   "a": "Yes. Tap Download under any design to save the tall (1080 x 1920) or square (1200 x 1200) image. They are free to share for personal Christmas greetings."
+  },
+  {
+   "q": "Which size should I use for WhatsApp status?",
+   "a": "Use the tall image. It is 1080 x 1920 pixels, the same shape as a phone screen and a WhatsApp or Instagram story. The square image suits Instagram and Facebook posts."
+  },
+  {
+   "q": "Can I add my own name to the image?",
+   "a": "Yes. Tap Put your name on it. The card maker opens with that design, and you can type any name and message, then save a video or send a link."
+  },
+  {
+   "q": "Why do the images say Merry Christmas to a group?",
+   "a": "The ready-made images are addressed to everyone, family or friends, so you can send them to anyone. For a single person, put their name on it."
+  },
+  {
+   "q": "How were these images made?",
+   "a": "Each image is a frame from our animated card, drawn in the browser with hand-painted backgrounds and frames. The illustrations were created with AI."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/"
+ ]
+}

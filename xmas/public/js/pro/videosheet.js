@@ -6,6 +6,7 @@
 // openVideoSheet({ make(tier, { onProgress, signal }) → Promise<result>, link, to, isPro() → bool, onUpgrade(), lowMemory })
 
 import { waUrl } from '../sender/share.js';
+import { PRICES, inr } from '../core/prices.js';
 
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -59,7 +60,7 @@ export function openVideoSheet(opts) {
       tierBtn('', '👑 Full HD 1080p', 'Sharper text · bigger file (~30 MB) · takes longer', '✓').addEventListener('click', () => make('fhd'));
     } else {
       tierBtn('', 'Free video', '480p · up to 3 photos · small watermark', '₹0').addEventListener('click', () => make('free'));
-      tierBtn('gold', '👑 HD Pro: ₹49 for this card', '720p or 1080p · no watermark · 6 photos · voice + your own song').addEventListener('click', () => { track('pro_interest'); close(); if (opts.onUpgrade) opts.onUpgrade(); });
+      tierBtn('gold', `👑 HD Pro: ${inr(PRICES.pro)} for this card`, '720p or 1080p · no watermark · 6 photos · voice + your own song').addEventListener('click', () => { track('pro_interest'); close(); if (opts.onUpgrade) opts.onUpgrade(); });
     }
     el('p', 'vs-note', 'Made on your phone. Nothing is uploaded for the video.' + (opts.lowMemory ? ' Low-memory mode: 24 frames a second, lighter sparkles.' : ''), body);
   }

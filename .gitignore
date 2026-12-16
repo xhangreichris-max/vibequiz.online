@@ -11,3 +11,6 @@ worker/node_modules/
 
 # film reference (local only, never deployed or committed)
 xmas/_ref/
+
+# skills CLI lock file (local skill installs live in .claude/, which is ignored)
+skills-lock.json

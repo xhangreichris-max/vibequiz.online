@@ -1,0 +1,96 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/",
+ "template": "luxe",
+ "kw": "christmas wishes",
+ "title": "Merry Christmas Wishes: 30 Messages + Free Animated Card",
+ "meta": "Merry Christmas wishes and happy Christmas messages for everyone you love. Copy a greeting or send it on a free animated card with their name.",
+ "h1": "Merry Christmas wishes and messages",
+ "lede": "{n} Merry Christmas wishes for anyone on your list, ready to copy or put on a card.",
+ "intro": "Whether you say Merry Christmas or Happy Christmas, the hard part is finding words that sound like you and not like a forward. These Christmas wishes are original and written to be sent: warm greetings for anyone, plus links to wishes for friends, family, colleagues, teachers and the people you love. Each one can be copied in a tap, or placed on an animated Christmas card with the person's name, a painted theme and a carol. They open a sealed envelope on their phone, and your message appears inside. It is free and takes under a minute.",
+ "blurb": "Christmas wishes and messages for everyone on your list.",
+ "preset": {
+  "theme": "velvet",
+  "music": "wish"
+ },
+ "og": [
+  "CHRISTMAS WISHES + FREE CARD",
+  "Merry Christmas"
+ ],
+ "pin": {
+  "title": "Merry Christmas wishes",
+  "sub": "{n} messages for everyone on your list"
+ },
+ "items": [
+  {
+   "h": "Merry Christmas wishes"
+  },
+  "Merry Christmas! May your home be warm, your table full and your heart light this season.",
+  "Wishing you a Christmas full of small, perfect moments: good food, easy laughter and the people you love.",
+  "Sending you a hug in card form. Merry Christmas and a gentle, happy New Year.",
+  "May the peace of Christmas stay with you long after the lights come down.",
+  "Merry Christmas! Thank you for being one of the bright spots in my year.",
+  "Here's to slow mornings, warm drinks and nowhere to be. Have a wonderful Christmas.",
+  "Wishing you joy that fits in your pocket and carries you all the way into the New Year.",
+  "Merry Christmas! I hope this season brings you rest, wonder and a reason to smile every day.",
+  "May your Christmas be merry, your worries small and your mince pies plentiful.",
+  "Thinking of you at Christmas and wishing you every good thing the New Year can hold.",
+  "Warm wishes for a calm, bright Christmas surrounded by the people who matter most.",
+  "Merry Christmas! May every candle you light this year bring a little more hope.",
+  "This card comes with a full bag of good wishes. Open it slowly. Merry Christmas!",
+  "Wishing you the gift of time: to rest, to laugh and to enjoy the people around you.",
+  {
+   "h": "Happy Christmas wishes"
+  },
+  "Happy Christmas! May your day be full of good food, good company and good news.",
+  "Happy Christmas to you and yours. May the season wrap you in warmth.",
+  "Wishing you a very happy Christmas and a peaceful start to the New Year.",
+  "Happy Christmas! I hope Santa was generous and the queue for the bathroom was short.",
+  "A very happy Christmas to you. Thank you for brightening my year.",
+  "Happy Christmas! May the twinkle of the lights find its way into your heart.",
+  {
+   "h": "Christmas greetings for anyone"
+  },
+  "Season's greetings and warmest wishes for a joyful Christmas.",
+  "Christmas greetings from our home to yours, with love and good cheer.",
+  "Warmest Christmas greetings. May the year ahead be kind to you.",
+  "Wishing you peace on earth and peace at home this Christmas.",
+  "Christmas greetings to you! May every day of the season feel like a gift.",
+  "With love and best wishes for a merry Christmas and a bright New Year.",
+  "Sending Christmas greetings and a big hug across the miles.",
+  "Merry Christmas! May your heart be light and your home be full.",
+  "Wishing you a merry little Christmas and a big, bright New Year.",
+  "Merry Christmas! May you find joy in the simple things this season."
+ ],
+ "faq": [
+  {
+   "q": "What is a good Christmas wish?",
+   "a": "A good wish is short, warm and personal. Try: Merry Christmas! Thank you for being one of the bright spots in my year. Adding the person's name makes it feel written just for them."
+  },
+  {
+   "q": "What is the difference between Merry Christmas and Happy Christmas?",
+   "a": "Both mean the same. Merry Christmas is more common in the US and India, while Happy Christmas is often heard in the UK and Ireland. Use whichever sounds natural to you."
+  },
+  {
+   "q": "How do I send Christmas wishes on WhatsApp?",
+   "a": "Tap Make this card under a message, type their name and tap Send link on WhatsApp. They get an animated card with your wish inside, instead of a plain text."
+  },
+  {
+   "q": "Can I write Christmas wishes in my own language?",
+   "a": "Yes. In the card maker choose Write my own and type up to 160 characters in any language."
+  },
+  {
+   "q": "Are these Christmas messages free to use?",
+   "a": "Yes. All messages on this site are original and free to copy, share and put on cards."
+  }
+ ],
+ "related": [
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/",
+  "wishes/funny/"
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "bible-verses/for-kids/",
+ "template": "luxe",
+ "kind": "verses",
+ "kw": "christmas bible verses for kids",
+ "title": "Christmas Bible Verses for Kids: 20 Verses Kids Understand",
+ "meta": "Christmas Bible verses for kids and preschoolers, each with a simple explanation. Great for memory verses, Sunday school and children's Christmas cards.",
+ "h1": "Christmas Bible verses for kids",
+ "lede": "{n} simple Christmas verses for children, each with a one-line explanation.",
+ "intro": "Children love the Christmas story: the angel, the shepherds, the star and the baby in the manger. These Christmas Bible verses for kids come with a one-line explanation in simple words, so even preschoolers can understand what each verse means. Use them as memory verses for Advent, in Sunday school, at bedtime in December, or on a card for a child you love. The verses are from the King James Version. Tap Make this card to send one on a nativity card with the child's name. It plays a carol, and children love opening the envelope.",
+ "blurb": "Simple verses children can read and remember.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "CHILDREN'S CHRISTMAS VERSES",
+  "For Kids"
+ ],
+ "pin": {
+  "title": "Christmas Bible verses for kids",
+  "sub": "Simple verses children can remember"
+ },
+ "items": [
+  {
+   "ref": "Luke 2:11",
+   "note": "Jesus was born to be the Saviour of the whole world. That is the good news of Christmas."
+  },
+  {
+   "ref": "Luke 2:7",
+   "note": "The Son of God was born in a simple stable, and his first bed was a manger."
+  },
+  {
+   "ref": "Luke 2:12",
+   "note": "The angel told the shepherds exactly how to find baby Jesus."
+  },
+  {
+   "ref": "Luke 2:10",
+   "note": "Fear not means do not be afraid. The angel brought happy news for everyone."
+  },
+  {
+   "ref": "Luke 2:14",
+   "note": "The angels sang praise to God and wished peace to people on earth."
+  },
+  {
+   "ref": "Matthew 2:10",
+   "note": "The wise men were so happy when they saw the star that showed them the way."
+  },
+  {
+   "ref": "Matthew 2:11",
+   "note": "The wise men bowed down and worshipped the young child Jesus with Mary his mother."
+  },
+  {
+   "ref": "Matthew 1:21",
+   "note": "The name Jesus was chosen by God, and it tells us that Jesus came to save us."
+  },
+  {
+   "ref": "Matthew 1:23",
+   "note": "Emmanuel is a special name for Jesus. It means God with us."
+  },
+  {
+   "ref": "Isaiah 9:6",
+   "note": "Long before Jesus was born, God promised a child who would be called the Prince of Peace."
+  },
+  {
+   "ref": "John 3:16",
+   "note": "God loves the whole world so much that he gave us his Son, Jesus."
+  },
+  {
+   "ref": "1 John 4:19",
+   "note": "We can love God and others because God loved us first."
+  },
+  {
+   "ref": "John 8:12",
+   "note": "Jesus is like a light that helps us see the right way to go."
+  },
+  {
+   "ref": "Luke 1:37",
+   "note": "Nothing is too hard for God."
+  },
+  {
+   "ref": "Luke 2:52",
+   "note": "Jesus grew up just like you, learning and growing every year."
+  },
+  {
+   "ref": "Mark 10:14",
+   "note": "Jesus loves children and wants them to come close to him."
+  },
+  {
+   "ref": "Psalm 118:24",
+   "note": "Every day, and especially Christmas Day, is a gift from God to enjoy."
+  },
+  {
+   "ref": "1 John 4:8",
+   "note": "God is love. When we love others, we show them what God is like."
+  },
+  {
+   "ref": "Psalm 136:1",
+   "note": "We say thank you to God because he is good and his kindness never ends."
+  },
+  {
+   "ref": "2 Corinthians 9:15",
+   "note": "Jesus is the best Christmas present of all, a gift too wonderful for words."
+  }
+ ],
+ "tips": [
+  {
+   "at": "intro",
+   "t": "Writing to a child in your family? [Christmas messages for your daughter, son and grandchildren](wishes/kids/) pair well with a verse."
+  },
+  {
+   "at": "end",
+   "t": "A verse also makes a kind note for a Sunday school or class teacher. See [Christmas messages for teachers](wishes/teacher/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a good Christmas memory verse for kids?",
+   "a": "Luke 2:11 is a great first memory verse: For unto you is born this day in the city of David a Saviour, which is Christ the Lord. For preschoolers, try Luke 1:37: For with God nothing shall be impossible."
+  },
+  {
+   "q": "How can I teach the Christmas story to young children?",
+   "a": "Read one verse a day in December and talk about the simple meaning under each verse here. Acting out the shepherds and wise men with toys helps young children remember."
+  },
+  {
+   "q": "Why use the King James Version with children?",
+   "a": "The KJV is in the public domain, so it can be printed and shared freely. Some words are old-fashioned, so each verse here has a simple explanation."
+  },
+  {
+   "q": "Can I send a child a Christmas card with a Bible verse?",
+   "a": "Yes. Tap Make this card under a verse, type the child's name and send it. The card has no ads and no sign-up, so it is safe to share with children."
+  },
+  {
+   "q": "What do the three dots mean?",
+   "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/for-cards/",
+  "bible-verses/short/",
+  "bible-verses/kjv/",
+  "bible-verses/christmas-story/",
+  "bible-verses/christmas-eve/",
+  "bible-verses/joy-hope-peace/"
+ ]
+}

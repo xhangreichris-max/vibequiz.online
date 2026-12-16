@@ -1,0 +1,107 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/short/",
+ "template": "luxe",
+ "kw": "short christmas card messages",
+ "title": "Short Christmas Card Messages: 40 Quick Wishes & Greetings",
+ "meta": "Short Christmas card messages and quick Christmas wishes for cards, tags and texts. One line each, ready to copy or send on a free animated card.",
+ "h1": "Short Christmas card messages",
+ "lede": "{n} one-line Christmas messages for gift tags, small cards and texts.",
+ "intro": "Not every card needs a paragraph. These short Christmas card messages are one line each, written for gift tags, the inside of a small card, a text or a social media caption. Some are warm, some are cheerful, a few are faith-filled and a few will make someone smile. Short messages also look best on our animated card, because they appear in large, easy-to-read script under the person's name. Copy one, or tap Make this card to send it with a name, a painted theme and a carol.",
+ "blurb": "One-line wishes for tags, texts and small cards.",
+ "preset": {
+  "theme": "snowy",
+  "music": "jingle"
+ },
+ "og": [
+  "QUICK CHRISTMAS WISHES",
+  "Short Messages"
+ ],
+ "pin": {
+  "title": "Short Christmas card messages",
+  "sub": "{n} one-liners for tags and texts"
+ },
+ "items": [
+  "Merry Christmas and lots of love!",
+  "Wishing you a cosy Christmas.",
+  "Peace, love and joy to you this Christmas.",
+  "Merry Christmas! You're a gift.",
+  "Warm wishes for a bright Christmas.",
+  "Have a holly, jolly Christmas!",
+  "Merry everything and happy always.",
+  "Christmas hugs, sent with love.",
+  "May your Christmas sparkle.",
+  "Joy to you this Christmas and always.",
+  "Wishing you a calm and happy Christmas.",
+  "Love, light and laughter this Christmas.",
+  "Merry Christmas! Eat, rest and be merry.",
+  "Sending you all the Christmas cheer.",
+  "Merry Christmas to my favourite person.",
+  "Thinking of you this Christmas.",
+  "May your days be merry and bright.",
+  "Here's to a Christmas full of magic.",
+  "Season's greetings and warm wishes.",
+  "Merry Christmas! Thanks for everything.",
+  "Wishing you wonder this Christmas.",
+  "Have a sweet and simple Christmas.",
+  "Merry Christmas from my heart to yours.",
+  "May the peace of Christ be with you.",
+  "Blessed Christmas to you and yours.",
+  "Glory to God! Merry Christmas.",
+  "Emmanuel, God with us. Merry Christmas!",
+  "May your stockings be full and your heart fuller.",
+  "Cheers to cookies, carols and you.",
+  "Merry Christmas! Don't eat all the chocolate.",
+  "Wishing you a jingle-all-the-way Christmas.",
+  "Merry Christmas and a happy New Year!",
+  "Big hugs and a merry Christmas.",
+  "Christmas is better with you.",
+  "Have a cosy, candle-lit Christmas.",
+  "Peace on earth and in your home.",
+  "Merry Christmas! Stay warm and loved.",
+  "Rest, laugh, repeat. Merry Christmas!",
+  "Wishing you a Christmas as lovely as you.",
+  "Merry Christmas! Glad you exist."
+ ],
+ "tips": [
+  {
+   "at": "intro",
+   "t": "Short lines work for the office card too: see [Christmas messages for coworkers](wishes/coworkers/), or [Christmas messages for teachers](wishes/teacher/) for the class gift."
+  },
+  {
+   "at": "end",
+   "t": "For your partner, try [merry Christmas wishes for your love](wishes/love/). Prefer a picture to words? Download one of our [Christmas wishes images](wishes/images/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a short message to write in a Christmas card?",
+   "a": "Try: Merry Christmas from my heart to yours. Or: Wishing you a calm and happy Christmas. One warm line plus your name is enough."
+  },
+  {
+   "q": "What can I write on a Christmas gift tag?",
+   "a": "Keep it to a few words: Merry Christmas and lots of love! or Christmas hugs, sent with love. Add the person's name and yours."
+  },
+  {
+   "q": "What is a short Christmas greeting for social media?",
+   "a": "Try: Love, light and laughter this Christmas. It works as a caption under a family or tree photo."
+  },
+  {
+   "q": "Why do short messages look better on the card?",
+   "a": "The card fits up to 160 characters, but shorter messages are shown in larger script, which is easier to read on a phone."
+  },
+  {
+   "q": "Is there a short religious Christmas message?",
+   "a": "Yes: Emmanuel, God with us. Merry Christmas! or May the peace of Christ be with you. For scripture, see our short Christmas Bible verses."
+  }
+ ],
+ "related": [
+  "bible-verses/short/",
+  "wishes/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/friends/",
+  "wishes/family/",
+  "wishes/religious/"
+ ]
+}

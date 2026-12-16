@@ -1,0 +1,39 @@
+/* base.css: page ground, top bar, buttons and the phone-feel basics shared by every redesigned /xmas page. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--ground-deep); color-scheme: dark; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--ground-deep); color: var(--on-ground);
+  font: 400 var(--t-md)/var(--lh-body) var(--f-ui);
+  -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent-hi); }
+:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* top bar: the wordmark only; it sits on the hero, it doesn't own a band */
+.lx-top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 14px) var(--gutter) 0; }
+.lx-mark { font: 700 1.15rem/1 var(--f-ui); color: var(--on-ground); text-decoration: none; letter-spacing: -.01em; }
+.lx-mark i { font-style: normal; color: var(--accent); }
+.lx-top a.lx-link { font: 600 var(--t-sm)/1 var(--f-ui); color: var(--on-ground-dim); text-decoration: none; padding: 10px 0 10px 12px; }
+
+/* the one primary button: a gold bar that presses down */
+.lx-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 56px; padding: 0 30px;
+  border: 0; border-radius: var(--r-pill); cursor: pointer; text-decoration: none;
+  font: 700 1.06rem/1 var(--f-ui); letter-spacing: .005em; color: #2A1606;
+  background: linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 55%, #B08A35 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 214, .7), inset 0 -2px 0 rgba(110, 76, 18, .35), var(--sh-glow);
+  transition: transform var(--d-1) var(--ease-out), box-shadow var(--d-2) var(--ease-out);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.lx-btn:active { transform: scale(.97); }
+@media (hover: hover) { .lx-btn:hover { box-shadow: inset 0 1px 0 rgba(255, 246, 214, .8), inset 0 -2px 0 rgba(110, 76, 18, .35), 0 0 0 1px rgba(230, 200, 119, .5), 0 10px 36px -6px rgba(201, 162, 74, .75); } }
+.lx-btn--wide { width: 100%; }
+.lx-fine { margin: 10px 0 0; font-size: var(--t-xs); color: var(--on-ground-dim); }
+
+/* a sample label, so a demo card never passes for a real one */
+.lx-sample { position: absolute; z-index: 3; top: 8px; left: 8px; padding: 3px 8px; border-radius: var(--r-pill);
+  font: 700 .66rem/1.2 var(--f-ui); letter-spacing: .04em; color: var(--cream); background: rgba(42, 7, 16, .72); }

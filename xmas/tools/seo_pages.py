@@ -71,13 +71,14 @@ def og_file(p):
 # shared page parts
 # --------------------------------------------------------------------------
 
-def head(site, *, title, meta, path, og_image, og_alt, ld_blocks, css, first=""):
+def head(site, *, title, meta, path, og_image, og_alt, ld_blocks, css, first="", html_attrs="", extra="",
+         theme_color="#120807", body_open='<div class="wrap">'):
     base = site["base_url"]
     url = base + path
     img = base + og_image
     lds = "\n".join(f'<script type="application/ld+json">{jld(b)}</script>' for b in ld_blocks)
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en"{html_attrs}>
 <head>
 <meta charset="utf-8">
 {first}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -85,7 +86,7 @@ def head(site, *, title, meta, path, og_image, og_alt, ld_blocks, css, first="")
 <meta name="description" content="{esc(meta)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="{esc(url)}">
-<meta name="theme-color" content="#120807">
+<meta name="theme-color" content="{theme_color}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="vibequiz">
 <meta property="og:locale" content="en_US">
@@ -103,11 +104,11 @@ def head(site, *, title, meta, path, og_image, og_alt, ld_blocks, css, first="")
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>{css}</style>
+{extra}<style>{css}</style>
 {lds}
 </head>
 <body>
-<div class="wrap">
+{body_open}
 """
 
 
@@ -272,9 +273,53 @@ def build_page(site, css, p, by_path, verses):
     return path, "".join(x if x.endswith("\n") else x + "\n" for x in out)
 
 
-def build(dist_xmas, site):
+def _landing():
+    """xmas/tools/landing.py (the redesigned /xmas/), loaded next to this file."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("landing", os.path.join(HERE, "landing.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _page_file(rel):
+    with open(os.path.join(DATA, rel), encoding="utf-8") as f:
+        return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+
+
+def _module(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_pages():
+    """Every page, in site order: data/pages.json (an entry {"path", "file"} is read from xmas/data/<file>), then any
+    xmas/data/pages/*.json whose path isn't listed: a NEW page (adding a page = adding one file + building).
+    Shared by the build, make_seo_og.py and make_pins.py."""
     with open(os.path.join(DATA, "pages.json"), encoding="utf-8") as f:
         pages = json.load(f)["pages"]
+    listed = {p["path"] for p in pages}
+    pages = [_page_file(p["file"]) if "file" in p else p for p in pages]
+    pdir = os.path.join(DATA, "pages")
+    for fn in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
+        if fn.endswith(".json"):
+            q = _page_file("pages/" + fn)
+            if q["path"] not in listed:
+                pages.append(q)
+    return pages
+
+
+def build(dist_xmas, site, prices=None):
+    """prices: build.read_prices() ({pro, family, familyCards}, already checked against the Worker)."""
+    import types
+    landing = _landing()
+    keyword = _module("keyword_page")
+    with open(os.path.join(DATA, "site.json"), encoding="utf-8") as f:
+        season = json.load(f)
+    pages = load_pages()
     with open(os.path.join(DATA, "verses.json"), encoding="utf-8") as f:
         verses = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
     with open(os.path.join(PUBLIC, "css", "seo.css"), encoding="utf-8") as f:
@@ -287,7 +332,13 @@ def build(dist_xmas, site):
             print(f"  WARNING: xmas {p['path']}: title {len(p['title'])} > 60")
         if len(p["meta"]) > 155:
             print(f"  WARNING: xmas {p['path']}: meta {len(p['meta'])} > 155")
-        path, text = build_page(site, css, p, by_path, verses)
+        sp = types.SimpleNamespace(**globals())
+        if p["path"] == "":
+            path, text = "/xmas/", landing.build_landing(sp, site, p, by_path, prices, season)
+        elif p.get("template") == "luxe":
+            path, text = keyword.build_keyword(sp, landing, site, p, by_path, verses, prices, season)
+        else:
+            path, text = build_page(site, css, p, by_path, verses)
         out = os.path.join(dist_xmas, p["path"], "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8", newline="\n") as f:

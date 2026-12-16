@@ -1,0 +1,107 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "bible-verses/christmas-story/",
+ "template": "luxe",
+ "kind": "verses",
+ "kw": "bible verse of christmas story",
+ "title": "The Christmas Story Bible Verses in Order (Luke & Matthew)",
+ "meta": "The Christmas story told in Bible verses, in order: the promise, the angel and Mary, Joseph's dream, Bethlehem, the shepherds and the wise men (KJV).",
+ "h1": "The Christmas story in Bible verses",
+ "lede": "The Christmas story in {n} verses, in order, from Isaiah's promise to the wise men.",
+ "intro": "What Bible verses are the Christmas story? Mainly Luke chapters 1 and 2 and Matthew chapters 1 and 2, with the prophecies of Isaiah and Micah before them. Here the story is told verse by verse, in order: God's promise, the angel's visit to Mary, Joseph's dream, the journey to Bethlehem, the birth in the stable, the shepherds and the angels, and the wise men following the star. Read it straight through on Christmas Eve, or pick one moment of the story to put on a card. All verses are from the King James Version.",
+ "blurb": "Luke and Matthew in order, from the angel to the wise men.",
+ "preset": {
+  "theme": "nativity",
+  "music": "silent"
+ },
+ "og": [
+  "LUKE 2 · MATTHEW 2 · KJV",
+  "The Christmas Story"
+ ],
+ "pin": {
+  "title": "The Christmas story in Bible verses",
+  "sub": "Luke and Matthew, in order"
+ },
+ "items": [
+  {
+   "h": "1. The promise"
+  },
+  "Isaiah 7:14",
+  "Isaiah 9:6",
+  "Micah 5:2",
+  {
+   "h": "2. The angel visits Mary"
+  },
+  "Luke 1:28",
+  "Luke 1:30",
+  "Luke 1:31",
+  "Luke 1:37",
+  "Luke 1:38",
+  {
+   "h": "3. Joseph's dream"
+  },
+  "Matthew 1:20",
+  "Matthew 1:21",
+  "Matthew 1:23",
+  {
+   "h": "4. Bethlehem"
+  },
+  "Luke 2:1",
+  "Luke 2:6",
+  "Luke 2:7",
+  {
+   "h": "5. The shepherds and the angels"
+  },
+  "Luke 2:8",
+  "Luke 2:9",
+  "Luke 2:10",
+  "Luke 2:11",
+  "Luke 2:12",
+  "Luke 2:13-14",
+  "Luke 2:15",
+  "Luke 2:16",
+  "Luke 2:17",
+  "Luke 2:18",
+  "Luke 2:19",
+  "Luke 2:20",
+  {
+   "h": "6. The wise men and the star"
+  },
+  "Matthew 2:1",
+  "Matthew 2:2",
+  "Matthew 2:9",
+  "Matthew 2:10",
+  "Matthew 2:11"
+ ],
+ "faq": [
+  {
+   "q": "What Bible verses tell the Christmas story?",
+   "a": "Luke 1:26-38 and Luke 2:1-20 tell of the angel's visit to Mary, the birth in Bethlehem and the shepherds. Matthew 1:18-25 tells of Joseph's dream, and Matthew 2:1-12 tells of the wise men."
+  },
+  {
+   "q": "Which Gospel has the shepherds and which has the wise men?",
+   "a": "The shepherds and the angels are in Luke 2. The wise men and the star are in Matthew 2. Nativity scenes usually show both together."
+  },
+  {
+   "q": "Where in the Old Testament is the birth of Jesus foretold?",
+   "a": "Isaiah 7:14 and Isaiah 9:6 speak of the child to be born, and Micah 5:2 names Bethlehem as the place."
+  },
+  {
+   "q": "How long does it take to read the Christmas story aloud?",
+   "a": "About five minutes for the verses on this page. Luke 2:1-20 on its own takes around three minutes, which makes it a lovely Christmas Eve reading."
+  },
+  {
+   "q": "What do the three dots mean?",
+   "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
+  }
+ ],
+ "related": [
+  "bible-verses/",
+  "bible-verses/for-cards/",
+  "bible-verses/short/",
+  "bible-verses/kjv/",
+  "bible-verses/for-kids/",
+  "bible-verses/christmas-eve/",
+  "bible-verses/joy-hope-peace/"
+ ]
+}

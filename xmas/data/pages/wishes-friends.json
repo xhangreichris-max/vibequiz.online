@@ -1,0 +1,97 @@
+{
+ "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
+ "path": "wishes/friends/",
+ "template": "luxe",
+ "kw": "christmas wishes for friends",
+ "title": "Christmas Wishes for Friends: 28 Messages for Friendship",
+ "meta": "Christmas wishes for friends and best friends, funny and heartfelt. Christmas messages for friendship you can copy or send on a free animated card.",
+ "h1": "Christmas wishes for friends",
+ "lede": "{n} Christmas wishes for friends, from heartfelt thank-yous to inside jokes.",
+ "intro": "Friends are the family we choose, and Christmas is the perfect excuse to tell them so. These Christmas wishes for friends range from heartfelt thank-yous for the friend who got you through the year, to funny lines for the group chat, to short greetings for old friends you only hear from in December. Pick the one that sounds like your friendship. Then put it on a card with your friend's name on a warm kraft-paper theme: they open the envelope, a carol plays and your message appears just for them.",
+ "blurb": "Thank-yous, inside jokes and warm wishes for friends.",
+ "preset": {
+  "theme": "kraft",
+  "music": "wish"
+ },
+ "og": [
+  "CHRISTMAS WISHES FOR FRIENDS",
+  "For Friends"
+ ],
+ "pin": {
+  "title": "Christmas wishes for friends",
+  "sub": "Warm words for the family you choose"
+ },
+ "items": [
+  {
+   "h": "For your best friend"
+  },
+  "Merry Christmas to my best friend, my partner in crime and my emergency contact.",
+  "Thank you for being the friend who answers at 2 am. Merry Christmas!",
+  "Merry Christmas! You're the family I got to choose.",
+  "Here's to another year of terrible decisions and great memories. Merry Christmas, bestie.",
+  "May your Christmas be merry and your phone battery never drop below 20%.",
+  "Merry Christmas to the person who knows all my secrets and still likes me.",
+  "Life is better with you in it. Merry Christmas, my friend.",
+  "I'd share my Christmas chocolates with you. Only the coconut ones, but still.",
+  "Merry Christmas! Thank you for every laugh, every rant and every voice note.",
+  "Friends like you are the real gift. Merry Christmas and a happy New Year.",
+  "Wishing my favourite human a Christmas full of food, naps and zero drama.",
+  "Merry Christmas to my best friend. No card could fit all our inside jokes.",
+  "You make the hard days lighter and the good days brighter. Merry Christmas!",
+  "Merry Christmas! Let's make next year our most legendary yet.",
+  "Thanks for putting up with me all year. Your reward is this card. Merry Christmas!",
+  "May Santa bring you everything you want and none of the socks.",
+  {
+   "h": "Christmas greetings for friends"
+  },
+  "Merry Christmas, old friend. Years go by, but you're always in my heart.",
+  "Christmas greetings to a friend who makes life so much richer.",
+  "Wishing my wonderful friends a Christmas full of laughter and good food.",
+  "Merry Christmas to the friends who became family.",
+  "Thank you for your friendship this year. It meant more than you know.",
+  "Merry Christmas to my group of misfits. I wouldn't trade you for anything.",
+  "Even when we don't talk for months, you're still one of my favourite people. Merry Christmas.",
+  "Friendship is the best gift under any tree. Merry Christmas!",
+  "Merry Christmas to the friend who feels like home.",
+  "Through every season, you've been there. Merry Christmas, dear friend.",
+  "Merry Christmas, bestie! Same time next year, same terrible jumpers?",
+  "Here's to the friend who makes ordinary days feel like a holiday. Merry Christmas!"
+ ],
+ "tips": [
+  {
+   "at": "end",
+   "t": "Friends from work? Try [Christmas messages for coworkers](wishes/coworkers/). Something more romantic? See [Christmas wishes for your love](wishes/love/)."
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is a funny Christmas message for a best friend?",
+   "a": "Try: May your Christmas be merry and your phone battery never drop below 20%. Funny wishes work best with a warm line at the end."
+  },
+  {
+   "q": "What should I write in a Christmas card for a friend?",
+   "a": "Thank them for one moment from this year, add an inside joke if you have one, and wish them a good Christmas. Two or three sentences are enough."
+  },
+  {
+   "q": "Can I send a Christmas card to a group of friends?",
+   "a": "Yes. Type the group name, such as The Squad, as the name, then share the link in your group chat. Everyone who opens it sees the same card."
+  },
+  {
+   "q": "What is a Christmas message about friendship?",
+   "a": "Try: Friendship is the best gift under any tree. Merry Christmas! Or for an old friend: Years go by, but you're always in my heart."
+  },
+  {
+   "q": "Can I send a Christmas card to my friends' group chat?",
+   "a": "Yes. Type the group's name, such as The Squad, as the name, make the card and share the link in your group. Everyone sees the same card."
+  }
+ ],
+ "related": [
+  "wishes/",
+  "wishes/short/",
+  "wishes/quotes/",
+  "wishes/christmas-and-new-year/",
+  "wishes/family/",
+  "wishes/religious/",
+  "wishes/funny/"
+ ]
+}
