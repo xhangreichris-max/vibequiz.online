@@ -1,0 +1,244 @@
+{
+ "bg-forest-green": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797415578.8443153,
+  "w": [
+   480,
+   800,
+   1024
+  ]
+ },
+ "bg-midnight-newyear": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797415578.6960056,
+  "w": [
+   480,
+   800,
+   1024
+  ]
+ },
+ "bg-velvet-hero": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797400865.3501987,
+  "w": [
+   480,
+   800,
+   1024
+  ]
+ },
+ "deco-envelope": {
+  "alpha": true,
+  "ratio": 0.6667,
+  "src_mtime": 1797400865.9515495,
+  "w": [
+   480,
+   800
+  ]
+ },
+ "deco-gold-divider": {
+  "alpha": true,
+  "ratio": 0.3333,
+  "src_mtime": 1797415579.0652478,
+  "w": [
+   480
+  ]
+ },
+ "deco-ornaments-set": {
+  "alpha": true,
+  "ratio": 0.3333,
+  "src_mtime": 1797415578.9585376,
+  "w": [
+   480
+  ]
+ },
+ "deco-pine-corner": {
+  "alpha": true,
+  "ratio": 0.9293,
+  "src_mtime": 1797400865.766515,
+  "w": [
+   240,
+   480
+  ]
+ },
+ "deco-seal-star": {
+  "alpha": true,
+  "ratio": 0.9139,
+  "src_mtime": 1797417577.991039,
+  "w": [
+   128,
+   256
+  ]
+ },
+ "deco-wax-seal": {
+  "alpha": true,
+  "ratio": 0.9139,
+  "src_mtime": 1797400865.8545349,
+  "w": [
+   128,
+   256
+  ]
+ },
+ "icons-categories": {
+  "alpha": true,
+  "parts": {
+   "faith": [
+    72,
+    144
+   ],
+   "family": [
+    72,
+    144
+   ],
+   "friends": [
+    72,
+    144
+   ],
+   "gift": [
+    72,
+    144
+   ],
+   "newyear": [
+    72,
+    144
+   ],
+   "verses": [
+    72,
+    144
+   ]
+  },
+  "src_mtime": 1797415579.1294215
+ },
+ "icons-steps": {
+  "alpha": true,
+  "parts": {
+   "photos": [
+    112,
+    224
+   ],
+   "send": [
+    112,
+    224
+   ],
+   "write": [
+    112,
+    224
+   ]
+  },
+  "src_mtime": 1797400866.3391275
+ },
+ "mock-phone-flat": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797415579.2184403,
+  "w": [
+   1000
+  ]
+ },
+ "mock-phone-hand": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797400866.5001006,
+  "w": [
+   480,
+   800
+  ]
+ },
+ "pin-bg-luxe": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797415579.2816808,
+  "w": [
+   1000
+  ]
+ },
+ "pin-bg-newyear": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797415579.3346233,
+  "w": [
+   1000
+  ]
+ },
+ "sample-family-1": {
+  "alpha": false,
+  "ratio": 1.2496,
+  "src_mtime": 1797398557.701951,
+  "w": [
+   360,
+   720
+  ]
+ },
+ "sample-family-2": {
+  "alpha": false,
+  "ratio": 1.2496,
+  "src_mtime": 1797398557.719989,
+  "w": [
+   360,
+   720
+  ]
+ },
+ "sample-family-3": {
+  "alpha": false,
+  "ratio": 1.2496,
+  "src_mtime": 1797398557.7541108,
+  "w": [
+   360,
+   720
+  ]
+ },
+ "sample-family-4": {
+  "alpha": false,
+  "ratio": 1.2496,
+  "src_mtime": 1797398557.776783,
+  "w": [
+   360,
+   720
+  ]
+ },
+ "sample-family-5": {
+  "alpha": false,
+  "ratio": 1.2496,
+  "src_mtime": 1797398557.793783,
+  "w": [
+   360,
+   720
+  ]
+ },
+ "sample-family-6": {
+  "alpha": false,
+  "ratio": 1.2496,
+  "src_mtime": 1797398557.8100374,
+  "w": [
+   360,
+   720
+  ]
+ },
+ "tex-kraft": {
+  "alpha": false,
+  "ratio": 0.6667,
+  "src_mtime": 1797415578.8994944,
+  "w": [
+   768
+  ]
+ },
+ "tex-paper-embossed": {
+  "alpha": false,
+  "ratio": 0.6667,
+  "src_mtime": 1797400865.4702024,
+  "w": [
+   480,
+   768
+  ]
+ },
+ "tex-tartan": {
+  "alpha": false,
+  "ratio": 0.6667,
+  "src_mtime": 1797400865.63795,
+  "w": [
+   384
+  ]
+ }
+}
