@@ -102,7 +102,7 @@ def price_grid(prices):
         g = g.replace(k, v)
     g = g.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
     g = g.replace('<section class="price-card price-card-pro">',
-                  '<section class="price-card price-card-pro"><span class="price-ribbon">⭐ Most popular</span>', 1)
+                  '<section class="price-card price-card-pro"><span class="price-ribbon">⭐ Recommended</span>', 1)
     g = re.sub(r'<section class="price-card">(\s*<h3>Family Pack</h3>)',
                r'<section class="price-card price-card-family"><span class="price-ribbon price-ribbon--fam">Best for families</span>\1', g, 1)
     return g
