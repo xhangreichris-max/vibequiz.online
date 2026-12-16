@@ -59,6 +59,12 @@ function watermark(ctx, w, h) {
   ctx.fillStyle = 'rgba(255,240,210,.8)'; ctx.fillText('vibequiz.online/xmas', w - fs * .8, h - fs * .9); ctx.restore();
 }
 
+/** The film's options for a tier: the output size, and the "Make yours free" pill only on the Free video. */
+export function filmOptions(tier, canvas, state, lite = false) {
+  const cfg = TIERS[tier] || TIERS.hd;
+  return { canvas, state, scale: { x: cfg.w / 720, y: cfg.h / 1280 }, lite, promo: !!cfg.wm };
+}
+
 export async function exportFilm({ state, song = null, voice = null, tier = 'hd', onProgress = () => {}, signal, lite = lowMemory() }) {
   const cfg = TIERS[tier] || TIERS.hd, fps = lite ? 24 : 30, t0 = performance.now();
   const st = { ...state, photos: (state.photos || []).slice(0, cfg.photos), captions: (state.captions || []).slice(0, cfg.photos) };
@@ -66,7 +72,7 @@ export async function exportFilm({ state, song = null, voice = null, tier = 'hd'
   if (!vcfg && !canRecord()) throw new NoVideoSupport();
   onProgress(0, 'Getting the film ready…', null);
   const cv = document.createElement('canvas');
-  const film = current = await createFilm({ canvas: cv, state: st, scale: { x: cfg.w / 720, y: cfg.h / 1280 }, lite });
+  const film = current = await createFilm(filmOptions(tier, cv, st, lite));
   try {
     aborted(signal);
     const out = vcfg && acfg ? await viaWebCodecs(film, cv, cfg, vcfg, acfg, fps, song, voice, onProgress, signal)

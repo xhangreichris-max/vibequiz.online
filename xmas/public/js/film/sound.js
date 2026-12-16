@@ -52,14 +52,14 @@ export function schedule(F, ctx, t0, { muted = false, song = null, voice = null,
   {
     const n3 = F.PH.length, K = kitOf(F.style), wf = K.snd[0], tf = K.snd[1];
     for (let k = 0; k < n3; k++) {
-      const tk = orbToT(Math.max(0, puOf(F.style, k, n3) - .07)); noise(t0 + tk - .6, .45, 'bandpass', wf * .6, wf * 4, .16, 1.2);
+      const tk = orbToT(Math.max(0, puOf(F.style, k, n3) - .07), F.style, n3); noise(t0 + tk - .3, .45, 'bandpass', wf * .6, wf * 4, .16, 1.2);
       if (tf) { noise(t0 + tk - .12, .06, 'highpass', 2500, 6000, .16, 1); [tf, tf * 1.335].forEach((f, i) => { const os = AC.createOscillator(), g = AC.createGain(); os.frequency.value = f; g.gain.setValueAtTime(0, t0 + tk - .1 + i * .06); g.gain.linearRampToValueAtTime(.05, t0 + tk - .09 + i * .06); g.gain.exponentialRampToValueAtTime(.0004, t0 + tk + .9); os.connect(g).connect(MG); os.start(t0 + tk - .1 + i * .06); os.stop(t0 + tk + 1); }); }
       else { noise(t0 + tk - .12, .03, 'highpass', 3000, 7000, .3, 1); noise(t0 + tk - .05, .05, 'bandpass', 1200, 2400, .22, 1); }
     }
     [1.0, 2.3, 3.6, 4.9].forEach((tt, i) => noise(t0 + tt, .3, 'bandpass', wf + i * 200, wf * 3, .1, 1.5)); noise(t0 + 18.75, .7, 'bandpass', 300, 1800, .14, 1); noise(t0 + 27.6, .6, 'bandpass', 600, 3000, .18, 1.2);
   }
   /* per-style sound effects */
-  const mod = F.mod(); if (mod && mod.sfx) mod.sfx({ t0, n: F.PH.length, noise, tone, click, thud, orbToT });
+  const mod = F.mod(); if (mod && mod.sfx) mod.sfx({ t0, n: F.PH.length, noise, tone, click, thud, orbToT: o => orbToT(o, F.style, F.PH.length) });
   /* the sender's own song (instead of the music box), levelled like the music box; ducked to 20 % under the voice */
   if (song) {
     const s = AC.createBufferSource(), g = AC.createGain(), sg = levelTo(song, SONG_RMS, 6); s.buffer = song; g.gain.value = sg; s.connect(g).connect(MG); s.start(t0, 0, Math.min(song.duration, DUR));

@@ -572,4 +572,5 @@ async function main() {
   window.__maker = { st, card, link, isPro, filmInput, makeVideo, get playing() { return playing; }, get film() { return film; } };
 }
 
+if (/[?&]debug=1/.test(location.search)) import('../film/debug.js').catch(() => {});   // phone-test overlay (fps, memory, errors)
 main();

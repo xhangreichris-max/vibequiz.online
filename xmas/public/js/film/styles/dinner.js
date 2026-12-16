@@ -75,5 +75,5 @@ export default function create(F) {
     o.font = `600 22px ${UI}`; o.fillStyle = '#ffe3a3'; o.fillText(`${DMEM.length} cards · Family Pack ❤`, W / 2, y + 58); o.restore();
   }
   function sfx(a) { const t0 = a.t0, M2 = Math.min(10, ((F.state.fam && F.state.fam.members || []).filter(x => String(x).trim()).length || 6) + 1); for (let j = 0; j <= M2; j++) a.noise(t0 + .8 + j * .32, .18, 'bandpass', 2200, 800, .18, 1.5); [0, .05, .11, .18].forEach((d, i) => a.tone(t0 + 21.0 + d, 2093 * (1 + i * .13), 2093 * (1 + i * .13), 1.2, .05)); a.noise(t0 + 20.9, .06, 'highpass', 4000, 7000, .25); }
-  return { roots: [DIN], build, update, place, hang: 0, camera, story, overlay, sfx };
+  return { focusUp: .2, focusW: .52, roots: [DIN], build, update, place, hang: 0, camera, story, overlay, sfx };
 }

@@ -52,7 +52,7 @@ export default function create(F) {
     glbMats.forEach(m => { m.opacity = 1; }); GLB.userData.glass.material.opacity = .14; gsMat.uniforms.uA.value = 1;
     GLB.position.set(0, 0, 0); const n = c.n; gSt = 0; let gW = 0, gTilt = 0; gCur = 0;
     for (let k = 0; k < n; k++) {
-      const pk = n > 1 ? .06 + .8 * k / (n - 1) : .5, tk = orbToT(Math.max(0, pk - .07)); const dt = tr - tk;
+      const pk = n > 1 ? .06 + .8 * k / (n - 1) : .5, tk = orbToT(Math.max(0, pk - .07), 'globe', n); const dt = tr - tk;
       if (dt > 0) { gSt += Math.exp(-dt / 1.5) * (dt < .25 ? dt / .25 : 1); gW += 4.5 * (1 - Math.exp(-dt * .9)); gTilt += Math.sin(dt * 14) * Math.exp(-dt * 3.2) * .09; }
       if (F.ORB >= pk - .05) gCur = k;
     }
@@ -77,6 +77,6 @@ export default function create(F) {
     }
     return { iC, oC };
   }
-  function sfx(a) { const t0 = a.t0, n2 = a.n; a.noise(t0 + 1.0, .1, 'lowpass', 300, 80, .5, 1); for (let k2 = 0; k2 <= n2; k2++) { const at = k2 < n2 ? orbToT(Math.max(0, (n2 > 1 ? .06 + .8 * k2 / (n2 - 1) : .5) - .07)) : 19.0; for (let i = 0; i < 6; i++) a.tone(t0 + at + i * .08, 2600 + i * 300, 2400 + i * 300, .6, .035); } }
+  function sfx(a) { const t0 = a.t0, n2 = a.n; a.noise(t0 + 1.0, .1, 'lowpass', 300, 80, .5, 1); for (let k2 = 0; k2 <= n2; k2++) { const at = k2 < n2 ? a.orbToT(Math.max(0, (n2 > 1 ? .06 + .8 * k2 / (n2 - 1) : .5) - .07)) : 19.0; for (let i = 0; i < 6; i++) a.tone(t0 + at + i * .08, 2600 + i * 300, 2400 + i * 300, .6, .035); } }
   return { roots: [GLB], update, place, hang: 0, camera, story, sfx };
 }

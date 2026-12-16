@@ -25,11 +25,15 @@ const dir = await b.eval(`getComputedStyle(document.querySelectorAll('#phs .fm-p
 check(dir === 'rtl', `the caption field types right-to-left for Arabic (dir=auto → ${dir})`);
 await b.eval(`document.getElementById('playB').click()`);
 for (let i = 0; i < 720 && !(await b.eval('!!(__maker.playing && __maker.film)')); i++) await sleep(250);
-const info = JSON.parse(await b.eval(`JSON.stringify({ rtl: __maker.film.F.MEM[1].f.rtl, fam: __maker.film.F.MEM[1].f.fam, text: __maker.film.F.MEM[1].text,
-  face: [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Noto Naskh Arabic' && f.status === 'loaded') })`));
+/* the Noto face comes from Google Fonts on demand; fontFor waits at most 2.5 s for its stylesheet, so on a cold cache it
+   can still be arriving when the film starts: give it up to 6 s more before calling it missing */
+const info = JSON.parse(await b.eval(`(async () => { const has = () => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Noto Naskh Arabic' && f.status === 'loaded');
+  for (let i = 0; i < 30 && !has(); i++) { await document.fonts.load('500 30px "Noto Naskh Arabic"', ${JSON.stringify(AR)}).catch(() => {}); await new Promise(r => setTimeout(r, 200)); }
+  const m = __maker.film.F.MEM[1]; return JSON.stringify({ rtl: m.f.rtl, fam: m.f.fam, text: m.text, face: has() }); })()`));
 check(info.text === AR && info.rtl && info.face, `film caption 2: "${info.text}", font ${info.fam}, loaded ${info.face}, rtl ${info.rtl}`);
-const shot = JSON.parse(await b.eval(`(async () => { const film = __maker.film; film.stop(); const { orbToT, puOf } = await import('/xmas/js/film/timeline.js');
-  const n = film.F.PRINTS.length, t = orbToT(puOf(film.F.style, 1, n) - .005); film.frame(t); const cv = document.getElementById('cv');
+/* the frame in the middle of memory 2's close-up hold (Phase E: each photo is held, and its caption shows during the hold) */
+const shot = JSON.parse(await b.eval(`(async () => { const film = __maker.film; film.stop(); const { memPlan } = await import('/xmas/js/film/timeline.js');
+  const p = memPlan(film.F.style, film.F.PRINTS.length), t = 6.7 + 11.9 * (p.hs[1] + p.he[1]) / 2; film.frame(t); const cv = document.getElementById('cv');
   const k = document.createElement('canvas'); k.width = 720; k.height = 300; k.getContext('2d').drawImage(cv, 0, 940, 720, 300, 0, 0, 720, 300);
   return JSON.stringify({ t, full: cv.toDataURL('image/png'), crop: k.toDataURL('image/png') }); })()`));
 writeFileSync(join(OUT, 'arabic-caption-film.png'), Buffer.from(shot.full.split(',')[1], 'base64'));

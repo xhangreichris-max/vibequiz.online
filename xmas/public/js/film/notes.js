@@ -80,19 +80,29 @@ export function createNotes(F) {
     x.strokeStyle = col.gold; x.lineWidth = 2; x.beginPath(); x.moveTo(250, 660); x.lineTo(470, 660); x.stroke(); x.fillStyle = col.msg; x.font = `italic 600 34px ${COR}, Georgia`; x.fillText(`with love from ${from}`, 360, 715);
     x.fillStyle = col.merry; x.font = `800 40px ${CIN}, Georgia`; x.fillText('MERRY CHRISTMAS', 360, 860);
   }
+  /* the keepsake (closing card, also the "Save card" picture): all the text sits on a panel in the middle, so the theme's
+     art (stars and garlands at the top, trees and lanterns at the bottom, corner sprigs) never runs under it; every line
+     is fitted to the panel (long names, long messages, long signatures) */
+  const KP = { x: 64, y: 184, w: 592, h: 920 };
+  const isLight = hex => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) > 150; };
+  function fitFont(x, txt, maxW, sz, min, mk) { x.font = mk(sz); while (x.measureText(txt).width > maxW && sz > min) { sz -= 2; x.font = mk(sz); } return sz; }
   function paintKeep() {
     const x = KEEPC.getContext('2d'), col = th().colors, { to, from, msg } = F.txt(), NF = F.NF, SF = F.SF; themeBg(x, 720, 1280, 'rect');
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col.merry; let kf = 48; x.font = `800 ${kf}px ${CIN}, Georgia`; while (x.measureText('MERRY CHRISTMAS').width > 540) x.font = `800 ${--kf}px ${CIN}, Georgia`; x.fillText('MERRY CHRISTMAS', 360, 150);
+    const dark = isLight(col.msg), cx = 360, inner = KP.w - 72;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 26; x.shadowOffsetY = 6; x.fillStyle = dark ? 'rgba(10,14,32,.84)' : 'rgba(252,248,238,.94)';
+    x.beginPath(); x.roundRect(KP.x, KP.y, KP.w, KP.h, 26); x.fill(); x.restore();
+    x.save(); x.strokeStyle = col.gold; x.globalAlpha = .75; x.lineWidth = 2; x.beginPath(); x.roundRect(KP.x + 10, KP.y + 10, KP.w - 20, KP.h - 20, 20); x.stroke(); x.restore();
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col.merry; fitFont(x, 'MERRY CHRISTMAS', inner, 44, 24, z => `800 ${z}px ${CIN}, Georgia`); x.fillText('MERRY CHRISTMAS', cx, KP.y + 70);
     const im = F.PH[0];
     if (im) {
-      const asp = im.width / im.height; let w = 500, h = w / asp; if (h > 440) { h = 440; w = h * asp; } const X0 = 360 - w / 2, Y0 = 470 - h / 2;
+      const asp = im.width / im.height; let w = inner - 20, h = w / asp; if (h > 350) { h = 350; w = h * asp; } const X0 = cx - w / 2, Y0 = KP.y + 300 - h / 2;
       x.save(); x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 24; x.shadowOffsetY = 10; const g = x.createLinearGradient(X0, Y0, X0 + w, Y0 + h); g.addColorStop(0, '#f6dc8c'); g.addColorStop(.5, '#b8892e'); g.addColorStop(1, '#f0d27a'); x.fillStyle = g; x.fillRect(X0 - 12, Y0 - 12, w + 24, h + 24); x.restore();
       x.fillStyle = '#fbf6ea'; x.fillRect(X0 - 5, Y0 - 5, w + 10, h + 10); x.drawImage(im, X0, Y0, w, h);
     }
-    let fs = NF.latin ? 118 : 78; const nf = z => NF.latin ? `${z}px ${PIN}` : `${NF.wt} ${z}px ${NF.fam}`; x.font = nf(fs); while (x.measureText(to).width > 580 && fs > 40) { fs -= 4; x.font = nf(fs); }
-    x.fillStyle = col.name; x.fillText(to, 360, 790);
-    drawWords(x, msg, F.MF, 360, 950, 560, 170, -99, 0, col.msg);
-    x.fillStyle = col.script; x.font = SF.latin ? `60px ${PIN}` : `${SF.wt} 40px ${SF.fam}`; x.fillText(SF.latin ? '— love, ' + from : '— ' + from, 360, 1110);
+    x.fillStyle = col.name; fitFont(x, to, inner, NF.latin ? 104 : 72, 30, z => (NF.latin ? `${z}px ${PIN}` : `${NF.wt} ${z}px ${NF.fam}`)); x.fillText(to, cx, KP.y + 562);
+    drawWords(x, msg, F.MF, cx, KP.y + 700, inner, 160, -99, 0, col.msg);
+    const sig = SF.latin ? '— love, ' + from : '— ' + from;
+    x.fillStyle = col.script; fitFont(x, sig, inner, SF.latin ? 58 : 40, 22, z => (SF.latin ? `${z}px ${PIN}` : `${SF.wt} ${z}px ${SF.fam}`)); x.fillText(sig, cx, KP.y + 852);
   }
   function paintFrost(tr, t0) {
     const c = NA.c, x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); const { to } = F.txt();
@@ -101,7 +111,8 @@ export function createNotes(F) {
   function paintTicket(tr) {
     const c = NA.c, x = c.getContext('2d'), w = c.width, h = c.height; const { to: to0, from: from0 } = F.txt(), to = to0.toUpperCase(), from = from0.toUpperCase();
     x.fillStyle = '#f3e3b8'; x.fillRect(0, 0, w, h); x.fillStyle = '#8a1a1c'; x.fillRect(0, 0, w, 70); x.fillStyle = '#fff1cf'; x.font = `900 34px ${UI}`; x.textAlign = 'center'; x.fillText('NORTH POLE EXPRESS', w / 2, 48);
-    x.fillStyle = '#3a2414'; x.font = '700 26px "Courier New", monospace'; x.textAlign = 'left'; x.fillText('ADMIT ONE · CHRISTMAS EVE', 40, 120); x.font = '800 44px "Courier New", monospace'; x.fillText('TO:   ' + to, 40, 190); x.font = '700 28px "Courier New", monospace'; x.fillText('FROM: ' + from, 40, 245); x.fillText('SEAT: 25  CAR: ❤', 40, 300);
+    x.fillStyle = '#3a2414'; x.font = '700 26px "Courier New", monospace'; x.textAlign = 'left'; x.fillText('ADMIT ONE · CHRISTMAS EVE', 40, 120); const cf = (txt, wt, sz) => { while (sz > 14) { x.font = `${wt} ${sz}px "Courier New", monospace`; if (x.measureText(txt).width <= w - 200) break; sz -= 2; } return txt; };
+    x.fillText(cf('TO:   ' + to, 800, 44), 40, 190); x.fillText(cf('FROM: ' + from, 700, 28), 40, 245); x.font = '700 28px "Courier New", monospace'; x.fillText('SEAT: 25  CAR: ❤', 40, 300);
     x.setLineDash([10, 8]); x.strokeStyle = '#8a5a2a'; x.lineWidth = 3; x.beginPath(); x.moveTo(w - 150, 80); x.lineTo(w - 150, h - 10); x.stroke(); x.setLineDash([]);
     x.fillStyle = '#8a1a1c'; x.font = `900 40px ${UI}`; x.save(); x.translate(w - 75, h / 2 + 20); x.rotate(-Math.PI / 2); x.textAlign = 'center'; x.fillText('2026', 0, 0); x.restore();
     if (tr > 2.05) { x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(w - 150, 150, 22, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over'; }

@@ -4,11 +4,12 @@
 import { createNotes } from './notes.js';
 import { fontFor, loadFilmFonts, LATIN } from './fonts.js';
 import { THEME_IDS, themesJson, loadArt } from './assets.js';
+import { NAME_MAX } from './timeline.js';
 
 export async function createCover(canvas) {
   canvas.width = 720; canvas.height = 1280; const o = canvas.getContext('2d');
   const F = { state: {}, TJ: await themesJson(), ART: {}, theme: 'velvet', NF: LATIN, MF: LATIN, SF: LATIN, PH: [],
-    txt() { const s = F.state; return { to: String(s.to || '').trim().slice(0, 16), from: String(s.from || '').trim().slice(0, 18), msg: String(s.msg || '').trim() }; } };
+    txt() { const s = F.state; return { to: String(s.to || '').trim().slice(0, NAME_MAX), from: String(s.from || '').trim().slice(0, NAME_MAX), msg: String(s.msg || '').trim() }; } };
   const notes = createNotes(F);
   let gen = 0;
   /** state: { theme, to, from, msg, photo } → paints the cover (and the keepsake, kept for "Save card"). */

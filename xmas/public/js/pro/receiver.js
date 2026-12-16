@@ -4,6 +4,7 @@
 // Anything else → "This card link looks incomplete".
 
 const hash = location.hash.replace(/^#/, '');
+if (/[?&]debug=1/.test(location.search)) import('../film/debug.js').catch(() => {});   // phone-test overlay (fps, memory, errors)
 const broken = () => { document.getElementById('cw').hidden = true; document.getElementById('muteB').hidden = true; document.getElementById('broken').hidden = false; };
 const load = rel => import(new URL(rel, import.meta.url).href).catch(() => import(new URL(rel, import.meta.url).href + '?retry=' + Date.now()));
 

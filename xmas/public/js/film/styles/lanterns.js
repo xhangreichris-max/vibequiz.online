@@ -5,7 +5,10 @@ import { lerp, prog, io, hash } from '../timeline.js';
 export default function create(F) {
   const { THREE, P } = F, V3 = P.V3;
   const LAN = new THREE.Group(); F.scene.add(LAN); const lanMats = []; let BGL = [];
-  const lanPos = (i, n, tr) => V3(Math.sin(i * 1.9 + .4) * 1.5, (i - (n - 1) / 2) * 2.9 + (tr - 6.5) * .22, -i * .9);
+  /* the photo lanterns rise slowly; during the pull back (18.7..20.9 s) the column settles lower, so the top lantern stays
+     clear of the name written above it */
+  const rise = tr => (tr - 6.5) * .22 - 2.2 * io(prog(tr, 18.7, 2.2));
+  const lanPos = (i, n, tr) => V3(Math.sin(i * 1.9 + .4) * 1.5, (i - (n - 1) / 2) * 2.9 + rise(tr), -i * .9);
   for (let i = 0; i < 240; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: P.lanTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); const z = -4 - hash(i + .3) * 34, sz = .5 + hash(i + .6) * .7; sp.scale.set(sz, sz * 1.3, 1); LAN.add(sp); BGL.push({ sp, x: (hash(i) - .5) * (22 + (-z) * .9), y0: (hash(i + .9) - .5) * 36, z, v: .25 + hash(i + 1.2) * .35, ph: hash(i + 2) * 6.3 }); lanMats.push(sp.material); }
   const hills = new THREE.Mesh(new THREE.PlaneGeometry(90, 14), new THREE.MeshBasicMaterial({ color: 0x07060c, transparent: true })); hills.position.set(0, -16, -24); LAN.add(hills); lanMats.push(hills.material);
   const lake = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.MeshBasicMaterial({ color: 0x0b0c1a, transparent: true })); lake.rotation.x = -Math.PI / 2; lake.position.set(0, -12, -10); LAN.add(lake); lanMats.push(lake.material);
@@ -22,7 +25,7 @@ export default function create(F) {
   function place(p, idx, k, u, tr, t, c) {
     const n = c.n, lp = lanPos(idx, n, tr); F.PU[idx] = n > 1 ? .06 + .8 * idx / (n - 1) : .5;
     p.lan.visible = tr > 6.3; p.lan.position.copy(lp).add(LAN.position); p.lan.rotation.set(0, Math.sin(tr * .5 + idx) * .18, Math.sin(tr * .8 + idx * 1.4) * .05);
-    p.lanM.forEach((m, j) => { m.opacity = (j === 0 ? .9 : j === 3 ? (.75 + .25 * Math.sin(tr * 11 + idx) * Math.sin(tr * 6.7 + idx)) : 1); });
+    p.lanM.forEach((m, j) => { m.opacity = (j === 0 ? .9 : j === 3 ? (.5 + .15 * Math.sin(tr * 11 + idx) * Math.sin(tr * 6.7 + idx)) : 1); });
     p.lan.children[2].visible = true;
     return null;
   }
