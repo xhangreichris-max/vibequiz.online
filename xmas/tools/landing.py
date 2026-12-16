@@ -99,6 +99,67 @@ def inline_css(*names):
     return "\n".join(out)
 
 
+def season_attrs(esc, season, p):
+    """<html> attributes read by js/core/season.js (site mode + dates, and the page's own season if it has one)."""
+    a = season["auto"]
+    dates = ",".join([a["christmas_from"], a["newyear_from"], a["newyear_until"]])
+    return (f' data-season-mode="{esc(season["season"])}" data-season-dates="{esc(dates)}"'
+            + (f' data-season-page="{esc(p["season"])}"' if p.get("season") else ""))
+
+
+def head_extra(season_inline=True, hero_img=True):
+    """season.js inlined (so the colours never flash) + preloads for the first screen."""
+    js = open(os.path.join(PUBLIC, "js", "core", "season.js"), encoding="utf-8").read()
+    js = re.sub(r"/\*.*?\*/", "", js, flags=re.S).strip()
+    out = (f'<script>{js}</script>\n' if season_inline else "")
+    out += '<link rel="preload" href="/xmas/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+    out += '<link rel="preload" href="/xmas/art/luxe/bg-velvet-hero-800.avif" as="image" type="image/avif" media="(max-width: 699px)">\n'
+    if hero_img:
+        out += '<link rel="preload" href="/xmas/art/luxe/tex-paper-embossed-480.avif" as="image" type="image/avif" media="(max-width: 699px)">\n'
+    return out
+
+
+def name_banner(man, esc, make_href):
+    """Mid-page "Turn this into a card for [Name]": the tagged envelope (deco-envelope) with their name on the tag,
+    updated as you type; the button opens the maker with the name filled in."""
+    env = pic(man, "deco-envelope", sizes="(max-width: 600px) 92vw, 460px", alt="") or '<span class="nb-env-ph"></span>'
+    return f"""<section class="sec name-banner" aria-labelledby="nb-h">
+<div class="nb lx-velvet">
+<h2 id="nb-h">Turn this into a card for <span class="nb-name" data-nb-name>someone you love</span></h2>
+<div class="nb-art" aria-hidden="true">{env}<span class="nb-tag" data-nb-tag>for Anna</span></div>
+<form class="nb-form" data-nb-form action="{esc(make_href.split('?')[0])}">
+<label for="nbTo">Their name</label>
+<div class="nb-in"><input id="nbTo" name="to" maxlength="24" autocomplete="off" placeholder="e.g. Anna" enterkeyhint="go">
+<a class="lx-btn" data-make data-nb-go href="{esc(make_href)}" rel="nofollow">Make their card</a></div>
+<p class="lx-fine">Their name goes on the envelope, in lights and on the card.</p>
+</form>
+</div>
+</section>"""
+
+
+def maker_sheet():
+    return ('<dialog class="maker" id="maker" aria-label="Christmas card maker"><div class="maker-bar"><b>Make your card</b>'
+            '<button class="maker-x" type="button" aria-label="Close the card maker">✕</button></div>'
+            '<iframe title="Christmas card maker" allow="clipboard-write; web-share; autoplay; fullscreen"></iframe></dialog>')
+
+
+def page_end(esc, make_href, script):
+    """Footer, sticky CTA, the maker sheet, toast and the page script (shared by landing + keyword pages)."""
+    return f"""<footer class="foot">
+<p class="foot-cta"><a class="lx-btn" href="{esc(make_href)}" data-make rel="nofollow">Make your free card</a></p>
+<p><a href="/xmas/">Christmas e-cards</a> · <a href="/xmas/bible-verses/">Bible verses</a> · <a href="/xmas/wishes/">Christmas wishes</a> · <a href="/">vibequiz quizzes</a></p>
+<p class="foot-small">Free, no sign-up. Photos stay on your phone unless you add them to your card link (then deleted after 60 days). Bible verses: King James Version (public domain). Illustrations and sample photos created with AI; the families shown are fictional.</p>
+<p><a href="/pricing/">Pricing</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/contact/">Contact</a></p>
+</footer>
+<div class="sticky-cta" id="stickyCta" aria-hidden="true"><a class="lx-btn lx-btn--wide" href="{esc(make_href)}" data-make rel="nofollow" tabindex="-1">Make your free card</a></div>
+{maker_sheet()}
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/xmas/js/luxe/{script}"></script>
+</body>
+</html>
+"""
+
+
 def build_landing(sp, site, p, by_path, prices, season):
     """sp = the seo_pages module (head, crumbs, faq_block, acts, esc, make_href, OLD_LINK_REDIRECT)."""
     esc = sp.esc
@@ -107,17 +168,10 @@ def build_landing(sp, site, p, by_path, prices, season):
     intro = p["intro"].replace("{FAMILY_CARDS}", fam)
     nav, crumb_ld = sp.crumbs(site, [("Home", "/"), ("Christmas e-cards", "/xmas/")])
     faq_ld = sp.faq_block(p["faq"])[1]
-    season_js = open(os.path.join(PUBLIC, "js", "core", "season.js"), encoding="utf-8").read()
-    season_js = re.sub(r"/\*.*?\*/", "", season_js, flags=re.S).strip()
-    extra = (f'<script>{season_js}</script>\n'
-             '<link rel="preload" href="/xmas/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
-             '<link rel="preload" href="/xmas/art/luxe/bg-velvet-hero-800.avif" as="image" type="image/avif" media="(max-width: 699px)">\n'
-             '<link rel="preload" href="/xmas/art/luxe/tex-paper-embossed-480.avif" as="image" type="image/avif" media="(max-width: 699px)">\n')
-    dates = ",".join([season["auto"]["christmas_from"], season["auto"]["newyear_from"], season["auto"]["newyear_until"]])
-    html_attrs = (f' data-season-mode="{esc(season["season"])}" data-season-dates="{esc(dates)}"'
-                  + (f' data-season-page="{esc(p["season"])}"' if p.get("season") else ""))
+    extra = head_extra(season_inline=True, hero_img=True)
+    html_attrs = season_attrs(esc, season, p)
     out = [sp.head(site, title=p["title"], meta=p["meta"], path="/xmas/", og_image="/xmas/og/seo/hub.jpg", og_alt=p["h1"],
-                   ld_blocks=[crumb_ld, faq_ld], css=inline_css("tokens.css", "base.css", "landing.css"),
+                   ld_blocks=[crumb_ld, faq_ld], css=inline_css("tokens.css", "base.css", "components.css", "landing.css"),
                    first=sp.OLD_LINK_REDIRECT, html_attrs=html_attrs, extra=extra, theme_color="#2A0710", body_open="")]
 
     # ── 1. hero: the sealed letter (a visual demo, not a card type) ──
@@ -139,7 +193,7 @@ def build_landing(sp, site, p, by_path, prices, season):
 <p class="hero-hint">Tap the seal</p>
 <h1 id="h1">{esc(p["h1"])}</h1>
 <p class="hero-sub">Your photos and their name, in a short film they open like a letter.</p>
-<a class="lx-btn hero-cta" id="heroCta" href="/xmas/pro/make.html">Make your free card</a>
+<a class="lx-btn hero-cta" id="heroCta" href="/xmas/pro/make.html" data-make>Make your free card</a>
 <p class="lx-fine">Free. No sign-up, no app. Send it on WhatsApp.</p>
 </div>
 </section>
@@ -158,7 +212,7 @@ def build_landing(sp, site, p, by_path, prices, season):
 <h2 id="how-h">How it works</h2>
 <div class="phone" aria-hidden="true">{phone or '<div class="phone-ph"></div>'}<div class="phone-screen"><span class="lx-sample">Sample</span><div class="reel">{shots}</div><p class="reel-name"><small>Merry Christmas</small><b>Anna</b></p></div></div>
 <ol class="steps">{''.join(f'<li><span class="step-ic">{icons[k] or f"<span class=step-emoji>{emoji[k]}</span>"}</span><div><h3>{esc(t)}</h3><p>{esc(d)}</p></div></li>' for k, t, d in steps)}</ol>
-<a class="lx-btn lx-btn--quiet" href="/xmas/pro/make.html">Start with your photos</a>
+<a class="lx-btn lx-btn--quiet" href="/xmas/pro/make.html" data-make>Start with your photos</a>
 </section>""")
 
     # ── 3. popular right now ──
@@ -238,17 +292,7 @@ def build_landing(sp, site, p, by_path, prices, season):
 <h2 id="faq-h">Questions</h2>
 <div class="faq">{faq}</div>
 </section>
-</main>
-<footer class="foot">
-<p class="foot-cta"><a class="lx-btn" href="/xmas/pro/make.html">Make your free card</a></p>
-<p><a href="/xmas/">Christmas e-cards</a> · <a href="/xmas/bible-verses/">Bible verses</a> · <a href="/xmas/wishes/">Christmas wishes</a> · <a href="/">vibequiz quizzes</a></p>
-<p class="foot-small">Free, no sign-up. Photos stay on your phone unless you add them to your card link (then deleted after 60 days). Bible verses: King James Version (public domain). Illustrations and sample photos created with AI; the families shown are fictional.</p>
-<p><a href="/pricing/">Pricing</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/contact/">Contact</a></p>
-</footer>
-<div class="sticky-cta" id="stickyCta" aria-hidden="true"><a class="lx-btn lx-btn--wide" href="/xmas/pro/make.html" tabindex="-1">Make your free card</a></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/xmas/js/luxe/landing.js"></script>
-</body>
-</html>
-""")
+</main>""")
+    out.append(page_end(esc, "/xmas/pro/make.html", "landing.js"))
     return "\n".join(out)
+

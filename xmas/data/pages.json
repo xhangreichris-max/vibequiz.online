@@ -1,5 +1,5 @@
 {
- "_note": "Map v2 (xmas/SEO-KEYWORD-MAP.md). 22 pages: hub + 8 bible-verses + 13 wishes. items: message strings, {h: heading}, verse refs (key in verses.json), {ref, note}, or {t, by} quotes. Card messages <= 160 chars.",
+ "_note": "Map v2 (xmas/SEO-KEYWORD-MAP.md). 22 pages: hub + 8 bible-verses + 13 wishes. items: message strings, {h: heading}, verse refs (key in verses.json), {ref, note}, or {t, by} quotes. Card messages <= 160 chars. An entry with \"file\" is read from that data file instead (one file per page).",
  "pages": [
   {
    "path": "",
@@ -72,106 +72,12 @@
     "wishes/short/",
     "bible-verses/for-cards/",
     "wishes/religious/"
-   ]
+   ],
+   "blurb": "Your photos and their name in a short Christmas film."
   },
   {
    "path": "bible-verses/",
-   "kind": "verses",
-   "kw": "christmas bible verses",
-   "title": "Christmas Bible Verses: 30 Scriptures About Christmas (KJV)",
-   "meta": "The best Christmas Bible verses about the birth of Jesus, from Isaiah to Luke, with references. Copy one or put it on a free Christmas card.",
-   "h1": "Christmas Bible verses",
-   "intro": "These are the Bible verses that tell why Christians celebrate Christmas: the prophecies of Isaiah and Micah, the angel's visit to Mary, the shepherds in the fields, the wise men following the star, and John's words about the Word made flesh. Every verse is from the King James Version and comes with its reference, so you can read it in context. Tap Copy to use a verse in a message, or Make this card to place it on a nativity card that plays a carol. For more, see verses for cards, short verses and the full Christmas story.",
-   "preset": {
-    "theme": "nativity",
-    "music": "silent"
-   },
-   "og": [
-    "CHRISTMAS SCRIPTURE · KJV",
-    "Bible Verses"
-   ],
-   "items": [
-    {
-     "h": "The promise"
-    },
-    "Isaiah 7:14",
-    "Isaiah 9:2",
-    "Isaiah 9:6",
-    "Micah 5:2",
-    {
-     "h": "The birth of Jesus"
-    },
-    "Luke 1:30",
-    "Luke 1:31",
-    "Matthew 1:21",
-    "Matthew 1:23",
-    "Luke 2:7",
-    "Luke 2:10",
-    "Luke 2:11",
-    "Luke 2:12",
-    "Luke 2:14",
-    "Luke 2:16",
-    "Luke 2:19",
-    {
-     "h": "The star and the wise men"
-    },
-    "Matthew 2:2",
-    "Matthew 2:9",
-    "Matthew 2:10",
-    "Matthew 2:11",
-    {
-     "h": "The light and the gift"
-    },
-    "John 1:1",
-    "John 1:5",
-    "John 1:14",
-    "John 3:16",
-    "John 8:12",
-    "Galatians 4:4",
-    "1 John 4:9",
-    "2 Corinthians 9:15",
-    {
-     "h": "Blessings for Christmas"
-    },
-    "Romans 15:13",
-    "Philippians 4:7",
-    "Numbers 6:24-26"
-   ],
-   "faq": [
-    {
-     "q": "What is the main Bible verse for Christmas?",
-     "a": "Luke 2:11 is the best known: For unto you is born this day in the city of David a Saviour, which is Christ the Lord. Isaiah 9:6 and John 3:16 are also widely read at Christmas."
-    },
-    {
-     "q": "Where is the Christmas story in the Bible?",
-     "a": "The birth of Jesus is told in Matthew chapters 1 and 2 and Luke chapters 1 and 2. Isaiah and Micah contain the prophecies, and John 1 describes the Word made flesh."
-    },
-    {
-     "q": "Is Christmas mentioned in the Bible?",
-     "a": "The word Christmas is not in the Bible, but the birth of Jesus that Christmas celebrates is described in detail in Matthew and Luke."
-    },
-    {
-     "q": "Which Bible translation do you use?",
-     "a": "Every verse on this page is quoted from the King James Version (KJV), which is in the public domain. Each one includes its book, chapter and verse."
-    },
-    {
-     "q": "What do the three dots mean?",
-     "a": "Some longer verses are shortened. The dots (...) mark words that were left out. The reference lets you read the whole verse in any Bible."
-    },
-    {
-     "q": "Can I put a Bible verse on a Christmas card?",
-     "a": "Yes. Tap Make this card under any verse. The verse goes into the message with its reference, the Nativity theme is selected, and you only type the name."
-    }
-   ],
-   "related": [
-    "bible-verses/for-cards/",
-    "bible-verses/short/",
-    "bible-verses/kjv/",
-    "bible-verses/for-kids/",
-    "bible-verses/christmas-story/",
-    "bible-verses/christmas-eve/",
-    "bible-verses/joy-hope-peace/"
-   ]
+   "file": "pages/bible-verses.json"
   },
   {
    "path": "bible-verses/for-cards/",
@@ -245,7 +151,8 @@
     "bible-verses/christmas-story/",
     "bible-verses/christmas-eve/",
     "bible-verses/joy-hope-peace/"
-   ]
+   ],
+   "blurb": "Verses that fit inside a Christmas card, with the reference."
   },
   {
    "path": "bible-verses/short/",
@@ -315,7 +222,8 @@
     "bible-verses/christmas-story/",
     "bible-verses/christmas-eve/",
     "bible-verses/joy-hope-peace/"
-   ]
+   ],
+   "blurb": "One-line scriptures for a tag, a text or a caption."
   },
   {
    "path": "bible-verses/kjv/",
@@ -389,7 +297,8 @@
     "bible-verses/christmas-story/",
     "bible-verses/christmas-eve/",
     "bible-verses/joy-hope-peace/"
-   ]
+   ],
+   "blurb": "The King James words people know from carols and church."
   },
   {
    "path": "bible-verses/for-kids/",
@@ -519,7 +428,8 @@
     "bible-verses/christmas-story/",
     "bible-verses/christmas-eve/",
     "bible-verses/joy-hope-peace/"
-   ]
+   ],
+   "blurb": "Simple verses children can read and remember."
   },
   {
    "path": "bible-verses/christmas-story/",
@@ -618,7 +528,8 @@
     "bible-verses/for-kids/",
     "bible-verses/christmas-eve/",
     "bible-verses/joy-hope-peace/"
-   ]
+   ],
+   "blurb": "Luke and Matthew in order, from the angel to the wise men."
   },
   {
    "path": "bible-verses/christmas-eve/",
@@ -690,7 +601,8 @@
     "bible-verses/for-kids/",
     "bible-verses/christmas-story/",
     "bible-verses/joy-hope-peace/"
-   ]
+   ],
+   "blurb": "Scriptures for the holy night and the candlelight service."
   },
   {
    "path": "bible-verses/joy-hope-peace/",
@@ -780,7 +692,8 @@
     "bible-verses/for-kids/",
     "bible-verses/christmas-story/",
     "bible-verses/christmas-eve/"
-   ]
+   ],
+   "blurb": "Verses about joy, hope, peace and love for the season."
   },
   {
    "path": "wishes/",
@@ -868,7 +781,8 @@
     "wishes/family/",
     "wishes/religious/",
     "wishes/funny/"
-   ]
+   ],
+   "blurb": "Christmas wishes and messages for everyone on your list."
   },
   {
    "path": "wishes/short/",

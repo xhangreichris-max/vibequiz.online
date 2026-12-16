@@ -453,6 +453,7 @@ function applyPro() {
 
 /** The upgrade sheet (Pro ₹49 / Family ₹99 / restore). wantStyle: the locked style that was tapped (selected after paying). */
 async function upgrade(why, wantStyle) {
+  if (FRAMED) { handOff(why, wantStyle); return; }   // in a page's maker panel: pay on the full maker page (the tested flow)
   let m;
   try { m = await import('./upgrade.js'); } catch (e) { toast('Could not load. Check your connection.'); return; }
   m.openUpgrade({
@@ -511,8 +512,66 @@ async function makeVideo(tier, { onProgress, signal }) {
   return exportFilm({ state: inp, tier, onProgress, signal, song: hasSong() && tier !== 'free' ? song.segment() : null, voice: hasVoice() && tier !== 'free' ? voice.buffer : null });
 }
 
+// ---------- hand-off: maker panel (iframe on a /xmas page) → the full maker page, for any purchase ----------
+// Every Pro / Family Pack / restore action inside the panel lands here: the whole card (its id = seed, names, message,
+// style, theme, family names, photos as JPEG + their memory lines) is kept in sessionStorage (same tab, nothing
+// uploaded), the page closes its panel and opens make.html?handoff=1, which puts it all back and opens the upgrade sheet.
+const FRAMED = (() => { try { return window.top !== window.self && window.top.location.origin === location.origin; } catch (e) { return false; } })();
+const HANDOFF = 'vq-handoff';
+function handOff(why, wantStyle) {
+  stopFilm();
+  const data = { v: 1, at: Date.now(), seed: st.seed, to: $('to').value, from: $('from').value, msgPick: st.msgPick, msg: $('msg').value,
+    theme: st.theme, style: st.style, fam: st.fam, why, wantStyle: wantStyle || null, step: currentStep(),
+    photos: st.photos.map(p => ({ d: p.c.toDataURL('image/jpeg', 0.9), cap: p.cap })) };
+  let url = new URL('../../pro/make.html', import.meta.url).pathname + '?handoff=1';
+  try { sessionStorage.setItem(HANDOFF, JSON.stringify(data)); }
+  catch (e) {
+    try { data.lost = data.photos.length; data.photos = []; sessionStorage.setItem(HANDOFF, JSON.stringify(data)); }
+    catch (e2) {   // no storage at all (rare private modes): carry the text in the link; photos stay behind
+      const q = new URLSearchParams({ to: data.to, from: data.from, theme: data.theme, style: data.style, upgrade: '1' });
+      if (data.msgPick === 'own' && data.msg) q.set('msg', data.msg);
+      url = url.replace('?handoff=1', '?' + q);
+    }
+  }
+  toast('Opening the full card maker for the payment…');
+  try { parent.postMessage({ vq: 'handoff', url }, location.origin); } catch (e) { /* no parent page */ }
+  setTimeout(() => { try { top.location.assign(url); } catch (e) { location.assign(url); } }, 700);   // a page without the panel script
+}
+const currentStep = () => { const b = document.querySelector('#steps button.on'); return b ? +b.dataset.step : STEP.msg; };
+
+/** make.html?handoff=1: put the card from the panel back (once). Returns { why, wantStyle, step, lost } or null. */
+async function restoreHandoff() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('upgrade') === '1') { history.replaceState(history.state, '', location.pathname + location.search.replace(/[?&]upgrade=1/, '').replace(/^&/, '?')); return { why: '' }; }
+  if (q.get('handoff') !== '1') return null;
+  history.replaceState(history.state, '', location.pathname);   // a reload starts a normal maker
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(HANDOFF) || 'null'); sessionStorage.removeItem(HANDOFF); } catch (e) { d = null; }
+  if (!d || d.v !== 1 || Date.now() - d.at > 30 * 60e3) return null;
+  const clean = (v, n) => String(v || '').replace(/[ -<>]/g, '').slice(0, n);
+  st.seed = Number(d.seed) >>> 0;
+  $('to').value = clean(d.to, 24); $('from').value = clean(d.from, 24); $('msg').value = clean(d.msg, PRO_MAX_MSG);
+  st.msgPick = d.msgPick === 'own' || READY[d.msgPick] !== undefined ? d.msgPick : 0;
+  $('ownBox').hidden = st.msgPick !== 'own'; $('count').textContent = `${$('msg').value.length} / ${PRO_MAX_MSG}`;
+  if (THEME_IDS.includes(d.theme)) st.theme = d.theme;
+  if (STYLES.some(s => s.id === d.style)) st.style = d.style;
+  if (d.fam && Array.isArray(d.fam.members)) st.fam = { name: clean(d.fam.name, FILM_MAX_FAM), members: d.fam.members.map(x => clean(x, FILM_MAX_MEMBER)).slice(0, FILM_MAX_MEMBERS) };
+  $('famName').value = st.fam.name;
+  for (const p of (Array.isArray(d.photos) ? d.photos : []).slice(0, PHOTOS.pro)) {
+    if (typeof p.d !== 'string' || !p.d.startsWith('data:image/jpeg')) continue;
+    try {
+      const img = await loadImage(p.d), c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; c.getContext('2d').drawImage(img, 0, 0);
+      st.photos.push({ id: ++phSeq, c, cap: clean(p.cap, FILM_MAX_CAP) });
+    } catch (e) { /* a photo that can't be read back is left out */ }
+  }
+  return { why: clean(d.why, 200), wantStyle: d.wantStyle, step: d.step, lost: d.lost || 0 };
+}
+if (FRAMED) document.querySelectorAll('.snd-legal a').forEach(a => { a.target = '_top'; });
+
 async function main() {
   const ready = prefill();
+  const ho = await restoreHandoff();
   applyPro();   // first: the 🔒 / Pro state is right before anything loads
   const tj = await themesJson();
   THEME_IDS.forEach(k => {
@@ -567,6 +626,11 @@ async function main() {
     finally { b.disabled = false; }
   });
   updateActions(); paintCover();
+  if (ho) {
+    if (ho.step != null && ho.step >= 0 && ho.step <= STEP.msg) go(ho.step);
+    if (ho.lost) toast(`Your ${ho.lost} photo${ho.lost > 1 ? 's' : ''} couldn't be carried over. Please add ${ho.lost > 1 ? 'them' : 'it'} again.`);
+    upgrade(ho.why, ho.wantStyle);
+  }
   try { sessionStorage.removeItem('vq-make-reload'); } catch (e) { /* private mode */ }   // loaded fine: a later failure may reload again
   /* test hooks (no effect on the page) */
   window.__maker = { st, card, link, isPro, filmInput, makeVideo, get playing() { return playing; }, get film() { return film; } };

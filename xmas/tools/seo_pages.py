@@ -282,14 +282,37 @@ def _landing():
     return mod
 
 
+def _page_file(rel):
+    with open(os.path.join(DATA, rel), encoding="utf-8") as f:
+        return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+
+
+def _module(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def build(dist_xmas, site, prices=None):
     """prices: build.read_prices() ({pro, family, familyCards}, already checked against the Worker)."""
     import types
     landing = _landing()
+    keyword = _module("keyword_page")
     with open(os.path.join(DATA, "site.json"), encoding="utf-8") as f:
         season = json.load(f)
     with open(os.path.join(DATA, "pages.json"), encoding="utf-8") as f:
         pages = json.load(f)["pages"]
+    # one file per page: an entry {"path", "file"} is read from xmas/data/<file>; any xmas/data/pages/*.json whose path
+    # isn't listed is a NEW page, added at the end (adding a page = adding one file + building)
+    listed = {p["path"] for p in pages}
+    pages = [_page_file(p["file"]) if "file" in p else p for p in pages]
+    for fn in sorted(os.listdir(os.path.join(DATA, "pages"))) if os.path.isdir(os.path.join(DATA, "pages")) else []:
+        if fn.endswith(".json"):
+            q = _page_file("pages/" + fn)
+            if q["path"] not in listed:
+                pages.append(q)
     with open(os.path.join(DATA, "verses.json"), encoding="utf-8") as f:
         verses = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
     with open(os.path.join(PUBLIC, "css", "seo.css"), encoding="utf-8") as f:
@@ -302,8 +325,11 @@ def build(dist_xmas, site, prices=None):
             print(f"  WARNING: xmas {p['path']}: title {len(p['title'])} > 60")
         if len(p["meta"]) > 155:
             print(f"  WARNING: xmas {p['path']}: meta {len(p['meta'])} > 155")
+        sp = types.SimpleNamespace(**globals())
         if p["path"] == "":
-            path, text = "/xmas/", landing.build_landing(types.SimpleNamespace(**globals()), site, p, by_path, prices, season)
+            path, text = "/xmas/", landing.build_landing(sp, site, p, by_path, prices, season)
+        elif p.get("template") == "luxe":
+            path, text = keyword.build_keyword(sp, landing, site, p, by_path, verses, prices, season)
         else:
             path, text = build_page(site, css, p, by_path, verses)
         out = os.path.join(dist_xmas, p["path"], "index.html")
