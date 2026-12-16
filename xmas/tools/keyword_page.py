@@ -70,6 +70,10 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     faq_ld = sp.faq_block(p["faq"])[1]
     pin_img = f"/xmas/og/pin/{sp.og_file(p)}.jpg"
     has_pin = os.path.exists(os.path.join(PUBLIC, "og", "pin", sp.og_file(p) + ".jpg"))
+    # the page's two Pinterest images (make_pins.py): the Pin buttons alternate between them
+    pins = [u for u in (pin_img, f"/xmas/og/pin/{sp.og_file(p)}-2.jpg")
+            if os.path.exists(os.path.join(PUBLIC, u[len("/xmas/"):].replace("/", os.sep)))] or [f"/xmas/og/seo/{sp.og_file(p)}.jpg"]
+    pin_turn = [0]
 
     out = [sp.head(site, title=p["title"], meta=p["meta"], path=path, og_image=f"/xmas/og/seo/{sp.og_file(p)}.jpg",
                    og_alt=p["h1"], ld_blocks=[crumb_ld, faq_ld],
@@ -137,8 +141,9 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
         make = sp.make_href(to=preset.get("to"), msg=card_msg, theme=preset["theme"], music=preset.get("music"))
         wa = "https://wa.me/?text=" + quote(f"{share_text}\n\n{page_url}")
         pin = ("https://www.pinterest.com/pin/create/button/?url=" + quote(f"{page_url}#{vid}", safe="")
-               + "&media=" + quote(base + (pin_img if has_pin else f"/xmas/og/seo/{sp.og_file(p)}.jpg"), safe="")
+               + "&media=" + quote(base + pins[pin_turn[0] % len(pins)], safe="")
                + "&description=" + quote(share_text, safe=""))
+        pin_turn[0] += 1
         ref_html = ""
         if kind == "verses":
             ref_html = (f'<p class="ref"><cite>{esc(cite)}</cite> <span>KJV</span>'
@@ -214,7 +219,7 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
             return f"{len(sp.WISH_IMAGES)} images"
         word = {"verses": "verses", "quotes": "quotes"}.get(e.get("kind"), "messages")
         return f"{c} {word}" if c else ""
-    tiles_html = "".join(f'<li><a class="tile lx-paper" href="{esc(sp.url_path(by_path[r]))}"><b>{esc(by_path[r]["h1"])}</b>'
+    tiles_html = "".join(f'<li><a class="tile lx-paper" href="{esc(sp.url_path(by_path[r]))}"><span class="tile-ic" aria-hidden="true">{lx.cat_icon(man, r)}</span><b>{esc(by_path[r]["h1"])}</b>'
                          f'<span>{esc(by_path[r]["blurb"])}</span><small>{count(r)}</small></a></li>' for r in tiles)
     rest_html = ", ".join(f'<a href="{esc(sp.url_path(by_path[r]))}">{esc(by_path[r]["h1"] if r else "Free animated Christmas e-cards")}</a>' for r in rest)
     out.append(f"""<section class="sec related" aria-labelledby="rel-h">

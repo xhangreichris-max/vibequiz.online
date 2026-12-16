@@ -18,15 +18,23 @@ export async function copyText(text) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy); });
 
-/** Show the sticky bar once `trigger` (the top CTA) has scrolled away; hide it again over the footer. */
-export function stickyCta(trigger) {
+/** The sticky bottom bar shows only while no other Make / Start button (any .lx-btn on the page) is on screen, and
+ *  never over the footer. (The trigger argument is kept for old callers; every button is watched now.) */
+export function stickyCta() {
   const bar = $('stickyCta'), foot = document.querySelector('.foot');
-  if (!bar || !trigger) return;
-  let topSeen = true, footSeen = false;
-  const link = bar.querySelector('a');
-  const set = () => { const on = !topSeen && !footSeen; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', !on); link.tabIndex = on ? 0 : -1; };
-  new IntersectionObserver(([en]) => { topSeen = en.isIntersecting || en.boundingClientRect.top > 0; set(); }).observe(trigger);
-  if (foot) new IntersectionObserver(([en]) => { footSeen = en.isIntersecting; set(); }).observe(foot);
+  if (!bar) return;
+  const link = bar.querySelector('a'), seen = new Set();
+  let footSeen = false;
+  const set = () => { const on = !seen.size && !footSeen; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', !on); link.tabIndex = on ? 0 : -1; };
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (en.target === foot) footSeen = en.isIntersecting;
+      else if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target);
+    }
+    set();
+  });
+  document.querySelectorAll('.lx-btn').forEach(b => { if (!bar.contains(b) && !b.closest('dialog')) io.observe(b); });
+  if (foot) io.observe(foot);
 }
 
 /* ── the maker sheet ── */

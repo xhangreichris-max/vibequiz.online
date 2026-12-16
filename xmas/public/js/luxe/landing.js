@@ -1,6 +1,7 @@
 // landing.js: the /xmas/ landing's own behaviours (shared ones are in common.js).
 //   · the hero's sealed letter: tap to open / close (CSS transitions do the motion, so it can be interrupted)
 //   · "How it works": the steps arrive once when first seen; the phone's sample reel plays only while visible
+//   · the intro's Read more; the film style previews load only when their row comes near the screen
 import { $, stickyCta } from './common.js';
 
 const env = $('env'), hero = env && env.closest('.hero');
@@ -22,4 +23,23 @@ const io = new IntersectionObserver(entries => {
 }, { threshold: .25 });
 document.querySelectorAll('.steps, .phone').forEach(el => io.observe(el));
 
-stickyCta($('heroCta'));
+const fold = document.querySelector('.lede-fold');
+if (fold) fold.querySelector('.lede-more').addEventListener('click', e => {
+  const open = fold.classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', open); e.currentTarget.textContent = open ? 'Show less' : 'Read more';
+});
+
+/* film style previews (animated WebP, ~50-100 KB each): nothing loads until the row is near; then the ones near the
+   visible part of the row, as it is scrolled sideways */
+const row = document.querySelector('.style-row');
+if (row) {
+  const load = img => { if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); } };
+  const near = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { load(en.target); near.unobserve(en.target); } }),
+    { root: row, rootMargin: '0px 160px' });
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); row.querySelectorAll('img[data-src]').forEach(i => near.observe(i)); } },
+    { rootMargin: '300px 0px' }).observe(row);
+  // the first sideways swipe loads the rest (a quick fling would otherwise skip the middle of the row)
+  row.addEventListener('scroll', () => { near.disconnect(); row.querySelectorAll('img[data-src]').forEach(load); }, { once: true, passive: true });
+}
+
+stickyCta();

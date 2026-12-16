@@ -84,4 +84,4 @@ document.addEventListener('click', async e => {
   finally { b.disabled = false; b.textContent = label; }
 });
 
-stickyCta($('topCta'));
+stickyCta();

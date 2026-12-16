@@ -2,7 +2,7 @@
 
 Keeps everything SEO from the old hub: URL, title, meta, canonical, OG, BreadcrumbList + FAQPage schema (built by the
 same seo_pages helpers), the H1, the intro text (approved rewrite), all 20 messages and links to all 21 keyword pages.
-Sections: hero (sealed-letter demo) · intro · how it works · popular right now · film styles · Free/Pro/Family ·
+Sections: hero (sealed-letter demo) · how it works · intro (2 lines + Read more) · popular right now · film styles · Free/Pro/Family ·
 sample cards · messages · all pages · FAQ · footer, plus a sticky bottom CTA. Prices come from js/core/prices.js
 (checked against the Worker by build.py); the tier features from pages/pricing.html, so both pages always agree.
 Images come from public/art/luxe/ (manifest.json); a missing slot falls back to its CSS/SVG placeholder.
@@ -35,13 +35,27 @@ TIER_LABEL = {"free": "Free", "pro": "Pro", "family": "Family Pack"}
 
 # "Popular right now": the six biggest keyword pages, with an honest one-line description each
 POPULAR = [
-    ("bible-verses/", "✝️", "Short, KJV verses with the reference, ready for a card."),
-    ("wishes/friends/", "🤝", "Warm and funny lines for the friends who feel like family."),
-    ("wishes/short/", "✍️", "One-line wishes for a tag, a text or a caption."),
-    ("wishes/family/", "🏡", "What to write to parents, grandparents and the whole family."),
-    ("wishes/christmas-and-new-year/", "🎆", "Wishes that cover Christmas and the year ahead."),
-    ("wishes/religious/", "🕯️", "Christian greetings about the birth of Jesus."),
+    ("bible-verses/", "Short, KJV verses with the reference, ready for a card."),
+    ("wishes/friends/", "Warm and funny lines for the friends who feel like family."),
+    ("wishes/short/", "One-line wishes for a tag, a text or a caption."),
+    ("wishes/family/", "What to write to parents, grandparents and the whole family."),
+    ("wishes/christmas-and-new-year/", "Wishes that cover Christmas and the year ahead."),
+    ("wishes/religious/", "Christian greetings about the birth of Jesus."),
 ]
+# The category icon for a page (icons-categories, cut by luxe_assets.py), the same on every page that shows its tile.
+def cat_part(path):
+    if path.startswith("bible-verses/"):
+        return "verses"
+    return {"wishes/religious/": "faith", "wishes/family/": "family", "wishes/kids/": "family", "wishes/love/": "family",
+            "wishes/friends/": "friends", "wishes/coworkers/": "friends", "wishes/teacher/": "friends",
+            "wishes/christmas-and-new-year/": "newyear", "wishes/new-year-2027/": "newyear"}.get(path, "gift")
+
+
+def cat_icon(man, path):
+    """<picture> of the page's category icon (decorative), or "" before the sprite exists."""
+    return pic(man, "icons-categories", part=cat_part(path), sizes="44px", w=44) or ""
+
+
 # contextual links for the pages with the fewest links in (audit: coworkers, kids, love, teacher, images)
 ALSO = [("wishes/coworkers/", "your coworkers"), ("wishes/kids/", "your daughter or son"), ("wishes/love/", "your wife, husband or partner"),
         ("wishes/teacher/", "a teacher"), ("wishes/images/", "a ready-made image to download")]
@@ -86,7 +100,12 @@ def price_grid(prices):
     for k, v in {"{{PRICE_PRO}}": f"₹{prices['pro']}", "{{PRICE_FAMILY}}": f"₹{prices['family']}",
                  "{{FAMILY_CARDS}}": str(prices["familyCards"])}.items():
         g = g.replace(k, v)
-    return g.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
+    g = g.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
+    g = g.replace('<section class="price-card price-card-pro">',
+                  '<section class="price-card price-card-pro"><span class="price-ribbon">⭐ Most popular</span>', 1)
+    g = re.sub(r'<section class="price-card">(\s*<h3>Family Pack</h3>)',
+               r'<section class="price-card price-card-family"><span class="price-ribbon price-ribbon--fam">Best for families</span>\1', g, 1)
+    return g
 
 
 def inline_css(*names):
@@ -151,7 +170,7 @@ def page_end(esc, make_href, script):
 <p class="foot-small">Free, no sign-up. Photos stay on your phone unless you add them to your card link (then deleted after 60 days). Bible verses: King James Version (public domain). Illustrations and sample photos created with AI; the families shown are fictional.</p>
 <p><a href="/pricing/">Pricing</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/contact/">Contact</a></p>
 </footer>
-<div class="sticky-cta" id="stickyCta" aria-hidden="true"><a class="lx-btn lx-btn--wide" href="{esc(make_href)}" data-make rel="nofollow" tabindex="-1">Make your free card</a></div>
+<div class="sticky-cta" id="stickyCta" aria-hidden="true"><a class="lx-btn lx-btn--wide lx-btn--slim" href="{esc(make_href)}" data-make rel="nofollow" tabindex="-1">Make your free card</a></div>
 {maker_sheet()}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/xmas/js/luxe/{script}"></script>
@@ -175,7 +194,8 @@ def build_landing(sp, site, p, by_path, prices, season):
                    first=sp.OLD_LINK_REDIRECT, html_attrs=html_attrs, extra=extra, theme_color="#2A0710", body_open="")]
 
     # ── 1. hero: the sealed letter (a visual demo, not a card type) ──
-    seal = pic(man, "deco-wax-seal", sizes="80px", lazy=False) or '<span class="seal-ph" aria-hidden="true"></span>'
+    seal = pic(man, "deco-wax-seal", sizes="80px", lazy=False, cls="seal-xmas") or '<span class="seal-ph" aria-hidden="true"></span>'
+    seal += pic(man, "deco-seal-star", sizes="80px", lazy=True, cls="seal-ny") or ""   # shown only in the newyear season
     pine = pic(man, "deco-pine-corner", sizes="(max-width: 600px) 62vw, 300px", cls="hero-pine", lazy=False, fetch="low") or ""
     photo = pic(man, "sample-family-1", sizes="140px", alt="A family in Christmas pyjamas laughing on the sofa", lazy=False, fetch="low")
     out.append(f"""<header class="lx-top"><a class="lx-mark" href="/">vibequiz<i>.</i></a></header>
@@ -197,8 +217,7 @@ def build_landing(sp, site, p, by_path, prices, season):
 <p class="lx-fine">Free. No sign-up, no app. Send it on WhatsApp.</p>
 </div>
 </section>
-{nav.replace('<header class="top"><a class="logo" href="/">vibequiz<b>.</b></a></header>', '').strip()}
-<section class="sec lede"><p>{esc(intro)}</p></section>""")
+{nav.replace('<header class="top"><a class="logo" href="/">vibequiz<b>.</b></a></header>', '').strip()}""")
 
     # ── 2. how it works: three real steps (so numbered), with the phone showing a sample film ──
     icons = {n: pic(man, "icons-steps", part=n, sizes="56px") for n in ("photos", "write", "send")}
@@ -212,17 +231,18 @@ def build_landing(sp, site, p, by_path, prices, season):
 <h2 id="how-h">How it works</h2>
 <div class="phone" aria-hidden="true">{phone or '<div class="phone-ph"></div>'}<div class="phone-screen"><span class="lx-sample">Sample</span><div class="reel">{shots}</div><p class="reel-name"><small>Merry Christmas</small><b>Anna</b></p></div></div>
 <ol class="steps">{''.join(f'<li><span class="step-ic">{icons[k] or f"<span class=step-emoji>{emoji[k]}</span>"}</span><div><h3>{esc(t)}</h3><p>{esc(d)}</p></div></li>' for k, t, d in steps)}</ol>
-<a class="lx-btn lx-btn--quiet" href="/xmas/pro/make.html" data-make>Start with your photos</a>
-</section>""")
+</section>
+<section class="sec lede lede-fold"><div class="lede-t" id="ledeT"><p>{esc(intro)}</p></div>
+<button class="lede-more" type="button" aria-expanded="false" aria-controls="ledeT">Read more</button></section>""")
 
     # ── 3. popular right now ──
     def count(path):
         q = by_path[path]
         n = sum(1 for it in q.get("items", []) if not (isinstance(it, dict) and "h" in it))
         return f'{n} {"verses" if q.get("kind") == "verses" else "messages"}' if n else ""
-    tiles = "".join(f'<li><a class="tile lx-paper" href="/xmas/{path}"><span class="tile-ic" aria-hidden="true">{ic}</span>'
+    tiles = "".join(f'<li><a class="tile lx-paper" href="/xmas/{path}"><span class="tile-ic" aria-hidden="true">{cat_icon(man, path)}</span>'
                     f'<b>{esc(by_path[path]["h1"])}</b><span>{esc(d)}</span><small>{count(path)}</small></a></li>'
-                    for path, ic, d in POPULAR)
+                    for path, d in POPULAR)
     also = ", ".join(f'<a href="/xmas/{path}">{esc(t)}</a>' for path, t in ALSO[:-1])
     out.append(f"""<section class="sec popular" aria-labelledby="pop-h">
 <h2 id="pop-h">Popular right now</h2>
@@ -234,13 +254,14 @@ def build_landing(sp, site, p, by_path, prices, season):
     # ── 4. film styles: autoplay previews (animated WebP, lazy), tap to try ──
     cards = "".join(
         f'<li><a class="style" href="{esc(sp.make_href(style=sid))}" rel="nofollow"><span class="style-pv">'
-        f'<img src="/xmas/art/film/previews/{sid}.webp" width="144" height="256" loading="lazy" decoding="async" alt="{esc(name)} film style preview">'
+        f'<img data-src="/xmas/art/film/previews-family/{sid}.webp" width="144" height="256" decoding="async" alt="{esc(name)} film style preview">'
         f'<span class="tier tier-{tier}">{TIER_LABEL[tier]}</span></span><b>{esc(name)}</b><span>{esc(line)}</span></a></li>'
         for sid, name, line, tier in STYLES)
     out.append(f"""<section class="sec styles" aria-labelledby="st-h">
 <h2 id="st-h">{len(STYLES)} film styles</h2>
-<p class="sec-sub">Tap a style to try it with your photos.</p>
+<p class="sec-sub">Tap a style to try it with your photos. The previews use sample photos of a fictional family.</p>
 <ul class="style-row">{cards}</ul>
+<noscript><style>.style-pv img {{ display: none; }}</style></noscript>
 </section>""")
 
     # ── 5. Free vs Pro vs Family Pack (features from /pricing/, prices from prices.js) ──

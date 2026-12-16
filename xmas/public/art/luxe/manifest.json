@@ -63,6 +63,15 @@
    480
   ]
  },
+ "deco-seal-star": {
+  "alpha": true,
+  "ratio": 0.9139,
+  "src_mtime": 1797417577.991039,
+  "w": [
+   128,
+   256
+  ]
+ },
  "deco-wax-seal": {
   "alpha": true,
   "ratio": 0.9139,
@@ -119,6 +128,14 @@
    ]
   },
   "src_mtime": 1797400866.3391275
+ },
+ "mock-phone-flat": {
+  "alpha": false,
+  "ratio": 1.5,
+  "src_mtime": 1797415579.2184403,
+  "w": [
+   1000
+  ]
  },
  "mock-phone-hand": {
   "alpha": false,

@@ -20,7 +20,14 @@
 .tile { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 14px 14px; border-radius: var(--r-paper);
   color: var(--on-paper); text-decoration: none; box-shadow: var(--sh-paper); transition: transform var(--d-1) var(--ease-out); }
 .tile:active { transform: scale(.98); }
-.tile-ic { font-size: 1.3rem; }
+.tile-ic { display: block; width: 44px; height: 44px; margin: -4px 0 2px -4px; }
+.tile-ic:empty { display: none; }
+.tile-ic img { width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(42, 7, 16, .28)); }
+/* the landing's intro below "How it works": two lines, then Read more (the whole text is in the HTML) */
+.js .lede-fold:not(.open) .lede-t p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.lede-more { display: none; margin-top: 6px; padding: 8px 0; border: 0; background: none; cursor: pointer; font: 700 var(--t-sm)/1 var(--f-ui);
+  color: var(--accent-hi); text-decoration: underline; text-underline-offset: 3px; }
+.js .lede-more { display: inline-block; }
 .tile b { font: 700 1rem/1.2 var(--f-display); color: var(--burgundy); }
 .tile span:not(.tile-ic) { font-size: .8rem; line-height: 1.4; color: var(--ink-soft); }
 .tile small { margin-top: auto; padding-top: 4px; font: 700 .7rem/1 var(--f-ui); color: var(--gold-lo); }
@@ -53,17 +60,20 @@
 .faq p { margin: 0 0 16px; color: var(--on-ground-dim); }
 
 /* ───────────── footer + sticky CTA + toast ───────────── */
-.foot { margin-top: 56px; padding: 32px var(--gutter) calc(env(safe-area-inset-bottom) + 96px); text-align: center; font-size: var(--t-xs);
+.foot { margin-top: 56px; padding: 32px var(--gutter) calc(env(safe-area-inset-bottom) + 76px); text-align: center; font-size: var(--t-xs);
   color: var(--on-ground-dim); background: rgba(0, 0, 0, .22); border-top: 1px solid rgba(201, 162, 74, .2); }
 .foot a { color: var(--on-ground-dim); }
 .foot-cta { margin: 0 0 22px; }
 .foot-cta .lx-btn { width: min(100%, 360px); color: #2A1606; }
 .foot-small { max-width: 52ch; margin: 12px auto; line-height: 1.6; }
-.sticky-cta { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 10px var(--gutter) calc(env(safe-area-inset-bottom) + 10px);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ground-deep) 0%, transparent), color-mix(in srgb, var(--ground-deep) 92%, transparent) 35%); translate: 0 110%;
+/* the sticky bar: 56px (+ the phone's safe area), shown only when no other Make / Start button is on screen */
+.sticky-cta { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 6px var(--gutter) calc(env(safe-area-inset-bottom) + 6px);
+  background: color-mix(in srgb, var(--ground-deep) 94%, transparent); box-shadow: 0 -1px 0 rgba(201, 162, 74, .22), 0 -10px 24px -8px rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); translate: 0 110%;
   transition: translate 280ms var(--ease-out-strong); pointer-events: none; }
 .sticky-cta.on { translate: 0 0; pointer-events: auto; }
-.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); translate: -50% 20px; opacity: 0;
+.lx-btn--slim { min-height: 44px; font-size: .98rem; }
+.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 70px); translate: -50% 20px; opacity: 0;
   padding: 10px 16px; border-radius: var(--r-pill); font: 600 var(--t-sm)/1.2 var(--f-ui); color: var(--on-paper); background: var(--paper);
   box-shadow: var(--sh-lift); transition: opacity var(--d-2) var(--ease-out), translate var(--d-2) var(--ease-out); pointer-events: none; }
 .toast.on { opacity: 1; translate: -50% 0; }

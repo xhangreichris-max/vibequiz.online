@@ -15,4 +15,5 @@
   }
   try { var q = new URLSearchParams(location.search).get('season'); if (/^(christmas|newyear|default)$/.test(q)) s = q; } catch (e) {}
   h.setAttribute('data-season', s);
+  h.classList.add('js');   // before the first paint: script-only layouts (the folded intro) never jump
 })(document);

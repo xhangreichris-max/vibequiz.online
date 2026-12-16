@@ -45,6 +45,9 @@ if (q.get('photos') === 'church') {   /* the site's own church paintings (style 
   const { churchPhotos } = await import('../js/pro/themes.js');
   const files = await churchPhotos(20261225, n);
   photos = preparePhotos(await Promise.all(files.map(f => loadImg(new URL(f, new URL('../', location.href)).href))));
+} else if (q.get('photos') === 'family') {   /* the fictional AI sample families (landing style previews, labelled Sample) */
+  const order = [1, 3, 5, 2, 4, 6];
+  photos = preparePhotos(await Promise.all(order.slice(0, n).map(k => loadImg(`../art/luxe/sample-family-${k}-720.webp`))));
 } else if (q.get('photos') !== 'none') {
   const imgs = await Promise.all(Array.from({ length: n }, (_, i) => loadImg(`../../_ref/film-reference/demo/${i + 1}.jpg`)));
   photos = preparePhotos(imgs);
