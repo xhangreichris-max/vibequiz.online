@@ -22,11 +22,13 @@ npx wrangler kv namespace create ORDERS     # prints an id: paste it into wrangl
 npx wrangler deploy                         # prints the URL: https://vibequiz-pay.<your-subdomain>.workers.dev
 ```
 
-Then set the four secrets. Either run `node worker/put-secrets.mjs`, which copies them from the repo-root `.env` through stdin without displaying them, or set each one by hand: each command asks you to paste the value, and the value is never written to a file.
+Then set the four secrets by hand: each command asks you to paste the value, and the value is never written to a file.
+
+**Live mode (now):** the Worker runs on the LIVE Razorpay keys, which are set only with `wrangler secret put` and are never stored in the repo folder. The repo-root `.env` holds TEST keys only. `node worker/put-secrets.mjs` copies all four secrets from that `.env`, so it would replace the live keys with the test keys; it refuses to run unless you add `--i-know-this-pushes-test-keys`.
 
 ```sh
-npx wrangler secret put RAZORPAY_KEY_ID          # rzp_test_… (from the Razorpay dashboard, Test mode, API keys)
-npx wrangler secret put RAZORPAY_KEY_SECRET      # the matching key secret
+npx wrangler secret put RAZORPAY_KEY_ID          # live: rzp_live_… (Razorpay dashboard, Live mode, API keys); test: rzp_test_…
+npx wrangler secret put RAZORPAY_KEY_SECRET      # the secret that belongs to that Key ID
 npx wrangler secret put TOKEN_SECRET             # a long random string, e.g. from:
                                                  #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 npx wrangler secret put RAZORPAY_WEBHOOK_SECRET  # another random string: use the SAME value in the Razorpay webhook below
