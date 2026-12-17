@@ -2,6 +2,7 @@
  "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
  "path": "bible-verses/christmas-eve/",
  "template": "luxe",
+ "ads": false,
  "kind": "verses",
  "kw": "christmas eve bible verses",
  "title": "Christmas Eve Bible Verses: Scriptures for the Holy Night",

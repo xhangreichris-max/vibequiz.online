@@ -55,9 +55,9 @@ AD_AFTER = 6   # the native ad comes after this many items
 
 def ad_slots(esc, season, p):
     """The two Adsterra slots, or ("", "") when ads are off (xmas/data/site.json "ads") or the page isn't a keyword
-    content page. The scripts are NOT in the HTML: js/luxe/ads.js loads them when a slot nears the screen."""
+    content page, or the page's own data says "ads": false (Bible verses, religious, kids, teacher, family). The scripts are NOT in the HTML: js/luxe/ads.js loads them when a slot nears the screen."""
     codes = season.get("ad_codes") or {}
-    if season.get("ads") != "on" or not p["path"].startswith(("wishes/", "bible-verses/")) or not codes:
+    if season.get("ads") != "on" or p.get("ads") is False or not p["path"].startswith(("wishes/", "bible-verses/")) or not codes:
         return "", ""
     n, b = codes["native"], codes["banner"]
     native = (f'<div class="ad-slot ad-native" data-ad="native" data-src="{esc(n["script"])}">'

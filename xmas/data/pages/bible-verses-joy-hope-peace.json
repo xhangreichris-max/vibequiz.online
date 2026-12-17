@@ -2,6 +2,7 @@
  "_note": "One keyword page = one file. Fields: see xmas/_ref/HOW-TO-ADD-A-PAGE.md. template \"luxe\" = the redesigned keyword page.",
  "path": "bible-verses/joy-hope-peace/",
  "template": "luxe",
+ "ads": false,
  "kind": "verses",
  "kw": "bible verses about joy christmas",
  "title": "Christmas Bible Verses About Joy, Hope, Peace and Love",
