@@ -6,7 +6,7 @@
 // openVideoSheet({ make(tier, { onProgress, signal }) → Promise<result>, link, to, isPro() → bool, onUpgrade(), lowMemory })
 
 import { waUrl } from '../sender/share.js';
-import { PRICES, inr } from '../core/prices.js';
+import { PRICES, inr, localPrices, priceText } from '../core/prices.js';
 
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -59,8 +59,15 @@ export function openVideoSheet(opts) {
       tierBtn('gold', '👑 HD 720p video', 'No watermark · 6 photos · voice + your own song · ~15 MB, fits WhatsApp', '✓').addEventListener('click', () => make('hd'));
       tierBtn('', '👑 Full HD 1080p', 'Sharper text · bigger file (~30 MB) · takes longer', '✓').addEventListener('click', () => make('fhd'));
     } else {
-      tierBtn('', 'Free video', '480p · up to 3 photos · small watermark', '₹0').addEventListener('click', () => make('free'));
-      tierBtn('gold', `👑 HD Pro: ${inr(PRICES.pro)} for this card`, '720p or 1080p · no watermark · 6 photos · voice + your own song').addEventListener('click', () => { track('pro_interest'); close(); if (opts.onUpgrade) opts.onUpgrade(); });
+      const free = tierBtn('', 'Free video', '480p · up to 3 photos · small watermark', '₹0');
+      free.addEventListener('click', () => make('free'));
+      const pro = tierBtn('gold', `👑 HD Pro: ${inr(PRICES.pro)} for this card`, '720p or 1080p · no watermark · 6 photos · voice + your own song');
+      pro.addEventListener('click', () => { track('pro_interest'); close(); if (opts.onUpgrade) opts.onUpgrade(); });
+      localPrices().then(p => {   // this visitor's prices (USD outside India), from the Worker
+        if (p.currency === 'INR' && !p.approx) return;
+        free.querySelector('.vs-p').textContent = priceText('free', p);
+        pro.querySelector('b').textContent = `👑 HD Pro: ${priceText('pro', p)} for this card`;
+      });
     }
     el('p', 'vs-note', 'Made on your phone. Nothing is uploaded for the video.' + (opts.lowMemory ? ' Low-memory mode: 24 frames a second, lighter sparkles.' : ''), body);
   }

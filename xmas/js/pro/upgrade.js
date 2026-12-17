@@ -5,7 +5,7 @@
 // openUpgrade({ card, why, onUnlocked(result), onRestored(result), toast })
 
 import { buy, claimCard, restorePurchase, familyPack, PayError } from './pro.js';
-import { PRICES, inr } from '../core/prices.js';
+import { PRICES, inr, applyPrices } from '../core/prices.js';
 
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const btn = (cls, text, parent) => { const b = el('button', cls, text, parent); b.type = 'button'; return b; };
@@ -42,14 +42,17 @@ export function openUpgrade({ card, why = '', onUnlocked = () => {}, onRestored 
     const pro = btn('vs-tier gold', null, body);
     el('b', '', '👑 Pro for this card', pro);
     el('small', '', 'HD 720p video · no watermark · 6 photos · voice message · your own song · re-download until 31 Jan', pro);
-    el('span', 'vs-p', inr(PRICES.pro), pro);
+    el('span', 'vs-p', inr(PRICES.pro), pro).dataset.price = 'pro';
     const family = btn('vs-tier', null, body);
     el('b', '', `👨‍👩‍👧 Family Pack: ${PRICES.familyCards} cards`, family);
     el('small', '', `Pro for ${PRICES.familyCards} names (this card is the first) · a printable 5×7 QR card for each`, family);
-    el('span', 'vs-p', inr(PRICES.family), family);
+    el('span', 'vs-p', inr(PRICES.family), family).dataset.price = 'family';
     pro.addEventListener('click', () => pay('pro'));
     family.addEventListener('click', () => pay('family'));
     const fine = el('p', 'vs-note up-fine', 'One-time payment, no subscription. Secure checkout by Razorpay (UPI, cards, net banking). ', body);
+    applyPrices(body).then(p => {   // this visitor's prices (USD outside India), from the Worker
+      if (p.currency === 'USD' && fine.isConnected) fine.firstChild.textContent = 'One-time payment in US dollars, no subscription. Secure checkout by Razorpay (cards). ';
+    });
     [['Pricing', '/pricing/'], ['Refunds', '/refund/'], ['Terms', '/terms/']].forEach(([t, h], i) => {
       if (i) fine.append(' · ');
       const a = el('a', '', t, fine); a.href = h; a.target = '_blank'; a.rel = 'noopener';
