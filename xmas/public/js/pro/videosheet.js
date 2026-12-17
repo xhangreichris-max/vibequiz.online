@@ -3,7 +3,8 @@
 // Full HD 1080p, no watermark, 6 photos, voice + own song. A card that is not Pro: the Pro option opens the upgrade sheet.
 // While it works: progress %, the time left and Cancel. The video is made on the phone; nothing is uploaded.
 //
-// openVideoSheet({ make(tier, { onProgress, signal }) → Promise<result>, link, to, isPro() → bool, onUpgrade(), lowMemory })
+// openVideoSheet({ make(tier, { onProgress, signal }) → Promise<result>, link, to, isPro() → bool, onUpgrade(), lowMemory, houseAds })
+// houseAds: our own Pro / Family Pack card (house.js) for FREE videos, while it is made and after ⬇️ Save (full maker only).
 
 import { waUrl } from '../sender/share.js';
 import { PRICES, inr, localPrices, priceText } from '../core/prices.js';
@@ -78,6 +79,11 @@ export function openVideoSheet(opts) {
     const bar = el('div', 'vs-bar', null, body), fill = el('i', '', null, bar);
     const row = el('div', 'vs-row', null, body), pct = el('span', 'vs-pct', '0%', row), eta = el('span', 'vs-pct vs-eta', '', row);
     const stop = el('button', 'btn', 'Cancel', body); stop.type = 'button';
+    // a free video: our own house ad over the sheet while it is made (the export runs on; it closes itself when ready)
+    let ad = null;
+    if (tier === 'free' && opts.houseAds && !(opts.isPro && opts.isPro())) {
+      import('./house.js').then(m => { if (ctrl) ad = m.showHouseAd({ reason: 'export', onUpgrade: () => opts.onUpgrade && opts.onUpgrade() }); }).catch(() => {});
+    }
     el('p', 'vs-note', 'Keep this page open until it is ready.', body);
     ctrl = new AbortController();
     stop.addEventListener('click', () => ctrl && ctrl.abort());
@@ -86,13 +92,16 @@ export function openVideoSheet(opts) {
         signal: ctrl.signal,
         onProgress: (p, label, left) => {
           const v = Math.round(p * 100); fill.style.width = v + '%'; pct.textContent = v + '%'; if (label) lab.textContent = label;
+          if (ad) ad.setProgress(p);
           eta.textContent = left != null && left > 0 ? `about ${mmss(left)} left` : '';
         },
       });
       ctrl = null;
-      done(r);
+      if (ad) ad.close();
+      done(r, tier);
     } catch (e) {
       ctrl = null;
+      if (ad) ad.close();
       body.textContent = '';
       if (e && e.name === 'AbortError') { choose(); toast('Video cancelled'); return; }
       const lost = e && e.name === 'ContextLost', noSupport = e && e.name === 'NoVideoSupport';
@@ -104,7 +113,7 @@ export function openVideoSheet(opts) {
     }
   }
 
-  function done(r) {
+  function done(r, tier) {
     body.textContent = ''; title.textContent = '✅ Your video is ready';
     url = URL.createObjectURL(r.file);
     const v = el('video', 'vs-video', null, body);
@@ -113,6 +122,10 @@ export function openVideoSheet(opts) {
     const row = el('div', 'vs-row', null, body);
     const share = el('button', 'btn gold', '📤 Share', row); share.type = 'button';
     const save = el('a', 'btn', '⬇️ Save', row); save.href = url; save.download = r.file.name;
+    if (tier === 'free' && opts.houseAds && !(opts.isPro && opts.isPro())) {   // once, after the first save of a free video
+      save.addEventListener('click', () => setTimeout(() => import('./house.js')
+        .then(m => m.showHouseAd({ reason: 'saved', onUpgrade: () => opts.onUpgrade && opts.onUpgrade() })).catch(() => {}), 700), { once: true });
+    }
     const text = `🎄 ${opts.to}, I made you a Christmas film! Open it here: ${opts.link}`;
     share.addEventListener('click', async () => {
       // decided synchronously inside the tap, so the WhatsApp tab below is not blocked as a popup
