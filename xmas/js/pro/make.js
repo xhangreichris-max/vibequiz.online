@@ -621,7 +621,7 @@ async function main() {
     const b = $('videoB'); b.disabled = true; stopFilm();
     try {
       const [{ openVideoSheet }, { lowMemory }] = await Promise.all([importRetry('./videosheet.js'), importRetry('../film/export.js')]);
-      openVideoSheet({ to: card().to, link: link(), make: makeVideo, isPro, lowMemory: lowMemory(),
+      openVideoSheet({ to: card().to, link: link(), make: makeVideo, isPro, lowMemory: lowMemory(), houseAds: !FRAMED,
         onUpgrade: () => upgrade('HD video without the watermark is a Pro feature.') });
     } catch (e) { toast('Could not load the video maker. Check your connection.'); }
     finally { b.disabled = false; }
