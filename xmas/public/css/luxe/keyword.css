@@ -88,7 +88,7 @@
 :root[data-season="newyear"] .kw-poster { box-shadow: 0 0 0 1px rgba(242, 220, 151, .45), var(--sh-lift); }
 @media (prefers-reduced-motion: reduce) { :root[data-season="newyear"] .ny-burst g { animation: none; } }
 
-/* ── ads (Adsterra, keyword pages only): a quiet label, centred, the height reserved before the ad arrives ── */
+/* ── ad slots (none at the moment: site.json "ads" is off; Adsterra was removed on 17 Dec 2026): a quiet label, centred, the height reserved before the ad arrives ── */
 .ad-li { list-style: none; }
 .ad-slot { display: flex; flex-direction: column; align-items: center; margin: 6px 0; text-align: center; }
 .ad-label { margin: 0 0 6px; font: 500 .68rem/1 var(--f-ui); letter-spacing: .02em; color: var(--on-ground-dim); }
