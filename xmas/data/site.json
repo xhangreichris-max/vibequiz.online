@@ -1,9 +1,22 @@
 {
-  "_note": "Site-wide settings for the /xmas pages. season: 'auto' follows the dates below in India time (IST); set 'christmas', 'newyear' or 'default' to force one everywhere. A page file can still set its own season (the New Year 2027 page).",
+  "_note": "Site-wide settings for the /xmas pages. season: 'auto' follows the dates below in India time (IST); set 'christmas', 'newyear' or 'default' to force one everywhere. A page file can still set its own season (the New Year 2027 page). ads: 'on' shows the two Adsterra slots (ad_codes) on the keyword pages only (wishes/*, bible-verses/*); 'off' removes them from every page at the next build.",
   "season": "auto",
   "auto": {
     "christmas_from": "11-01",
     "newyear_from": "12-26",
     "newyear_until": "01-15"
+  },
+  "ads": "on",
+  "ad_codes": {
+    "native": {
+      "script": "https://bauval.org/21/d1846a666f3771915c9c087c84bc9677",
+      "container": "container-d1846a666f3771915c9c087c84bc9677"
+    },
+    "banner": {
+      "key": "cd800b234dddc8d25ccc7de779bcf38d",
+      "script": "https://bauval.org/22/cd800b234dddc8d25ccc7de779bcf38d",
+      "width": 300,
+      "height": 250
+    }
   }
 }

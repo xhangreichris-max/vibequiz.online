@@ -50,6 +50,24 @@ def ny_burst():
     return f'<svg class="ny-burst" viewBox="0 0 400 220" aria-hidden="true" focusable="false">{"".join(parts)}</svg>'
 
 
+AD_AFTER = 6   # the native ad comes after this many items
+
+
+def ad_slots(esc, season, p):
+    """The two Adsterra slots, or ("", "") when ads are off (xmas/data/site.json "ads") or the page isn't a keyword
+    content page. The scripts are NOT in the HTML: js/luxe/ads.js loads them when a slot nears the screen."""
+    codes = season.get("ad_codes") or {}
+    if season.get("ads") != "on" or not p["path"].startswith(("wishes/", "bible-verses/")) or not codes:
+        return "", ""
+    n, b = codes["native"], codes["banner"]
+    native = (f'<div class="ad-slot ad-native" data-ad="native" data-src="{esc(n["script"])}">'
+              f'<p class="ad-label">Advertisement</p><div class="ad-box"><div id="{esc(n["container"])}"></div></div></div>')
+    banner = (f'<section class="sec ad-sec"><div class="ad-slot ad-banner" data-ad="banner" data-src="{esc(b["script"])}" '
+              f'data-key="{esc(b["key"])}" data-w="{int(b["width"])}" data-h="{int(b["height"])}">'
+              f'<p class="ad-label">Advertisement</p><div class="ad-frame" style="width:{int(b["width"])}px;height:{int(b["height"])}px"></div></div></section>')
+    return native, banner
+
+
 def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     """sp = seo_pages helpers, lx = the landing module (pic, inline_css, shared page parts)."""
     esc = sp.esc
@@ -159,8 +177,21 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
                 f'<a class="ic" href="{esc(pin)}" target="_blank" rel="noopener nofollow"><span aria-hidden="true">📌</span>Pin</a></div></li>')
 
     banner = lx.name_banner(man, esc, sp.make_href(theme=preset["theme"], music=preset.get("music")))
+    ad_native, ad_banner = ad_slots(esc, season, p)
+    shown = [0]   # items written so far (the native ad goes after AD_AFTER of them)
+
+    def cards(its, gid):
+        html = []
+        for it in its:
+            html.append(item_card(it, gid))
+            shown[0] += 1
+            if ad_native and shown[0] == AD_AFTER:
+                html.append(f'<li class="ad-li">{ad_native}</li>')
+        return "".join(html)
     if kind == "images":
         out.append(images_section(sp, esc, page_url))
+        if ad_native:
+            out.append(f'<section class="sec">{ad_native}</section>')
         out.append(banner)
     else:
         named = [g for g in groups if g["h"]]
@@ -185,12 +216,15 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
             attrs = f' id="{g["id"]}" data-grp="{g["id"]}"' if first else f' data-grp="{g["id"]}"'
             out.append(f'<section class="sec grp"{attrs}>'
                        + (f'<h3 class="grp-h">{esc(g["h"])} <small>{len(its)}</small></h3>' if g["h"] and first else "")
-                       + '<ul class="items">' + "".join(item_card(it, g["id"]) for it in its) + "</ul>"
+                       + '<ul class="items">' + cards(its, g["id"]) + "</ul>"
                        + "".join(tips.get(i, [])) + "</section>")
             if i == banner_after:
                 out.append(banner)
     if tips.get("end"):
         out.append('<section class="sec tips-end">' + "".join(tips["end"]) + "</section>")
+
+    if ad_banner:   # the 300×250 banner, right before the FAQ
+        out.append(ad_banner)
 
     # ── FAQ (same questions as the schema) ──
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>'
