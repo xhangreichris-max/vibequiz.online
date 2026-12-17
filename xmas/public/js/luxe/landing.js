@@ -3,6 +3,7 @@
 //   · "How it works": the steps arrive once when first seen; the phone's sample reel plays only while visible
 //   · the intro's Read more; the film style previews load only when their row comes near the screen
 import { $, stickyCta } from './common.js';
+import { applyPrices } from '../core/prices.js';
 
 const env = $('env'), hero = env && env.closest('.hero');
 if (env) env.addEventListener('click', () => {
@@ -42,3 +43,7 @@ if (row) {
 }
 
 stickyCta();
+
+/* the Free / Pro / Family Pack cards: this visitor's prices (USD outside India, from the Worker; the HTML has the ₹) */
+const pr = document.querySelector('.prices');
+if (pr) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); applyPrices(pr); } }, { rootMargin: '600px 0px' }).observe(pr);

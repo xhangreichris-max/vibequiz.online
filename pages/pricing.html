@@ -1,12 +1,12 @@
 <!-- title: Pricing: Christmas video cards in INR | Vibequiz -->
 <!-- description: Vibequiz Christmas video card prices in INR: Free, Pro {{PRICE_PRO}} per card and Family Pack {{PRICE_FAMILY}} for {{FAMILY_CARDS}} cards. One-time payments, no subscription. -->
 <!-- h1: Pricing -->
-<p class="legal-lead">Personalised Christmas video cards from <a href="/xmas/">vibequiz.online/xmas</a>. All prices are in Indian Rupees (INR). Every paid plan is a one-time payment. There are no subscriptions and nothing renews.</p>
+<p class="legal-lead">Personalised Christmas video cards from <a href="/xmas/">vibequiz.online/xmas</a>. Prices are in Indian Rupees (INR) for payments from India, and in US dollars (USD) for payments from everywhere else: Pro {{USD_PRO}} per card and the Family Pack {{USD_FAMILY}}. Every paid plan is a one-time payment. There are no subscriptions and nothing renews.</p>
 
 <div class="price-grid">
   <section class="price-card">
     <h2>Free</h2>
-    <p class="price">₹0</p>
+    <p class="price"><b data-price="free">₹0</b></p>
     <ul>
       <li>The 🎄 Ornament tree film style</li>
       <li>480p video with a small watermark</li>
@@ -19,7 +19,7 @@
 
   <section class="price-card price-card-pro">
     <h2>Pro</h2>
-    <p class="price">{{PRICE_PRO}} <span>per card</span></p>
+    <p class="price"><b data-price="pro">{{PRICE_PRO}}</b> <span>per card</span></p>
     <ul>
       <li>All 10 film styles</li>
       <li>HD video (720p), no watermark</li>
@@ -33,7 +33,7 @@
 
   <section class="price-card">
     <h2>Family Pack</h2>
-    <p class="price">{{PRICE_FAMILY}} <span>up to {{FAMILY_CARDS}} cards</span></p>
+    <p class="price"><b data-price="family">{{PRICE_FAMILY}}</b> <span>up to {{FAMILY_CARDS}} cards</span></p>
     <ul>
       <li>Pro for up to {{FAMILY_CARDS}} cards ({{FAMILY_CARDS}} names)</li>
       <li>The same features as Pro for each card</li>
@@ -49,5 +49,6 @@
 <p>Everything is digital and delivered instantly in your browser: your card link is ready straight away, and your video downloads to your phone or computer. The printable QR cards are files you print yourself. Nothing is shipped by post. See <a href="/terms/#delivery">Delivery</a>.</p>
 
 <h2>Payments and refunds</h2>
-<p>Payments are processed securely by <a href="https://razorpay.com/" rel="noopener">Razorpay</a> (UPI, cards, net banking and wallets). If your Pro video fails to generate or is not delivered, you can get a refund within 7 days. See the <a href="/refund/">Refund policy</a>.</p>
+<p>Payments are processed securely by <a href="https://razorpay.com/" rel="noopener">Razorpay</a> (UPI, cards, net banking and wallets in India; international cards everywhere else). If your Pro video fails to generate or is not delivered, you can get a refund within 7 days. See the <a href="/refund/">Refund policy</a>.</p>
 <p>Questions? Email <a href="mailto:vibequizcards@gmail.com">vibequizcards@gmail.com</a>.</p>
+<script type="module">import { applyPrices } from '/xmas/js/core/prices.js'; applyPrices();</script>

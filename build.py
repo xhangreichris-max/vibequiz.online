@@ -342,20 +342,33 @@ PAGE_SLUGS = ["pricing", "terms", "privacy", "refund", "contact"]
 
 
 def read_prices():
-    """The frontend price config (xmas/public/js/core/prices.js), checked against what the Worker really charges
-    (worker/src/index.js PLANS in paise + FAMILY_CARDS). Read-only on the Worker. A mismatch stops the build."""
+    """The prices, checked. The Worker's config (worker/src/prices.js: INR + USD in paise / cents, FAMILY_CARDS) is what is
+    charged; the frontend fallback (xmas/public/js/core/prices.js: the INR prices + familyCards) must match it, or the
+    build stops. Read-only on the Worker. → {pro, family, familyCards (INR, whole rupees), usd_pro, usd_family, usd_per_card
+    (formatted "$1.99")}"""
     with open(os.path.join(ROOT, "xmas", "public", "js", "core", "prices.js"), encoding="utf-8") as f:
         js = f.read()
-    with open(os.path.join(ROOT, "worker", "src", "index.js"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "worker", "src", "prices.js"), encoding="utf-8") as f:
         worker = f.read()
     num = lambda pat, text, what: int(re.search(pat, text).group(1)) if re.search(pat, text) else sys.exit(f"build: can't read {what}")
-    prices = {k: num(rf"\b{k}:\s*(\d+)", js, f"{k} in prices.js") for k in ("pro", "family", "familyCards")}
-    real = {"pro": num(r"pro:\s*\{\s*amount:\s*(\d+)", worker, "the Worker's pro amount") // 100,
-            "family": num(r"family:\s*\{\s*amount:\s*(\d+)", worker, "the Worker's family amount") // 100,
-            "familyCards": num(r"FAMILY_CARDS\s*=\s*(\d+)", worker, "the Worker's FAMILY_CARDS")}
-    if prices != real:
-        sys.exit(f"build: xmas/public/js/core/prices.js {prices} differs from the Worker {real}. Fix prices.js.")
-    return prices
+    front = {k: num(rf"\b{k}:\s*(\d+)", js, f"{k} in prices.js") for k in ("pro", "family", "familyCards")}
+    cur = {}
+    for c in ("INR", "USD"):
+        m = re.search(rf"\b{c}:\s*\{{[^}}]*\}}", worker)
+        if not m:
+            sys.exit(f"build: can't read the {c} prices in worker/src/prices.js")
+        cur[c] = {k: num(rf"\b{k}:\s*(\d+)", m.group(0), f"the Worker's {c} {k}") for k in ("pro", "family")}
+    cards = num(r"FAMILY_CARDS\s*=\s*(\d+)", worker, "the Worker's FAMILY_CARDS")
+    real = {"pro": cur["INR"]["pro"] // 100, "family": cur["INR"]["family"] // 100, "familyCards": cards}
+    if cur["INR"]["pro"] % 100 or cur["INR"]["family"] % 100:
+        sys.exit("build: the INR prices in worker/src/prices.js must be whole rupees")
+    if front != real:
+        sys.exit(f"build: xmas/public/js/core/prices.js {front} differs from the Worker's INR prices {real}. Fix prices.js.")
+    if not all(100 <= v <= 100000 for v in cur["USD"].values()):
+        sys.exit(f"build: the USD prices in worker/src/prices.js look wrong {cur['USD']} (cents, at least 100)")
+    usd = lambda cents: f"${cents // 100}.{cents % 100:02d}"
+    return {**front, "usd_pro": usd(cur["USD"]["pro"]), "usd_family": usd(cur["USD"]["family"]),
+            "usd_per_card": usd(round(cur["USD"]["family"] / cards))}
 
 
 def build_pages(quizzes, site, footer_links_html, template):
@@ -364,7 +377,8 @@ def build_pages(quizzes, site, footer_links_html, template):
     urls = []
     prices = read_prices()
     price_tokens = {"{{PRICE_PRO}}": f"₹{prices['pro']}", "{{PRICE_FAMILY}}": f"₹{prices['family']}",
-                    "{{FAMILY_CARDS}}": str(prices["familyCards"])}
+                    "{{FAMILY_CARDS}}": str(prices["familyCards"]), "{{USD_PRO}}": prices["usd_pro"],
+                    "{{USD_FAMILY}}": prices["usd_family"], "{{USD_PER_CARD}}": prices["usd_per_card"]}
     for slug in PAGE_SLUGS:
         with open(os.path.join(ROOT, "pages", slug + ".html"), "r", encoding="utf-8") as f:
             src = f.read()

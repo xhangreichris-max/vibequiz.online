@@ -16,6 +16,7 @@ import { caption, waUrl } from '../sender/share.js';
 import { churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME, themesJson } from './themes.js';
 import { defaultMessage } from './timeline.js';
 import { isProCard, isFamilyCard, saveDraft, proCards } from './pro.js';
+import { applyPrices } from '../core/prices.js';
 import { upload } from './upload.js';
 import { initVoice, initSong } from './proaudio.js';
 import { STYLES, FAMILY_STYLE, FREE_STYLE, previewUrl } from '../film/styles.js';
@@ -626,6 +627,7 @@ async function main() {
     finally { b.disabled = false; }
   });
   updateActions(); paintCover();
+  applyPrices();   // the Pro buttons' price: USD outside India (from the Worker), else the ₹ in the HTML
   if (ho) {
     if (ho.step != null && ho.step >= 0 && ho.step <= STEP.msg) go(ho.step);
     if (ho.lost) toast(`Your ${ho.lost} photo${ho.lost > 1 ? 's' : ''} couldn't be carried over. Please add ${ho.lost > 1 ? 'them' : 'it'} again.`);

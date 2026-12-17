@@ -2,7 +2,7 @@
 //   node worker/dev.mjs [port=8787]
 // Secrets: RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET from the repo-root .env (TEST keys only: refuses live keys).
 // TOKEN_SECRET + RAZORPAY_WEBHOOK_SECRET: random per run unless set in the environment. KV: in memory.
-// Never prints secrets.
+// Never prints secrets. Country (Cloudflare's request.cf.country): header X-Dev-Country, else env DEV_COUNTRY, else IN.
 
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -25,6 +25,7 @@ const env = {
   RAZORPAY_KEY_SECRET: pick('RAZORPAY_KEY_SECRET'),
   TOKEN_SECRET: pick('TOKEN_SECRET') || randomBytes(32).toString('hex'),
   RAZORPAY_WEBHOOK_SECRET: pick('RAZORPAY_WEBHOOK_SECRET') || randomBytes(32).toString('hex'),
+  USD_CHARGE: process.env.USD_CHARGE || 'on',   // as wrangler.toml [vars]
 };
 if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) { console.error('RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET missing in .env'); process.exit(1); }
 if (!env.RAZORPAY_KEY_ID.startsWith('rzp_test_')) { console.error('dev.mjs only runs with Razorpay TEST keys (rzp_test_…)'); process.exit(1); }
@@ -44,6 +45,8 @@ const server = createServer(async (nreq, nres) => {
   const req = new Request(`http://localhost:${port}${nreq.url}`, {
     method: nreq.method, headers: nreq.headers, body: ['GET', 'HEAD'].includes(nreq.method) ? undefined : body,
   });
+  // Cloudflare's request.cf.country, simulated locally: header X-Dev-Country (default IN). Only this dev server reads it.
+  Object.defineProperty(req, 'cf', { value: { country: String(nreq.headers['x-dev-country'] || process.env.DEV_COUNTRY || 'IN').toUpperCase() } });
   const res = await worker.fetch(req, env);
   nres.writeHead(res.status, Object.fromEntries(res.headers));
   nres.end(Buffer.from(await res.arrayBuffer()));

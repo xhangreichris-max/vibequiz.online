@@ -55,7 +55,7 @@ check((await post('/webhook', ev, { 'X-Razorpay-Signature': 'b'.repeat(64) })).s
 if (WH) {
   const good = createHmac('sha256', WH).update(ev).digest('hex');
   const w = await post('/webhook', ev, { 'X-Razorpay-Signature': good });
-  check(w.status === 200 && w.d === 'amount mismatch', `signed webhook with the wrong amount → ignored ("${w.d}")`);
+  check(w.status === 200 && w.d === 'amount or currency mismatch', `signed webhook with the wrong amount → ignored ("${w.d}")`);
   check((await post('/restore', { payment_id: 'pay_WEBHOOKTEST0001' })).status === 404, '…and nothing was unlocked by it');
 }
 
