@@ -85,3 +85,6 @@ document.addEventListener('click', async e => {
 });
 
 stickyCta();
+
+/* ads (only when the page has ad slots: site.json "ads" on, keyword pages only): loaded after the page is up */
+if (document.querySelector('.ad-slot[data-ad]')) addEventListener('load', () => import('./ads.js').catch(() => {}), { once: true });
