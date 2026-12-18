@@ -1,6 +1,6 @@
 // pro.js: Pro per card, paid with Razorpay through the vibequiz-pay Worker (PAY_API).
-//   Pro ₹49     → a card token for ONE card (the card id = the card's seed, the "s" in its link)
-//   Family ₹99  → a family token; each card is claimed with /claim (max 10) → a card token for that card
+//   Pro         → a card token for ONE card (the card id = the card's seed, the "s" in its link)
+//   Family Pack → a family token; each card is claimed with /claim (max 10) → a card token for that card
 // Tokens are signed by the Worker (HMAC); the browser only stores them (localStorage "vq-pay") and reads their
 // payload. Only the Worker can make or check a signature. The secret key never reaches the browser:
 // checkout gets the public key id from /order.
