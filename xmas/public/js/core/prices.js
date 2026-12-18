@@ -7,7 +7,7 @@ import { PAY_API } from './site.js';
 
 export const PRICES = {
   pro: 49,          // Pro: one card (₹, the fallback)
-  family: 99,       // Family Pack (₹)
+  family: 199,      // Family Pack (₹)
   familyCards: 10,  // cards in a Family Pack
 };
 
@@ -46,11 +46,12 @@ export function priceText(plan, p = FALLBACK) {
   return p.approx && plan !== 'free' ? `${main} (about ${amount(p.approx.symbol, p.approx[plan])})` : main;
 }
 
-/** Fill every [data-price="pro|family|free"] under root with this visitor's price (they hold the INR price already). */
+/** Fill every [data-price="pro|family|free"] under root with this visitor's price (from the Worker's config; the HTML
+ *  holds the INR price as a fallback). */
 export async function applyPrices(root = document) {
   const p = await localPrices();
-  if (p.currency === 'INR' && !p.approx) return p;   // the HTML is right as it is
   root.querySelectorAll('[data-price]').forEach(el => { el.textContent = priceText(el.dataset.price, p); });
+  if (p.currency === 'INR' && !p.approx) return p;
   root.querySelectorAll('[data-currency-note]').forEach(el => {
     el.textContent = p.currency === 'USD' ? 'Prices in US dollars (USD) for payments from outside India.'
       : 'Charged in Indian Rupees (INR); the dollar amount is approximate.';

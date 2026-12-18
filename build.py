@@ -367,8 +367,9 @@ def read_prices():
     if not all(100 <= v <= 100000 for v in cur["USD"].values()):
         sys.exit(f"build: the USD prices in worker/src/prices.js look wrong {cur['USD']} (cents, at least 100)")
     usd = lambda cents: f"${cents // 100}.{cents % 100:02d}"
+    inr = lambda paise: f"₹{paise // 100}" + (f".{paise % 100:02d}" if paise % 100 else "")
     return {**front, "usd_pro": usd(cur["USD"]["pro"]), "usd_family": usd(cur["USD"]["family"]),
-            "usd_per_card": usd(round(cur["USD"]["family"] / cards))}
+            "usd_per_card": usd(round(cur["USD"]["family"] / cards)), "inr_per_card": inr(round(cur["INR"]["family"] / cards))}
 
 
 def build_pages(quizzes, site, footer_links_html, template):
@@ -378,7 +379,8 @@ def build_pages(quizzes, site, footer_links_html, template):
     prices = read_prices()
     price_tokens = {"{{PRICE_PRO}}": f"₹{prices['pro']}", "{{PRICE_FAMILY}}": f"₹{prices['family']}",
                     "{{FAMILY_CARDS}}": str(prices["familyCards"]), "{{USD_PRO}}": prices["usd_pro"],
-                    "{{USD_FAMILY}}": prices["usd_family"], "{{USD_PER_CARD}}": prices["usd_per_card"]}
+                    "{{USD_FAMILY}}": prices["usd_family"], "{{USD_PER_CARD}}": prices["usd_per_card"],
+                    "{{INR_PER_CARD}}": prices["inr_per_card"]}
     for slug in PAGE_SLUGS:
         with open(os.path.join(ROOT, "pages", slug + ".html"), "r", encoding="utf-8") as f:
             src = f.read()

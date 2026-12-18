@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 import { join, dirname } from 'node:path';
+import { PRICES } from './src/prices.js';
 import { fileURLToPath } from 'node:url';
 
 const API = process.argv[2] || 'http://localhost:8787';
@@ -25,10 +26,10 @@ async function post(path, body, headers = {}) {
 
 // 1) order: the price comes from the server, not from the browser
 const o = await post('/order', { plan: 'pro', card: '123456', amount: 100 });
-check(o.status === 200 && o.d.amount === 4900 && /^order_/.test(o.d.order_id) && /^rzp_test_/.test(o.d.key_id), `Pro order: ₹${o.d.amount / 100} (browser asked for ₹1), ${o.d.order_id}, test key id only`);
+check(o.status === 200 && o.d.amount === PRICES.INR.pro && /^order_/.test(o.d.order_id) && /^rzp_test_/.test(o.d.key_id), `Pro order: ₹${o.d.amount / 100} (browser asked for ₹1), ${o.d.order_id}, test key id only`);
 check(!JSON.stringify(o.d).includes(env.RAZORPAY_KEY_SECRET), 'the key secret is not in the /order response');
 const f = await post('/order', { plan: 'family', card: '123456' });
-check(f.status === 200 && f.d.amount === 9900, `Family order: ₹${f.d.amount / 100}`);
+check(f.status === 200 && f.d.amount === PRICES.INR.family, `Family order: ₹${f.d.amount / 100}`);
 check((await post('/order', { plan: 'gold', card: '1' })).status === 400, 'unknown plan → 400');
 check((await post('/order', { plan: 'pro', card: 'x<script>' })).status === 400, 'bad card id → 400');
 

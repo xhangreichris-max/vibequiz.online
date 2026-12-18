@@ -4,8 +4,8 @@
 // build.py checks the frontend fallback (xmas/public/js/core/prices.js: the INR prices + FAMILY_CARDS) against this
 // file and stops the build if they differ; the USD prices reach the site only through GET /price.
 export const PRICES = {
-  INR: { symbol: '₹', pro: 4900, family: 9900 },   // India: ₹49 / ₹99
-  USD: { symbol: '$', pro: 199, family: 499 },     // everyone else: $1.99 / $4.99
+  INR: { symbol: '₹', pro: 4900, family: 19900 },  // India: ₹49 / ₹199
+  USD: { symbol: '$', pro: 299, family: 999 },     // everyone else: $2.99 / $9.99
 };
 export const FAMILY_CARDS = 10;
 
