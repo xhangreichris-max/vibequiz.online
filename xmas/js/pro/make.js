@@ -17,6 +17,7 @@ import { churchPhotos, loadImage, THEME_IDS, DEFAULT_THEME, themesJson } from '.
 import { defaultMessage } from './timeline.js';
 import { isProCard, isFamilyCard, saveDraft, proCards } from './pro.js';
 import { applyPrices } from '../core/prices.js';
+import { CAROLS, carolOf, carolUrl, loadCarol, DEFAULT_CAROL } from '../film/carols.js';
 import { upload } from './upload.js';
 import { initVoice, initSong } from './proaudio.js';
 import { STYLES, FAMILY_STYLE, FREE_STYLE, previewUrl } from '../film/styles.js';
@@ -38,7 +39,7 @@ const READY = [
 ];
 
 /** photos: [{ c: canvas (720 px, brightened), cap: memory line, id }] in film order; bad / reading ones live only in the list UI. */
-const st = { theme: DEFAULT_THEME, style: FREE_STYLE, seed: newSeed(), msgPick: 0, photos: [], fam: { name: '', members: ['', '', ''] }, skip: false };
+const st = { theme: DEFAULT_THEME, style: FREE_STYLE, seed: newSeed(), msgPick: 0, photos: [], fam: { name: '', members: ['', '', ''] }, skip: false, music: DEFAULT_CAROL, wantMusic: null };
 /** photo canvas / voice blob / song file → Cloudinary short id (only set by an upload at link creation) */
 const uploaded = new WeakMap();
 let toastT = 0, AC = null, voice = null, song = null, cover = null, film = null, filmState = '', playing = false, phSeq = 0;
@@ -74,6 +75,10 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on
 const val = id => $(id).value.replace(/\s+/g, ' ').trim();
 const message = () => (st.msgPick === 'own' ? val('msg') : (READY[st.msgPick] || defaultMessage(val('to') || 'Jake')));
 const usedStyle = () => (styleOk(st.style) ? st.style : FREE_STYLE);
+/** The carol in use: a 👑 track only on a Pro card (else the music box). */
+const usedMusic = () => { const c = carolOf(st.music); return c.pro && !isPro() ? DEFAULT_CAROL : c.id; };
+/** The music under the film: the own song (Pro) wins, else the chosen carol (null = the synthesised music box). */
+const filmMusic = async ownOk => (ownOk && hasSong() ? song.segment() : loadCarol(usedMusic()));
 const famData = () => ({ n: st.fam.name.trim(), m: st.fam.members.map(x => x.trim()).filter(Boolean) });
 
 // ---------- what goes into the link ----------
@@ -101,7 +106,7 @@ function ids() {
 /** Something to upload that is neither uploaded nor skipped: the link needs the consent sheet first. */
 const needsUpload = () => !st.skip && wanted().some(x => !uploaded.has(x.key));
 const changed = () => { st.skip = false; updateActions(); };
-const card = () => ({ st: usedStyle(), t: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: st.msgPick === 0 ? '' : message(), s: st.seed, fam: famData(), ...ids() });
+const card = () => ({ st: usedStyle(), t: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: st.msgPick === 0 ? '' : message(), s: st.seed, fam: famData(), ms: usedMusic(), ...ids() });
 const link = () => proUrl(encodeFilm(card()));
 
 function unlockAudio() {   // synchronously inside a tap (iOS)
@@ -153,14 +158,15 @@ async function playFilm() {
   const ac = unlockAudio();   // inside the tap
   const b = $('playB'); b.disabled = true; $('fmLoad').hidden = false;
   try {
-    const [{ createFilm }, snd, inp] = await Promise.all([importRetry('../film/engine.js'), importRetry('../film/sound.js'), filmInput()]);
+    stopTrack();
+    const [{ createFilm }, snd, inp, music] = await Promise.all([importRetry('../film/engine.js'), importRetry('../film/sound.js'), filmInput(), filmMusic(true)]);
     const key = JSON.stringify({ ...inp, photos: inp.photos.length, ph: photosUsed().map(p => p.id) });
     if (!film) film = await createFilm({ canvas: $('cv'), state: inp });
     else if (key !== filmState) await film.set(inp);
     filmState = key;
     playing = true; b.textContent = '■ Stop';
     film.play({ ended: () => { if (!playing) return; playing = false; b.textContent = '↺ Replay'; } });
-    snd.playLive(film.F, { ctx: ac, song: hasSong() ? song.segment() : null, voice: hasVoice() ? voice.buffer : null });
+    snd.playLive(film.F, { ctx: ac, song: music, voice: hasVoice() ? voice.buffer : null });
   } catch (e) { console.error(e); toast('Could not load the film preview. Check your connection.'); }
   finally { b.disabled = false; $('fmLoad').hidden = true; }
 }
@@ -169,7 +175,60 @@ function updateActions() { $('waB').href = waUrl(caption(card().to, link())); pe
 /** A Pro card's settings stay on this phone (continue it / make its video again until 31 Jan). */
 function persist() {
   if (!isPro()) return;
-  saveDraft(st.seed, { to: $('to').value, from: $('from').value, msgPick: st.msgPick, msg: $('msg').value, theme: st.theme, style: st.style, fam: st.fam, caps: st.photos.map(p => p.cap) });
+  saveDraft(st.seed, { to: $('to').value, from: $('from').value, msgPick: st.msgPick, msg: $('msg').value, theme: st.theme, style: st.style, music: st.music, fam: st.fam, caps: st.photos.map(p => p.cap) });
+}
+
+// ---------- 🎵 music: the carol tracks (one preview at a time; a 👑 track opens the upgrade sheet on a free card) ----------
+let trackAudio = null, trackPlaying = null, trackTurn = 0;
+function stopTrack() {
+  if (trackAudio) trackAudio.pause();
+  trackPlaying = null; drawTracks();
+}
+function previewTrack(id) {
+  if (trackPlaying === id) { stopTrack(); return; }
+  const url = carolUrl(id);
+  stopFilm();
+  if (!url) {   // the music box has no file: the film preview plays it
+    stopTrack(); toast('The music box plays in the film: tap ▶ Preview film'); return;
+  }
+  trackAudio ||= new Audio();
+  trackAudio.src = url; trackAudio.currentTime = 0;
+  trackAudio.onended = () => { trackPlaying = null; drawTracks(); };
+  const want = ++trackTurn;   // switching tracks cancels the previous play(): only the latest one may report a failure
+  trackAudio.play().then(() => { if (want === trackTurn) { trackPlaying = id; drawTracks(); } }).catch(e => {
+    if (want !== trackTurn || (e && e.name === 'AbortError')) return;
+    trackPlaying = null; drawTracks(); toast('Could not play the preview');
+  });
+  trackPlaying = id; drawTracks();
+}
+function pickTrack(id) {
+  const c = carolOf(id);
+  if (c.pro && !isPro()) { st.wantMusic = id; upgrade(`${c.name} is a 👑 Pro track. Pro unlocks all six carols (and your own song) for this card.`); return; }
+  st.music = id; st.wantMusic = null; drawTracks(); drawMusicHint(); later();
+}
+function drawTracks() {
+  const box = $('tracks'); if (!box) return;
+  box.textContent = '';
+  const pro = isPro(), used = usedMusic();
+  for (const c of CAROLS) {
+    const locked = c.pro && !pro, on = used === c.id;
+    const card = document.createElement('div');
+    card.className = 'trk' + (on ? ' on' : '') + (locked ? ' locked' : '');
+    const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'trk-pick';
+    pick.setAttribute('role', 'radio'); pick.setAttribute('aria-checked', String(on));
+    const ic = document.createElement('span'); ic.className = 'trk-ic'; ic.textContent = c.icon; ic.setAttribute('aria-hidden', 'true');
+    const nm = document.createElement('b'); nm.textContent = c.short || c.name;
+    const nt = document.createElement('small'); nt.textContent = locked ? '👑 Pro' : c.note;
+    pick.append(ic, nm, nt);
+    pick.addEventListener('click', () => pickTrack(c.id));
+    const play = document.createElement('button'); play.type = 'button'; play.className = 'trk-play';
+    const playingNow = trackPlaying === c.id;
+    play.textContent = playingNow ? '❚❚' : '▶';
+    play.setAttribute('aria-label', (playingNow ? 'Pause ' : 'Play a preview of ') + c.name);
+    play.addEventListener('click', () => previewTrack(c.id));
+    card.append(pick, play);
+    box.appendChild(card);
+  }
 }
 
 // ---------- steps ----------
@@ -178,6 +237,7 @@ function go(i) {
   document.querySelectorAll('#steps button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
   document.querySelectorAll('.panel').forEach((p, k) => { p.hidden = k !== i; });
   if (i !== STEP.music && song) song.stopPreview();
+  if (i !== STEP.music && trackPlaying) stopTrack();
   if (i === STEP.style && !stylesShown) { stylesShown = true; document.querySelectorAll('#styles img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }); }
   const first = document.querySelector(`.panel[data-panel="${i}"] input, .panel[data-panel="${i}"] button`);
   if (first && matchMedia('(hover: hover)').matches) first.focus({ preventScroll: true });
@@ -432,8 +492,8 @@ function drawMessages() {
 // ---------- Pro (styles, photos, voice message, own song) ----------
 function drawMusicHint() {
   $('musicHint').textContent = hasSong()
-    ? '🎵 Your song plays under the film (the music box if it can’t load). Tap ▶ Preview film to hear it.'
-    : '🎶 A music-box carol plays under the film, with sounds for every scene. Tap ▶ Preview film to hear it.';
+    ? '🎵 Your own song plays under the film instead of the carol. Tap ▶ Preview film to hear it.'
+    : `🎶 ${carolOf(usedMusic()).name} plays under the film, with sounds for every scene. Tap ▶ on a carol to hear it.`;
 }
 /** Lock / unlock everything Pro for the current card (called at start and after a purchase / restore). */
 function applyPro() {
@@ -449,7 +509,8 @@ function applyPro() {
     voice = initVoice($('voiceBox'), { toast, getAC, onChange: () => { changed(); later(); } });
     song = initSong($('songBox'), { toast, getAC, onChange: () => { changed(); drawMusicHint(); later(); } });
   }
-  drawStyles(); drawFamily(); drawPhotos(); drawMusicHint(); drawContinue();
+  if (pro && st.wantMusic) { st.music = st.wantMusic; st.wantMusic = null; }
+  drawStyles(); drawFamily(); drawPhotos(); drawTracks(); drawMusicHint(); drawContinue();
 }
 
 /** The upgrade sheet (Pro ₹49 / Family ₹99 / restore). wantStyle: the locked style that was tapped (selected after paying). */
@@ -478,6 +539,7 @@ function adopt(cardId) {
     $('count').textContent = `${$('msg').value.length} / ${PRO_MAX_MSG}`;
     if (THEME_IDS.includes(d.theme)) st.theme = d.theme;
     if (d.style) st.style = d.style;
+    if (CAROLS.some(c => c.id === d.music)) st.music = d.music;
     if (d.fam && Array.isArray(d.fam.members)) st.fam = { name: String(d.fam.name || '').slice(0, FILM_MAX_FAM), members: d.fam.members.map(String).slice(0, FILM_MAX_MEMBERS) };
     document.querySelectorAll('#themes .th').forEach(x => { const on = x.dataset.theme === st.theme; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
     drawMessages();
@@ -510,7 +572,8 @@ async function makeVideo(tier, { onProgress, signal }) {
   stopFilm();
   if (film) { film.destroy(); film = null; filmState = ''; if (cover) cover.show(); }
   const [{ exportFilm }, inp] = await Promise.all([importRetry('../film/export.js'), filmInput()]);
-  return exportFilm({ state: inp, tier, onProgress, signal, song: hasSong() && tier !== 'free' ? song.segment() : null, voice: hasVoice() && tier !== 'free' ? voice.buffer : null });
+  const music = await filmMusic(tier !== 'free');
+  return exportFilm({ state: inp, tier, onProgress, signal, song: music, voice: hasVoice() && tier !== 'free' ? voice.buffer : null });
 }
 
 // ---------- hand-off: maker panel (iframe on a /xmas page) → the full maker page, for any purchase ----------
@@ -522,7 +585,7 @@ const HANDOFF = 'vq-handoff';
 function handOff(why, wantStyle) {
   stopFilm();
   const data = { v: 1, at: Date.now(), seed: st.seed, to: $('to').value, from: $('from').value, msgPick: st.msgPick, msg: $('msg').value,
-    theme: st.theme, style: st.style, fam: st.fam, why, wantStyle: wantStyle || null, step: currentStep(),
+    theme: st.theme, style: st.style, music: st.music, wantMusic: st.wantMusic, fam: st.fam, why, wantStyle: wantStyle || null, step: currentStep(),
     photos: st.photos.map(p => ({ d: p.c.toDataURL('image/jpeg', 0.9), cap: p.cap })) };
   let url = new URL('../../pro/make.html', import.meta.url).pathname + '?handoff=1';
   try { sessionStorage.setItem(HANDOFF, JSON.stringify(data)); }
@@ -556,6 +619,8 @@ async function restoreHandoff() {
   $('ownBox').hidden = st.msgPick !== 'own'; $('count').textContent = `${$('msg').value.length} / ${PRO_MAX_MSG}`;
   if (THEME_IDS.includes(d.theme)) st.theme = d.theme;
   if (STYLES.some(s => s.id === d.style)) st.style = d.style;
+  if (CAROLS.some(c => c.id === d.music)) st.music = d.music;
+  if (CAROLS.some(c => c.id === d.wantMusic)) st.wantMusic = d.wantMusic;
   if (d.fam && Array.isArray(d.fam.members)) st.fam = { name: clean(d.fam.name, FILM_MAX_FAM), members: d.fam.members.map(x => clean(x, FILM_MAX_MEMBER)).slice(0, FILM_MAX_MEMBERS) };
   $('famName').value = st.fam.name;
   for (const p of (Array.isArray(d.photos) ? d.photos : []).slice(0, PHOTOS.pro)) {
