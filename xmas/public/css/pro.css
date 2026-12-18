@@ -202,3 +202,17 @@ body.snd{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .ha-gift img{width:72px;height:72px;object-fit:cover;border-radius:4px}
 .ha-disclose{margin:6px 0 0;font:500 10px var(--ui);color:#6b5546}
 .ha-from{margin:10px 0 0;font:600 10px var(--ui);letter-spacing:.04em;color:#8a7262}
+
+/* ── 🎵 music: the carol tracks (js/pro/make.js drawTracks) ── */
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.trk{position:relative;display:flex;align-items:stretch;border-radius:14px;border:1px solid rgba(243,207,114,.25);background:rgba(255,255,255,.04);transition:border-color .2s,background-color .2s}
+.trk.on{border-color:var(--gold);background:rgba(243,207,114,.12);box-shadow:0 0 0 1px var(--gold) inset}
+.trk.locked{opacity:.82}
+.trk-pick{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 6px 10px 10px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.trk-ic{font-size:18px;line-height:1}
+.trk-pick b{font:800 13px/1.2 var(--ui);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
+.trk.on .trk-pick b{color:var(--gold)}
+.trk-pick small{font:600 11px/1.25 var(--ui);color:rgba(246,239,224,.62)}
+.trk-play{flex:none;align-self:center;width:36px;height:36px;margin-right:8px;border-radius:50%;border:1px solid rgba(243,207,114,.55);background:rgba(243,207,114,.12);color:var(--gold);font:800 12px var(--ui);cursor:pointer;touch-action:manipulation}
+.trk-play:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.trk{transition:none}}

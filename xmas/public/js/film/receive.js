@@ -18,6 +18,7 @@ import { createCover } from './cover.js';
 import { STYLE_IDS } from './styles.js';
 import { THEME_IDS } from './assets.js';
 import { VOICE_AT, voiceGain } from './sound.js';
+import { CAROL_IDS, loadCarol } from './carols.js';
 
 const $ = s => document.getElementById(s);
 const FRAMED = window.top !== window.self;
@@ -44,7 +45,9 @@ export async function start() {
   /* Pro audio: start downloading now (the cover gives them time) */
   let voiceBuf = null, songBuf = null;
   const voiceP = card.vo ? fetchAudio(voiceUrl(card.vo)).then(b => (voiceBuf = b)) : Promise.resolve(null);
-  const songP = card.mu ? fetchAudio(songUrl(card.mu.id, card.mu.s)).then(b => (songBuf = b)) : Promise.resolve(null);
+  // the music: the sender's own song (Pro), else the chosen carol track (links without one: the music-box carol)
+  const songP = card.mu ? fetchAudio(songUrl(card.mu.id, card.mu.s)).then(b => (songBuf = b))
+    : CAROL_IDS.includes(card.ms) ? loadCarol(card.ms).then(b => (songBuf = b)) : Promise.resolve(null);
 
   /* photos: the sender's (in order), a failed one → the church painting for that slot; none → 3 church paintings */
   const ph = card.ph || [], n = ph.length || 3;

@@ -188,7 +188,8 @@ export function decodePro(hash) {
 
 // ---------------- f1: the 3D film card (/xmas/pro/#f1.<base64url JSON>) ----------------
 // {v:'f1', st: style, t: theme, to, from, msg?, s: seed, ph?: [photo id], cp?: [caption per photo],
-//  fam?: {n: family name, m: [member names]} (Dinner Table, Family Pack), vo?/vd? (voice), mu?: {id, s} (own song)}
+//  fam?: {n: family name, m: [member names]} (Dinner Table, Family Pack), vo?/vd? (voice), mu?: {id, s} (own song),
+//  ms?: the carol track id (js/film/carols.js). No ms = the music-box carol, so every older link sounds as before.}
 // Captions: one line per photo, max FILM_MAX_CAP characters each and FILM_MAX_CAPS in total (any language).
 // No ph → the church paintings, no captions. Old p3 links keep opening the 2D card.
 export const FILM_MAX_CAP = 70;
@@ -219,10 +220,11 @@ export function encodeFilm(card) {
   const cp = filmCaps(card.cp).slice(0, Math.max(ph.length, 0)); if (cp.some(Boolean)) o.cp = cp;
   const fam = o.st === 'dinner' ? filmFam(card.fam) : null; if (fam) o.fam = fam;
   Object.assign(o, proAudio(card));
+  if (card.ms && card.ms !== 'box' && ID_RE.test(card.ms)) o.ms = card.ms;
   return 'f1.' + b64urlEncode(JSON.stringify(o));
 }
 
-/** "#f1.<…>" → { v: 'f1', st, t, to, from, msg, s, ph, cp, fam, vo?, vd?, mu? } or null. Style/theme ids are checked again by the page. */
+/** "#f1.<…>" → { v: 'f1', st, t, to, from, msg, s, ph, cp, fam, vo?, vd?, mu?, ms } or null. Style/theme ids are checked again by the page. */
 export function decodeFilm(hash) {
   try {
     const raw = String(hash || '').replace(/^#/, '').trim();
@@ -235,7 +237,8 @@ export function decodeFilm(hash) {
     const s = Number(o.s);
     if (!Number.isInteger(s) || s < 0 || s > 4294967295) return null;
     const ph = proPh(o.ph);
-    return { v: 'f1', st: o.st, t: o.t, to, from, msg: proMsg(o.msg), s, ph, cp: filmCaps(o.cp).slice(0, ph.length), fam: o.st === 'dinner' ? filmFam(o.fam) : null, ...proAudio(o) };
+    return { v: 'f1', st: o.st, t: o.t, to, from, msg: proMsg(o.msg), s, ph, cp: filmCaps(o.cp).slice(0, ph.length), fam: o.st === 'dinner' ? filmFam(o.fam) : null, ...proAudio(o),
+      ms: typeof o.ms === 'string' && ID_RE.test(o.ms) ? o.ms : null };
   } catch (e) {
     return null;
   }
