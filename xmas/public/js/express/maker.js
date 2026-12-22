@@ -29,7 +29,17 @@ function count(i) { const n = [...LINES[i].value].length, c = $('c' + i); c.text
 function save() { ss.set(DRAFT, { to: $('to').value, from: $('from').value, tn: st.tn, l: LINES.map(t => t.value), edited: st.edited }); }
 
 LINES.forEach((t, i) => t.addEventListener('input', () => { st.edited[i] = t.value !== ready()[i]; count(i); save(); }));
-for (const id of ['to', 'from']) $(id).addEventListener('input', () => { fillLines(); save(); });
+// the Pro clips open the Pro film maker on their style, with the names already typed
+function proLinks() {
+  document.querySelectorAll('[data-pro-link]').forEach(a => {
+    const u = new URL('/xmas/pro/make.html', location.origin);
+    if (a.dataset.style) u.searchParams.set('style', a.dataset.style);
+    if (nameTo()) u.searchParams.set('to', nameTo());
+    if (nameFrom()) u.searchParams.set('from', nameFrom());
+    a.href = u.pathname + u.search;
+  });
+}
+for (const id of ['to', 'from']) $(id).addEventListener('input', () => { fillLines(); save(); proLinks(); });
 document.querySelectorAll('input[name="tn"]').forEach(r => r.addEventListener('change', () => {
   st.tn = r.value; fillLines(); save();
   if (st.edited.some(Boolean)) toast('Kept the pieces you changed');
@@ -176,5 +186,16 @@ $('xpEditAgain').addEventListener('click', () => { $('xpDone').hidden = true; $(
   fillLines();
   const ph = ss.get(PHOTOS);
   if (Array.isArray(ph)) st.photos = ph.filter(p => p && typeof p.src === 'string' && p.src.startsWith('data:image/jpeg')).slice(0, EXP_MAX_PHOTOS);
-  drawPhotos();
+  drawPhotos(); proLinks();
+})();
+
+// the Pro clips (~300 KB each) load only when their section comes near the screen (native lazy-loading starts
+// fetching up to ~2500 px early, which on this page meant the first screen)
+(function lazyClips() {
+  const imgs = [...document.querySelectorAll('.xp-clips img[data-src]')];
+  const go = () => imgs.forEach(i => { if (i.dataset.src) { i.src = i.dataset.src; delete i.dataset.src; } });
+  if (!imgs.length) return;
+  if (!('IntersectionObserver' in window)) { go(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '300px 0px' });
+  io.observe(document.querySelector('.xp-clips'));
 })();
