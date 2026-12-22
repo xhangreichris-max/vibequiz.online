@@ -1,6 +1,7 @@
 // house.js: the site's own "house ad" in the film maker (no ad networks, no third-party scripts).
 // Shown ONLY to free cards in the full maker page (pro/make.html, never in the maker panel on a keyword page, never on
 // "Make it a card", never on the receiver): while the free video is being made (it takes ~40 s) and after "⬇️ Save".
+// Also on the Christmas Eve Express maker's ticket-ready screen, after the first share (reason "sent"; never in the story).
 // It rotates between a Pro card and a Family Pack card; its button opens the existing upgrade sheet. The × appears after
 // 5 s; the export runs on underneath and the card closes itself when the video is ready. Counts stay in localStorage.
 //
@@ -37,6 +38,14 @@ const CARDS = {
     cta: p => `👑 Get Pro for ${priceText('pro', p)}`,
     small: 'One card · one-time payment',
   },
+  // after a free Christmas Eve Express link (reason "sent"): the Pro film card, not "make this card Pro"
+  film: {
+    kicker: 'Want a film too?',
+    title: 'A Pro Christmas film card',
+    points: ['10 film styles: snow globe, carousel, train…', 'HD 720p video, no watermark', 'Up to 6 photos, your voice, your song'],
+    cta: p => `👑 Make a Pro film for ${priceText('pro', p)}`,
+    small: 'One card · one-time payment',
+  },
   family: {
     kicker: 'One for everyone',
     title: 'The Family Pack',
@@ -49,12 +58,13 @@ const CARDS = {
 let open = null;
 
 /**
- * Show the house ad. reason: "export" (with a live progress line; call setProgress(0..1)) | "saved".
+ * Show the house ad. reason: "export" (with a live progress line; call setProgress(0..1)) | "saved" | "sent" (the
+ * Christmas Eve Express maker, after the first share of a free link).
  * onUpgrade(): open the upgrade sheet. → { setProgress(v), close() }
  */
 export function showHouseAd({ reason, onUpgrade }) {
   if (open) open.close();
-  const plan = nextPlan(), c = CARDS[plan];
+  const plan = nextPlan(), c = reason === 'sent' && plan === 'pro' ? CARDS.film : CARDS[plan];
   count('shown', plan);
 
   const ov = el('div', 'ha-ov', null, document.body);
@@ -67,7 +77,7 @@ export function showHouseAd({ reason, onUpgrade }) {
   if (reason === 'export') {
     lab = el('p', 'ha-status', 'Your free video is being made… 0%', top);
     bar = el('i', null, null, el('div', 'ha-bar', null, top));
-  } else el('p', 'ha-status', '✓ Saved to your phone', top);
+  } else el('p', 'ha-status', reason === 'sent' ? '✓ Your link is ready' : '✓ Saved to your phone', top);
 
   el('p', 'ha-kicker', c.kicker, card);
   el('h3', 'ha-title', c.title, card);

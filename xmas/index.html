@@ -251,6 +251,15 @@ white-space: nowrap; font: 400 clamp(.95rem, 4.6vw, 1.35rem)/1.1 var(--f-script)
 background: var(--paper); box-shadow: inset 0 0 0 1.5px rgba(201, 162, 74, .6); }
 .nb-in input:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
 .nb .lx-btn { width: 100%; }
+.xp-promo { display: flex; align-items: center; gap: 12px; max-width: 420px; margin: 18px auto 0; padding: 8px 12px 8px 8px; border-radius: var(--r-card);
+background: rgba(3, 4, 9, .55); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .45); color: var(--on-ground); text-decoration: none; text-align: left; }
+.xp-promo picture, .xp-promo img { flex: none; width: 54px; height: 72px; object-fit: cover; border-radius: 4px; }
+.xp-promo-t { flex: 1; min-width: 0; font-size: var(--t-xs); line-height: 1.4; color: var(--on-ground-dim); }
+.xp-promo-t b { display: block; margin-bottom: 2px; font: 700 var(--t-sm)/1.3 var(--f-ui); color: var(--on-ground); }
+.xp-promo-t i { font-style: normal; color: var(--accent-hi); }
+.xp-promo-go { font: 400 1.6rem/1 var(--f-ui); color: var(--accent); }
+@media (hover: hover) { .xp-promo:hover { box-shadow: inset 0 0 0 1px var(--accent-hi); } }
+.xp-promo-sec .xp-promo { margin: 8px 0 0; max-width: 520px; background: rgba(3, 4, 9, .35); }
 .hero { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
 background: radial-gradient(90% 55% at 50% 42%, transparent 0%, rgba(20, 3, 8, .35) 70%, rgba(20, 3, 8, .7) 100%),
@@ -429,6 +438,7 @@ color: #2A1606; background: linear-gradient(180deg, var(--accent-hi), var(--acce
 <p class="hero-sub">Your photos and their name, in a short film they open like a letter.</p>
 <a class="lx-btn hero-cta" id="heroCta" href="/xmas/pro/make.html" data-make>Make your free card</a>
 <p class="lx-fine">Free. No sign-up, no app. Send it on WhatsApp.</p>
+<a class="xp-promo" href="/xmas/express/"><picture><source type="image/avif" srcset="/xmas/art/express/t-platform.avif"><img src="/xmas/art/express/t-platform.webp" width="300" height="405" alt="" decoding="async" loading="lazy"></picture><span class="xp-promo-t"><b><i>NEW:</i> The Christmas Eve Express</b><span>A free 90-second train journey that delivers your letter, piece by piece.</span></span><span class="xp-promo-go" aria-hidden="true">›</span></a>
 </div>
 </section>
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Christmas e-cards</li></ol></nav>
