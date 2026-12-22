@@ -263,10 +263,38 @@ export function encodeExpress(card) {
   return 'e1.' + b64urlEncode(JSON.stringify(o));
 }
 
-/** "#e1.<…>" → { v: 'e1', to, from, tn, l: [4], ph: [] } or null (names and all 4 lines are required). */
-export function decodeExpress(hash) {
+// Compact links: "#e2.<base64url JSON>" {t: to, f: from, k: preset id ("p1"…, js/express/presets.js, frozen),
+//   l?: [4 × (0 = the preset's line | "edited text")] (left out when no line was edited), ph?: [ids]}.
+// A Partner letter with no edits is ~100 characters of link instead of ~600.
+const EXP_PRESET_RE = /^[pfm][0-9]{1,2}$/;
+/** card: { to, from, k: preset id, l: [4 lines as sent], ph? }, presets: {id: [4 lines with "{to}"]} → "e2.<…>" */
+export function encodeExpressCompact(card, presets) {
+  const to = expText(card.to, EXP_MAX_NAME), from = expText(card.from, EXP_MAX_NAME);
+  const k = EXP_PRESET_RE.test(card.k) && presets[card.k] ? card.k : 'p1';
+  const base = presets[k].map(t => expText(t.replace('{to}', to), EXP_MAX_LINE));
+  const l = [0, 1, 2, 3].map(i => { const t = expText((card.l || [])[i], EXP_MAX_LINE); return t === base[i] ? 0 : t; });
+  const o = { t: to, f: from, k };
+  if (l.some(x => x !== 0)) o.l = l;
+  const ph = proPh(card.ph).slice(0, EXP_MAX_PHOTOS); if (ph.length) o.ph = ph;
+  return 'e2.' + b64urlEncode(JSON.stringify(o));
+}
+
+/** "#e1.<…>" or "#e2.<…>" (needs presets) → { v, to, from, tn, l: [4], ph: [] } or null (names and all 4 lines required). */
+export function decodeExpress(hash, presets = null) {
   try {
-    const m = /^e1\.([A-Za-z0-9_-]{8,4000})$/.exec(String(hash || '').replace(/^#/, '').trim());
+    const raw = String(hash || '').replace(/^#/, '').trim();
+    const c = /^e2\.([A-Za-z0-9_-]{8,4000})$/.exec(raw);
+    if (c) {
+      if (!presets) return null;
+      const o = JSON.parse(b64urlDecode(c[1]));
+      if (!o || typeof o !== 'object' || !EXP_PRESET_RE.test(o.k) || !presets[o.k]) return null;
+      const to = expText(o.t, EXP_MAX_NAME), from = expText(o.f, EXP_MAX_NAME);
+      const ed = Array.isArray(o.l) ? o.l : [];
+      const l = [0, 1, 2, 3].map(i => expText(typeof ed[i] === 'string' && ed[i] ? ed[i] : presets[o.k][i].replace('{to}', to), EXP_MAX_LINE));
+      if (!to || !from || l.some(x => !x)) return null;
+      return { v: 'e2', to, from, tn: o.k[0], l, ph: proPh(o.ph).slice(0, EXP_MAX_PHOTOS) };
+    }
+    const m = /^e1\.([A-Za-z0-9_-]{8,4000})$/.exec(raw);
     if (!m) return null;
     const o = JSON.parse(b64urlDecode(m[1]));
     if (!o || typeof o !== 'object' || o.v !== 'e1' || !Array.isArray(o.l)) return null;

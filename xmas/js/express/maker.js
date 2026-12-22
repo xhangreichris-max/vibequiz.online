@@ -3,10 +3,11 @@
 // (read + brightened like the film maker; uploaded to Cloudinary only on "Get my link", after a consent step), a preview
 // (the receiver page with ?preview=1, local photos from sessionStorage) and the share screen (WhatsApp, copy, share).
 // The house ad (js/pro/house.js, our own Pro / Family Pack card) shows once, after the first share. No ad networks.
-import { encodeExpress, EXP_MAX_NAME, EXP_MAX_LINE, EXP_MAX_PHOTOS } from '../core/payload.js';
+import { encodeExpressCompact, EXP_MAX_NAME, EXP_MAX_LINE, EXP_MAX_PHOTOS } from '../core/payload.js';
 import { expressUrl, photoUrl } from '../core/site.js';
 import { waUrl } from '../sender/share.js';
 import { toneLines } from './tones.js';
+import { PRESETS, CURRENT } from './presets.js';
 
 const $ = id => document.getElementById(id);
 const DRAFT = 'vq-xp-draft', PHOTOS = 'vq-xp-ph';           // sessionStorage (this tab only); ride.js reads PHOTOS in preview
@@ -89,12 +90,14 @@ function check() {
   if (LINES.some(t => t.value.includes('…,'))) { fillLines(); }
   return true;
 }
-const card = ph => ({ to: nameTo(), from: nameFrom(), tn: st.tn, l: LINES.map(t => clean(t.value, EXP_MAX_LINE)), ph });
+// the link stores only the preset id for every piece that wasn't changed (compact #e2. link)
+const card = ph => ({ to: nameTo(), from: nameFrom(), k: CURRENT[st.tn], l: LINES.map(t => clean(t.value, EXP_MAX_LINE)), ph });
+const encode = c => encodeExpressCompact(c, PRESETS);
 
 $('xpPreview').addEventListener('click', () => {
   if (!check()) return;
   save(); savePhotos();
-  location.assign(expressUrl(encodeExpress(card([])), { preview: true }));
+  location.assign(expressUrl(encode(card([])), { preview: true }));
 });
 
 // ---- Get my link (photos: a consent step, then the upload)
@@ -130,7 +133,7 @@ $('xpUp').addEventListener('click', async () => {
 // ---- the ticket is ready
 let shareText = '', adShown = false;
 function done(ids) {
-  const payload = encodeExpress(card(ids.filter(Boolean)));
+  const payload = encode(card(ids.filter(Boolean)));
   const link = expressUrl(payload);
   shareText = `🎟️ ${nameTo()}, a ticket on the Christmas Eve Express is waiting for you… ${link}`;
   $('xpDoneH').textContent = `${nameTo()}'s ticket is ready`;
