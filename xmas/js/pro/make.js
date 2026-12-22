@@ -107,7 +107,7 @@ function ids() {
 const needsUpload = () => !st.skip && wanted().some(x => !uploaded.has(x.key));
 const changed = () => { st.skip = false; updateActions(); };
 const card = () => ({ st: usedStyle(), t: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: st.msgPick === 0 ? '' : message(), s: st.seed, fam: famData(), ms: usedMusic(), ...ids() });
-const link = () => proUrl(encodeFilm(card()));
+const link = () => proUrl(encodeFilm(card()), { share: true });   // the link to send: always https://vibequiz.online (the preview plays in this page)
 
 function unlockAudio() {   // synchronously inside a tap (iOS)
   try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
