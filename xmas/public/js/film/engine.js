@@ -10,6 +10,7 @@
 import { W, H, DUR, NAME_MAX, ST, cl, lerp, prog, io, sOut, hash, orbAt, TKs, focusAt } from './timeline.js';
 import { createProps } from './props.js';
 import { createNotes } from './notes.js';
+import { enterEnding } from './endings.js';
 import { createSky } from './fireworks.js';
 import { createMG } from './mg/kits.js';
 import { createCaptions } from './captions.js';
@@ -212,7 +213,9 @@ export async function createFilm({ canvas, state, scale = { x: 1, y: 1 }, lite =
     const vg = o.createRadialGradient(W / 2, H * .5, H * .35, W / 2, H * .5, H * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); o.fillStyle = vg; o.fillRect(0, 0, W, H);
     const k2 = io(prog(tr, 27.6, .9));
     if (k2 > 0) {
-      o.save(); o.globalAlpha = k2; const sc = lerp(.9, 1, k2); o.translate(W / 2, H / 2); o.scale(sc, sc); o.translate(-W / 2, -H / 2); o.shadowColor = 'rgba(0,0,0,.6)'; o.shadowBlur = 40; o.drawImage(F.notes.KEEPC, 0, 0, W, H); o.restore();
+      if (!enterEnding(F.style, o, W, H, F.notes.KEEPC, k2, tr)) {   // a Pro style's own entrance (endings.js), else the theme card's
+        o.save(); o.globalAlpha = k2; const sc = lerp(.9, 1, k2); o.translate(W / 2, H / 2); o.scale(sc, sc); o.translate(-W / 2, -H / 2); o.shadowColor = 'rgba(0,0,0,.6)'; o.shadowBlur = 40; o.drawImage(F.notes.KEEPC, 0, 0, W, H); o.restore();
+      }
       const e2 = promo ? prog(tr, 28.6, .6) : 0; if (e2 > 0) { o.save(); o.globalAlpha = e2; o.fillStyle = 'rgba(12,8,6,.82)'; o.beginPath(); o.roundRect(W / 2 - 235, H * .948, 470, 50, 25); o.fill(); o.fillStyle = '#ffe3a3'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.font = `800 20px ${UI}`; o.fillText('🎄 Make yours free · vibequiz.online/xmas', W / 2, H * .948 + 25); o.restore(); }
     }
     const cv2 = 1 - io(prog(tr, .25, 1.0));

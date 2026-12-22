@@ -3,6 +3,7 @@
 
 import { prog, io, oc, hash } from './timeline.js';
 import { CIN, COR, PIN, UI, words } from './fonts.js';
+import { paintEnding, paintNoteBg } from './endings.js';
 
 export function createNotes(F) {
   const { THREE, scene } = F, P = F.P || {};
@@ -55,7 +56,9 @@ export function createNotes(F) {
   function paintNote(kind, tr, t0) {
     const c = NB.c, x = c.getContext('2d'), w = c.width, h = c.height; let [bg, ink, acc] = PAL[kind]; const { to, from, msg } = F.txt();
     x.clearRect(0, 0, w, h); const themed = THEMED[kind]; let accN = acc, accS = acc;
-    if (themed) {
+    const own = themed && paintNoteBg(F.style, x, w, h);   // a Pro style writes on its own world's material (endings.js)
+    if (own) { ink = own.ink; accN = own.name; accS = own.script; }
+    else if (themed) {
       const col = th().colors; themeBg(x, w, h, (kind === 'kraft' || kind === 'tag') ? 'tag' : 'rect'); ink = col.msg; accN = col.name; accS = col.script;
       if (kind === 'letter') { x.fillStyle = col.name; x.beginPath(); x.arc(w / 2, h - 70, 36, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(w / 2 - 8, h - 78, 14, 0, 7); x.fill(); }
     } else if (bg) {
@@ -87,7 +90,10 @@ export function createNotes(F) {
   const isLight = hex => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) > 150; };
   function fitFont(x, txt, maxW, sz, min, mk) { x.font = mk(sz); while (x.measureText(txt).width > maxW && sz > min) { sz -= 2; x.font = mk(sz); } return sz; }
   function paintKeep() {
-    const x = KEEPC.getContext('2d'), col = th().colors, { to, from, msg } = F.txt(), NF = F.NF, SF = F.SF; themeBg(x, 720, 1280, 'rect');
+    const x = KEEPC.getContext('2d'), col = th().colors, { to, from, msg } = F.txt(), NF = F.NF, SF = F.SF;
+    // each Pro style has its own ending card in its own world (endings.js); tree / dinner / naughty keep the theme card
+    if (paintEnding(F.style, x, { to, from, msg, NF, MF: F.MF, SF, photo: F.PH && F.PH[0], drawWords, fitFont })) return;
+    themeBg(x, 720, 1280, 'rect');
     const dark = isLight(col.msg), cx = 360, inner = KP.w - 72;
     x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 26; x.shadowOffsetY = 6; x.fillStyle = dark ? 'rgba(10,14,32,.84)' : 'rgba(252,248,238,.94)';
     x.beginPath(); x.roundRect(KP.x, KP.y, KP.w, KP.h, 26); x.fill(); x.restore();

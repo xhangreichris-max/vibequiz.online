@@ -37,9 +37,9 @@ window.__reel = async style => {
 /** The MP4 in 3 MB base64 pieces (a whole 25 MB file is too big for one DevTools message). */
 window.__chunk = i => { const s = buf.subarray(i * 3e6, (i + 1) * 3e6); let b = ''; for (let j = 0; j < s.length; j += 0x8000) b += String.fromCharCode.apply(null, s.subarray(j, j + 0x8000)); return btoa(b); };
 /** 4 small stills (360×640) to judge the styles. */
-window.__stills = async (style, times) => {
+window.__stills = async (style, times, over = {}, sc = .5) => {
   const cv = document.createElement('canvas');
-  const film = await createFilm({ canvas: cv, state: state(style), scale: { x: .5, y: .5 } });
+  const film = await createFilm({ canvas: cv, state: { ...state(style), ...over }, scale: { x: sc, y: sc } });
   try { return times.map(t => { film.frame(t); sample(cv.getContext('2d'), cv.width, cv.height); return cv.toDataURL('image/jpeg', .82); }); }
   finally { film.destroy(); }
 };
