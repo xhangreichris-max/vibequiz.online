@@ -176,7 +176,7 @@ function buildLink() {
     open: st.openKind ? OPEN[st.openKind] : null,
     variant: design.variant, seed: design.seed, region: design.region || 'global', hero: design.heroId || '',
   });
-  share.link = cardUrl(st.win, payload);
+  share.link = cardUrl(st.win, payload, { share: true });   // the link to send: always https://vibequiz.online
   share.text = caption(st.to, share.link);
   $('#linkBox').value = share.link;
   $('#previewB').href = cardUrl(st.win, payload, { preview: true });
