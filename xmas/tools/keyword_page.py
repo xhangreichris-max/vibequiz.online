@@ -226,6 +226,10 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     if ad_banner:   # the 300×250 banner, right before the FAQ
         out.append(ad_banner)
 
+    # ── the Christmas Eve Express card, on the wishes pages it suits ──
+    if p["path"] in lx.EXPRESS_PAGES:
+        out.append(f'<section class="sec xp-promo-sec">{lx.express_promo()}</section>')
+
     # ── FAQ (same questions as the schema) ──
     faq = "".join(f'<details{" open" if i == 0 else ""}><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>'
                   for i, f in enumerate(p["faq"]))

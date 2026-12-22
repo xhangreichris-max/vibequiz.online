@@ -243,3 +243,38 @@ export function decodeFilm(hash) {
     return null;
   }
 }
+
+// ---------- The Christmas Eve Express: /xmas/express/ride/#e1.<base64url JSON> ----------
+// {v:'e1', to, from, tn: 'p'|'f'|'m' (tone: partner / friend / family), l: [4 letter lines], ph?: [≤3 photo ids]}
+// The 4 lines are always stored (not just the tone), so a card never changes when the tone presets are edited.
+// Own prefix: v1/v2/p3/f1 decoding is untouched.
+export const EXP_MAX_NAME = 16;
+export const EXP_MAX_LINE = 120;
+export const EXP_MAX_PHOTOS = 3;
+export const EXP_TONES = ['p', 'f', 'm'];
+/** Cut by code points (never half an emoji), controls and <> out, spaces collapsed. */
+const expText = (s, max) => [...String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, max).join('').trim();
+
+/** card: { to, from, tn, l: [4 strings], ph? } → "e1.<…>" */
+export function encodeExpress(card) {
+  const o = { v: 'e1', to: expText(card.to, EXP_MAX_NAME), from: expText(card.from, EXP_MAX_NAME),
+    tn: EXP_TONES.includes(card.tn) ? card.tn : 'p', l: [0, 1, 2, 3].map(i => expText((card.l || [])[i], EXP_MAX_LINE)) };
+  const ph = proPh(card.ph).slice(0, EXP_MAX_PHOTOS); if (ph.length) o.ph = ph;
+  return 'e1.' + b64urlEncode(JSON.stringify(o));
+}
+
+/** "#e1.<…>" → { v: 'e1', to, from, tn, l: [4], ph: [] } or null (names and all 4 lines are required). */
+export function decodeExpress(hash) {
+  try {
+    const m = /^e1\.([A-Za-z0-9_-]{8,4000})$/.exec(String(hash || '').replace(/^#/, '').trim());
+    if (!m) return null;
+    const o = JSON.parse(b64urlDecode(m[1]));
+    if (!o || typeof o !== 'object' || o.v !== 'e1' || !Array.isArray(o.l)) return null;
+    const to = expText(o.to, EXP_MAX_NAME), from = expText(o.from, EXP_MAX_NAME);
+    const l = [0, 1, 2, 3].map(i => expText(o.l[i], EXP_MAX_LINE));
+    if (!to || !from || l.some(x => !x)) return null;
+    return { v: 'e1', to, from, tn: EXP_TONES.includes(o.tn) ? o.tn : 'p', l, ph: proPh(o.ph).slice(0, EXP_MAX_PHOTOS) };
+  } catch (e) {
+    return null;
+  }
+}

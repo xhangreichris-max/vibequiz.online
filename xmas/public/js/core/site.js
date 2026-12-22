@@ -63,3 +63,13 @@ const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.te
 /** Local pages use the local Worker; on localhost only, localStorage "vq-pay-api" = "live" tests the deployed one. */
 export const PAY_API = LOCAL && (() => { try { return localStorage.getItem('vq-pay-api') !== 'live'; } catch (e) { return true; } })()
   ? 'http://localhost:8787' : PAY_API_LIVE;
+
+/** The Christmas Eve Express: receiver /xmas/express/ride/#e1.<…> (?preview=1 = the sender's own preview). */
+export function expressUrl(payload, { preview = false } = {}) {
+  const u = new URL('express/ride/', ROOT);
+  if (preview) u.search = '?preview=1';
+  u.hash = payload;
+  return u.href;
+}
+/** The Express maker (/xmas/express/). */
+export const expressMakerUrl = () => new URL('express/', ROOT).href;

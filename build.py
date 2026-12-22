@@ -516,6 +516,11 @@ def main():
         luxe = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(luxe)
         luxe.build()
+        # The Christmas Eve Express paintings: xmas/_ref/express/src/*.png → public/art/express/ (same local-only rule)
+        spec = importlib.util.spec_from_file_location("express_assets", os.path.join(ROOT, "xmas", "tools", "express_assets.py"))
+        express_assets = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(express_assets)
+        express_assets.build()
         shutil.copytree(xmas_src, os.path.join(DIST, "xmas"),
                         ignore=shutil.ignore_patterns(".gitkeep", "lab"))
 
@@ -528,6 +533,10 @@ def main():
         spec.loader.exec_module(seo_pages)
         xmas_urls = seo_pages.build(os.path.join(DIST, "xmas"), site, prices=read_prices())
         print(f"  built {len(xmas_urls)} xmas SEO pages")
+        spec = importlib.util.spec_from_file_location("express_pages", os.path.join(ROOT, "xmas", "tools", "express_pages.py"))
+        express_pages = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(express_pages)
+        xmas_urls += express_pages.build(os.path.join(DIST, "xmas"), site, seo_pages)
 
     build_sitemap(quizzes, site, page_urls + xmas_urls)
 
