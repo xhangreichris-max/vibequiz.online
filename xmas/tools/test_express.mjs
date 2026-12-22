@@ -8,7 +8,8 @@
 import { launch, sleep } from './cdp.mjs';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { encodeExpress } from '../public/js/core/payload.js';
+import { encodeExpress, encodeExpressCompact } from '../public/js/core/payload.js';
+import { PRESETS } from '../public/js/express/presets.js';
 import { toneLines } from '../public/js/express/tones.js';
 
 const [BASE = 'http://127.0.0.1:8766', SHOTS = 'shots', PHOTOS = '.', PORT = '9361'] = process.argv.slice(2);
@@ -18,7 +19,8 @@ const results = []; let fails = 0, nextPort = +PORT;
 const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
 
 const ART_SCENE = { ticket: 1, piece1: 2, piece2: 2, piece3: 2, piece4: 2, polaroid: 2, paper: 7, seal: 7, 't-viaduct': 7, hero: 0, platform: 1, coach: 2, lamp: 2, loop: 2, valley: 3, dining: 4, cloche: 4, tunnel: 5, viaduct: 6, mailcar: 7, arrival: 8 };
-const link = (c, preview) => `${BASE}/xmas/express/ride/${preview ? '?preview=1' : ''}#${encodeExpress(c)}`;
+// c.k (a preset id) = a compact #e2. link, as the maker makes today; without it an old #e1. link (must keep working)
+const link = (c, preview) => `${BASE}/xmas/express/ride/${preview ? '?preview=1' : ''}#${c.k ? encodeExpressCompact(c, PRESETS) : encodeExpress(c)}`;
 
 async function open(view, { slow = false } = {}) {
   const b = await launch(nextPort++);
@@ -199,7 +201,7 @@ if (which === 'b390') await ride('390-0photos-longname-emoji', [390, 800], { to:
 if (which === 'all' || which === 'a') await ride('390-3photos', [390, 800], { to: 'Aanya', from: 'Chris', tn: 'p', l: P, ph: ['testph1aaa', 'testph2aaa', 'testph3aaa'] });
 if (which === 'all' || which === 'b') await ride('360-0photos-longname-emoji', [360, 740], { to: long16, from: long, tn: 'f',
   l: toneLines('f', long16).map((x, i) => (i === 1 ? 'This year you made me laugh 😂🎄 on days I really needed it ❤️' : x)) });
-if (which === 'all' || which === 'c') await ride('390-1photo-skip', [390, 800], { to: 'Meera', from: 'Dad', tn: 'm', l: toneLines('m', 'Meera'), ph: ['testph1aaa'] }, { skipAtScene: 4 });
+if (which === 'all' || which === 'c') await ride('390-1photo-skip', [390, 800], { to: 'Meera', from: 'Dad', tn: 'm', k: 'm1', l: toneLines('m', 'Meera'), ph: ['testph1aaa'] }, { skipAtScene: 4 });
 if (which === 'all' || which === 'd') {
   for (const v of [[390, 800], [360, 740]]) {
     const r = await lcp(v), base = await lcp(v, `${BASE}/xmas/`);
