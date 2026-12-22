@@ -31,6 +31,14 @@ CHAPTERS = [
     ("VII", "arrival", "Arrival", "The station board spells their name, with your message waiting on the platform."),
 ]
 
+# "Want more? Pro video styles": 3 looping Pro film clips (art/film/clips/, rendered by tools/film_previews.mjs out=clips,
+# fictional AI sample families, so each is labelled Sample), each opening the Pro maker on that style
+PRO_CLIPS = [
+    ("globe", "Snow globe", "Your photos swirl inside a snow globe."),
+    ("carousel", "Starlight carousel", "Your photos ride a slowly turning carousel."),
+    ("train", "Christmas train", "A toy train carries a photo in each carriage."),
+]
+
 FAQ = [
     {"q": "Is the Christmas Eve Express free?",
      "a": "Yes. It is free, with no sign-up and no app. You get a link to send on WhatsApp or anywhere else."},
@@ -93,6 +101,11 @@ def build_maker(sp, site, season):
         for n, img, t, d in CHAPTERS)
     pieces = [("Piece 1", "tucked into the seat"), ("Piece 2", "under the napkin"), ("Piece 3", "glowing in the tunnel"),
               ("Piece 4", "from the mail car, and the last words they read")]
+    clips = "".join(
+        f'<li><a href="/xmas/pro/make.html?style={sid}" data-pro-link data-style="{sid}">'
+        f'<span class="xp-clip"><img data-src="/xmas/art/film/clips/{sid}.webp" width="270" height="480" loading="lazy" decoding="async" '
+        f'alt="{esc(name)}: a sample Christmas film made with the Pro card maker"><span class="lx-sample">Sample</span></span>'
+        f'<b>{esc(name)}</b><span>{esc(line)}</span></a></li>' for sid, name, line in PRO_CLIPS)
     piece_html = "".join(
         f'<div class="xp-piece"><label for="l{i}"><span>{esc(a)} · {esc(b)}</span><i id="c{i}">0 / 120</i></label>'
         f'<textarea id="l{i}" maxlength="120" rows="2" autocomplete="off"></textarea></div>' for i, (a, b) in enumerate(pieces))
@@ -164,6 +177,13 @@ def build_maker(sp, site, season):
 <button type="button" class="xp-again" id="xpEditAgain">Change the letter</button>
 </div>
 </form>
+</section>
+
+<section class="xp-sec xp-pro" aria-labelledby="pro-h">
+<h2 id="pro-h">Want more? Pro video styles</h2>
+<p class="xp-lead">Make them a Christmas film too: your photos, their name, music and your own voice, as a video to send or keep. Pro is a one-time payment per card.</p>
+<ul class="xp-clips">{clips}</ul>
+<p><a class="lx-btn" href="/xmas/pro/make.html" data-pro-link>See all Pro styles</a></p>
 </section>
 
 <section class="xp-sec xp-faq" aria-labelledby="faq-h">

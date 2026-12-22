@@ -69,12 +69,24 @@ for (const view of [[390, 800], [360, 740]]) {
   const over = await b.eval(`document.documentElement.scrollWidth > innerWidth + 1`);
   ok(!over, `${tag}: no sideways scroll`);
 
+  // Pro clips: lazy (not loaded with the first screen), 3 styles, labelled Sample, < 400 KB, linking to their style
+  const clipsAtStart = await b.eval(`performance.getEntriesByType('resource').filter(r=>r.name.includes('film/clips/')).length`);
+  ok(clipsAtStart === 0, `${tag}: Pro clips not loaded with the first screen (${clipsAtStart})`);
+  const pro = await b.eval(`(()=>{const s=document.querySelector('.xp-pro');if(!s)return null;return [...s.querySelectorAll('.xp-clips a')].map(a=>({href:a.getAttribute('href'),lazy:a.querySelector('img').loading==='lazy'&&!a.querySelector('img').getAttribute('src')?'lazy':'eager',sample:!!a.querySelector('.lx-sample'),src:a.querySelector('img').getAttribute('src')}))})()`);
+  ok(pro && pro.length === 3 && pro.every(c => c.lazy === 'lazy' && c.sample) && pro.map(c => /style=([a-z]+)/.exec(c.href)?.[1]).join() === 'globe,carousel,train', `${tag}: "Want more? Pro video styles" with 3 lazy, labelled clips linking to their style`);
+  await b.eval(`document.querySelector('.xp-pro').scrollIntoView()`);
+  for (let i = 0; i < 30 && (await b.eval(`[...document.querySelectorAll('.xp-clips img')].filter(i=>i.complete&&i.naturalWidth).length`)) < 3; i++) await sleep(200);
+  const sizes = await b.eval(`performance.getEntriesByType('resource').filter(r=>r.name.includes('film/clips/')).map(r=>[r.name.split('/').pop(),Math.round((r.encodedBodySize||r.transferSize)/1024)])`);
+  ok(sizes.length === 3 && sizes.every(([, kb]) => kb > 0 && kb < 400), `${tag}: clips load when scrolled to, each < 400 KB: ${sizes.map(([n, k]) => n + ' ' + k + ' KB').join(', ')}`);
+  if (tag === '390x800') { await sleep(1200); await shot(b, `maker-${tag}-0-pro-clips`); }
+  await b.eval('scrollTo(0,0)');
   // validation
   await tap(b, '#xpGo');
   ok(await vis(b, '#xpErr') && /their name/i.test(await b.eval(`document.getElementById('xpErr').textContent`)), `${tag}: empty name is caught`);
   // names fill the letter
   await type(b, '#to', 'Aanya'); await type(b, '#from', 'Chris');
   ok((await val(b, '#l0')).startsWith('Dear Aanya, some journeys'), `${tag}: Partner letter has the name`);
+  ok(await b.eval(`document.querySelector('.xp-clips a').getAttribute('href')`) === '/xmas/pro/make.html?style=globe&to=Aanya&from=Chris', `${tag}: Pro links carry the names`);
   await tap(b, 'input[name=tn][value=f] + span');
   ok((await val(b, '#l0')).startsWith('Dear Aanya, every good journey needs a friend'), `${tag}: Friend tone refills the letter`);
   await type(b, '#l1', 'You made 2026 so much lighter 😂🎄');
@@ -112,7 +124,8 @@ for (const view of [[390, 800], [360, 740]]) {
   const link = await val(b, '#xpLink'), c = decodeExpress(new URL(link).hash, PRESETS);
   ok(/#e2\./.test(link) && link.length < 260, `${tag}: compact link (${link.length} chars, one edited piece + 3 photos)`);
   ok(c && c.to === 'Aanya' && c.from === 'Chris' && c.tn === 'm' && c.ph.join() === 'testph1aaa,testph2aaa,testph3aaa' && c.l[1] === 'You made 2026 so much lighter 😂🎄', `${tag}: link = names, Family letter, edited piece, 3 photo ids`);
-  ok(new URL(link).pathname === '/xmas/express/ride/', `${tag}: link goes to the ride page`);
+  ok(new URL(link).origin === 'https://vibequiz.online' && new URL(link).pathname === '/xmas/express/ride/', `${tag}: the link to send is on https://vibequiz.online (${link.slice(0, 44)}…)`);
+  ok(new URL(await b.eval(`document.getElementById('xpOpen').href`)).origin === new URL(BASE).origin, `${tag}: "Preview their journey" stays on this server`);
   const wa = decodeURIComponent((await b.eval(`document.getElementById('xpWa').href`)).split('text=')[1]);
   ok(wa === `🎟️ Aanya, a ticket on the Christmas Eve Express is waiting for you… ${link}`, `${tag}: WhatsApp text`);
   await sleep(1200);
@@ -122,6 +135,7 @@ for (const view of [[390, 800], [360, 740]]) {
   await sleep(300);
   const ad = await b.eval(`(()=>{const c=document.querySelector('.ha-card');return c?c.textContent:''})()`);
   ok(/Your link is ready/.test(ad) && /(A Pro Christmas film card|The Family Pack)/.test(ad) && !/Make this card Pro/.test(ad), `${tag}: house ad after the first share: ${ad.slice(0, 60)}…`);
+  ok(await b.eval(`(()=>{const i=document.querySelector('.ha-clip img');return !!i&&['globe','carousel','train'].some(n=>i.src.includes('film/clips/'+n+'.webp'))&&!!document.querySelector('.ha-clip .lx-sample')})()`), `${tag}: house ad shows a looping Pro clip, labelled Sample`);
   await shot(b, `maker-${tag}-6-house-ad`);
   { const real = errors.filter(e => !e.includes('localhost:8787/price')); ok(!real.length, `${tag}: no console errors (the local price Worker is not running in tests)${real.length ? ': ' + real.join(' | ') : ''}`); }
   b.close();
@@ -140,6 +154,7 @@ for (const view of [[390, 800], [360, 740]]) {
   ok(await b.eval(`!document.querySelector('.xp-promo')`), '/xmas/wishes/kids/: no Express card');
   await b.goto(`${BASE}/xmas/express/ride/#e1.x`); await sleep(800);
   ok(await b.eval(`new URL(document.getElementById('mk').href).pathname`) === '/xmas/express/', 'ride: "Book a seat" opens the maker');
+  ok(await b.eval(`!document.querySelector('.xp-pro,.xp-clips,[src*="film/clips"]')`), 'ride: no Pro clips on the receiver page');
   ok(!errors.filter(e => !/favicon/.test(e)).length, `landing/wishes: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   b.close();
 }

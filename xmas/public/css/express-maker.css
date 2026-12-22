@@ -82,6 +82,19 @@
 .xp-share-row > * { flex: 1 1 0; }
 .xp-again { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--wine); text-decoration: underline; font: 600 var(--t-sm)/1 var(--f-ui); min-height: 44px; cursor: pointer; }
 
+/* ── Want more? Pro video styles: 3 looping sample clips ── */
+.xp-clips { display: grid; grid-auto-flow: column; grid-auto-columns: 58%; gap: 12px; margin: 0 calc(-1 * var(--gutter)) 18px; padding: 4px var(--gutter) 8px;
+  overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; scrollbar-width: none; }
+.xp-clips::-webkit-scrollbar { display: none; }
+.xp-clips li { scroll-snap-align: start; }
+.xp-clips a { display: block; color: var(--on-ground); text-decoration: none; }
+.xp-clip { position: relative; display: block; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--sh-lift), inset 0 0 0 1px rgba(201, 162, 74, .4); background: #120a08; }
+.xp-clip img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.xp-clips b { display: block; margin-top: 10px; font: 700 1.02rem/1.25 var(--f-display); }
+.xp-clips a > span:last-child { display: block; font-size: var(--t-sm); color: var(--on-ground-dim); line-height: 1.45; }
+@media (hover: hover) { .xp-clips a:hover .xp-clip { box-shadow: var(--sh-lift), inset 0 0 0 1px var(--accent-hi); } }
+@media (min-width: 760px) { .xp-clips { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 0 0 18px; padding: 4px 0 0; } }
+
 .xp-faq { padding-bottom: 8px; }
 .xp-faq .faq > div { padding: 14px 0; border-top: 1px solid rgba(201, 162, 74, .25); }
 .xp-faq h3 { margin: 0 0 6px; font: 700 1.05rem/1.3 var(--f-display); color: var(--on-ground); }
@@ -96,6 +109,9 @@
 .ha-x[hidden]{display:none}
 .ha-top{margin:0 26px 10px}
 .ha-status{margin:0 0 6px;font:600 12px var(--f-ui);color:#6b5546}
+.ha-clip{position:relative;width:46%;margin:4px auto 6px;border-radius:6px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.ha-clip img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
+.ha-clip .lx-sample{top:6px;left:6px}
 .ha-kicker{margin:6px 0 0;font:400 26px/1.1 var(--f-script);color:#8e6b22}
 .ha-title{margin:4px 0 8px;font:700 19px/1.2 'Cinzel',Georgia,serif;letter-spacing:.02em;color:#5e1224}
 .ha-points{margin:0 auto 12px;padding:0;list-style:none;font:500 13.5px/1.55 var(--f-ui);color:#3a2618}

@@ -11,7 +11,9 @@ export const prog = (t, s, d) => cl((t - s) / d);
 export const io = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 export const oc = x => 1 - Math.pow(1 - cl(x), 3);
 export const ic = x => cl(x) ** 2;
-export const sOut = x => { x = cl(x); const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+// ease-out-back: overshoots above 1 but never below 0; at x = 0 the formula gives -6.7e-15 by rounding, and a negative
+// radius makes ctx.arc() throw (the train style's ticket punch, kits.js), so it is clamped at 0
+export const sOut = x => { x = cl(x); const c1 = 1.7, c3 = c1 + 1; return Math.max(0, 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)); };
 export const spring = x => { x = cl(x); return 1 - Math.exp(-6 * x) * Math.cos(10 * x); };
 export const hash = n => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
 export const ST = t => t < 10.7 ? t : Math.max(10.7, t - GAP);

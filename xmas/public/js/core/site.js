@@ -64,9 +64,12 @@ const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.te
 export const PAY_API = LOCAL && (() => { try { return localStorage.getItem('vq-pay-api') !== 'live'; } catch (e) { return true; } })()
   ? 'http://localhost:8787' : PAY_API_LIVE;
 
-/** The Christmas Eve Express: receiver /xmas/express/ride/#e1.<…> (?preview=1 = the sender's own preview). */
-export function expressUrl(payload, { preview = false } = {}) {
-  const u = new URL('express/ride/', ROOT);
+/** Links that get SENT always point at the live site, even from localhost or the Wi-Fi test server. */
+export const SHARE_ROOT = new URL('https://vibequiz.online/xmas/');
+/** The Christmas Eve Express: receiver /xmas/express/ride/#e2.<…> (?preview=1 = the sender's own preview).
+ *  share: true → the live-site link to send; otherwise this server (so a local build can be previewed). */
+export function expressUrl(payload, { preview = false, share = false } = {}) {
+  const u = new URL('express/ride/', share ? SHARE_ROOT : ROOT);
   if (preview) u.search = '?preview=1';
   u.hash = payload;
   return u.href;
