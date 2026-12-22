@@ -1,5 +1,6 @@
 // export.js (film): the 30-second film as an MP4 file, made on the phone (no server).
-//   exportFilm({ state, song, voice, tier: 'free' | 'hd' | 'fhd', onProgress(p, label, secondsLeft), signal, lite })
+//   exportFilm({ state, song, voice, tier: 'free' | 'hd' | 'fhd', onProgress(p, label, secondsLeft), signal, lite,
+//                audio = true (false: video track only), overlay(ctx, w, h) drawn on every frame (e.g. a Sample label) })
 //     → { file, seconds, hasAudio, method, fps, w, h, lite }
 // 1. WebCodecs: frame(tr) is stepped at a fixed rate (30 fps, 24 in low-memory mode), each frame becomes a VideoFrame
 //    that is closed as soon as it is handed to the encoder (at most 5 waiting), H.264 + AAC (Opus as fallback), muxed
@@ -65,17 +66,17 @@ export function filmOptions(tier, canvas, state, lite = false) {
   return { canvas, state, scale: { x: cfg.w / 720, y: cfg.h / 1280 }, lite, promo: !!cfg.wm };
 }
 
-export async function exportFilm({ state, song = null, voice = null, tier = 'hd', onProgress = () => {}, signal, lite = lowMemory() }) {
+export async function exportFilm({ state, song = null, voice = null, tier = 'hd', onProgress = () => {}, signal, lite = lowMemory(), audio = true, overlay = null }) {
   const cfg = TIERS[tier] || TIERS.hd, fps = lite ? 24 : 30, t0 = performance.now();
   const st = { ...state, photos: (state.photos || []).slice(0, cfg.photos), captions: (state.captions || []).slice(0, cfg.photos) };
-  const [vcfg, acfg] = await Promise.all([videoConfig(cfg.w, cfg.h, cfg.bitrate, fps), audioConfig()]);
+  const [vcfg, acfg] = await Promise.all([videoConfig(cfg.w, cfg.h, cfg.bitrate, fps), audio ? audioConfig() : null]);
   if (!vcfg && !canRecord()) throw new NoVideoSupport();
   onProgress(0, 'Getting the film ready…', null);
   const cv = document.createElement('canvas');
   const film = current = await createFilm(filmOptions(tier, cv, st, lite));
   try {
     aborted(signal);
-    const out = vcfg && acfg ? await viaWebCodecs(film, cv, cfg, vcfg, acfg, fps, song, voice, onProgress, signal)
+    const out = vcfg && (acfg || !audio) ? await viaWebCodecs(film, cv, cfg, vcfg, acfg, fps, song, voice, onProgress, signal, overlay)
       : canRecord() ? await viaRecorder(film, cv, cfg, fps, song, voice, onProgress, signal)
         : await viaWebCodecs(film, cv, cfg, vcfg, null, fps, song, voice, onProgress, signal);   // last resort: no sound
     out.file = new File([out.blob], fileName(state.to, out.ext), { type: out.type });
@@ -84,7 +85,7 @@ export async function exportFilm({ state, song = null, voice = null, tier = 'hd'
   } finally { film.destroy(); current = null; }
 }
 
-async function viaWebCodecs(film, cv, cfg, vcfg, acfg, fps, song, voice, onProgress, signal) {
+async function viaWebCodecs(film, cv, cfg, vcfg, acfg, fps, song, voice, onProgress, signal, overlay = null) {
   const ctx = cv.getContext('2d'), len = soundLength(voice), N = Math.ceil(len * fps);
   const muxer = new Muxer({
     target: new ArrayBufferTarget(), video: { codec: 'avc', width: cfg.w, height: cfg.h, frameRate: fps },
@@ -102,7 +103,7 @@ async function viaWebCodecs(film, cv, cfg, vcfg, acfg, fps, song, voice, onProgr
   const tStart = performance.now(), frameUs = 1e6 / fps;
   for (let i = 0; i < N; i++) {
     if (err) throw err; aborted(signal); if (film.F.lost) throw new ContextLost();
-    film.frame(Math.min(i / fps, DUR)); if (cfg.wm) watermark(ctx, cfg.w, cfg.h);
+    film.frame(Math.min(i / fps, DUR)); if (cfg.wm) watermark(ctx, cfg.w, cfg.h); if (overlay) overlay(ctx, cfg.w, cfg.h);
     const fr = new VideoFrame(cv, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs) });
     ve.encode(fr, { keyFrame: i % (fps * 2) === 0 }); fr.close();   // closed at once: GPU / RAM stay flat
     while (ve.encodeQueueSize > 5) { await pause(2); aborted(signal); }
