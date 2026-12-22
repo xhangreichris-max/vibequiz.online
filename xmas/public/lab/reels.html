@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<title>lab: Pro film reels</title>
+<!-- Local tool (lab/ is never deployed): HD sample reels of the Pro film styles for social media, driven by
+     xmas/tools/make_reels.mjs. Fictional AI sample families (art/luxe/sample-family-*), labelled "Sample" on every frame. -->
+<body style="margin:0;background:#111;color:#eee;font:14px system-ui">
+<p id="st">loading…</p>
+<script type="module">
+import { exportFilm } from '../js/film/export.js';
+import { createFilm, preparePhotos } from '../js/film/engine.js';
+import { loadImg } from '../js/film/photos.js';
+import { UI } from '../js/film/fonts.js';
+
+const CAPTIONS = ['Our first snowy evening together ❄️', 'That cosy night by the fire', 'The night the whole town lit up',
+  'You always make a place feel like home', 'Remember these December walks?', 'More memories to make in 2027 ✨'];
+const photos = preparePhotos(await Promise.all([1, 3, 5, 2, 4, 6].map(k => loadImg(`../art/luxe/sample-family-${k}-720.webp`))));
+const state = style => ({ to: 'Emma', from: 'Jack', style, theme: 'velvet', photos, captions: CAPTIONS,
+  msg: "Merry Christmas, Emma! Thank you for every laugh this year. Here's to more adventures in 2027." });
+
+/** "Sample" on every frame (the people rule: fictional AI people only as labelled samples), top right, small. */
+function sample(ctx, w, h) {
+  const fs = Math.round(h * .015), padX = fs * .7, padY = fs * .38;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 ${fs}px ${UI}`;
+  const tw = ctx.measureText('Sample').width, bw = tw + padX * 2, bh = fs + padY * 2, x = w - bw - w * .035, y = h * .022;
+  ctx.fillStyle = 'rgba(42,7,16,.72)'; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, bh / 2); ctx.fill();
+  ctx.fillStyle = '#f3ead8'; ctx.textBaseline = 'middle'; ctx.fillText('Sample', x + padX, y + bh / 2 + 1); ctx.restore();
+}
+
+let buf = null;
+window.__reel = async style => {
+  buf = null;
+  const r = await exportFilm({ state: state(style), tier: 'fhd', lite: false, audio: false, overlay: sample,
+    onProgress: (p, label) => { document.getElementById('st').textContent = `${style}: ${label} ${Math.round(p * 100)}%`; } });
+  buf = new Uint8Array(await r.file.arrayBuffer());
+  return { size: buf.length, fps: r.fps, w: r.w, h: r.h, hasAudio: r.hasAudio, method: r.method, renderSeconds: Math.round(r.seconds) };
+};
+/** The MP4 in 3 MB base64 pieces (a whole 25 MB file is too big for one DevTools message). */
+window.__chunk = i => { const s = buf.subarray(i * 3e6, (i + 1) * 3e6); let b = ''; for (let j = 0; j < s.length; j += 0x8000) b += String.fromCharCode.apply(null, s.subarray(j, j + 0x8000)); return btoa(b); };
+/** 4 small stills (360×640) to judge the styles. */
+window.__stills = async (style, times) => {
+  const cv = document.createElement('canvas');
+  const film = await createFilm({ canvas: cv, state: state(style), scale: { x: .5, y: .5 } });
+  try { return times.map(t => { film.frame(t); sample(cv.getContext('2d'), cv.width, cv.height); return cv.toDataURL('image/jpeg', .82); }); }
+  finally { film.destroy(); }
+};
+window.__ready = true; document.getElementById('st').textContent = 'ready';
+</script>
