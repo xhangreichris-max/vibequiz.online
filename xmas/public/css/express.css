@@ -177,9 +177,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #gl::after{content:"2027";position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(11px,3.4vw,15px) "Cinzel",serif;color:#8a5a20;letter-spacing:.2em}
 .fly{position:fixed;width:46px;height:30px;background:linear-gradient(#f4ead2,#d9c497);border-radius:2px;box-shadow:0 4px 10px #0008;z-index:13;pointer-events:none;transition:transform 2.4s cubic-bezier(.2,.7,.3,1),opacity 2.4s}
 #assemble{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none}
-#full{width:min(88%,380px);max-height:64vh;overflow:auto;background:linear-gradient(#fbf3e1,#efdfb9);color:#3a2412;padding:24px 22px 18px;box-shadow:0 24px 70px #000;opacity:0;transform:scale(.9);transition:1s;pointer-events:none;position:relative}
+#full{width:min(88%,380px);font-size:19px;background:linear-gradient(#fbf3e1,#efdfb9);color:#3a2412;padding:24px 22px 18px;box-shadow:0 24px 70px #000;opacity:0;transform:scale(.9);transition:1s;pointer-events:none;position:relative}
 #full.on{opacity:1;transform:none;pointer-events:auto}
-#full p{margin:0 0 10px;font-size:19px;line-height:1.45;opacity:0;transform:translateY(14px);transition:.8s;overflow-wrap:anywhere}
+#full p{margin:0 0 .5em;font-size:1em;line-height:1.45;opacity:0;transform:translateY(14px);transition:.8s;overflow-wrap:anywhere}
 #full p.on{opacity:1;transform:none}
 #full .sig{font:30px "Great Vibes",cursive;color:#7a1220;text-align:right}
 #seal{width:78px;height:78px;border-radius:50%;margin:8px auto 0;display:grid;place-items:center;border:2px dashed #9b1b2a88;color:#9b1b2a;font:700 11px "Cinzel",serif;background:none;cursor:pointer;animation:pulse 1.6s infinite;padding:0}
@@ -208,5 +208,105 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kiosk .ad{font:700 10px system-ui,sans-serif;background:#f1e4c4;color:#111;padding:2px 6px;border-radius:4px;align-self:flex-start}
 #sheet .re{background:none;border:0;color:var(--muted);text-decoration:underline;margin-top:8px;min-height:44px}
 .preview-chip{position:fixed;left:50%;bottom:calc(1vh + var(--safe-b));transform:translateX(-50%);z-index:32;font:600 11px system-ui,sans-serif;color:#111;background:#f1e4c4;padding:3px 10px;border-radius:20px;pointer-events:none;opacity:.85}
+
+/* ═══ Phase 3 realism: the user's cut-outs (art/express/: ticket, polaroid, piece1-4, paper, seal) and the Christmas card
+   the letter folds into (card-<theme>-bg/frame/corner, from the Pro card themes). Each image is switched on by a class
+   ride.js sets once it has loaded it, one chapter ahead (body.a1 / .a2 / .a7), so nothing here weighs on the first screen. */
+
+/* the golden ticket (ticket.png: 820x330, the stub from 78%) */
+body.a1 #tk{width:min(94%,420px);aspect-ratio:820/330;padding:0;border-radius:0;background:image-set(url(../art/express/ticket.avif) type('image/avif'),url(../art/express/ticket.webp) type('image/webp')) center/100% 100% no-repeat;box-shadow:none;-webkit-mask:none;mask:none;filter:drop-shadow(0 18px 28px rgba(0,0,0,.8)) drop-shadow(0 0 24px rgba(233,196,106,.35));container-type:inline-size;color:#3a2104}
+body.a1 #tk .row{display:block;height:100%;padding:7.2cqw 25cqw 5cqw 8.5cqw}
+body.a1 #tk .t1{font-size:2.3cqw;letter-spacing:.22em}
+body.a1 #tk .t2{font-size:5.4cqw;margin:.6cqw 0 1.6cqw}
+body.a1 #tk dl{display:grid;grid-template-columns:1fr 1fr;gap:1cqw 3cqw;font-size:3.7cqw}
+body.a1 #tk dl div{min-width:0}
+body.a1 #tk dt{font-size:1.9cqw;letter-spacing:.16em;opacity:.72}
+body.a1 #tk dd{font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.a1 #tk .stub{position:absolute;left:79%;right:2.5%;top:0;bottom:0;border:0;display:grid;place-items:center}
+body.a1 #punch{width:13cqw;height:13cqw;font-size:2.1cqw;border-color:rgba(59,33,5,.7);background:rgba(255,240,200,.28)}
+body.a1 #punch.done{background:#07060c;box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,236,180,.5)}
+
+/* polaroids: the photo sits in the frame's window (7.83% 8.3%, 83.03% x 68.43%), the caption in the bottom band */
+.pola{background:none;padding:0;box-shadow:none;aspect-ratio:440/511;filter:drop-shadow(0 12px 20px rgba(0,0,0,.75));container-type:inline-size}
+.pola img{position:absolute;left:7.83%;top:8.3%;width:83.03%;height:68.43%;aspect-ratio:auto;object-fit:cover}
+.pola::after{content:"";position:absolute;inset:0;background:image-set(url(../art/express/polaroid.avif) type('image/avif'),url(../art/express/polaroid.webp) type('image/webp')) center/100% 100% no-repeat;pointer-events:none}
+.pola b{top:79%;bottom:auto;font-size:12cqw;line-height:1.1}
+
+/* the torn letter pieces: the piece to pick up, the pop-up, the HUD, the four fragments coming together */
+body.a2 .env{width:13%;aspect-ratio:1;min-width:52px;border-radius:0;box-shadow:none;background:center/contain no-repeat;filter:drop-shadow(0 0 8px #ffd98a) drop-shadow(0 0 20px rgba(255,217,138,.8))}
+body.a2 .env::after{content:none}
+body.a2 .env[data-n="1"],body.a2 #piece .pp[data-n="1"],body.a2 .frag[data-n="1"],body.a2 #pieces i.on:nth-of-type(1){background-image:image-set(url(../art/express/piece1.avif) type('image/avif'),url(../art/express/piece1.webp) type('image/webp'))}
+body.a2 .env[data-n="2"],body.a2 #piece .pp[data-n="2"],body.a2 .frag[data-n="2"],body.a2 #pieces i.on:nth-of-type(2){background-image:image-set(url(../art/express/piece2.avif) type('image/avif'),url(../art/express/piece2.webp) type('image/webp'))}
+body.a2 .env[data-n="3"],body.a2 #piece .pp[data-n="3"],body.a2 .frag[data-n="3"],body.a2 #pieces i.on:nth-of-type(3){background-image:image-set(url(../art/express/piece3.avif) type('image/avif'),url(../art/express/piece3.webp) type('image/webp'))}
+body.a2 .env[data-n="4"],body.a2 #piece .pp[data-n="4"],body.a2 .frag[data-n="4"],body.a2 #pieces i.on:nth-of-type(4){background-image:image-set(url(../art/express/piece4.avif) type('image/avif'),url(../art/express/piece4.webp) type('image/webp'))}
+body.a2 #piece .pp{clip-path:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;padding:15% 14% 12%;filter:drop-shadow(0 20px 40px #000)}
+body.a2 #pieces i{width:18px;height:16px;border-radius:1px}
+body.a2 #pieces i.on{border:0;background-color:transparent;background-size:contain;background-position:center;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 0 4px #e9c46a)}
+body.a2 .frag{width:84px;height:76px;background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+
+/* the letter on folded paper, and the wax seal (the initial on the seal's disc, centre 49% 50%) */
+body.a7 #full{background:image-set(url(../art/express/paper.avif) type('image/avif'),url(../art/express/paper.webp) type('image/webp')) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 24px 44px #000);padding:12% 12% 9%}
+body.a7 #seal.done{width:88px;height:80px;border:0;border-radius:0;background:image-set(url(../art/express/seal.avif) type('image/avif'),url(../art/express/seal.webp) type('image/webp')) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));color:#4e0a12;text-shadow:0 1px 0 rgba(255,170,160,.35),0 -1px 1px rgba(0,0,0,.45);padding:0 2% 0 0}
+#full.fold{filter:none;transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .7s .3s;transform:perspective(900px) rotateX(78deg) scale(.55);opacity:0}
+
+/* the Christmas card: a 9:16 card (the theme's ground, the wreath with a picture, MERRY Christmas, for <name>), closed
+   with the wax seal on its edge; .open swings the front away to the letter inside */
+.xc{position:relative;height:100%;aspect-ratio:9/16;perspective:1400px;container-type:inline-size}
+.xc-in,.xc-front{position:absolute;inset:0}
+.xc-in{background:image-set(url(../art/express/paper.avif) type('image/avif'),url(../art/express/paper.webp) type('image/webp')) center/100% 100% no-repeat;padding:14% 11% 10%;overflow:hidden;font-size:clamp(14px,6.4cqw,19px);color:#3a2412;user-select:text;-webkit-user-select:text}
+body:not(.a7) .xc-in{background:linear-gradient(#fbf3e1,#efdfb9)}
+.xc-in p{margin:0 0 .7em;font:italic 500 1em/1.4 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere}
+.xc-in .sig{font:1.75em/1.1 "Great Vibes",cursive;color:#7a1220;text-align:right}
+.xc-front{transform-origin:0 50%;transition:transform 1.5s cubic-bezier(.35,.05,.2,1),opacity .5s 1.1s;backface-visibility:hidden}
+.xc-bg{position:absolute;inset:0;background:center/100% 100% no-repeat;box-shadow:0 18px 34px rgba(0,0,0,.6)}
+.xc-corner{position:absolute;right:-2%;top:-1%;width:48%;aspect-ratio:1;background:right top/contain no-repeat}
+.xc-corner.b{right:auto;top:auto;left:-2%;bottom:-1%;width:34%;transform:rotate(180deg)}
+.xc-wreath{position:absolute;left:50%;top:33%;width:74%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.xc-wreath img{position:absolute;left:50%;top:50%;width:var(--hole);aspect-ratio:1;border-radius:50%;object-fit:cover;transform:translate(-50%,-50%)}
+.xc-wreath::after{content:"";position:absolute;inset:0;background:center/contain no-repeat;background-image:var(--frame)}
+.xc-merry,.xc-xmas,.xc-for{position:absolute;left:4%;right:4%;text-align:center;overflow-wrap:anywhere}
+.xc-merry{top:56.5%;font:700 9.5cqw/1 "Cinzel",serif;letter-spacing:.08em;color:var(--merry)}
+.xc-xmas{top:62%;font:400 19cqw/1 "Great Vibes",cursive;color:var(--script)}
+.xc-for{top:75%;font:italic 500 7.2cqw/1.2 "Cormorant Garamond",serif;color:var(--script)}
+.xc-seal{position:absolute;right:-9%;top:50%;width:25%;aspect-ratio:300/274;transform:translateY(-50%);background:image-set(url(../art/express/seal.avif) type('image/avif'),url(../art/express/seal.webp) type('image/webp')) center/contain no-repeat;display:grid;place-items:center;padding-right:1%;font:11cqw/1 "Great Vibes",cursive;color:#4e0a12;text-shadow:0 1px 0 rgba(255,170,160,.35),0 -1px 1px rgba(0,0,0,.45);filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));z-index:2}
+body:not(.a7) .xc-seal{background:radial-gradient(circle at 35% 30%,#d0404f,#8a1422 60%,#5c0c16);border-radius:50%}
+.xc.stamp .xc-seal{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both}
+.xc.open .xc-front{transform:rotateY(-112deg);opacity:0;pointer-events:none}
+.xc.open .xc-seal{animation:sealoff .7s ease-in forwards}
+@keyframes sealoff{40%{transform:translateY(-50%) scale(1.12) rotate(-6deg)}100%{transform:translate(40%,-10%) scale(.6) rotate(-30deg);opacity:0}}
+.xc[data-theme="velvet"]{--merry:#1f4a2e;--script:#9e1f1a;--hole:77%}
+body.a7 .xc[data-theme="velvet"] .xc-bg{background-image:image-set(url(../art/express/card-velvet-bg.avif) type('image/avif'),url(../art/express/card-velvet-bg.webp) type('image/webp'))}
+body.a7 .xc[data-theme="velvet"] .xc-corner{background-image:image-set(url(../art/express/card-velvet-corner.avif) type('image/avif'),url(../art/express/card-velvet-corner.webp) type('image/webp'))}
+body.a7 .xc[data-theme="velvet"]{--frame:image-set(url(../art/express/card-velvet-frame.avif) type('image/avif'),url(../art/express/card-velvet-frame.webp) type('image/webp'))}
+.xc[data-theme="goldnight"]{--merry:#f6efe0;--script:#f3cf72;--hole:65%}
+body.a7 .xc[data-theme="goldnight"] .xc-bg{background-image:image-set(url(../art/express/card-goldnight-bg.avif) type('image/avif'),url(../art/express/card-goldnight-bg.webp) type('image/webp'))}
+body.a7 .xc[data-theme="goldnight"] .xc-corner{background-image:image-set(url(../art/express/card-goldnight-corner.avif) type('image/avif'),url(../art/express/card-goldnight-corner.webp) type('image/webp'))}
+body.a7 .xc[data-theme="goldnight"]{--frame:image-set(url(../art/express/card-goldnight-frame.avif) type('image/avif'),url(../art/express/card-goldnight-frame.webp) type('image/webp'))}
+.xc[data-theme="kraft"]{--merry:#1d3a24;--script:#5f1410;--hole:60%}
+body.a7 .xc[data-theme="kraft"] .xc-bg{background-image:image-set(url(../art/express/card-kraft-bg.avif) type('image/avif'),url(../art/express/card-kraft-bg.webp) type('image/webp'))}
+body.a7 .xc[data-theme="kraft"] .xc-corner{background-image:image-set(url(../art/express/card-kraft-corner.avif) type('image/avif'),url(../art/express/card-kraft-corner.webp) type('image/webp'))}
+body.a7 .xc[data-theme="kraft"]{--frame:image-set(url(../art/express/card-kraft-frame.avif) type('image/avif'),url(../art/express/card-kraft-frame.webp) type('image/webp'))}
+.xc[data-theme="kraft"] .xc-merry,.xc[data-theme="kraft"] .xc-xmas{text-shadow:0 1px 0 rgba(255,240,215,.35)}
+/* the letter and the card's inside page are never scroll containers: a long letter at 360 px made the scrolling #full
+   freeze the renderer (22 Dec); ride.js fitText() shrinks the font until the letter fits instead */
+/* keep the card cheap to draw: no filter or blurred text-shadow on its 3D layers (they made each frame take ~1 s in
+   headless Chrome and froze the page mid-fold, 22 Dec); plain box-shadows instead */
+.xc[data-theme="goldnight"] .xc-merry,.xc[data-theme="goldnight"] .xc-xmas,.xc[data-theme="goldnight"] .xc-for{text-shadow:0 1px 0 rgba(0,0,0,.6)}
+
+/* in the mail car: the card takes the letter's place, then the seal stamps it shut */
+#assemble>*{grid-area:1/1}
+.xc7{height:min(54vh,470px);opacity:0;transform:scale(.6) rotate(-8deg);transition:transform 1s cubic-bezier(.2,1.2,.3,1) .45s,opacity .6s .45s;pointer-events:none}
+.xc7.in{opacity:1;transform:rotate(-3deg)}
+.xc7 .xc-seal{opacity:0}
+.xc7.stamp .xc-seal{opacity:1}
+/* at the arrival: the card comes in under the board, opens, then rises to be read */
+.xc8{position:absolute;left:50%;top:calc(35% + 2vh);height:min(50vh,460px);z-index:5;opacity:0;transform:translate(-50%,30px);transition:top .9s cubic-bezier(.3,0,.2,1),height .9s cubic-bezier(.3,0,.2,1),transform 1s cubic-bezier(.2,1.1,.3,1),opacity .8s;pointer-events:none}
+.xc8.in{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+.xc8.read{top:calc(3vh + 50px + var(--safe-t));height:min(57vh,520px,calc((100vw - 32px) * 16 / 9));cursor:auto}
+.xc8:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#waiting.aside{left:22%;top:60%;transform:translate(-50%,-50%) rotate(-9deg) scale(.8)}
+.low8{z-index:6}
+#sheet{padding-top:4vh;background:linear-gradient(transparent,#030409e6 30%,#030409)}
+@media (prefers-reduced-motion:reduce){.xc-front,.xc7,.xc8{transition:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

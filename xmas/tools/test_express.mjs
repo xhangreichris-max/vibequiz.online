@@ -17,7 +17,7 @@ mkdirSync(SHOTS, { recursive: true });
 const results = []; let fails = 0, nextPort = +PORT;
 const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
 
-const ART_SCENE = { hero: 0, platform: 1, coach: 2, lamp: 2, loop: 2, valley: 3, dining: 4, cloche: 4, tunnel: 5, viaduct: 6, mailcar: 7, arrival: 8 };
+const ART_SCENE = { ticket: 1, piece1: 2, piece2: 2, piece3: 2, piece4: 2, polaroid: 2, paper: 7, seal: 7, 't-viaduct': 7, hero: 0, platform: 1, coach: 2, lamp: 2, loop: 2, valley: 3, dining: 4, cloche: 4, tunnel: 5, viaduct: 6, mailcar: 7, arrival: 8 };
 const link = (c, preview) => `${BASE}/xmas/express/ride/${preview ? '?preview=1' : ''}#${encodeExpress(c)}`;
 
 async function open(view, { slow = false } = {}) {
@@ -41,12 +41,13 @@ async function open(view, { slow = false } = {}) {
   await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await b.send('Network.setCacheDisabled', { cacheDisabled: true });
   if (slow) await b.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
+  if (process.env.INJECT) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded',()=>document.head.insertAdjacentHTML('beforeend','<style>'+${JSON.stringify(process.env.INJECT)}+'</style>'))` });
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__lcp=0;new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});` });
   return { b, errors, bytes };
 }
-const shot = async (b, name) => { const r = await b.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(SHOTS, name + '.png'), Buffer.from(r.data, 'base64')); };
+const shot = async (b, name) => { const r = await within(b.send('Page.captureScreenshot', { format: 'png' }), 20000, 'screenshot ' + name); writeFileSync(join(SHOTS, name + '.png'), Buffer.from(r.data, 'base64')); };
 // a tap = touchStart + touchEnd (Input.synthesizeTapGesture can hang in headless Chrome); every call has a timeout
-const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout: ' + what)), ms))]);
+function within(p, ms, what) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout: ' + what)), ms))]); }
 async function tapAt(b, x, y) {
   await within(b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }), 5000, 'touchStart');
   await sleep(60);
@@ -77,6 +78,7 @@ const NEXT = `(() => {
   if (hint('h1').includes('whistle')) return { ...pick('tap', $('cord')), scene };
   if (hint('h7') === 'Press the wax seal' && $('seal') && !$('seal').classList.contains('done')) return { ...pick('tap', $('seal')), scene };
   if ($('gl').classList.contains('on') && !$('gl').classList.contains('out') && hint('h7')) return { ...pick('tap', $('gl')), scene };
+  if (hint('h8').includes('card')) return { ...pick('tap', $('xc8')), scene };
   const t = [...s.querySelectorAll('.tgt.on,.env.on,.nextb.on')].find(e => e.onclick && vis(e));
   if (t) return { ...pick('tap', t), scene };
   return { kind: 'wait', scene };
@@ -88,9 +90,15 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
   await b.goto(url || link(c));
   await sleep(1500);
   await shot(b, `${name}-00-hero`);
-  const shotScenes = new Set([0]); let missTries = 0, t0 = 0, tEnd = 0, lastAct = Date.now(), unreach = [], pieceShot = false, chapShot = false, letterShot = false, skipped = false;
+  const shotScenes = new Set([0]); const shotMoments = new Set(); let lastTrace = '', missTries = 0, t0 = 0, tEnd = 0, lastAct = Date.now(), unreach = [], pieceShot = false, chapShot = false, letterShot = false, skipped = false;
   for (;;) {
-    const a = await within(b.eval(NEXT), 10000, 'eval');
+    const evS = Date.now();
+    if (process.env.TRACE && !b.dbg) { b.dbg = true; await b.send('Debugger.enable'); b.on(m => { if (m.method === 'Debugger.paused') { console.log('   !! PAUSED: ' + m.params.reason + ' | ' + m.params.callFrames.slice(0, 12).map(f => `${f.functionName || '(anon)'} @ ${f.url.split('/').pop()}:${f.location.lineNumber + 1}:${f.location.columnNumber + 1}`).join(' <- ')); process.exit(3); } }); }
+    const ev = b.eval(NEXT);
+    if (process.env.TRACE) { const t = setTimeout(() => { console.log('   !! no answer in 15 s: pausing the page'); b.send('Debugger.pause').catch(e => console.log('   pause failed', e.message)); }, 15000); ev.finally(() => clearTimeout(t)); }
+    const a = await within(ev, process.env.TRACE ? 90000 : 10000, 'eval');
+    if (process.env.TRACE && Date.now() - evS > 2000) console.log(`   !! the page took ${((Date.now() - evS) / 1000).toFixed(1)} s to answer (${a.kind} ${a.id || ''} s${a.scene})`);
+    if (process.env.TRACE) { const k = `${a.kind} ${a.id || ''} s${a.scene} ${a.chapter || ''}`; if (k !== lastTrace) { lastTrace = k; console.log(`   [${((Date.now() - (t0 || Date.now())) / 1000).toFixed(1)}s] ${k}`); } }
     if (a.kind === 'done') { tEnd = Date.now(); break; }
     if (Date.now() - lastAct > 45000) { await shot(b, `${name}-STUCK`); ok(false, `${name}: stuck in scene ${a.scene}`); break; }
     if (a.kind === 'wait') {
@@ -123,6 +131,8 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
       await drag(b, pts, 50);
     } else {
       if (a.id === 'seal' && !letterShot) { letterShot = true; await shot(b, `${name}-letter`); }
+      const moment = { punch: 'ticket', n7: 'card-sealed', xc8: 'card-closed' }[a.id];
+      if (moment && !shotMoments.has(moment)) { shotMoments.add(moment); await sleep(a.id === 'punch' ? 900 : 300); await shot(b, `${name}-${moment}`); }
       await sleep(a.id === 'board' ? 300 : REACT);
       if (a.id === 'board') t0 = Date.now();
       await tapAt(b, a.x, a.y);
@@ -132,13 +142,15 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
   }
   await sleep(2500);
   await shot(b, `${name}-${skipped ? 'skip-' : ''}arrival`);
-  const end = await b.eval(`(()=>{const q=document.getElementById('mq'),k=document.getElementById('kiosk'),bd=document.getElementById('bd'),
+  const end = await b.eval(`(()=>{const k=document.getElementById('kiosk'),bd=document.getElementById('bd'),
     cells=[...bd.querySelectorAll('.v')].map(v=>[...v.children].map(c=>c.textContent).join('').trimEnd()),
     bdR=bd.getBoundingClientRect(),over=[...bd.querySelectorAll('b')].some(c=>c.getBoundingClientRect().right>bdR.right+1),
     pol=[...document.querySelectorAll('.pola')].map(p=>!p.hidden),
     sheet=document.getElementById('sheet'),kr=k.getBoundingClientRect();
-    return {q:q.textContent,qLines:q.children.length,kiosk:!k.hidden,href:k.href,rel:k.rel,target:k.target,kioskText:k.textContent,cells,over,pol,
-      kioskReach:!k.hidden&&(sheet.scrollHeight<=sheet.clientHeight+2||true),pieces:document.querySelectorAll('#pieces i.on').length}})()`);
+    return {kiosk:!k.hidden,href:k.href,rel:k.rel,target:k.target,kioskText:k.textContent,cells,over,pol,
+      pieces:document.querySelectorAll('#pieces i.on').length,
+      card:!!document.querySelector('#xc8 .xc.open'),cardLines:[...document.querySelectorAll('#xc8 .xc-in p')].map(p=>p.textContent),
+      theme:(document.querySelector('#xc8 .xc')||{}).dataset?.theme,realism:['a1','a2','a7'].filter(c=>document.body.classList.contains(c)).join(',')}})()`);
   const secs = t0 && tEnd ? (tEnd - t0) / 1000 : null;
   console.log(`   run time (board tap → arrival letter): ${secs?.toFixed(1)} s`);
   if (url) { b.close(); results.push({ name, view, secs, per: {} }); return { secs }; }
@@ -148,15 +160,16 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
   ok(!end.over, `${name}: board cells fit on the station board`);
   const nph = c.ph?.length || 0, want = nph === 0 ? [false, false, false] : nph === 1 ? [true, false, true] : [true, true, true];
   ok(JSON.stringify(end.pol) === JSON.stringify(want), `${name}: polaroids ${JSON.stringify(end.pol)} (window, tunnel, arrival)`);
-  if (skipped) ok(end.qLines === 4, `${name}: skip shows the whole letter (${end.qLines} lines)`);
-  else ok(end.q.length > 10 && c.l[3].startsWith(end.q.slice(0, 20)), `${name}: arrival quote = line 4`);
+  ok(end.card && end.cardLines.length === 4 && end.cardLines.every((t, i) => t === c.l[i]), `${name}: ${skipped ? 'skip lands on' : 'the receiver opens'} the card with the whole letter inside`);
+  ok(end.theme === { p: 'velvet', f: 'goldnight', m: 'kraft' }[c.tn], `${name}: card theme ${end.theme} for tone ${c.tn}`);
+  ok(skipped || end.realism === 'a1,a2,a7', `${name}: realism images switched on (${end.realism})`);
   ok(end.kiosk && end.href.startsWith('https://asiafilm.org/') && end.rel === 'sponsored noopener' && end.target === '_blank' && /Sponsored link · opens in a new tab/.test(end.kioskText) && /AD/.test(end.kioskText) && !/deal/i.test(end.kioskText),
     `${name}: sponsored slot labelled, rel/target right`);
   ok(!errors.length, `${name}: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   // bytes per chapter (art + photos)
   const per = {};
   for (const [u, n] of Object.entries(bytes)) {
-    const m = /art\/express\/([a-z-]+)\./.exec(u); const sc = m ? ART_SCENE[m[1]] : /cloudinary/.test(u) ? 'photos' : 'page';
+    const m = /art\/express\/([a-z0-9-]+)\./.exec(u); const sc = m ? (ART_SCENE[m[1]] ?? (/^card-/.test(m[1]) ? 7 : m[1])) : /cloudinary/.test(u) ? 'photos' : 'page';
     per[sc] = (per[sc] || 0) + n;
   }
   results.push({ name, view, secs, per });
@@ -172,7 +185,7 @@ async function lcp(view, url) {
   await sleep(url ? 6000 : 4000);
   const l = await b.eval('window.__lcp');
   const heroAt = await b.eval(`(performance.getEntriesByType('resource').find(r=>/hero\.avif/.test(r.name))||{}).responseEnd||0`);
-  const first = Object.entries(bytes).filter(([u]) => !/platform/.test(u)).reduce((s, [, n]) => s + n, 0);
+  const first = Object.entries(bytes).filter(([u]) => !/platform|ticket/.test(u)).reduce((s, [, n]) => s + n, 0);
   b.close();
   return { lcp: l, first, heroAt, list: Object.entries(bytes).map(([u, n]) => `${u.replace(BASE, '')} ${(n / 1024).toFixed(0)} KB`) };
 }
@@ -181,6 +194,8 @@ const P = toneLines('p', 'Aanya');
 const long = 'Alexandra-Maria', long16 = 'Christopher-John';   // 15 and 16 letters
 const which = process.argv[6] || 'all';
 if (which === 'demo') await ride('demo', [390, 800], {}, { url: process.argv[7] });
+if (which === 'b390') await ride('390-0photos-longname-emoji', [390, 800], { to: long16, from: long, tn: 'f',
+  l: toneLines('f', long16).map((x, i) => (i === 1 ? 'This year you made me laugh 😂🎄 on days I really needed it ❤️' : x)) });
 if (which === 'all' || which === 'a') await ride('390-3photos', [390, 800], { to: 'Aanya', from: 'Chris', tn: 'p', l: P, ph: ['testph1aaa', 'testph2aaa', 'testph3aaa'] });
 if (which === 'all' || which === 'b') await ride('360-0photos-longname-emoji', [360, 740], { to: long16, from: long, tn: 'f',
   l: toneLines('f', long16).map((x, i) => (i === 1 ? 'This year you made me laugh 😂🎄 on days I really needed it ❤️' : x)) });

@@ -41,6 +41,10 @@ const localPh = () => { try { return (JSON.parse(sessionStorage.getItem('vq-xp-p
 const PH = !card ? [] : card.ph.length ? card.ph.map(photoUrl) : PREVIEW ? localPh() : [];
 const SLOT_PH = PH.length === 1 ? [PH[0], null, PH[0]] : PH.length === 2 ? [PH[0], PH[1], PH[0]] : [PH[0], PH[1], PH[2]];
 const SLOT_SCENE = [2, 5, 8];
+// the Christmas card at the end, by tone: Partner velvet, Friend gold night, Family kraft (the Pro card themes' art)
+const THEME = card ? { p: 'velvet', f: 'goldnight', m: 'kraft' }[card.tn] : 'velvet';
+const SCENE_CSS = { 1: ['ticket'], 2: ['piece1', 'piece2', 'piece3', 'piece4'],
+  7: ['paper', 'seal', `card-${THEME}-bg`, `card-${THEME}-frame`, `card-${THEME}-corner`, 't-viaduct'] };
 const loaded = {};
 const imgDone = img => new Promise(r => { if (img.complete && img.naturalWidth) r(); else { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); } });
 function load(n) {
@@ -52,6 +56,8 @@ function load(n) {
     }
     const img = document.querySelector(`img[data-img="${name}"]`); img.src = ART + name + EXT; return imgDone(img);
   });
+  if (SCENE_CSS[n]) jobs.push(Promise.all(SCENE_CSS[n].map(name => { const i = new Image(); i.src = ART + name + EXT; return imgDone(i); }))
+    .then(() => document.body.classList.add('a' + n)));
   SLOT_PH.forEach((id, slot) => {
     if (!id || SLOT_SCENE[slot] !== n) return;
     const p = document.querySelector(`.pola[data-slot="${slot}"]`), img = p.querySelector('img');
@@ -133,6 +139,7 @@ function setPieces(n) {
 function piece(n, el) {
   return new Promise(res => {
     const [x, y] = ctr(el); sparks(x, y); chime(); buzz(30); el.classList.remove('on'); el.style.display = 'none';
+    document.querySelector('#piece .pp').dataset.n = n + 1;
     $('pn').textContent = `PIECE ${n + 1} OF 4`; $('pt').textContent = ''; $('piece').classList.add('on'); type($('pt'), PIECES(n), 30);
     $('piece').onclick = () => { $('piece').onclick = null; $('piece').classList.remove('on'); setPieces(n + 1); tone(N(96), now(), 0.5, 'sine', 0.06); res(); };
   });
@@ -234,7 +241,7 @@ async function run() {
   }
   await wait(1400); await say($('t7'), 'Wait… one of them is glowing.', 45); $('gl').classList.add('on'); hint('h7', 'Pull out the glowing letter');
   await new Promise(r => { $('gl').onclick = () => { $('gl').onclick = null; r(); }; }); hint('h7', ''); $('gl').classList.add('out'); noise(0.5, 1500, 600, 0.15); await wait(700);
-  const tmp = document.createElement('div'); tmp.className = 'env on'; tmp.style.cssText = 'left:50%;top:40%;position:absolute'; $('s7').appendChild(tmp); await piece(3, tmp);
+  const tmp = document.createElement('div'); tmp.className = 'env on'; tmp.dataset.n = '4'; tmp.style.cssText = 'left:50%;top:40%;position:absolute'; $('s7').appendChild(tmp); await piece(3, tmp);
   $('t7').textContent = ''; await assemble();
   // VIII · ARRIVAL
   await arrival(false);
@@ -289,6 +296,11 @@ function lantern() {
   });
 }
 // ---- the 4 pieces come together, then the wax seal
+/** Shrink el's font (px, 1 px steps, bounded) until its content is no taller than maxH. No scrolling anywhere. */
+function fitText(el, maxH, start, min = 12) {
+  let fs = start; el.style.fontSize = fs + 'px';
+  while (el.scrollHeight > maxH + 1 && fs > min) { fs -= 1; el.style.fontSize = fs + 'px'; }
+}
 function letterInto(el) {
   el.replaceChildren(...LINES.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
   const sig = document.createElement('div'); sig.className = 'sig'; sig.textContent = '— ' + S.from; el.appendChild(sig);
@@ -296,21 +308,49 @@ function letterInto(el) {
 async function assemble() {
   const cx = W / 2, cy = H / 2, fr = [];
   for (let i = 0; i < 4; i++) {
-    const f = document.createElement('div'); f.className = 'frag';
+    const f = document.createElement('div'); f.className = 'frag'; f.dataset.n = i + 1;
     f.style.left = (i % 2 ? cx + SW / 2 - 90 : cx - SW / 2 + 20) + 'px'; f.style.top = (i < 2 ? H * 0.2 : H * 0.7) + 'px';
     f.style.transform = `rotate(${(Math.random() - 0.5) * 60}deg)`; document.body.appendChild(f); fr.push(f);
   }
   await wait(60);
-  fr.forEach((f, i) => { f.style.left = (cx - 70 + (i % 2) * 70) + 'px'; f.style.top = (cy - 44 + (i >> 1) * 44) + 'px'; f.style.transform = 'none'; });
+  const fw = document.body.classList.contains('a2') ? 84 : 70, fh = document.body.classList.contains('a2') ? 76 : 44;
+  fr.forEach((f, i) => { f.style.left = (cx - fw + (i % 2) * fw) + 'px'; f.style.top = (cy - fh + (i >> 1) * fh) + 'px'; f.style.transform = 'none'; });
   tone(N(72), now(), 0.4, 'sine', 0.06); await wait(1100); sparks(cx, cy, 60); chime(); fr.forEach(f => f.remove());
   const full = $('full'); letterInto(full);
   const seal = document.createElement('button'); seal.id = 'seal'; seal.setAttribute('aria-label', 'Seal the letter'); seal.textContent = 'SEAL IT'; full.appendChild(seal);
+  fitText(full, innerHeight * 0.87 - 48, 19);   // the whole letter on screen, under the HUD, above the hint
   full.classList.add('on');
   for (const p of full.querySelectorAll('p')) { await wait(1100); p.classList.add('on'); }
   await wait(600); hint('h7', 'Press the wax seal');
   await new Promise(r => { seal.onclick = () => { if (seal.classList.contains('done')) return; seal.classList.add('done'); seal.textContent = (graphemes(S.from)[0] || '').toLocaleUpperCase(); noise(0.2, 500, 150, 0.3, 'lowpass'); buzz(40); r(); }; });
   hint('h7', ''); chime(); await wait(1200);
-  full.classList.remove('on'); await wait(900); await next('n7');
+  const c7 = makeCard('xc7'); $('assemble').appendChild(c7);
+  full.classList.add('fold'); c7.classList.add('in'); noise(0.5, 1800, 700, 0.1);
+  await wait(1600); c7.classList.add('stamp'); noise(0.2, 500, 150, 0.3, 'lowpass'); buzz(40); chime();
+  await say($('t7'), 'Folded into a card, and sealed for you.', 45); await wait(1400);
+  await next('n7');
+}
+
+// ---- the Christmas card: the theme's front (wreath with a picture, MERRY Christmas, for <name>), the letter inside,
+//      the wax seal with the sender's initial on its edge
+function makeCard(cls) {
+  const el = (tag, c, text, parent) => { const e = document.createElement(tag); if (c) e.className = c; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+  const xc = el('div', 'xc ' + (cls || '')); xc.dataset.theme = THEME;
+  const inside = el('div', 'xc-in', null, xc); letterInto(inside);
+  const front = el('div', 'xc-front', null, xc);
+  el('span', 'xc-bg', null, front); el('span', 'xc-corner', null, front); el('span', 'xc-corner b', null, front);
+  const wr = el('span', 'xc-wreath', null, front), pic = el('img', '', null, wr);
+  pic.alt = ''; pic.src = SLOT_PH[2] || ART + 't-viaduct' + EXT;   // their photo if there is one, else the Express on the viaduct
+  el('span', 'xc-merry', 'MERRY', front); el('span', 'xc-xmas', 'Christmas', front); el('span', 'xc-for', 'for ' + S.to, front);
+  el('span', 'xc-seal', (graphemes(S.from)[0] || '').toLocaleUpperCase(), xc);
+  return xc;
+}
+function openCard(c8) {
+  c8.classList.add('read');
+  const inside = c8.querySelector('.xc-in');
+  setTimeout(() => fitText(inside, inside.clientHeight, Math.min(19, parseFloat(getComputedStyle(inside).fontSize) || 16)), RM ? 0 : 950);   // after the card has grown c8.removeAttribute('role'); c8.removeAttribute('tabindex'); c8.removeAttribute('aria-label'); c8.onclick = c8.onkeydown = null;
+  const xc = c8.querySelector('.xc'); noise(0.25, 900, 300, 0.25, 'lowpass'); buzz(30);
+  setTimeout(() => { xc.classList.add('open'); chime(); }, RM ? 0 : 250);
 }
 
 // ---- split-flap on the station's own board (widens from 11 to 16 cells for long names)
@@ -356,7 +396,7 @@ async function flapBoard(fast) {
 async function arrival(skipped) {
   $('skip').hidden = true;
   if (!skipped) await chapter('CHAPTER VII', 'Arrival', 'Destination: you.', 8);
-  else await load(8);
+  else await Promise.all([load(2), load(7), load(8)]);
   stopChug(); show(8, 'ARRIVED');
   if (!skipped) { noise(2.2, 4000, 800, 0.12, 'highpass'); $('bigsteam').classList.add('on'); await wait(1300); $('bigsteam').classList.remove('on'); }
   await flapBoard(skipped); await wait(600);
@@ -364,10 +404,16 @@ async function arrival(skipped) {
   if (!skipped) await say($('t8'), photo ? 'Look who\'s waiting on the platform…' : 'And someone is waiting on the platform…', 45);
   if (photo) { $('waiting').classList.add('on'); chime(); }
   if (!skipped) { await wait(2600); $('t8').textContent = ''; }
+  const c8 = $('xc8'); c8.replaceChildren(makeCard()); $('waiting').classList.add('aside');
+  c8.classList.add('in'); chime();
+  if (skipped) openCard(c8);
+  else {
+    await wait(900); hint('h8', 'Tap the card to open it');
+    c8.setAttribute('role', 'button'); c8.tabIndex = 0; c8.setAttribute('aria-label', 'Open the card');
+    await new Promise(r => { c8.onclick = r; c8.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r(); } }; });
+    hint('h8', ''); openCard(c8); await wait(1700);
+  }
   confetti();
-  const mq = $('mq');
-  if (skipped) mq.replaceChildren(...LINES.map(t => { const s = document.createElement('span'); s.textContent = t; return s; }));
-  else mq.textContent = PIECES(3).replace(/\s*Merry Christmas[.!]?\s*$/i, '') || PIECES(3);
   $('sheet').classList.add('on');
 }
 
@@ -405,4 +451,12 @@ function init() {
 addEventListener('resize', fit); fit(); requestAnimationFrame(snow); init();
 addEventListener('hashchange', () => location.reload());
 // test hook (local only): the run's progress
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__express = { get scene() { return cur; }, get pieces() { return got; }, skip };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__express = { get scene() { return cur; }, get pieces() { return got; }, skip,
+  // jump to the mail car's fold (debugging the card), localhost only
+  async fold(o = {}) { await Promise.all([load(2), load(7)]); show(7, 'COACH 2027'); const full = $('full'); letterInto(full); full.classList.add('on');
+    if (o.seal) { const sl = document.createElement('button'); sl.id = 'seal'; sl.className = o.press ? '' : 'done'; sl.textContent = o.press ? 'SEAL IT' : 'C'; full.appendChild(sl); }
+    if (o.press) { await new Promise(r => setTimeout(r, 800)); const sl = $('seal'); sl.classList.add('done'); sl.textContent = 'A'; await new Promise(r => setTimeout(r, 1500)); if (o.stop) return 'pressed'; }
+    if (o.fx) sparks(W / 2, H / 2, 60);
+    if (o.on) full.querySelectorAll('p').forEach(p => p.classList.add('on'));
+    await new Promise(r => setTimeout(r, 300)); const c7 = makeCard('xc7'); $('assemble').appendChild(c7); full.classList.add('fold'); c7.classList.add('in');
+    await new Promise(r => setTimeout(r, 1600)); c7.classList.add('stamp'); return 'folded'; } };

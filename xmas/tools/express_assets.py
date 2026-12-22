@@ -15,8 +15,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # xm
 SPEC = os.path.join(ROOT, "data", "assets.json")
 
 
+def _src(it, src_dir):
+    """"file" is in the masters folder; "path" is relative to xmas/ (e.g. the card themes in public/art/themes/)."""
+    return os.path.join(ROOT, it["path"]) if "path" in it else os.path.join(src_dir, it["file"])
+
+
 def _derive(Image, it, src_dir):
-    im = Image.open(os.path.join(src_dir, it["file"]))
+    im = Image.open(_src(it, src_dir))
     im = im.convert("RGBA") if it.get("alpha") else im.convert("RGB")
     if "crop" in it:
         x0, y0, x1, y1 = it["crop"]
@@ -59,10 +64,10 @@ def build(verbose=True):
     man = json.load(open(man_path, encoding="utf-8")) if os.path.exists(man_path) else {}
     done = []
     for it in spec["items"]:
-        src = os.path.join(src_dir, it["file"])
+        src = _src(it, src_dir)
         if not os.path.exists(src) and "fallback" in it:      # e.g. the hero: the old poster, its baked button cropped off
             it = {**it, **it["fallback"]}
-            src = os.path.join(src_dir, it["file"])
+            src = _src(it, src_dir)
         stamp = round(os.path.getmtime(src)) + len(json.dumps(it))      # re-render when the master or the item changes
         if man.get(it["name"], {}).get("stamp") == stamp:
             continue

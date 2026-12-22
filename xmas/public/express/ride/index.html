@@ -71,7 +71,7 @@
   <div class="shade-t"></div><div class="shade-b"></div>
   <div id="tk"><div class="row"><div>
     <div class="t1">THE CHRISTMAS EVE EXPRESS</div><div class="t2">First Class</div>
-    <dl><dt>PASSENGER</dt><dd id="tkTo"></dd><dt>FROM</dt><dd id="tkFrom"></dd><dt>SEAT</dt><dd id="tkSeat"></dd><dt>TO</dt><dd id="tkDest"></dd></dl>
+    <dl><div><dt>PASSENGER</dt><dd id="tkTo"></dd></div><div><dt>FROM</dt><dd id="tkFrom"></dd></div><div><dt>SEAT</dt><dd id="tkSeat"></dd></div><div><dt>TO</dt><dd id="tkDest"></dd></div></dl>
     </div><div class="stub"><button id="punch" aria-label="Punch the ticket">PUNCH</button></div></div></div>
   <button id="cord" aria-label="Pull the whistle"></button>
   <div class="low"><div class="sub" id="t1"></div><p class="hint" id="h1"></p></div>
@@ -87,7 +87,7 @@
     <div class="glow off" id="lampGlow" style="left:51%;top:51%;width:44%"></div>
     <div class="glow" style="left:50%;top:2%;width:44%;animation-delay:1s"></div>
     <button class="tgt" id="tLamp" style="left:51%;top:50%;width:18%;aspect-ratio:1" aria-label="Turn on the lamp"></button>
-    <button class="env" id="e1" style="left:24%;top:72%" aria-label="Pick up the letter piece"></button>
+    <button class="env" id="e1" data-n="1" style="left:24%;top:72%" aria-label="Pick up the letter piece"></button>
   </div></div>
   <div class="shade-t"></div><div class="shade-b"></div>
   <div class="top"><div class="sub" id="t2"></div></div>
@@ -122,7 +122,7 @@
     <button class="tgt" id="tCandle" style="left:8.5%;top:72%;width:12%;aspect-ratio:1" aria-label="Light the candle"></button>
     <button class="tgt" id="tCloche" style="left:50%;top:66%;width:30%;aspect-ratio:1" aria-label="Lift the silver cover"></button>
     <button class="tgt" id="tGlass" style="left:77%;top:58%;width:12%;aspect-ratio:1" aria-label="Raise a toast"></button>
-    <button class="env" id="e2" style="left:74%;top:84%" aria-label="Pick up the letter piece"></button>
+    <button class="env" id="e2" data-n="2" style="left:74%;top:84%" aria-label="Pick up the letter piece"></button>
   </div></div>
   <div class="shade-t"></div><div class="shade-b"></div>
   <div class="top"><div class="sub" id="t4"></div></div>
@@ -135,7 +135,7 @@
     <img class="bg" data-img="tunnel" alt="">
     <div class="glow" style="left:50%;top:9%;width:40%"></div>
     <div class="pola" data-slot="1" hidden style="left:50%;top:46%;width:30%;transform:translate(-50%,-50%) rotate(3deg)"><img alt="A photo from the sender"><b>my lantern in 2026</b></div>
-    <button class="env" id="e3" style="left:50%;top:73%" aria-label="Pick up the letter piece"></button>
+    <button class="env" id="e3" data-n="3" style="left:50%;top:73%" aria-label="Pick up the letter piece"></button>
   </div></div>
   <div id="echo"></div>
   <div id="dark"></div><div id="ltn"></div>
@@ -184,8 +184,10 @@
     <div class="pola" id="waiting" data-slot="2" hidden><img alt="A photo from the sender"><b>waiting for you</b></div>
   </div></div>
   <div class="top" style="top:auto;bottom:40vh"><div class="sub" id="t8"></div></div>
+  <!-- the Christmas card the letter folded into (built by ride.js); the receiver opens it to read the letter -->
+  <div class="xc8" id="xc8"></div>
+  <div class="low low8"><p class="hint" id="h8"></p></div>
   <div id="sheet">
-    <q id="mq"></q><div class="sig">— <span class="from"></span></div>
     <a class="btn" id="mk" href="../" style="margin-top:16px;display:inline-block;text-decoration:none;line-height:20px">Book a seat for someone ✦</a>
     <!-- the ONE approved sponsored slot (site.json express_smartlink + express_ad); build.py fills the token, the script
          shows it only when it is a valid https link and never in the sender's preview -->
