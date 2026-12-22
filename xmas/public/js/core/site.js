@@ -1,23 +1,26 @@
 // site.js: paths that work both locally (python -m http.server in public/) and live (/xmas/).
 
 export const ROOT = new URL('../../', import.meta.url);   // = public/ = https://vibequiz.online/xmas/
+/** Links that get SENT (card, film, Express) always point at the live site, even when a maker runs on localhost or the
+ *  Wi-Fi test server; previews use ROOT, so a local build can still be checked before it is deployed. */
+export const SHARE_ROOT = new URL('https://vibequiz.online/xmas/');
 /** Dev/test hooks (?dev=…, ?static=1, demo cards) only work on the laptop or the local network, never on the live site. */
 export const DEV = typeof location !== 'undefined' &&
   /^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
 
 export const WINDOW_IDS = ['stable', 'glass', 'stars', 'candle', 'shepherd', 'cottage', 'city'];
 
-/** Card link: /xmas/c/<window>/#<payload>  (add ?preview=1 for the sender's own preview). */
-export function cardUrl(win, payload, { preview = false } = {}) {
-  const u = new URL(`c/${win}/`, ROOT);
+/** Card link: /xmas/c/<window>/#<payload>  (add ?preview=1 for the sender's own preview; share: the live-site link). */
+export function cardUrl(win, payload, { preview = false, share = false } = {}) {
+  const u = new URL(`c/${win}/`, share ? SHARE_ROOT : ROOT);
   if (preview) u.search = '?preview=1';
   u.hash = payload;
   return u.href;
 }
 
-/** Pro card link: /xmas/pro/#p3.<…> (payload from encodePro). */
-export function proUrl(payload) {
-  const u = new URL('pro/', ROOT);
+/** Pro card link: /xmas/pro/#p3.<…> / #f1.<…> (share: the live-site link to send). */
+export function proUrl(payload, { share = false } = {}) {
+  const u = new URL('pro/', share ? SHARE_ROOT : ROOT);
   u.hash = payload;
   return u.href;
 }
@@ -64,8 +67,6 @@ const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.te
 export const PAY_API = LOCAL && (() => { try { return localStorage.getItem('vq-pay-api') !== 'live'; } catch (e) { return true; } })()
   ? 'http://localhost:8787' : PAY_API_LIVE;
 
-/** Links that get SENT always point at the live site, even from localhost or the Wi-Fi test server. */
-export const SHARE_ROOT = new URL('https://vibequiz.online/xmas/');
 /** The Christmas Eve Express: receiver /xmas/express/ride/#e2.<…> (?preview=1 = the sender's own preview).
  *  share: true → the live-site link to send; otherwise this server (so a local build can be previewed). */
 export function expressUrl(payload, { preview = false, share = false } = {}) {
