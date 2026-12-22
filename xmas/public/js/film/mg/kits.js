@@ -3,6 +3,7 @@
 
 import { W, H, cl, lerp, prog, io, oc, sOut, spring, hash } from '../timeline.js';
 import { CIN, COR, PIN, UI } from '../fonts.js';
+import { ENDING_STYLES } from '../endings.js';
 
 export const MGACC = { velvet: '#f3cf72', goldnight: '#f3cf72', snowy: '#cfe6ff', kraft: '#f3cf72', nativity: '#f3cf72' };
 export const KIT = {
@@ -210,7 +211,8 @@ export function createMG(F) {
   function top(tr) {
     confetti(20.4, tr, 11, 60); confetti(27.7, tr, 29, 60, { band: true, end: 29.4 });
     if (tr > 27.6 && tr < 30) {
-      const a = io(prog(tr, 27.6, .8)) * cl((30 - tr)); o.save(); o.globalCompositeOperation = 'lighter'; o.translate(W / 2, H * .37); o.rotate(tr * .25);
+      // a Pro style's own ending card (endings.js) is fully on screen by 28.5 s: its rays fade out then, so the card sits clean
+      const own = ENDING_STYLES.includes(F.style), a = io(prog(tr, 27.6, .8)) * (own ? 1 - io(prog(tr, 28.5, .7)) : cl(30 - tr)); if (a <= 0) return; o.save(); o.globalCompositeOperation = 'lighter'; o.translate(W / 2, H * .37); o.rotate(tr * .25);
       for (let i = 0; i < 12; i++) { o.rotate(Math.PI / 6); const g = o.createLinearGradient(0, 0, 0, -H * .7); g.addColorStop(0, `rgba(255,230,170,${.16 * a})`); g.addColorStop(1, 'rgba(255,230,170,0)'); o.fillStyle = g; o.beginPath(); o.moveTo(-18, 0); o.lineTo(18, 0); o.lineTo(90, -H * .7); o.lineTo(-90, -H * .7); o.fill(); }
       o.restore();
     }
