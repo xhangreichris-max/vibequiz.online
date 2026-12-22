@@ -62,7 +62,7 @@ export async function start() {
 
   /* 1) the cover at once */
   const cover = await createCover($('cv'));
-  await cover.paint({ theme, to: card.to, from: card.from, msg });
+  await cover.paint({ theme, style, to: card.to, from: card.from, msg });   // style: a Pro style's own keepsake for "Save card"
   $('loading').hidden = true;
   const ob = $('openB'); ob.hidden = false; ob.focus({ preventScroll: true });
   /* the whole poster is the button (not the mute button, which sits outside it) */

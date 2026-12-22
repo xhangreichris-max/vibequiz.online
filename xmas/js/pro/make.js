@@ -131,7 +131,7 @@ async function filmInput() {
 let coverGen = 0;
 async function paintCover() {
   if (playing) return;
-  const my = ++coverGen, inp = { theme: st.theme, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: message(), photo: (photosUsed()[0] || {}).c };
+  const my = ++coverGen, inp = { theme: st.theme, style: st.style, to: val('to') || 'Jake', from: val('from') || 'Emma', msg: message(), photo: (photosUsed()[0] || {}).c };
   cover ||= await createCover($('cv'));
   if (my === coverGen && !playing) await cover.paint(inp);
 }

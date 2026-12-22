@@ -12,14 +12,14 @@ export async function createCover(canvas) {
     txt() { const s = F.state; return { to: String(s.to || '').trim().slice(0, NAME_MAX), from: String(s.from || '').trim().slice(0, NAME_MAX), msg: String(s.msg || '').trim() }; } };
   const notes = createNotes(F);
   let gen = 0;
-  /** state: { theme, to, from, msg, photo } → paints the cover (and the keepsake, kept for "Save card"). */
+  /** state: { theme, style, to, from, msg, photo } → paints the cover (and the keepsake, kept for "Save card"). */
   async function paint(state) {
     const my = ++gen; F.state = { ...state };
     const { to, from, msg } = F.txt(); await loadFilmFonts([to, from, msg]);
     const theme = THEME_IDS.includes(state.theme) ? state.theme : 'velvet', art = await loadArt(theme);
     const [NF, MF, SF] = await Promise.all([fontFor(to), fontFor(msg), fontFor(from)]);
     if (my !== gen) return false;   // a newer paint started
-    Object.assign(F, { theme, NF, MF, SF, PH: state.photo ? [state.photo] : [] }); F.ART[theme] = art;
+    Object.assign(F, { theme, style: state.style, NF, MF, SF, PH: state.photo ? [state.photo] : [] }); F.ART[theme] = art;   // style: a Pro style's own keepsake (endings.js)
     notes.paintCover(); notes.paintKeep(); o.clearRect(0, 0, 720, 1280); o.drawImage(notes.COVC, 0, 0); return true;
   }
   return { paint, keepsake: () => notes.KEEPC, cover: () => notes.COVC, show() { o.drawImage(notes.COVC, 0, 0); } };
