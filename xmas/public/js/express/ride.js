@@ -327,7 +327,6 @@ async function assemble() {
   const c7 = makeCard('xc7'); $('assemble').appendChild(c7);
   full.classList.add('fold'); c7.classList.add('in'); noise(0.5, 1800, 700, 0.1);
   await wait(1600); c7.classList.add('stamp'); noise(0.2, 500, 150, 0.3, 'lowpass'); buzz(40); chime();
-  await say($('t7'), 'Folded into a card, and sealed for you.', 45); await wait(1400);
   await next('n7');
 }
 
@@ -403,12 +402,11 @@ async function arrival(skipped) {
   const photo = !!SLOT_PH[2] && !$('waiting').hidden;
   if (!skipped) await say($('t8'), photo ? 'Look who\'s waiting on the platform…' : 'And someone is waiting on the platform…', 45);
   if (photo) { $('waiting').classList.add('on'); chime(); }
-  if (!skipped) { await wait(2600); $('t8').textContent = ''; }
   const c8 = $('xc8'); c8.replaceChildren(makeCard()); $('waiting').classList.add('aside');
   c8.classList.add('in'); chime();
   if (skipped) openCard(c8);
   else {
-    await wait(900); hint('h8', 'Tap the card to open it');
+    await wait(900); $('t8').textContent = ''; hint('h8', 'Tap the card to open it');
     c8.setAttribute('role', 'button'); c8.tabIndex = 0; c8.setAttribute('aria-label', 'Open the card');
     await new Promise(r => { c8.onclick = r; c8.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r(); } }; });
     hint('h8', ''); openCard(c8); await wait(1700);
