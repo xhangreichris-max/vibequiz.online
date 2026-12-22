@@ -6,6 +6,7 @@ import { launch, sleep } from './cdp.mjs';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { decodeExpress } from '../public/js/core/payload.js';
+import { PRESETS } from '../public/js/express/presets.js';
 
 const [BASE = 'http://127.0.0.1:8766', SHOTS = 'shots', PHOTOS = '.', PORT = '9700'] = process.argv.slice(2);
 mkdirSync(SHOTS, { recursive: true });
@@ -90,8 +91,8 @@ for (const view of [[390, 800], [360, 740]]) {
 
   // preview (local photos) and back
   await tap(b, '#xpPreview'); await sleep(2000);
-  ok(/\/xmas\/express\/ride\/\?preview=1#e1\./.test(await b.eval('location.href')), `${tag}: preview opens the journey`);
-  const pv = decodeExpress(await b.eval('location.hash'));
+  ok(/\/xmas\/express\/ride\/\?preview=1#e2\./.test(await b.eval('location.href')), `${tag}: preview opens the journey`);
+  const pv = decodeExpress(await b.eval('location.hash'), PRESETS);
   ok(pv && pv.to === 'Aanya' && pv.tn === 'm' && pv.ph.length === 0, `${tag}: preview link has the letter, no uploads`);
   await b.eval(`window.__express && window.__express.skip()`); await sleep(5000);
   ok(await b.eval(`(document.querySelector('#waiting img').src||'').startsWith('data:image/jpeg')`), `${tag}: preview shows the local photo at the arrival`);
@@ -108,14 +109,17 @@ for (const view of [[390, 800], [360, 740]]) {
   await tap(b, '#xpUp');
   for (let i = 0; i < 40 && !(await vis(b, '#xpDone')); i++) await sleep(200);
   ok(await vis(b, '#xpDone'), `${tag}: the ticket-ready screen`);
-  const link = await val(b, '#xpLink'), c = decodeExpress(new URL(link).hash);
+  const link = await val(b, '#xpLink'), c = decodeExpress(new URL(link).hash, PRESETS);
+  ok(/#e2\./.test(link) && link.length < 260, `${tag}: compact link (${link.length} chars, one edited piece + 3 photos)`);
   ok(c && c.to === 'Aanya' && c.from === 'Chris' && c.tn === 'm' && c.ph.join() === 'testph1aaa,testph2aaa,testph3aaa' && c.l[1] === 'You made 2026 so much lighter 😂🎄', `${tag}: link = names, Family letter, edited piece, 3 photo ids`);
   ok(new URL(link).pathname === '/xmas/express/ride/', `${tag}: link goes to the ride page`);
   const wa = decodeURIComponent((await b.eval(`document.getElementById('xpWa').href`)).split('text=')[1]);
   ok(wa === `🎟️ Aanya, a ticket on the Christmas Eve Express is waiting for you… ${link}`, `${tag}: WhatsApp text`);
   await sleep(1200);
   await shot(b, `maker-${tag}-5-ready`);
-  await tap(b, '#xpCopy'); await sleep(1800);
+  await tap(b, '#xpCopy');
+  for (let i = 0; i < 25 && !(await b.eval(`!!document.querySelector('.ha-card')`)); i++) await sleep(200);   // live: house.js comes over the network first (~1.5 s)
+  await sleep(300);
   const ad = await b.eval(`(()=>{const c=document.querySelector('.ha-card');return c?c.textContent:''})()`);
   ok(/Your link is ready/.test(ad) && /(A Pro Christmas film card|The Family Pack)/.test(ad) && !/Make this card Pro/.test(ad), `${tag}: house ad after the first share: ${ad.slice(0, 60)}…`);
   await shot(b, `maker-${tag}-6-house-ad`);

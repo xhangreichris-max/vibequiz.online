@@ -5,13 +5,14 @@
 // "Skip to the letter ›" jumps to the arrival with the whole letter; ?preview=1 = the sender's own preview.
 import { decodeExpress } from '../core/payload.js';
 import { photoUrl } from '../core/site.js';
+import { PRESETS } from './presets.js';
 import { SP, CHAPTER_MS, FROST_CLEAR, LANTERN_HOLD_MS, BOARD_MIN_CELLS, BOARD_MAX_CELLS, SNOW_FLAKES, LOAD_WAIT_MS } from './config.js';
 import { audio, N, now, tone, noise, chime, bell, clink, whistle, startChug, stopChug, music } from './audio.js';
 
 const $ = id => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PREVIEW = new URLSearchParams(location.search).has('preview');
-const card = decodeExpress(location.hash);
+const card = decodeExpress(location.hash, PRESETS);   // #e2. (compact) and #e1. (full text) links
 const S = { to: card ? card.to : '', from: card ? card.from : '' };
 const LINES = card ? card.l : ['', '', '', ''];
 const PIECES = n => LINES[n];
