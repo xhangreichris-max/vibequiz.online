@@ -46,5 +46,24 @@
       "used": "1000×1500 Pin images per keyword page (christmas)", "placeholder": "velvet gradient drawn by Pillow" },
     { "slot": "pin-bg-newyear", "file": "pin-bg-newyear.png", "widths": [1000], "alpha": false, "q": [60, 82], "pin": true,
       "used": "1000×1500 Pin images for newyear pages", "placeholder": "midnight gradient drawn by Pillow" }
-  ]
+  ],
+  "express": {
+    "_note": "The Christmas Eve Express (/xmas/express/). Masters = the user's PNGs in xmas/_ref/express/src/ (git-ignored); `python -I xmas/tools/express_assets.py` (build.py calls it) writes public/art/express/<name>.avif + .webp (one width each) + manifest.json. crop = [x0, y0, x1, y1] as fractions. Derived: lamp = coach crop x .40-.62, y .4545-.60 with the demo's hand-cut mask (_ref/express/img/lamp.webp) scaled to it; loop = outside + its mirror side by side; valley = outside; cloche = cropped to its alpha bbox. hero = the text-free poster (express_hero_clean.png, 21 Dec) for the maker AND the receiver, titles in HTML; only if it is missing, the old poster.png with its baked 'Create a Christmas Story Letter' button cropped off (it must never show as a fake button). Commit public/art/express/.",
+    "src": "_ref/express/src", "out": "public/art/express", "q": [52, 72],
+    "items": [
+      { "name": "hero", "file": "express_hero_clean.png", "w": 900, "q": [44, 66],
+        "fallback": { "file": "poster.png", "crop": [0, 0, 1, 0.79] } },
+      { "name": "platform", "file": "platform.png", "w": 900 },
+      { "name": "coach", "file": "coach.png", "w": 900 },
+      { "name": "lamp", "file": "coach.png", "crop": [0.40, 0.4545, 0.62, 0.60], "mask": "_ref/express/img/lamp.webp", "w": 300, "alpha": true },
+      { "name": "loop", "file": "outside.png", "mirror": true, "h": 472 },
+      { "name": "valley", "file": "outside.png", "w": 1600 },
+      { "name": "dining", "file": "dining.png", "w": 900 },
+      { "name": "cloche", "file": "cloche.png", "bbox": true, "w": 560, "alpha": true },
+      { "name": "tunnel", "file": "tunnel.png", "w": 1000 },
+      { "name": "viaduct", "file": "viaduct.png", "w": 1600 },
+      { "name": "mailcar", "file": "mailcar.png", "w": 900 },
+      { "name": "arrival", "file": "arrival.png", "w": 900 }
+    ]
+  }
 }
