@@ -156,6 +156,21 @@ def name_banner(man, esc, make_href):
 </section>"""
 
 
+# The Christmas Eve Express (/xmas/express/): the "NEW" card on the /xmas hero and on the pages in EXPRESS_PAGES.
+EXPRESS_PAGES = {"wishes/", "wishes/love/", "wishes/friends/", "wishes/family/", "wishes/christmas-and-new-year/"}
+
+
+def express_promo(lazy=True):
+    """A small linked card: the platform chapter's thumbnail, "NEW: The Christmas Eve Express" and one line."""
+    load = ' loading="lazy"' if lazy else ""
+    return ('<a class="xp-promo" href="/xmas/express/">'
+            '<picture><source type="image/avif" srcset="/xmas/art/express/t-platform.avif">'
+            f'<img src="/xmas/art/express/t-platform.webp" width="300" height="405" alt="" decoding="async"{load}></picture>'
+            '<span class="xp-promo-t"><b><i>NEW:</i> The Christmas Eve Express</b>'
+            '<span>A free 90-second train journey that delivers your letter, piece by piece.</span></span>'
+            '<span class="xp-promo-go" aria-hidden="true">›</span></a>')
+
+
 def maker_sheet():
     return ('<dialog class="maker" id="maker" aria-label="Christmas card maker"><div class="maker-bar"><b>Make your card</b>'
             '<button class="maker-x" type="button" aria-label="Close the card maker">✕</button></div>'
@@ -215,6 +230,7 @@ def build_landing(sp, site, p, by_path, prices, season):
 <p class="hero-sub">Your photos and their name, in a short film they open like a letter.</p>
 <a class="lx-btn hero-cta" id="heroCta" href="/xmas/pro/make.html" data-make>Make your free card</a>
 <p class="lx-fine">Free. No sign-up, no app. Send it on WhatsApp.</p>
+{express_promo()}
 </div>
 </section>
 {nav.replace('<header class="top"><a class="logo" href="/">vibequiz<b>.</b></a></header>', '').strip()}""")

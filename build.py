@@ -536,7 +536,7 @@ def main():
         spec = importlib.util.spec_from_file_location("express_pages", os.path.join(ROOT, "xmas", "tools", "express_pages.py"))
         express_pages = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(express_pages)
-        xmas_urls += express_pages.build(os.path.join(DIST, "xmas"))
+        xmas_urls += express_pages.build(os.path.join(DIST, "xmas"), site, seo_pages)
 
     build_sitemap(quizzes, site, page_urls + xmas_urls)
 

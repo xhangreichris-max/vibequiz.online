@@ -36,7 +36,9 @@ const ART = new URL('../../art/express/', import.meta.url).href;
 let EXT = '.webp';
 const SCENE_ART = { 1: ['platform'], 2: ['coach', 'lamp', 'loop'], 3: ['valley'], 4: ['dining', 'cloche'], 5: ['tunnel'], 6: ['viaduct'], 7: ['mailcar'], 8: ['arrival'] };
 // photo slots: [coach window, tunnel wall, arrival]. 1 photo = the window and the arrival; 2 = window, tunnel, arrival = the first.
-const PH = card ? card.ph : [];
+// photo sources: the link's Cloudinary ids; in the sender's preview (nothing uploaded yet) the maker's local photos
+const localPh = () => { try { return (JSON.parse(sessionStorage.getItem('vq-xp-ph') || '[]') || []).map(p => p && p.src).filter(s => typeof s === 'string' && s.startsWith('data:image/jpeg')).slice(0, 3); } catch (e) { return []; } };
+const PH = !card ? [] : card.ph.length ? card.ph.map(photoUrl) : PREVIEW ? localPh() : [];
 const SLOT_PH = PH.length === 1 ? [PH[0], null, PH[0]] : PH.length === 2 ? [PH[0], PH[1], PH[0]] : [PH[0], PH[1], PH[2]];
 const SLOT_SCENE = [2, 5, 8];
 const loaded = {};
@@ -53,7 +55,7 @@ function load(n) {
   SLOT_PH.forEach((id, slot) => {
     if (!id || SLOT_SCENE[slot] !== n) return;
     const p = document.querySelector(`.pola[data-slot="${slot}"]`), img = p.querySelector('img');
-    img.src = photoUrl(id); p.hidden = false;
+    img.src = id; p.hidden = false;   // id = the photo URL (Cloudinary, or a local preview photo)
     img.addEventListener('error', () => { p.hidden = true; }, { once: true });   // a deleted photo: hide it, keep the beat
     jobs.push(imgDone(img));
   });

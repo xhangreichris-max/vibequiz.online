@@ -63,7 +63,14 @@
       { "name": "tunnel", "file": "tunnel.png", "w": 1000 },
       { "name": "viaduct", "file": "viaduct.png", "w": 1600 },
       { "name": "mailcar", "file": "mailcar.png", "w": 900 },
-      { "name": "arrival", "file": "arrival.png", "w": 900 }
+      { "name": "arrival", "file": "arrival.png", "w": 900 },
+      { "name": "t-platform", "file": "platform.png", "crop": [0, 0.04, 1, 0.80], "w": 300, "q": [50, 70] },
+      { "name": "t-coach", "file": "coach.png", "crop": [0, 0.14, 1, 0.90], "w": 300, "q": [50, 70] },
+      { "name": "t-dining", "file": "dining.png", "crop": [0, 0.22, 1, 0.98], "w": 300, "q": [50, 70] },
+      { "name": "t-tunnel", "file": "tunnel.png", "crop": [0.09, 0, 0.91, 1], "w": 300, "q": [50, 70] },
+      { "name": "t-viaduct", "file": "viaduct.png", "crop": [0.29, 0, 0.71, 1], "w": 300, "q": [50, 70] },
+      { "name": "t-mailcar", "file": "mailcar.png", "crop": [0, 0.20, 1, 0.96], "w": 300, "q": [50, 70] },
+      { "name": "t-arrival", "file": "arrival.png", "w": 300, "q": [50, 70] }
     ]
   }
 }
