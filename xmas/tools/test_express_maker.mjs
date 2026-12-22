@@ -124,7 +124,8 @@ for (const view of [[390, 800], [360, 740]]) {
   const link = await val(b, '#xpLink'), c = decodeExpress(new URL(link).hash, PRESETS);
   ok(/#e2\./.test(link) && link.length < 260, `${tag}: compact link (${link.length} chars, one edited piece + 3 photos)`);
   ok(c && c.to === 'Aanya' && c.from === 'Chris' && c.tn === 'm' && c.ph.join() === 'testph1aaa,testph2aaa,testph3aaa' && c.l[1] === 'You made 2026 so much lighter 😂🎄', `${tag}: link = names, Family letter, edited piece, 3 photo ids`);
-  ok(new URL(link).pathname === '/xmas/express/ride/', `${tag}: link goes to the ride page`);
+  ok(new URL(link).origin === 'https://vibequiz.online' && new URL(link).pathname === '/xmas/express/ride/', `${tag}: the link to send is on https://vibequiz.online (${link.slice(0, 44)}…)`);
+  ok(new URL(await b.eval(`document.getElementById('xpOpen').href`)).origin === new URL(BASE).origin, `${tag}: "Preview their journey" stays on this server`);
   const wa = decodeURIComponent((await b.eval(`document.getElementById('xpWa').href`)).split('text=')[1]);
   ok(wa === `🎟️ Aanya, a ticket on the Christmas Eve Express is waiting for you… ${link}`, `${tag}: WhatsApp text`);
   await sleep(1200);

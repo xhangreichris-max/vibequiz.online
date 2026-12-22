@@ -144,7 +144,7 @@ $('xpUp').addEventListener('click', async () => {
 let shareText = '', adShown = false;
 function done(ids) {
   const payload = encode(card(ids.filter(Boolean)));
-  const link = expressUrl(payload);
+  const link = expressUrl(payload, { share: true });   // always https://vibequiz.online/…, whatever server the maker runs on
   shareText = `🎟️ ${nameTo()}, a ticket on the Christmas Eve Express is waiting for you… ${link}`;
   $('xpDoneH').textContent = `${nameTo()}'s ticket is ready`;
   $('xpLink').value = link;
