@@ -79,6 +79,12 @@ export function showHouseAd({ reason, onUpgrade }) {
     bar = el('i', null, null, el('div', 'ha-bar', null, top));
   } else el('p', 'ha-status', reason === 'sent' ? '✓ Your link is ready' : '✓ Saved to your phone', top);
 
+  if (reason === 'sent') {   // the Express ready screen: a looping Pro film clip (fictional sample family, labelled)
+    const clip = ['globe', 'carousel', 'train'][read().turn % 3 || 0];
+    const box = el('div', 'ha-clip', null, card), im = el('img', '', null, box);
+    im.src = new URL(`../../art/film/clips/${clip}.webp`, import.meta.url).href; im.alt = 'A sample Pro Christmas film'; im.width = 270; im.height = 480; im.decoding = 'async';
+    el('span', 'lx-sample', 'Sample', box);
+  }
   el('p', 'ha-kicker', c.kicker, card);
   el('h3', 'ha-title', c.title, card);
   const ul = el('ul', 'ha-points', null, card);

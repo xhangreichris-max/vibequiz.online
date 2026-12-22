@@ -327,6 +327,17 @@ overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; scrollbar-wid
 .xp-share-row { display: flex; gap: 10px; }
 .xp-share-row > * { flex: 1 1 0; }
 .xp-again { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--wine); text-decoration: underline; font: 600 var(--t-sm)/1 var(--f-ui); min-height: 44px; cursor: pointer; }
+.xp-clips { display: grid; grid-auto-flow: column; grid-auto-columns: 58%; gap: 12px; margin: 0 calc(-1 * var(--gutter)) 18px; padding: 4px var(--gutter) 8px;
+overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; scrollbar-width: none; }
+.xp-clips::-webkit-scrollbar { display: none; }
+.xp-clips li { scroll-snap-align: start; }
+.xp-clips a { display: block; color: var(--on-ground); text-decoration: none; }
+.xp-clip { position: relative; display: block; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--sh-lift), inset 0 0 0 1px rgba(201, 162, 74, .4); background: #120a08; }
+.xp-clip img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.xp-clips b { display: block; margin-top: 10px; font: 700 1.02rem/1.25 var(--f-display); }
+.xp-clips a > span:last-child { display: block; font-size: var(--t-sm); color: var(--on-ground-dim); line-height: 1.45; }
+@media (hover: hover) { .xp-clips a:hover .xp-clip { box-shadow: var(--sh-lift), inset 0 0 0 1px var(--accent-hi); } }
+@media (min-width: 760px) { .xp-clips { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 0 0 18px; padding: 4px 0 0; } }
 .xp-faq { padding-bottom: 8px; }
 .xp-faq .faq > div { padding: 14px 0; border-top: 1px solid rgba(201, 162, 74, .25); }
 .xp-faq h3 { margin: 0 0 6px; font: 700 1.05rem/1.3 var(--f-display); color: var(--on-ground); }
@@ -339,6 +350,9 @@ overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; scrollbar-wid
 .ha-x[hidden]{display:none}
 .ha-top{margin:0 26px 10px}
 .ha-status{margin:0 0 6px;font:600 12px var(--f-ui);color:#6b5546}
+.ha-clip{position:relative;width:46%;margin:4px auto 6px;border-radius:6px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.ha-clip img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
+.ha-clip .lx-sample{top:6px;left:6px}
 .ha-kicker{margin:6px 0 0;font:400 26px/1.1 var(--f-script);color:#8e6b22}
 .ha-title{margin:4px 0 8px;font:700 19px/1.2 'Cinzel',Georgia,serif;letter-spacing:.02em;color:#5e1224}
 .ha-points{margin:0 auto 12px;padding:0;list-style:none;font:500 13.5px/1.55 var(--f-ui);color:#3a2618}
@@ -427,6 +441,13 @@ overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; scrollbar-wid
 <button type="button" class="xp-again" id="xpEditAgain">Change the letter</button>
 </div>
 </form>
+</section>
+
+<section class="xp-sec xp-pro" aria-labelledby="pro-h">
+<h2 id="pro-h">Want more? Pro video styles</h2>
+<p class="xp-lead">Make them a Christmas film too: your photos, their name, music and your own voice, as a video to send or keep. Pro is a one-time payment per card.</p>
+<ul class="xp-clips"><li><a href="/xmas/pro/make.html?style=globe" data-pro-link data-style="globe"><span class="xp-clip"><img data-src="/xmas/art/film/clips/globe.webp" width="270" height="480" loading="lazy" decoding="async" alt="Snow globe: a sample Christmas film made with the Pro card maker"><span class="lx-sample">Sample</span></span><b>Snow globe</b><span>Your photos swirl inside a snow globe.</span></a></li><li><a href="/xmas/pro/make.html?style=carousel" data-pro-link data-style="carousel"><span class="xp-clip"><img data-src="/xmas/art/film/clips/carousel.webp" width="270" height="480" loading="lazy" decoding="async" alt="Starlight carousel: a sample Christmas film made with the Pro card maker"><span class="lx-sample">Sample</span></span><b>Starlight carousel</b><span>Your photos ride a slowly turning carousel.</span></a></li><li><a href="/xmas/pro/make.html?style=train" data-pro-link data-style="train"><span class="xp-clip"><img data-src="/xmas/art/film/clips/train.webp" width="270" height="480" loading="lazy" decoding="async" alt="Christmas train: a sample Christmas film made with the Pro card maker"><span class="lx-sample">Sample</span></span><b>Christmas train</b><span>A toy train carries a photo in each carriage.</span></a></li></ul>
+<p><a class="lx-btn" href="/xmas/pro/make.html" data-pro-link>See all Pro styles</a></p>
 </section>
 
 <section class="xp-sec xp-faq" aria-labelledby="faq-h">
