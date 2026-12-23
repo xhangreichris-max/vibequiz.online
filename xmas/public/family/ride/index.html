@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>🎟️ First Class for the Family: your Family Express tickets</title>
+<meta name="description" content="A first-class Christmas train ride for the whole family: a ticket, a compartment and a star for every name.">
+<meta name="theme-color" content="#030409">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vibequiz">
+<meta property="og:url" content="https://vibequiz.online/xmas/family/ride/">
+<meta property="og:title" content="🎟️ First Class for the Family: your Family Express tickets">
+<meta property="og:description" content="A Christmas train ride for the whole family, with a ticket, a compartment and a star for every name. Sound on 🔊">
+<meta property="og:image" content="https://vibequiz.online/xmas/og/family.jpg">
+<meta property="og:image:secure_url" content="https://vibequiz.online/xmas/og/family.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A gold-framed family portrait on a station platform">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vibequiz.online/xmas/og/family.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../art/family/corridor.webp" as="image" fetchpriority="high">
+<link rel="preload" href="../../fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/family.css">
+<link rel="modulepreload" href="../../js/family/story.js">
+<link rel="modulepreload" href="../../js/family/config.js">
+<link rel="modulepreload" href="../../js/family/codec.js">
+<link rel="modulepreload" href="../../js/family/audio.js">
+<link rel="modulepreload" href="../../js/family/fx.js">
+<link rel="modulepreload" href="../../js/family/scenes.js">
+</head>
+<body>
+<div id="sample" hidden>SAMPLE FAMILY</div>
+<div id="grain"></div><div id="vig"></div><div id="leak"></div>
+<canvas id="snow"></canvas><canvas id="fx"></canvas>
+<div id="hud"><span id="coach">FIRST CLASS</span><span id="pax"></span><button id="snd" type="button" aria-label="Sound on. Turn the sound off" aria-pressed="false">🔊</button></div>
+<div id="chap" aria-live="polite"><div><div class="n" id="chN"></div><div class="t" id="chT"></div><div class="l"></div><div class="q" id="chQ"></div></div></div>
+<div id="flash"></div><div id="steam"></div><div id="toast"></div>
+<button id="cont" type="button" hidden>CONTINUE</button>
+
+<!-- S0 cover -->
+<section class="scene on" id="s0">
+  <div class="stage" data-w="948" data-h="1659" data-ax="0" data-ay=".35"><div class="cam"><img class="bg" src="../../art/family/corridor.webp" data-v="corridor" alt=""></div></div>
+  <div class="low">
+    <div class="k">FAMILY EXPRESS</div>
+    <div class="t">First Class<br>for the Family</div>
+    <div class="for">for <span class="fam">The Carters</span></div>
+    <button class="btn" id="go">Board the train</button>
+    <div class="note" id="note"></div>
+</div>
+  <div class="low" id="s0err" hidden><p class="err">This family ticket link looks incomplete. Ask the person who sent it to copy the whole link again, or <a href="../">see the Family Express</a>.</p></div>
+</section>
+
+<!-- S1 wallet -->
+<section class="scene" id="s1">
+  <div class="stage" data-w="948" data-h="1659"><div class="cam" id="cam1"><div class="sway"><img class="bg" data-src="../../art/family/wallet.webp" data-v="wallet" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+    <div style="position:absolute;left:9%;top:26.5%;width:75%;height:20.5%;transform:rotate(-.6deg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+      <div class="foil fz" data-fs="3" style="font-family:Cinzel;font-weight:700;letter-spacing:.3em;opacity:0;transition:opacity 1s" id="w1">FIRST CLASS</div>
+      <div class="foil fz" data-fs="7.6" style="font-family:'Great Vibes';line-height:1.15;opacity:0;transition:opacity 1.2s" id="w2"></div>
+      <div class="foil fz" data-fs="2" style="font-family:Cinzel;font-weight:700;letter-spacing:.2em;opacity:0;transition:opacity 1s" id="w3">24 · XII · 2026 &nbsp;·&nbsp; NON-STOP TO 2027</div>
+    </div>
+    <div id="rise"></div>
+    <div class="lampoff" id="lamp1"></div>
+  </div></div></div>
+  <button class="tgt" id="tL" aria-label="Switch on the light" style="left:50%;top:46%;width:30vw;height:30vw"></button>
+  <button class="tgt" id="tW" aria-label="Open the ticket wallet" style="left:50%;top:52%;width:44vw;height:44vw"></button>
+  <div class="shade-t"></div><div class="top"><div class="sub" id="t1"></div></div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h1"></div><button class="btn nextb" id="b1">All aboard</button></div>
+</section>
+
+<!-- S2 door (3D) -->
+<section class="scene" id="s2">
+  <div class="stage" data-w="948" data-h="1659"><div class="cam" id="cam2"><img class="bg" data-src="../../art/family/door.webp" alt="">
+    <div id="hole"><img data-src="../../art/family/compartment.webp" alt=""></div>
+    <div id="leaf"><div class="engr fz" id="plate" data-fs="1.55"></div></div>
+    <div id="spill"></div>
+    <button class="tgt" id="tD" aria-label="Turn the door handle" style="left:76%;top:59%;width:15vw;height:15vw"><span class="hold" id="hD"></span></button>
+  </div></div>
+  <div class="shade-t"></div><div class="top"><div class="cap" id="c2"></div><div class="sub" id="t2"></div></div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h2"></div></div>
+</section>
+
+<!-- S3 compartment -->
+<section class="scene" id="s3">
+  <div class="stage" data-w="948" data-h="1659"><div class="cam" id="cam3"><div class="sway"><img class="bg" data-src="../../art/family/compartment.webp" data-v="compartment" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+    <div class="slot" style="left:29%;top:17.6%;width:39.6%;height:22.5%"><div class="ph" id="ph3"></div><div class="sweep" id="sw3"></div></div>
+    <div id="cone"></div><div id="mood"></div>
+  </div></div></div>
+  <div class="shade-t"></div><div class="top"><div class="cap" id="c3"></div></div>
+  <div class="shade-b"></div><div class="low"><div class="sub" id="t3"></div></div>
+</section>
+
+<!-- S4 tag -->
+<section class="scene" id="s4">
+  <div class="stage" data-w="948" data-h="1659"><div class="cam" id="cam4"><img class="bg" data-src="../../art/family/tag.webp" data-v="tag" alt="">
+    <div class="ink" style="left:39%;top:42.5%;width:23.7%;height:19.5%"><div class="nm fz" data-fs="1.7" id="tgN"></div><div class="ln fz" data-fs="1.75" id="tgL"></div><div class="yr fz" data-fs="2.6" id="tgY">2026</div></div>
+  </div></div>
+  <div class="shade-t"></div><div class="top"><div class="cap">PACKED FOR THE JOURNEY</div></div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h4"></div></div>
+</section>
+
+<!-- S5 corridor walk -->
+<section class="scene" id="s5">
+  <div class="stage" data-w="948" data-h="1659" data-ax="0"><div class="cam" id="cam5"><img class="bg" data-src="../../art/family/corridor.webp" data-v="corridor" alt="">
+    <div id="quads"></div>
+  </div></div>
+  <div class="shade-t"></div><div class="top"><div class="cap">THE MEMORY CORRIDOR</div><div class="sub" id="t5"></div></div>
+  <div id="pile"></div><div id="our">Our 2026</div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h5"></div><button class="btn nextb" id="b5">To the lounge car</button></div>
+  <button class="tgt" id="tC" aria-label="Hold to walk the corridor" style="left:50%;top:72%;width:24vw;height:24vw"><span class="hold" id="hC"></span></button>
+</section>
+
+<!-- S6 lounge -->
+<section class="scene" id="s6">
+  <div class="stage" data-w="948" data-h="1659" data-ax="1"><div class="cam" id="cam6"><img class="bg" data-src="../../art/family/lounge.webp" data-v="lounge" alt="">
+    <div id="tw"></div><div id="orns"></div>
+  </div></div>
+  <div class="shade-t"></div><div class="top"><div class="cap">THE LOUNGE CAR</div><div class="sub" id="t6"></div></div>
+  <div id="letter"><div class="k">A LETTER UNDER THE TREE</div><div class="tx" id="ltx"></div><div class="sg" id="lsg"></div></div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h6"></div><button class="btn nextb" id="b6">Up to the glass dome</button></div>
+</section>
+
+<!-- S7 dome constellation -->
+<section class="scene" id="s7">
+  <div class="stage" data-w="948" data-h="1659" data-ax="1"><div class="cam" id="cam7"><img class="bg" data-src="../../art/family/dome.webp" data-v="dome" alt="">
+    <svg id="sky" viewBox="0 0 948 1659" preserveAspectRatio="none"></svg><div id="stars"></div>
+  </div></div>
+  <div class="dim"></div>
+  <div class="shade-t"></div><div class="top"><div class="cap">UNDER THE GLASS DOME</div><div class="sub" id="t7"></div></div>
+  <div id="dline"></div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h7"></div><button class="btn nextb" id="b7">Arriving…</button></div>
+</section>
+
+<!-- S8 portrait -->
+<section class="scene" id="s8">
+  <div class="stage" data-w="948" data-h="1659"><div class="cam" id="cam8"><img class="bg" data-src="../../art/family/portrait.webp" data-v="portrait" alt="">
+    <div class="slot" style="left:25.8%;top:28.3%;width:42.8%;height:28.6%"><div class="ph" id="ph8"></div><div class="sweep" id="sw8"></div></div>
+    <div class="engr fz" id="plq" data-fs="1.25" style="left:33%;top:59.3%;width:28%;height:3.2%;background:linear-gradient(#e8c877,#b08a3c 45%,#e1c274);border-radius:3px;box-shadow:0 2px 6px #000a;opacity:0;transition:opacity 1s"></div>
+  </div></div>
+  <div class="shade-t"></div><div class="top"><div class="cap">PLATFORM 1 · ARRIVALS</div><div class="sub" id="t8"></div></div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h8"></div></div>
+  <button class="tgt" id="tP" aria-label="Unveil the family portrait" style="left:50%;top:44%;width:40vw;height:40vw"></button>
+</section>
+
+<!-- S9 clock -->
+<section class="scene" id="s9">
+  <div class="stage" data-w="948" data-h="1659" data-ax=".75"><div class="cam" id="cam9"><img class="bg" data-src="../../art/family/clock.webp" data-v="clock" alt=""></div></div>
+  <button class="tgt" id="tK" aria-label="Hold to count down to midnight" style="width:34vw;height:34vw"><span class="hold" id="hK"></span></button>
+  <div class="shade-t"></div><div class="top"><div class="sub" id="t9"></div></div>
+  <div id="cd"></div>
+  <div id="big"><div class="a">NEXT STOP</div><div class="b">2027</div><div class="c">Merry Christmas &amp; a Happy New Year</div></div>
+  <div class="shade-b"></div><div class="low"><div class="hint" id="h9"></div><button class="btn nextb" id="b9">Your tickets</button></div>
+</section>
+
+<!-- S10 tickets -->
+<section class="scene" id="s10">
+  <div class="stage" data-w="948" data-h="1659"><div class="cam"><img class="bg" data-src="../../art/family/wallet.webp" alt=""></div></div>
+  <div class="shade-b"></div><div class="top" style="top:40px"><div class="cap">ONE TICKET FOR EVERY PASSENGER</div></div>
+  <div id="fan"></div>
+  <button id="seal" aria-label="Sealed ticket for Christmas 2027"><div><div class="w">2027</div><div class="k">SEALED TICKET</div><div class="t">Christmas 2027</div><div class="d">OPENS 24 DEC 2027</div></div></button>
+  <div class="low"><div class="end">with love, <span class="from"></span></div><div id="saves"></div><button class="again" id="again">Ride again</button></div>
+</section>
+
+<script type="module" src="../../js/family/story.js"></script>
+</body>
+</html>

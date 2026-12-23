@@ -85,8 +85,10 @@ export async function openUpgrade(b) {
 export async function payToBank(b, tierRe) {
   let opened = false;
   for (let attempt = 0; attempt < 2 && !opened; attempt++) {   // on a slow connection checkout can take > 1 min the first time
+    if (attempt && typeof tierRe === 'function') break;
     if (attempt) { await b.eval(`document.querySelector('.vs-x') && document.querySelector('.vs-x').click()`); await openUpgrade(b); }
-    await b.eval(`[...document.querySelectorAll('.vs-sheet .vs-tier')].find(x => ${tierRe}.test(x.textContent)).click()`);
+    if (typeof tierRe === 'function') await tierRe(b);   // a page's own "pay" button (the Family Express maker)
+    else await b.eval(`[...document.querySelectorAll('.vs-sheet .vs-tier')].find(x => ${tierRe}.test(x.textContent)).click()`);
     opened = await waitFrame(b, 'Total Amount|Price Summary', 120000);
   }
   if (!opened) return 'checkout did not open; sheet: ' + (await sheet(b)).slice(0, 120) + ' | iframe: ' + (await b.eval(`!!document.querySelector('iframe.razorpay-checkout-frame')`)) + ' | frame text: ' + (await frameText(b) || '').slice(0, 80);

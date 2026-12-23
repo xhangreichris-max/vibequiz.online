@@ -171,6 +171,17 @@ def express_promo(lazy=True):
             '<span class="xp-promo-go" aria-hidden="true">›</span></a>')
 
 
+
+def family_promo(lazy=True):
+    """The Family Express (/xmas/family/) card, under the Express card on the /xmas hero: the empty gold frame on the platform."""
+    load = ' loading="lazy"' if lazy else ""
+    return ('<a class="xp-promo" href="/xmas/family/">'
+            f'<img src="/xmas/art/family/t-portrait.webp" width="300" height="400" alt="" decoding="async"{load}>'
+            '<span class="xp-promo-t"><b><i>NEW:</i> Family Express</b>'
+            '<span>A first-class Christmas train ride for your whole family. Part of the Family Pack.</span></span>'
+            '<span class="xp-promo-go" aria-hidden="true">›</span></a>')
+
+
 def maker_sheet():
     return ('<dialog class="maker" id="maker" aria-label="Christmas card maker"><div class="maker-bar"><b>Make your card</b>'
             '<button class="maker-x" type="button" aria-label="Close the card maker">✕</button></div>'
@@ -231,6 +242,7 @@ def build_landing(sp, site, p, by_path, prices, season):
 <a class="lx-btn hero-cta" id="heroCta" href="/xmas/pro/make.html" data-make>Make your free card</a>
 <p class="lx-fine">Free. No sign-up, no app. Send it on WhatsApp.</p>
 {express_promo()}
+{family_promo()}
 </div>
 </section>
 {nav.replace('<header class="top"><a class="logo" href="/">vibequiz<b>.</b></a></header>', '').strip()}""")
