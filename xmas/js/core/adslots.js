@@ -5,7 +5,7 @@
 //   <div class="ad-slot" data-ad-slot="wishes_end" data-ad-type="native"></div>              → the native banner
 //   data-ad-sandbox   → the banner runs in a sandboxed frame (it can open new tabs, never navigate the page)
 //   data-ad-tight     → a tight slot: 320x50 on phones
-// Every slot loads only when it comes within 200 px of the screen. Banners: our /xmas/ads/frame.html runs Adsterra's
+// Every slot loads only when it comes within 200 px of the screen. Banners: our /xmas/ads/frame.html (<host>/22/<key>) runs Adsterra's
 // standard atOptions code in its own frame (it expects to run while a page loads); the native banner is Adsterra's
 // async script + container, with a "Sponsored" label above it.
 const CONFIG = '/xmas/ads.json';
@@ -68,7 +68,7 @@ function native(el, cfg) {
   const k = cfg.zone('native'); if (!k) return;
   const l = document.createElement('span'); l.className = 'ad-label'; l.textContent = 'Sponsored';
   const c = document.createElement('div'); c.id = 'container-' + k; c.className = 'ad-native';
-  const s = document.createElement('script'); s.async = true; s.setAttribute('data-cfasync', 'false'); s.src = `${cfg.host}/${k}/invoke.js`;
+  const s = document.createElement('script'); s.async = true; s.setAttribute('data-cfasync', 'false'); s.src = `${cfg.host}/21/${k}`;   // Adsterra native: <host>/21/<key> + <div id="container-<key>">
   el.dataset.adSize = 'native'; el.append(l, c, s);
 }
 
