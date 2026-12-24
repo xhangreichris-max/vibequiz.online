@@ -71,7 +71,7 @@ function finale() {
   gsap.delayedCall(0.9, () => sparkleAt(target, 60));
   const ends = $('#ends'); ends.classList.remove('hidden');
   gsap.fromTo(ends, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 });
-  mountAds($('#ad-slot'));   // the card has ended: the only place ads may appear on the recipient side
+  mountAds($('#ad-slot'), 'card_end');   // (off in /xmas/ads.json) the card has ended: the only place ads may appear on the recipient side
 }
 
 function openCard() {

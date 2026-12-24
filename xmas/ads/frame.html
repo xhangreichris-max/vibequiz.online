@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Advertisement</title>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>
+<!-- One Adsterra banner (atOptions iframe format), for js/core/adslots.js. Its code expects to run while a page loads, so
+     each banner gets this little page of its own. Only a 32-hex zone key and a known size are accepted, and the script
+     only ever comes from the ad host below, so this page can't be used to load anything else. -->
+<script>
+(function () {
+  var HOSTS = ['https://bauval.org', 'https://www.bauval.org'], SIZES = { '300x250': 1, '320x50': 1, '728x90': 1 };
+  var q = new URLSearchParams(location.search), k = q.get('k') || '', s = q.get('s') || '', host = q.get('h') || HOSTS[0];
+  if (!/^[a-f0-9]{32}$/.test(k) || !SIZES[s] || HOSTS.indexOf(host) < 0) return;
+  var wh = s.split('x');
+  window.atOptions = { key: k, format: 'iframe', height: +wh[1], width: +wh[0], params: {} };
+  document.write('<script src="' + host + '/' + k + '/invoke.js"><\/script>');
+})();
+</script>
+</body></html>
