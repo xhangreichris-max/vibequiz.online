@@ -3,7 +3,7 @@
 // "s" in the link): already unlocked → on; a Family Pack on this phone → claimCard(rideId); else buy('family', rideId)
 // (the same Razorpay flow as Pro; the Worker claims the ride on payment). Then the consent step, the photo uploads
 // (Cloudinary, auto-delete after 60 days) and the link (#fx1.), shared on WhatsApp / copy / share.
-import { encodeFamily } from './codec.js';
+import { encodeFamily, linkData } from './codec.js';
 import { LIMITS, MIN_PAX, MAX_PAX, LETTER_1 } from './config.js';
 import { SHARE_ROOT } from '../core/site.js';
 import { waUrl } from '../sender/share.js';
@@ -117,6 +117,7 @@ function payPanel() {
   if (fam && fam.left > 0) {
     el('p', '', `You have a Family Pack on this phone with ${fam.left} of 10 cards left. This ride uses 1.`, P);
     const b = el('button', 'lx-btn', `Use 1 of my ${fam.left} cards`, P); b.type = 'button';
+    previewButton(P);
     b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Adding this ride to your Family Pack…'; try { await claimCard(String(st.s)); toast('✓ Family Express unlocked'); consent(); } catch (e) { b.disabled = false; b.textContent = `Use 1 of my ${fam.left} cards`; toast(e.message); } });
   } else {
     const p = el('p', '', '', P); const t = el('b', '', '', p); t.dataset.price = 'family'; t.textContent = priceText('family');
@@ -131,6 +132,7 @@ function payPanel() {
       else if (r.ok) { toast('Paid. Adding this ride…'); try { await claimCard(String(st.s)); consent(); } catch (e) { toast(e.message); } }
       else if (r.reason !== 'cancelled') toast(r.message || 'The payment did not go through.');
     });
+    previewButton(P);
     const a = el('a', 'fm-quiet', 'Watch the sample ride first', P); a.href = '/xmas/family/ride/'; a.target = '_blank'; a.rel = 'noopener';
     const rs = el('div', 'fm-restore', null, P), i = el('input', '', null, rs); i.type = 'text'; i.placeholder = 'Payment ID (pay_…)'; i.setAttribute('aria-label', 'Payment ID to restore');
     const rb = el('button', 'fm-x', 'Restore', rs); rb.type = 'button';
@@ -138,6 +140,35 @@ function payPanel() {
   }
   P.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+/* ---------- "Preview with my photos": the whole ride with this family, before paying ----------
+   Only on this phone: the ride reads it from sessionStorage (ride/?preview=1). Nothing is uploaded (upload.js is never
+   loaded), no link is made (encodeFamily is never called), and the ride can't share or save anything. */
+const PREVIEW = 'vq-fam-preview', BACK_TO_PAY = 'vq-fam-pay';
+function previewButton(P) {
+  const b = el('button', 'fm-quiet', 'Preview with my photos', P); b.type = 'button'; b.id = 'fPreview';
+  el('p', 'fm-hint', 'See the whole ride with your family first. Only on this phone: nothing is uploaded or shared.', P);
+  b.addEventListener('click', () => openPreview(b));
+}
+/** a photo, smaller (≤ maxPx, JPEG): the preview's photos must fit in sessionStorage */
+function small(src, maxPx, q) {
+  return new Promise(r => { const im = new Image(); im.onload = () => { const k = Math.min(1, maxPx / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); r(c.toDataURL('image/jpeg', q)); }; im.onerror = () => r(''); im.src = src; });
+}
+async function openPreview(btn) {
+  if (!checkAll()) return;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'Getting your preview ready…';
+  for (const [maxPx, q] of [[420, 0.72], [300, 0.62]]) {
+    const ph = {}; let n = 0;
+    const local = async p => { if (!p || !p.src) return ''; const u = await small(p.src, maxPx, q); if (!u) return ''; const id = 'pv' + String(n++).padStart(4, '0') + 'x'; ph[id] = u; return id; };   // a placeholder id, never a Cloudinary id
+    const card = { fam: st.fam, from: st.from, s: st.s, letter: st.letter,
+      m: await Promise.all(st.m.map(async p => ({ n: p.n, role: p.role, line: p.line, photo: await local(p.ph) }))),
+      x: st.xOn ? { n: st.x.n, line: st.x.line, photo: await local(st.x.ph) } : null,
+      famPhoto: await local(st.fp), mem: await Promise.all(st.mem.map(async m => ({ photo: await local(m.ph), cap: m.cap }))) };
+    try { sessionStorage.setItem(PREVIEW, JSON.stringify({ o: linkData(card), ph })); location.href = new URL('ride/?preview=1', location.origin + location.pathname).href; return; }
+    catch (e) { /* too big for this phone's sessionStorage: try smaller photos */ }
+  }
+  btn.disabled = false; btn.textContent = old; toast("The preview couldn't start on this phone. You can still watch the sample ride.");
+}
+
 function consent() {
   const P = $('fPay'); P.hidden = false; P.replaceChildren(); const todo = phs().filter(p => !p.id);
   if (!todo.length) { makeLink(); return; }
@@ -186,3 +217,5 @@ $('fBack').addEventListener('click', () => go(step - 1));
 $('fNext').addEventListener('click', () => { if (!check(step)) return; if (step < 5) { go(step + 1); $('make').scrollIntoView({ behavior: 'smooth', block: 'start' }); } else if (checkAll()) payPanel(); });
 document.querySelectorAll('#fmSteps button').forEach(b => b.addEventListener('click', () => { const k = +b.dataset.go; for (let j = 0; j < k; j++) if (!check(j)) { go(j); check(j); return; } go(k); }));
 drawPax(); drawX(); drawFam(); drawMem(); go(0); applyPrices().catch(() => {});
+// back from the preview's "Get the Family Pack": straight to the buy box, everything as it was
+try { if (sessionStorage.getItem(BACK_TO_PAY)) { sessionStorage.removeItem(BACK_TO_PAY); if (checkAll()) { go(5); payPanel(); $('make').scrollIntoView({ block: 'start' }); $('fPay').scrollIntoView({ block: 'center' }); } } } catch (e) { /* private mode */ }

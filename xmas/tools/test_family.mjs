@@ -108,11 +108,12 @@ async function ride(name, card, { throttle = false, view = [390, 844], stall = f
   if (!freeze) {
     await sleep(1200); await shot('s10-tickets');
     const r = await within(b.eval(`({ pax: document.querySelectorAll('#pax i').length, fan: document.querySelectorAll('#fan .tk').length, stars: document.querySelectorAll('#stars .star').length,
-      saves: document.querySelectorAll('#saves .save').length, toast: (()=>{const t=document.getElementById('toast'),q=t.getBoundingClientRect(),v=document.getElementById('saves').getBoundingClientRect();return {txt:t.textContent,on:t.classList.contains('on'),top:t.classList.contains('top'),overlap:t.classList.contains('on')&&!(q.bottom<=v.top||q.top>=v.bottom)}})(), sample: !document.getElementById('sample').hidden, lt: window.__lt,
+      saves: document.querySelectorAll('#saves .save').length, endFit: (()=>{const sl=document.getElementById('seal').getBoundingClientRect(),e=document.querySelector('#s10 .end').getBoundingClientRect(),rows=new Set([...document.querySelectorAll('#saves .save')].map(b=>Math.round(b.getBoundingClientRect().top))).size;return {seal:Math.round(sl.bottom),end:Math.round(e.top),rows,ok:sl.bottom<=e.top+1}})(), toast: (()=>{const t=document.getElementById('toast'),q=t.getBoundingClientRect(),v=document.getElementById('saves').getBoundingClientRect();return {txt:t.textContent,on:t.classList.contains('on'),top:t.classList.contains('top'),overlap:t.classList.contains('on')&&!(q.bottom<=v.top||q.top>=v.bottom)}})(), sample: !document.getElementById('sample').hidden, lt: window.__lt,
       videos: [...document.querySelectorAll('video.bg')].map(v => (v.dataset.src || '').split('/').pop() + (v.classList.contains('ready') ? ':played' : ':still')) })`), 10000, 'final');
     const want = card ? card.m.length + (card.x ? 1 : 0) : 5;
     ok(r.pax === want && r.fan === want && r.stars === want && r.saves === want, `${name}: ${want} passengers → avatars ${r.pax}, tickets ${r.fan}, stars ${r.stars}, save buttons ${r.saves}`);
     ok(order.filter(s => s === 's2').length === (card ? card.m.length : 4), `${name}: one door per passenger (${order.filter(s => s === 's2').length})`);
+    ok(r.endFit.ok, `${name}: the end screen fits: sealed ticket ends at ${r.endFit.seal} px, "with love" starts at ${r.endFit.end} px, save buttons in ${r.endFit.rows} row(s)`);
     ok(r.sample === !card, `${name}: SAMPLE label ${r.sample ? 'shown' : 'hidden'}`);
     if (!card) ok(!pillHits.length, `${name}: the SAMPLE pill covers no title, caption, hint or button in any scene${pillHits.length ? ': ' + pillHits.join(' | ') : ''}`);
     ok(!!toastNow && toastNow.txt === 'One more ticket appeared…' && toastNow.on && !toastNow.saves, `${name}: "One more ticket appeared…" while on screen: ${toastNow && toastNow.top}–${toastNow && toastNow.bottom} px, over the save buttons: ${toastNow && toastNow.saves}, over the tickets: ${toastNow && toastNow.fan}; gone after 2 s: ${!r.toast.on}`);
@@ -149,6 +150,7 @@ for (const c of CASES) {
   if (c === 'six') await ride('six', six);
   if (c === 'throttle') await ride('throttle', { ...six, m: six.m.slice(0, 4), fam: 'The Carters' }, { throttle: true });
   if (c === 'six360') await ride('six360', six, { view: [360, 640] });
+  if (c === 'six740') await ride('six740', six, { view: [360, 740] });
   if (c === 'stall') await ride('stall', two, { stall: true });
   if (c === 'sampletrace') await ride('sampletrace', null, { trace: true });
 }
