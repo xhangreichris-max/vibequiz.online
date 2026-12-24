@@ -1,8 +1,9 @@
 // story.js: Family Express ride (/xmas/family/ride/#fx1.…), ported from the approved demo (xmas/tools/ref/family).
 // Same story, order, copy, waits and camera moves. Data from the link (codec.js) or, without one, the sample family
 // (fictional AI people, labelled SAMPLE). 2–6 passengers + an optional +1 seat; the sealed 2027 ticket at the end.
+import { localPrices, priceText } from '../core/prices.js';
 import { SP, ART, SEATS, SAMPLE, faceUrl, memUrl, familyUrl } from './config.js';
-import { decodeFamily } from './codec.js';
+import { decodeFamily, readPreview } from './codec.js';
 import { audio, audioStats, toggleSound, N, now, tone, noise, chime, bell, tick, engrave, scratch, click, creak, paper, step, screech, sizzle, whistle, startChug, stopChug, ambient, music } from './audio.js';
 import { view, initFx, setSnow, sparks, shootStar, firework, ctr } from './fx.js';
 import { fit, ptScreen, buildQuads, buildOrns, prepare, playOnly, esc } from './scenes.js';
@@ -44,11 +45,13 @@ const memPhoto = i => (F.mem[i] && F.mem[i].photo) || photo(i % F.m.length);
 const memCap = i => (F.mem[i] ? F.mem[i].cap : '') || F.m[i % F.m.length].n;
 const hasX = () => !!(F.x && F.x.n);
 
-function fromLink(d) {
+/** the decoded family → the ride's F; local = the preview's photos, already image URLs (no Cloudinary) */
+function fromLink(d, local = false) {
+  const face = local ? u => u : faceUrl, mem = local ? u => u : memUrl, fam = local ? u => u : familyUrl;
   return { fam: d.fam, from: d.from, letter: d.letter, sample: false,
-    m: d.m.map(m => ({ n: m.n, role: m.role, line: m.line, photo: m.photo ? faceUrl(m.photo) : null })),
-    x: d.x ? { n: d.x.n, line: d.x.line, photo: d.x.photo ? faceUrl(d.x.photo) : null } : null,
-    famPhoto: d.famPhoto ? familyUrl(d.famPhoto) : null, mem: d.mem.map(x => ({ photo: memUrl(x.photo), cap: x.cap })) };
+    m: d.m.map(m => ({ n: m.n, role: m.role, line: m.line, photo: m.photo ? face(m.photo) : null })),
+    x: d.x ? { n: d.x.n, line: d.x.line, photo: d.x.photo ? face(d.x.photo) : null } : null,
+    famPhoto: d.famPhoto ? fam(d.famPhoto) : null, mem: d.mem.map(x => ({ photo: mem(x.photo), cap: x.cap })) };
 }
 function sample() {
   return { ...SAMPLE, sample: true, m: SAMPLE.m.map(m => ({ ...m, photo: ART + m.photo })), x: { ...SAMPLE.x, photo: ART + SAMPLE.x.photo },
@@ -243,15 +246,19 @@ function buildOrnaments() {
 }
 async function buildFan() {
   const fan = $('fan'); fan.innerHTML = ''; $('saves').innerHTML = ''; $('seal').classList.remove('on'); const pas = passengers();
-  pas.forEach(({ m, i, extra }) => {
+  pas.forEach(({ m, i, extra }) => {   // 5+ passengers: short save labels ("⤓ Name"), so they fit in 2 rows
     const d = document.createElement('div'); d.className = 'tk' + (extra ? ' extra' : ''); d.innerHTML = ticketHTML(m, i, extra); d.style.transform = 'translate(-50%,40px)'; fan.appendChild(d);
-    const b = document.createElement('button'); b.className = 'save'; b.textContent = m.n.split(' ')[0] + "'s ticket"; b.setAttribute('aria-label', 'Save ' + m.n + "'s ticket"); b.onclick = () => saveTicket(m, i, extra); $('saves').appendChild(b);
+    const b = document.createElement('button'); b.className = 'save'; b.textContent = pas.length > 4 ? '⤓ ' + m.n.split(' ')[0] : m.n.split(' ')[0] + "'s ticket"; b.setAttribute('aria-label', 'Save ' + m.n + "'s ticket"); b.onclick = () => (F.preview ? toast('Available after you get the pack', 2400, true) : saveTicket(m, i, extra)); $('saves').appendChild(b);
   });
-  await wait(200); const n = pas.length, gap = n > 5 ? 46 : n > 4 ? 60 : 70;
+  await wait(200); const n = pas.length; let gap = n > 5 ? 46 : n > 4 ? 60 : 70;
+  // the fan + the sealed ticket must fit above "with love" and the buttons (6 + 1 on a short phone did not): tighten the spread
+  { const th = fan.lastElementChild.offsetHeight, sh = fan.lastElementChild.offsetWidth / 2.05, top = fan.getBoundingClientRect().top, low = $('s10').querySelector('.low').getBoundingClientRect().top;
+    const room = low - top - 14, need = g => th * ((n - 1) * g / 100 + 1) + 12 + sh;
+    while (gap > 22 && need(gap) > room) gap -= 2; }
   [...fan.children].forEach((d, k) => { setTimeout(() => { d.style.opacity = 1; d.style.transform = `translate(-50%,${k * gap}%) rotate(${k % 2 ? 2.5 : -2.5}deg)`; tick(); }, k * 240 * SP); });
   await wait(n * 240 + 900); const sl = $('seal'), last = fan.lastElementChild; sl.style.top = `calc(9% + ${last.offsetHeight * ((n - 1) * gap / 100 + 1) + 12}px)`;
   sl.classList.add('on'); chime(); sparks(view.W / 2, view.H * 0.62, 30); toast('One more ticket appeared…', 2000, true);   // above the tickets, never over the save buttons
-  sl.onclick = () => { sl.classList.remove('wig'); void sl.offsetWidth; sl.classList.add('wig'); tick(); toast('Sealed until 24 December 2027. See you on board next year.'); };
+  sl.onclick = () => { sl.classList.remove('wig'); void sl.offsetWidth; sl.classList.add('wig'); tick(); toast('Sealed until 24 December 2027. See you on board next year.', 2800, true); };
 }
 function loadImg(src) { return new Promise(r => { if (!src) { r(null); return; } const im = new Image(), t = setTimeout(() => r(null), 8000); im.crossOrigin = 'anonymous'; im.onload = () => { clearTimeout(t); r(im); }; im.onerror = () => { clearTimeout(t); r(null); }; im.src = src; }); }   // never waits forever
 /** A 1080×1350 PNG of one passenger's ticket (canvas, as in the demo), saved with a plain download link. */
@@ -287,15 +294,31 @@ function fitTag(line) {
 function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 function wrap(x, t, a, b, mw, lh) { let line = '', y = b; for (const w of t.split(' ')) { const tt = line ? line + ' ' + w : w; if (x.measureText(tt).width > mw) { x.fillText(line, a, y); line = w; y += lh; } else line = tt; } x.fillText(line, a, y); }
 
+/** The maker's preview: a "PREVIEW · only on this phone" pill all the way, and at the end "Get the Family Pack" back to
+ *  the maker's buy box (the maker keeps the family; nothing here can share or save). */
+function startPreview() {
+  $('pv').hidden = false;
+  const g = $('getpack'); g.hidden = false;
+  localPrices().then(p => { g.textContent = `Get the Family Pack · ${priceText('family', p)}`; }).catch(() => {});
+  g.onclick = () => { try { sessionStorage.setItem('vq-fam-pay', '1'); } catch (e) { /* private mode: the maker opens at the start */ } location.href = '../#make'; };
+}
+
 /* ---------- start ---------- */
 async function init() {
   initFx(); buildQuads();
-  const hash = location.hash.slice(1), d = hash ? await decodeFamily(hash) : null;
-  if (hash && !d) { $('go').hidden = true; $('s0err').hidden = false; document.querySelector('#s0 .low:not(#s0err)').hidden = true; fit(); return; }
-  F = d ? fromLink(d) : sample();
+  // ?preview=1: the maker's "Preview with my photos" (sessionStorage, only on that phone, never a link); any hash is ignored
+  const PV = /[?&]preview=1(&|$)/.test(location.search);
+  let pv = null; if (PV) { try { pv = readPreview(JSON.parse(sessionStorage.getItem('vq-fam-preview') || 'null')); } catch (e) { pv = null; } }
+  const hash = PV ? '' : location.hash.slice(1), d = hash ? await decodeFamily(hash) : null;
+  if ((hash && !d) || (PV && !pv)) {
+    if (PV) $('s0err').querySelector('.err').innerHTML = 'This preview only works on the phone that made it, right after the maker. <a href="../#make">Back to the Family Express maker</a>.';
+    $('go').hidden = true; $('s0err').hidden = false; document.querySelector('#s0 .low:not(#s0err)').hidden = true; fit(); return;
+  }
+  F = pv ? { ...fromLink(pv, true), preview: true } : d ? fromLink(d) : sample();
+  if (F.preview) startPreview();
   document.querySelectorAll('.fam').forEach(e => { e.textContent = F.fam; }); document.querySelectorAll('.from').forEach(e => { e.textContent = F.from; });
   $('sample').hidden = !F.sample;
-  $('note').textContent = F.sample ? 'A sample family (fictional people). Sound on 🔊 · about 3 minutes.' : `from ${F.from} · sound on 🔊 · about 3 minutes`;
+  $('note').textContent = F.preview ? `Your preview · only on this phone · sound on 🔊 · about 3 minutes` : F.sample ? 'A sample family (fictional people). Sound on 🔊 · about 3 minutes.' : `from ${F.from} · sound on 🔊 · about 3 minutes`;
   fit(); addEventListener('resize', fit); playOnly('s0');
   $('snd').onclick = () => { const m = toggleSound(); $('snd').textContent = m ? '🔇' : '🔊'; $('snd').setAttribute('aria-label', m ? 'Sound off. Turn the sound on' : 'Sound on. Turn the sound off'); $('snd').setAttribute('aria-pressed', String(m)); };   // ornaments + avatars are built on Board, once the fonts are in
   const first = document.querySelector('#s0 img.bg'); (first.complete ? Promise.resolve() : new Promise(r => first.addEventListener('load', r, { once: true }))).then(() => { prepare('s0'); prepare('s1'); playOnly('s0', 's1'); });
