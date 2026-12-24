@@ -49,7 +49,7 @@ const CARDS = {
   family: {
     kicker: 'One for everyone',
     title: 'The Family Pack',
-    points: ['Pro for 10 names', 'The Dinner Table film with your family', 'A printable QR card for each name'],
+    points: ['Pro for 10 names', 'The Dinner Table film with your family', 'The Family Express train ride', 'A printable QR card for each name'],
     cta: p => `👨‍👩‍👧 Get 10 cards for ${priceText('family', p)}`,
     small: 'Ten cards · one-time payment',
   },
