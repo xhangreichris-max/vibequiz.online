@@ -11,7 +11,7 @@
   if (!/^[a-f0-9]{32}$/.test(k) || !SIZES[s] || HOSTS.indexOf(host) < 0) return;
   var wh = s.split('x');
   window.atOptions = { key: k, format: 'iframe', height: +wh[1], width: +wh[0], params: {} };
-  document.write('<script src="' + host + '/' + k + '/invoke.js"><\/script>');
+  document.write('<script data-cfasync="false" src="' + host + '/22/' + k + '"><\/script>');   // Adsterra banner: <host>/22/<key>
 })();
 </script>
 </body></html>

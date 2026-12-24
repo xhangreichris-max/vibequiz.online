@@ -44,11 +44,22 @@ async function open(view, { ads = null } = {}) {
   };
   return { b, reqs, errors, shot };
 }
+const KEYS = { '300x250': 'cd800b234dddc8d25ccc7de779bcf38d', '320x50': '602416db8b8c4e2d32b2ad749028909c', '728x90': '0cd7abf95853b724ebf78bdf2ecf02d1' };
+/** the exact Adsterra URLs: banners <host>/22/<key of that size>, the native <host>/21/<native key>; nothing else */
+const exact = async (reqs, size) => {   // waits (up to 6 s) for the request: the frame's script loads a moment after the frame
+  const want0 = size === 'native' ? `https://bauval.org/21/${NATIVE}` : `https://bauval.org/22/${KEYS[size]}`;
+  for (let i = 0; i < 30 && !reqs.includes(want0); i++) await sleep(200);
+  const net = reqs.filter(u => /^https?:\/\/(www\.)?bauval\.org\//.test(u)); const want = size === 'native' ? `https://bauval.org/21/${NATIVE}` : `https://bauval.org/22/${KEYS[size]}`;
+  return { ok: net.includes(want) && net.every(u => /^https:\/\/bauval\.org\/2[12]\/[a-f0-9]{32}$/.test(u)), want, got: net.join(' , ') || 'none' }; };
 const adReqs = reqs => reqs.filter(u => /^https?:\/\/(www\.)?bauval\.org\/|\/xmas\/ads\/frame\.html/.test(u));
 const slotInfo = (b, sel) => b.eval(`(()=>{const s=document.querySelector(${JSON.stringify(sel)});if(!s)return null;const f=s.querySelector('iframe'),r=s.getBoundingClientRect();
   return {size:s.dataset.adSize||'',label:(s.querySelector('.ad-label')||{}).textContent||'',sandbox:f?f.getAttribute('sandbox'):null,iframe:!!f,w:f?+f.width:0,h:f?+f.height:0,top:Math.round(r.top+scrollY),bottom:Math.round(r.bottom+scrollY),native:!!s.querySelector('[id^=container-]')}})()`);
 const dist = (b, sel, other) => b.eval(`(()=>{const a=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(),o=[...document.querySelectorAll(${JSON.stringify(other)})].filter(e=>e.getBoundingClientRect().height>0);if(!o.length)return 9999;return Math.round(Math.min(...o.map(e=>{const q=e.getBoundingClientRect();const dx=Math.max(q.left-a.right,a.left-q.right,0),dy=Math.max(q.top-a.bottom,a.top-q.bottom,0);return Math.hypot(dx,dy)})))})()`);
-async function scrollTo(b, sel) { await b.eval(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:'center'})`); await sleep(1800); }
+async function scrollTo(b, sel) {   // scroll to the slot, then wait (up to 8 s) for it to fill, if it is going to
+  await b.eval(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:'center'})`); await sleep(600);
+  for (let i = 0; i < 40 && !(await b.eval(`(()=>{const s=document.querySelector(${JSON.stringify(sel)});return !!(s&&s.dataset.adSize&&(s.querySelector('iframe')||s.querySelector('[id^=container-] *')))})()`)); i++) await sleep(200);
+  await sleep(600);
+}
 
 for (const view of [[390, 844], [1366, 768]]) {
   const tag = view.join('x'), desk = view[0] >= 768;
@@ -62,6 +73,7 @@ for (const view of [[390, 844], [1366, 768]]) {
     ok(s.iframe && s.size === (desk && s.w === 728 ? '728x90' : s.size) && (desk ? ['728x90', '300x250'].includes(s.size) : s.size === '300x250') && s.sandbox === null && s.label === 'Advertisement', `${tag} Express maker: ${s.size} banner (plain, not sandboxed), labelled "${s.label}"`);
     const d = await dist(b, '[data-ad-slot=express_maker]', '#xpGo, #xpPreview, .xp-share a, .xp-share button, #xpWa, #xpCopy');
     ok(d >= 200, `${tag} Express maker: ${d} px from the Create / share buttons`);
+    { const x = await exact(reqs, s.size); ok(x.ok, `${tag} Express maker: requests exactly ${x.want} (got: ${x.got})`); }
     await shot('maker', '[data-ad-slot=express_maker]'); b.close(); }
   // ★3 + 7 a quiz
   { const { b, reqs, shot } = await open(view);
@@ -77,10 +89,12 @@ for (const view of [[390, 844], [1366, 768]]) {
     ok(s.iframe && (desk ? ['728x90', '300x250'].includes(s.size) : s.size === '300x250') && s.sandbox === null, `${tag} quiz result: ${s.size} banner after the result`);
     const d = await dist(b, '[data-ad-slot=quiz_result]', '#results-app button, #results-app a.btn, #results-app .share-btn');
     ok(d >= 24, `${tag} quiz result: ${d} px below the result's buttons`);
+    { const x = await exact(reqs, s.size); ok(x.ok, `${tag} quiz result: requests exactly ${x.want} (got: ${x.got})`); }
     await shot('quiz-result', '[data-ad-slot=quiz_result]');
     await scrollTo(b, '[data-ad-slot=quiz_article]'); await sleep(800);
     const n = await slotInfo(b, '[data-ad-slot=quiz_article]');
     ok(n.native && n.label === 'Sponsored' && reqs.some(u => u.includes(NATIVE)), `${tag} quiz article end: the native banner, labelled "${n.label}"`);
+    { const x = await exact(reqs, 'native'); ok(x.ok && !!(await b.eval(`document.getElementById('container-${NATIVE}')`)), `${tag} quiz article: requests exactly ${x.want}, container-<key> in place`); }
     await shot('quiz-article', '[data-ad-slot=quiz_article]'); b.close(); }
   // ★4 a wishes page; and a kids page with none
   { const { b, reqs, shot } = await open(view);
@@ -89,13 +103,15 @@ for (const view of [[390, 844], [1366, 768]]) {
     await scrollTo(b, '[data-ad-slot=wishes_end]'); await sleep(800);
     const n = await slotInfo(b, '[data-ad-slot=wishes_end]');
     ok(n.native && n.label === 'Sponsored', `${tag} wishes end: the native banner before the FAQ, labelled "${n.label}"`);
+    { const x = await exact(reqs, 'native'); ok(x.ok, `${tag} wishes end: requests exactly ${x.want} (got: ${x.got})`); }
     await shot('wishes-end', '[data-ad-slot=wishes_end]'); b.close(); }
   // 10 the window card maker's share step
-  { const { b, shot } = await open(view);
+  { const { b, reqs, shot } = await open(view);
     await b.goto(`${BASE}/xmas/window.html?dev=share&to=Anna&from=Chris&w=stable&static=1`); await sleep(3000);
     await scrollTo(b, '#ad-slot'); await sleep(600);
     const s = await slotInfo(b, '#ad-slot');
     ok(s && s.iframe && (desk ? ['300x250', '320x50'].includes(s.size) : s.size === '320x50'), `${tag} window card share step: ${s && s.size} banner after the share buttons`);
+    { const x = await exact(reqs, s && s.size); ok(x.ok, `${tag} window card share step: requests exactly ${x.want} (got: ${x.got})`); }
     await shot('window-share', '#ad-slot'); b.close(); }
 }
 

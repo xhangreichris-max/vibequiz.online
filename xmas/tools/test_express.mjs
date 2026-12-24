@@ -56,7 +56,7 @@ async function open(view, { slow = false } = {}) {
   if (slow) await b.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
   if (process.env.INJECT) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded',()=>document.head.insertAdjacentHTML('beforeend','<style>'+${JSON.stringify(process.env.INJECT)}+'</style>'))` });
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__lcp=0;new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});` });
-  return { b, errors, bytes };
+  return { b, errors, bytes, reqs };
 }
 const shot = async (b, name) => { const r = await within(b.send('Page.captureScreenshot', { format: 'png' }), 20000, 'screenshot ' + name); writeFileSync(join(SHOTS, name + '.png'), Buffer.from(r.data, 'base64')); };
 // a tap = touchStart + touchEnd (Input.synthesizeTapGesture can hang in headless Chrome); every call has a timeout
@@ -99,7 +99,7 @@ const NEXT = `(() => {
 
 async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
   console.log(`\n== ${name} (${view.join('x')}, ${c.ph?.length || 0} photos, to "${c.to}")`);
-  const { b, errors, bytes } = await open(view);
+  const { b, errors, bytes, reqs } = await open(view);
   await b.goto(url || link(c));
   await sleep(1500);
   await shot(b, `${name}-00-hero`);
@@ -167,6 +167,8 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
   await shot(b, `${name}-${skipped ? 'skip-' : ''}arrival`);
   const ad = await b.eval(`(()=>{const s=document.getElementById('adEnd');if(!s)return null;const f=s.querySelector('iframe'),r=s.getBoundingClientRect(),c=document.getElementById('xc8').getBoundingClientRect(),re=document.getElementById('re').getBoundingClientRect();return {size:s.dataset.adSize||'',sandbox:f&&f.getAttribute('sandbox'),label:(s.querySelector('.ad-label')||{}).textContent,below:r.top>=re.bottom-1,top:Math.round(r.top),bottom:Math.round(r.bottom),onScreen:r.bottom<=innerHeight+1,cardBottom:Math.round(c.bottom)}})()`);
   if (!process.env.NO_ADS) {
+    const adUrls = Object.values(reqs).filter(u => /^https?:\/\/(www\.)?bauval\.org\//.test(u));
+    ok(adUrls.length > 0 && adUrls.every(u => /^https:\/\/bauval\.org\/22\/(602416db8b8c4e2d32b2ad749028909c|cd800b234dddc8d25ccc7de779bcf38d)$/.test(u)), `${name}: ★1 requests exactly https://bauval.org/22/<key> (got: ${adUrls.join(' , ') || 'none'})`);
     ok(!!ad && ad.sandbox === 'allow-scripts allow-popups allow-popups-to-escape-sandbox' && ['300x250', '320x50'].includes(ad.size) && ad.label === 'Advertisement' && ad.below && ad.onScreen,
       `${name}: ★1 banner below the open letter: ${ad && ad.size}, sandbox "${ad && ad.sandbox}", under "Ride again", on screen (${ad && ad.top}–${ad && ad.bottom} px)`);
     if (!skipped) ok(chipSeen.size >= 5 && !chipNear.length && chipInfo && /AD · Sponsored/.test(chipInfo.text) && chipInfo.rel === 'sponsored noopener' && chipInfo.target === '_blank' && chipInfo.h >= 44,
