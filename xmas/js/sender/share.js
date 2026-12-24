@@ -50,7 +50,7 @@ export async function shareCard({ file, text }) {
 export async function shareFileOnly(file, text) {
   copy(text, COPIED);
   if (!canShareFile(file)) return 'nofile';
-  try { await navigator.share({ files: [file] }); return 'shared'; }
+  try { await navigator.share({ files: [file], text }); return 'shared'; }   // never the file alone: the caption carries the link
   catch (e) { return e && e.name === 'AbortError' ? 'cancelled' : 'error'; }
 }
 

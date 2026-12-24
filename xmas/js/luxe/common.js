@@ -12,7 +12,12 @@ export function toast(msg) {
   t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
+/** this page's address on vibequiz.online (shares and copies always carry it) */
+export const pageLink = () => { const c = document.querySelector('link[rel=canonical]'); return c ? c.href : new URL(location.pathname, 'https://vibequiz.online').href; };
 export async function copyText(text) {
+  text = `${text}
+
+${pageLink()}`;   // every copy carries the link back to the site
   try { await navigator.clipboard.writeText(text); toast('Copied. Paste it anywhere.'); }
   catch (e) { toast('Press and hold the text to copy it.'); }
 }
