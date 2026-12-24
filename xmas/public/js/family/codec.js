@@ -52,14 +52,31 @@ export async function decodeFamily(hash) {
     if (!mm) return null;
     let bytes = unb64(mm[2]);
     if (mm[1] === 'fx1') bytes = typeof DecompressionStream === 'function' ? await pipe(bytes, DecompressionStream).catch(() => inflateRaw(bytes)) : inflateRaw(bytes);
-    const o = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    return readFamily(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), pid);
+  } catch (e) { return null; }
+}
+
+/** The link's data object → the family (text cleaned and limited as for a link). photo(v) turns a photo field into what
+ *  the ride uses ('' = none): pid (Cloudinary ids) for links, or the maker's local preview photos (readPreview). */
+export function readFamily(o, photo = pid) {
+  try {
     if (!o || typeof o !== 'object' || !Array.isArray(o.p)) return null;
-    const m = o.p.slice(0, MAX_PAX).map(p => (Array.isArray(p) ? { n: txt(p[0], LIMITS.name), role: txt(p[1], LIMITS.role), line: txt(p[2], LIMITS.line), photo: pid(p[3]) } : null)).filter(p => p && p.n);
+    const m = o.p.slice(0, MAX_PAX).map(p => (Array.isArray(p) ? { n: txt(p[0], LIMITS.name), role: txt(p[1], LIMITS.role), line: txt(p[2], LIMITS.line), photo: photo(p[3]) } : null)).filter(p => p && p.n);
     const fam = txt(o.f, LIMITS.fam), from = txt(o.r, LIMITS.from);
     if (m.length < MIN_PAX || !fam || !from) return null;
-    const x = Array.isArray(o.x) && txt(o.x[0], LIMITS.xName) ? { n: txt(o.x[0], LIMITS.xName), line: txt(o.x[1], LIMITS.line), photo: pid(o.x[2]) } : null;
-    const mem = (Array.isArray(o.m) ? o.m : []).slice(0, LIMITS.mem).map(p => (Array.isArray(p) ? { photo: pid(p[0]), cap: txt(p[1], LIMITS.cap) } : null)).filter(p => p && p.photo);
-    return { fam, from, m, x, famPhoto: pid(o.fp), mem, letter: typeof o.l === 'string' && txt(o.l, LIMITS.letter) ? txt(o.l, LIMITS.letter) : LETTER_1, s: (Number(o.s) >>> 0) };
+    const x = Array.isArray(o.x) && txt(o.x[0], LIMITS.xName) ? { n: txt(o.x[0], LIMITS.xName), line: txt(o.x[1], LIMITS.line), photo: photo(o.x[2]) } : null;
+    const mem = (Array.isArray(o.m) ? o.m : []).slice(0, LIMITS.mem).map(p => (Array.isArray(p) ? { photo: photo(p[0]), cap: txt(p[1], LIMITS.cap) } : null)).filter(p => p && p.photo);
+    return { fam, from, m, x, famPhoto: photo(o.fp), mem, letter: typeof o.l === 'string' && txt(o.l, LIMITS.letter) ? txt(o.l, LIMITS.letter) : LETTER_1, s: (Number(o.s) >>> 0) };
+  } catch (e) { return null; }
+}
+
+const PV_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{100,600000}$/;
+/** The maker's "Preview with my photos" (only on that phone, never a link): { o: the same data object a link carries,
+ *  with placeholder photo ids, ph: { id: small local JPEG data: URL } } → the family, photos as those data: URLs. */
+export function readPreview(v) {
+  try {
+    const ph = v && v.ph; if (!ph || typeof ph !== 'object') return null;
+    return readFamily(v.o, id => { const u = pid(id) && ph[id]; return typeof u === 'string' && PV_RE.test(u) ? u : ''; });
   } catch (e) { return null; }
 }
 
