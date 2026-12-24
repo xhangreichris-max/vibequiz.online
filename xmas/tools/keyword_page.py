@@ -54,18 +54,14 @@ AD_AFTER = 6   # the native ad comes after this many items
 
 
 def ad_slots(esc, season, p):
-    """The two Adsterra slots, or ("", "") when ads are off (xmas/data/site.json "ads") or the page isn't a keyword
-    content page, or the page's own data says "ads": false (Bible verses, religious, kids, teacher, family). The scripts are NOT in the HTML: js/luxe/ads.js loads them when a slot nears the screen."""
-    codes = season.get("ad_codes") or {}
-    if season.get("ads") != "on" or p.get("ads") is False or not p["path"].startswith(("wishes/", "bible-verses/")) or not codes:
+    """★4 (/xmas/ads.json "wishes_end", switched at runtime): one native banner at the end of the list, before the FAQ,
+    on the wishes pages only, never where the page's own data says "ads": false (kids, religious, teacher, family) and
+    never on the Bible-verse pages. Returns ("", slot html); the slot carries its loader (js/core/adslots.js), so pages
+    without a slot load no ad code at all."""
+    if p.get("ads") is False or not p["path"].startswith("wishes/"):
         return "", ""
-    n, b = codes["native"], codes["banner"]
-    native = (f'<div class="ad-slot ad-native" data-ad="native" data-src="{esc(n["script"])}">'
-              f'<p class="ad-label">Advertisement</p><div class="ad-box"><div id="{esc(n["container"])}"></div></div></div>')
-    banner = (f'<section class="sec ad-sec"><div class="ad-slot ad-banner" data-ad="banner" data-src="{esc(b["script"])}" '
-              f'data-key="{esc(b["key"])}" data-w="{int(b["width"])}" data-h="{int(b["height"])}">'
-              f'<p class="ad-label">Advertisement</p><div class="ad-frame" style="width:{int(b["width"])}px;height:{int(b["height"])}px"></div></div></section>')
-    return native, banner
+    return "", ('<section class="sec ad-sec"><div class="ad-slot" data-ad-slot="wishes_end" data-ad-type="native"></div>'
+                '<script type="module" src="/xmas/js/core/adslots.js"></script></section>')
 
 
 def build_keyword(sp, lx, site, p, by_path, verses, prices, season):

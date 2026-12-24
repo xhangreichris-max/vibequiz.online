@@ -239,7 +239,10 @@ body.a2 .env[data-n="1"],body.a2 #piece .pp[data-n="1"],body.a2 .frag[data-n="1"
 body.a2 .env[data-n="2"],body.a2 #piece .pp[data-n="2"],body.a2 .frag[data-n="2"],body.a2 #pieces i.on:nth-of-type(2){background-image:image-set(url(../art/express/piece2.avif) type('image/avif'),url(../art/express/piece2.webp) type('image/webp'))}
 body.a2 .env[data-n="3"],body.a2 #piece .pp[data-n="3"],body.a2 .frag[data-n="3"],body.a2 #pieces i.on:nth-of-type(3){background-image:image-set(url(../art/express/piece3.avif) type('image/avif'),url(../art/express/piece3.webp) type('image/webp'))}
 body.a2 .env[data-n="4"],body.a2 #piece .pp[data-n="4"],body.a2 .frag[data-n="4"],body.a2 #pieces i.on:nth-of-type(4){background-image:image-set(url(../art/express/piece4.avif) type('image/avif'),url(../art/express/piece4.webp) type('image/webp'))}
-body.a2 #piece .pp{clip-path:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;padding:15% 14% 12%;filter:drop-shadow(0 20px 40px #000)}
+/* the piece's paper: its own width (from the screen, min / max) and its image's aspect ratio, padding as a share of that
+   width. (Percent padding is measured against the full-screen overlay: on a desktop it left the text 40-100 px.) */
+body.a2 #piece .pp{--ar:1;--pw:clamp(260px,min(86vw,calc(70vh * var(--ar))),420px);box-sizing:border-box;width:var(--pw);aspect-ratio:var(--ar);height:auto;overflow:hidden;clip-path:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;padding:calc(var(--pw) * .15) calc(var(--pw) * .14) calc(var(--pw) * .12);filter:drop-shadow(0 20px 40px #000)}
+body.a2 #piece .pp[data-n="1"]{--ar:.911} body.a2 #piece .pp[data-n="2"]{--ar:1.073} body.a2 #piece .pp[data-n="3"]{--ar:.841} body.a2 #piece .pp[data-n="4"]{--ar:1.173}
 body.a2 #pieces i{width:18px;height:16px;border-radius:1px}
 body.a2 #pieces i.on{border:0;background-color:transparent;background-size:contain;background-position:center;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 0 4px #e9c46a)}
 body.a2 .frag{width:84px;height:76px;background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;box-shadow:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
@@ -310,3 +313,13 @@ body.a7 .xc[data-theme="kraft"]{--frame:image-set(url(../art/express/card-kraft-
 @media (prefers-reduced-motion:reduce){.xc-front,.xc7,.xc8{transition:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* the sponsored chip (free ride, /xmas/ads.json express_chapter_chips): muted outline, never gold, top-right under the
+   HUD, 80 px below "Skip to the letter"; it hides (.away) whenever a story tap comes within 80 px */
+.adchip{position:fixed;z-index:30;top:calc(3vh + 152px + var(--safe-t));right:max(10px,calc(50vw - 250px));display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;box-sizing:border-box;border:1px solid #ffffff4d;border-radius:99px;background:#0000004d;color:#e6e1d6b3;font:500 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;text-decoration:none;transition:opacity .3s}
+.adchip b{font-weight:700;letter-spacing:.08em}
+.adchip.away{opacity:0;pointer-events:none}
+.adchip[hidden]{display:none}
+.adchip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* ★1: the banner below the open letter (sandboxed frame) */
+#sheet .ad-end{margin:14px auto 0}
+#sheet .ad-end .ad-label{color:#b9a57e}

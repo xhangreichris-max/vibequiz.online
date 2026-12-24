@@ -186,6 +186,8 @@ def build_maker(sp, site, season):
 <p><a class="lx-btn" href="/xmas/pro/make.html" data-pro-link>See all Pro styles</a></p>
 </section>
 
+<!-- ★2 (/xmas/ads.json express_maker): one banner below the whole maker, above the questions; lazy -->
+<div class="xp-sec"><div class="ad-slot" data-ad-slot="express_maker" data-ad-sizes="728x90,300x250"></div></div>
 <section class="xp-sec xp-faq" aria-labelledby="faq-h">
 <h2 id="faq-h">Questions</h2>
 {faq_html}
@@ -199,6 +201,7 @@ def build_maker(sp, site, season):
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/xmas/js/express/maker.js"></script>
+<script type="module" src="/xmas/js/core/adslots.js"></script>
 </body>
 </html>
 """)
