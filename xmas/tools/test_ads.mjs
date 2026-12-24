@@ -9,7 +9,9 @@ import { launch, sleep } from './cdp.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-process.env.CHROME_ARGS = ((process.env.CHROME_ARGS || '') + ' --disable-features=AudioServiceOutOfProcess').trim();
+// no test browser may ever reach the ad network (never test ad fill): bauval.org resolves to this machine, and sandboxed
+// frames stay in the page's process so the stand-in answers them too (a sandboxed frame's own process isn't intercepted)
+process.env.CHROME_ARGS = ((process.env.CHROME_ARGS || '') + ' --disable-features=AudioServiceOutOfProcess,IsolateSandboxedIframes --host-resolver-rules=MAP bauval.org 127.0.0.1,MAP www.bauval.org 127.0.0.1').trim();
 const BASE = process.env.BASE || 'http://localhost:8770';
 const SHOTS = resolve(process.argv[2] || 'ads-shots'); mkdirSync(SHOTS, { recursive: true });
 let fails = 0, port = 11200;

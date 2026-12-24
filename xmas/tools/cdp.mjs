@@ -17,10 +17,12 @@ function findChrome() {
 }
 
 /** → { send(method, params), on(fn), off(fn), close() } */
+// every test browser: the ad host resolves to this machine, so no automation can ever load a real ad (never test ad fill)
+const NO_ADS = '--host-resolver-rules=MAP bauval.org 127.0.0.1,MAP www.bauval.org 127.0.0.1';
 export async function launch(port = 9333) {
   const chrome = spawn(findChrome(), [`--remote-debugging-port=${port}`, '--headless=new', '--no-first-run', '--hide-scrollbars',
     '--mute-audio', `--user-data-dir=${join(tmpdir(), 'cdp-' + Date.now())}`,
-    ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean), 'about:blank'], { stdio: 'ignore' });
+    ...(process.env.CHROME_ARGS || '').split(/\s+(?=--)/).map(s => s.trim()).filter(Boolean).filter(a => !a.startsWith('--host-resolver-rules')), NO_ADS, 'about:blank'], { stdio: 'ignore' });
   let page = null;
   for (let i = 0; i < 50 && !page; i++) {
     try { page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch (e) { /* starting */ }

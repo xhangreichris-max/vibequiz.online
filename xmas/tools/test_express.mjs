@@ -13,7 +13,9 @@ import { PRESETS } from '../public/js/express/presets.js';
 import { toneLines } from '../public/js/express/tones.js';
 
 // headless Chrome on Windows can hang new AudioContext() with the out-of-process audio service
-process.env.CHROME_ARGS = ((process.env.CHROME_ARGS || '') + ' --disable-features=AudioServiceOutOfProcess').trim();
+// no test browser may ever reach the ad network (never test ad fill): bauval.org resolves to this machine, and sandboxed
+// frames stay in the page's process so the stand-in answers them too (a sandboxed frame's own process isn't intercepted)
+process.env.CHROME_ARGS = ((process.env.CHROME_ARGS || '') + ' --disable-features=AudioServiceOutOfProcess,IsolateSandboxedIframes --host-resolver-rules=MAP bauval.org 127.0.0.1,MAP www.bauval.org 127.0.0.1').trim();
 const [BASE = 'http://127.0.0.1:8766', SHOTS = 'shots', PHOTOS = '.', PORT = '9361'] = process.argv.slice(2);
 const REACT = 700, PIECE_READ = 1800;
 mkdirSync(SHOTS, { recursive: true });
