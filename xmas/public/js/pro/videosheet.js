@@ -120,22 +120,15 @@ export function openVideoSheet(opts) {
     v.src = url; v.controls = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
     el('p', 'vs-note', `${Math.min(r.w, r.h)}p · ${r.fps} fps · ${(r.file.size / 1048576).toFixed(1)} MB · made in ${Math.round(r.seconds)} s${r.hasAudio ? ' · 🎵 music' : ' · no sound on this device'}`, body);
     const row = el('div', 'vs-row', null, body);
-    const share = el('button', 'btn gold', '📤 Share', row); share.type = 'button';
-    const save = el('a', 'btn', '⬇️ Save', row); save.href = url; save.download = r.file.name;
+    // Share = the receiver film LINK on WhatsApp (never the file alone): everyone who gets it lands on vibequiz.online
+    const text = `🎄 ${opts.to}, I made you a Christmas film! Watch it here: ${opts.link}`;
+    const share = el('a', 'btn gold wa', '💬 Send link on WhatsApp', row); share.href = waUrl(text); share.target = '_blank'; share.rel = 'noopener';
+    const save = el('a', 'btn', '⬇️ Save video', row); save.href = url; save.download = r.file.name;   // the MP4, for the sender only
     if (tier === 'free' && opts.houseAds && !(opts.isPro && opts.isPro())) {   // once, after the first save of a free video
       save.addEventListener('click', () => setTimeout(() => import('./house.js')
         .then(m => m.showHouseAd({ reason: 'saved', onUpgrade: () => opts.onUpgrade && opts.onUpgrade() })).catch(() => {}), 700), { once: true });
     }
-    const text = `🎄 ${opts.to}, I made you a Christmas film! Open it here: ${opts.link}`;
-    share.addEventListener('click', async () => {
-      // decided synchronously inside the tap, so the WhatsApp tab below is not blocked as a popup
-      const canFiles = !!(navigator.canShare && navigator.canShare({ files: [r.file] }));
-      if (canFiles) { try { await navigator.share({ files: [r.file], text }); } catch (e) { /* cancelled: the Save button stays */ } return; }
-      save.click();
-      window.open(waUrl(`🎄 I made you a Christmas film! Open yours: ${opts.link}`), '_blank', 'noopener');
-      toast('Video saved: attach it from your gallery in WhatsApp');
-    });
-    el('p', 'vs-note', 'Tip: share it to WhatsApp Status, or send it with the link so they can open the film too.', body);
+    el('p', 'vs-note', 'Send the link so they can watch the film. Saved the video? Post it with the link too.', body);
   }
 
   choose();
