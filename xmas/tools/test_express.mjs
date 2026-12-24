@@ -12,6 +12,8 @@ import { encodeExpress, encodeExpressCompact } from '../public/js/core/payload.j
 import { PRESETS } from '../public/js/express/presets.js';
 import { toneLines } from '../public/js/express/tones.js';
 
+// headless Chrome on Windows can hang new AudioContext() with the out-of-process audio service
+process.env.CHROME_ARGS = ((process.env.CHROME_ARGS || '') + ' --disable-features=AudioServiceOutOfProcess').trim();
 const [BASE = 'http://127.0.0.1:8766', SHOTS = 'shots', PHOTOS = '.', PORT = '9361'] = process.argv.slice(2);
 const REACT = 700, PIECE_READ = 1800;
 mkdirSync(SHOTS, { recursive: true });
@@ -32,14 +34,21 @@ async function open(view, { slow = false } = {}) {
     if (m.method === 'Network.requestWillBeSent') reqs[m.params.requestId] = m.params.request.url;
     if (m.method === 'Network.loadingFinished') { const u = reqs[m.params.requestId] || ''; bytes[u] = (bytes[u] || 0) + m.params.encodedDataLength; }
     if (m.method === 'Fetch.requestPaused') {
+      const u = m.params.request.url;
+      if (/^https?:\/\/(www\.)?bauval\.org\//.test(u)) {   // the ad host: a grey stand-in, nothing reaches Adsterra
+        const js = `(function(){var o=window.atOptions||{};document.write('<div style="width:'+o.width+'px;height:'+o.height+'px;box-sizing:border-box;border:2px dashed #888;background:repeating-linear-gradient(45deg,#ddd,#ddd 8px,#eee 8px,#eee 16px);font:600 12px system-ui;color:#555;display:flex;align-items:center;justify-content:center">TEST · '+o.width+'×'+o.height+' banner (no ad)</div>')})();`;
+        return b.send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/javascript' }], body: Buffer.from(js).toString('base64') });
+      }
+      if (!/res\.cloudinary\.com/.test(u)) return b.send('Fetch.continueRequest', { requestId: m.params.requestId });
       const n = /testph(\d)/.exec(m.params.request.url)?.[1] || '1';
       b.send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'image/jpeg' }],
         body: readFileSync(join(PHOTOS, `testph${n}.jpg`)).toString('base64') });
     }
   });
   for (const d of ['Runtime', 'Log', 'Network', 'Page']) await b.send(d + '.enable');
-  await b.send('Fetch.enable', { patterns: [{ urlPattern: '*res.cloudinary.com*' }] });
-  await b.send('Emulation.setDeviceMetricsOverride', { width: view[0], height: view[1], deviceScaleFactor: 2, mobile: true });
+  await b.send('Fetch.enable', { patterns: [{ urlPattern: '*res.cloudinary.com*' }, { urlPattern: '*bauval.org*' }] });
+  if (process.env.INJECT_CSS) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=${JSON.stringify(process.env.INJECT_CSS)};document.head.appendChild(s)})` });   // diagnosis only
+  await b.send('Emulation.setDeviceMetricsOverride', { width: view[0], height: view[1], deviceScaleFactor: +(process.env.DPR || (view[0] > 820 ? 1 : 2)), mobile: true });
   await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await b.send('Network.setCacheDisabled', { cacheDisabled: true });
   if (slow) await b.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
@@ -92,7 +101,8 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
   await b.goto(url || link(c));
   await sleep(1500);
   await shot(b, `${name}-00-hero`);
-  const shotScenes = new Set([0]); const shotMoments = new Set(); let lastTrace = '', missTries = 0, t0 = 0, tEnd = 0, lastAct = Date.now(), unreach = [], pieceShot = false, chapShot = false, letterShot = false, skipped = false;
+  const shotScenes = new Set([0]); const shotMoments = new Set(); const chipSeen = new Set(), chipShots = new Set(), chipNear = []; let chipMin = 9999, chipInfo = null;
+  let pieceN = 0, lastTrace = '', missTries = 0, t0 = 0, tEnd = 0, lastAct = Date.now(), unreach = [], pieceShot = false, chapShot = false, letterShot = false, skipped = false;
   for (;;) {
     const evS = Date.now();
     if (process.env.TRACE && !b.dbg) { b.dbg = true; await b.send('Debugger.enable'); b.on(m => { if (m.method === 'Debugger.paused') { console.log('   !! PAUSED: ' + m.params.reason + ' | ' + m.params.callFrames.slice(0, 12).map(f => `${f.functionName || '(anon)'} @ ${f.url.split('/').pop()}:${f.location.lineNumber + 1}:${f.location.columnNumber + 1}`).join(' <- ')); process.exit(3); } }); }
@@ -119,9 +129,18 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
     missTries = 0;
     if (!(a.inView && a.hit)) unreach.push(`${a.kind} ${a.id} scene ${a.scene} at ${Math.round(a.x)},${Math.round(a.y)} hit=${a.hit}`);
     if (!shotScenes.has(a.scene)) { shotScenes.add(a.scene); await shot(b, `${name}-${String(a.scene).padStart(2, '0')}-scene`); }
+    { // the sponsored chip: never within 80 px of what the reader taps; a screenshot the first time it shows in each scene
+      const c = await within(b.eval(`(()=>{const e=document.getElementById('adchip');if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return {away:e.classList.contains('away'),l:r.left,t:r.top,r:r.right,b:r.bottom,h:r.height,href:e.href,rel:e.rel,target:e.target,text:e.textContent.trim()}})()`), 10000, 'chip');
+      if (c && !c.away) {
+        const dx = Math.max(a.l - c.r, c.l - (a.l + a.w), 0), dy = Math.max(a.t - c.b, c.t - (a.t + a.h), 0), d = Math.round(Math.hypot(dx, dy));
+        chipSeen.add(a.scene); chipMin = Math.min(chipMin, d); chipInfo = c;
+        if (d < 80) chipNear.push(`${a.id} in scene ${a.scene}: ${d} px`);
+        if (!chipShots.has(a.scene)) { chipShots.add(a.scene); await shot(b, `${name}-chip-s${a.scene}`); }
+      }
+    }
     if (a.kind === 'piece') {
       await sleep(PIECE_READ);
-      if (!pieceShot) { pieceShot = true; await shot(b, `${name}-piece`); }
+      pieceN = (pieceN || 0) + 1; if (!pieceShot || process.env.VIEW) { pieceShot = true; await shot(b, `${name}-piece${process.env.VIEW ? pieceN : ''}`); }
       await tapAt(b, a.x, a.y);
     } else if (a.kind === 'frost') {
       await sleep(REACT);
@@ -142,8 +161,15 @@ async function ride(name, view, c, { skipAtScene = null, url = null } = {}) {
     lastAct = Date.now();
     await sleep(350);
   }
-  await sleep(2500);
+  await sleep(4000);
   await shot(b, `${name}-${skipped ? 'skip-' : ''}arrival`);
+  const ad = await b.eval(`(()=>{const s=document.getElementById('adEnd');if(!s)return null;const f=s.querySelector('iframe'),r=s.getBoundingClientRect(),c=document.getElementById('xc8').getBoundingClientRect(),re=document.getElementById('re').getBoundingClientRect();return {size:s.dataset.adSize||'',sandbox:f&&f.getAttribute('sandbox'),label:(s.querySelector('.ad-label')||{}).textContent,below:r.top>=re.bottom-1,top:Math.round(r.top),bottom:Math.round(r.bottom),onScreen:r.bottom<=innerHeight+1,cardBottom:Math.round(c.bottom)}})()`);
+  if (!process.env.NO_ADS) {
+    ok(!!ad && ad.sandbox === 'allow-scripts allow-popups allow-popups-to-escape-sandbox' && ['300x250', '320x50'].includes(ad.size) && ad.label === 'Advertisement' && ad.below && ad.onScreen,
+      `${name}: ★1 banner below the open letter: ${ad && ad.size}, sandbox "${ad && ad.sandbox}", under "Ride again", on screen (${ad && ad.top}–${ad && ad.bottom} px)`);
+    if (!skipped) ok(chipSeen.size >= 5 && !chipNear.length && chipInfo && /AD · Sponsored/.test(chipInfo.text) && chipInfo.rel === 'sponsored noopener' && chipInfo.target === '_blank' && chipInfo.h >= 44,
+      `${name}: "AD · Sponsored" chip in ${chipSeen.size} chapters, never within 80 px of a tap (closest ${chipMin} px)${chipNear.length ? ': ' + chipNear.join(', ') : ''}`);
+  }
   const end = await b.eval(`(()=>{const k=document.getElementById('kiosk'),bd=document.getElementById('bd'),
     cells=[...bd.querySelectorAll('.v')].map(v=>[...v.children].map(c=>c.textContent).join('').trimEnd()),
     bdR=bd.getBoundingClientRect(),over=[...bd.querySelectorAll('b')].some(c=>c.getBoundingClientRect().right>bdR.right+1),
@@ -195,6 +221,8 @@ async function lcp(view, url) {
 const P = toneLines('p', 'Aanya');
 const long = 'Alexandra-Maria', long16 = 'Christopher-John';   // 15 and 16 letters
 const which = process.argv[6] || 'all';
+// VIEW=1240x671 (any size): one ride at that size with a screenshot of every letter piece (the desktop layout check)
+if (which === 'view') { const v = process.env.VIEW.split('x').map(Number); await ride(`view-${process.env.VIEW}`, v, { to: 'Aanya', from: 'Chris', tn: 'p', l: P, ph: ['testph1aaa', 'testph2aaa', 'testph3aaa'] }); }
 if (which === 'demo') await ride('demo', [390, 800], {}, { url: process.argv[7] });
 if (which === 'b390') await ride('390-0photos-longname-emoji', [390, 800], { to: long16, from: long, tn: 'f',
   l: toneLines('f', long16).map((x, i) => (i === 1 ? 'This year you made me laugh 😂🎄 on days I really needed it ❤️' : x)) });

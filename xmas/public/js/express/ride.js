@@ -4,6 +4,7 @@
 // the polaroid is hidden and the beat stays; each chapter's painting loads while the chapter before it plays;
 // "Skip to the letter ›" jumps to the arrival with the whole letter; ?preview=1 = the sender's own preview.
 import { decodeExpress } from '../core/payload.js';
+import { adConfig, adSlot } from '../core/adslots.js';
 import { photoUrl } from '../core/site.js';
 import { PRESETS } from './presets.js';
 import { SP, CHAPTER_MS, FROST_CLEAR, LANTERN_HOLD_MS, BOARD_MIN_CELLS, BOARD_MAX_CELLS, SNOW_FLAKES, LOAD_WAIT_MS } from './config.js';
@@ -141,14 +142,22 @@ function piece(n, el) {
   return new Promise(res => {
     const [x, y] = ctr(el); sparks(x, y); chime(); buzz(30); el.classList.remove('on'); el.style.display = 'none';
     document.querySelector('#piece .pp').dataset.n = n + 1;
-    $('pn').textContent = `PIECE ${n + 1} OF 4`; $('pt').textContent = ''; $('piece').classList.add('on'); type($('pt'), PIECES(n), 30);
+    $('pn').textContent = `PIECE ${n + 1} OF 4`; fitPiece(PIECES(n)); $('pt').textContent = ''; $('piece').classList.add('on'); type($('pt'), PIECES(n), 30);
     $('piece').onclick = () => { $('piece').onclick = null; $('piece').classList.remove('on'); setPieces(n + 1); tone(N(96), now(), 0.5, 'sine', 0.06); res(); };
   });
+}
+/** The piece's text at a size that fits inside its paper (the paper keeps its image's shape): measured hidden, full text. */
+function fitPiece(txt) {
+  const pp = document.querySelector('#piece .pp'), pt = $('pt'); pt.style.fontSize = ''; pt.style.visibility = 'hidden'; pt.textContent = txt;
+  let fs = parseFloat(getComputedStyle(pt).fontSize) || 21;
+  while (pp.scrollHeight > pp.clientHeight + 1 && fs > 13) { fs -= 1; pt.style.fontSize = fs + 'px'; }
+  pt.style.visibility = '';
 }
 function envTap(el) { return new Promise(r => { el.classList.add('on'); el.onclick = () => { el.onclick = null; r(); }; }); }
 
 // ---- chapters + scenes
 async function chapter(n, t, q, next) {
+  chip(false);
   $('chN').textContent = n; $('chT').textContent = t; $('chQ').textContent = q; $('chap').classList.add('on');
   tone(N(55), now(), 2.5, 'sine', 0.05);
   const g = gen; await Promise.all([wait(CHAPTER_MS), next ? load(next) : null]);   // the painting is ready when the card lifts
@@ -163,7 +172,7 @@ async function run() {
   await chapter('CHAPTER I', 'Platform 25', 'Christmas Eve. One train leaves at midnight.', 1);
   show(1, 'PLATFORM 25'); $('hud').classList.add('on'); $('skip').hidden = false; cam('cam1', 1.35, 0, 8, 0); await wait(80); cam('cam1', 1, 0, 0, 5000);
   await say($('t1'), 'The station is quiet. Almost midnight…', 50);
-  hint('h1', 'Tap the station clock'); await tap($('tClock')); hint('h1', '');
+  hint('h1', 'Tap the station clock'); await tap($('tClock')); hint('h1', ''); chip(true);
   cam('cam1', 2.3, 0, 30, 1600); for (let i = 0; i < 3; i++) bell(now() + i * 1.1); $('clockGlow').style.width = '60%'; await wait(1200);
   await say($('t1'), 'Twelve o\'clock. Right on time.', 45); await wait(1400); cam('cam1', 1, 0, 0, 1800);
   await say($('t1'), 'A ticket was waiting, with your name on it.', 45);
@@ -178,7 +187,7 @@ async function run() {
   await chapter('CHAPTER II', 'The Memory Car', 'Every journey starts somewhere.', 2);
   $('bigsteam').classList.remove('on'); snowOn = false; startChug(); show(2, 'COACH 1'); cam('cam2', 1.5, 0, 22, 0); await wait(80); cam('cam2', 1, 0, 0, 5500);
   await say($('t2'), 'Your compartment, First Class.', 45); await wait(1200);
-  await say($('t2'), 'It\'s a little dark in here…', 45); hint('h2', 'Tap the lamp'); await tap($('tLamp')); hint('h2', '');
+  await say($('t2'), 'It\'s a little dark in here…', 45); hint('h2', 'Tap the lamp'); await tap($('tLamp')); hint('h2', ''); chip(true);
   $('s2').classList.add('lit'); $('lampGlow').classList.remove('off'); tone(N(79), now(), 1, 'sine', 0.05); await wait(1000);
   await say($('t2'), 'The window is frozen over.', 45); hint('h2', 'Wipe the frost off the window'); await frost();
   chime(); cam('cam2', 1.35, 0, 6, 2200); await say($('t2'), SLOT_PH[0] ? 'Where it all began.' : 'The whole world, rolling by.', 55); await wait(2200); cam('cam2', 1, 0, 0, 1800);
@@ -200,7 +209,7 @@ async function run() {
   await chapter('CHAPTER III', 'The Dining Car', 'A table, set for one special guest.', 4);
   show(4, 'COACH 2'); cam('cam4', 1.7, 0, 30, 0); await wait(80); cam('cam4', 1, 0, 0, 6000);
   await say($('t4'), 'Dinner is served…', 50); await wait(2500);
-  await say($('t4'), '…but first, light the candle.', 45); hint('h4', 'Tap the candle'); await tap($('tCandle')); hint('h4', '');
+  await say($('t4'), '…but first, light the candle.', 45); hint('h4', 'Tap the candle'); await tap($('tCandle')); hint('h4', ''); chip(true);
   $('s4').classList.add('lit'); $('cg1').classList.remove('off'); setTimeout(() => $('cg2').classList.remove('off'), 500); noise(0.3, 3000, 800, 0.12); await wait(900);
   await say($('t4'), 'Someone reserved this table.', 45); hint('h4', 'Lift the silver cover'); await tap($('tCloche')); hint('h4', '');
   $('s4').classList.add('open'); $('cloche').classList.add('up'); tone(N(91), now(), 1.4, 'sine', 0.08); tone(N(98), now() + 0.05, 1.2, 'sine', 0.05); await wait(1600); chime();
@@ -212,7 +221,7 @@ async function run() {
   // V · TUNNEL
   await chapter('CHAPTER IV', 'The Tunnel', 'Not every part of the year was bright.', 5);
   stopChug(); music('sil'); show(5, 'TUNNEL'); noise(2.5, 120, 60, 0.25, 'lowpass');
-  await say($('t5'), 'Even in the dark…', 60); hint('h5', 'Touch and drag to carry the lantern'); await lantern();
+  await say($('t5'), 'Even in the dark…', 60); hint('h5', 'Touch and drag to carry the lantern'); await lantern(); chip(true);
   hint('h5', '');
   const echo = $('echo'); echo.replaceChildren(...['you', 'were', 'my', 'lantern.'].map(w => { const s = document.createElement('span'); s.textContent = w; return s; }));
   for (const s of echo.children) { await wait(600); s.classList.add('on'); tone(N(72 + Math.random() * 7 | 0), now(), 1.2, 'sine', 0.04); }
@@ -224,7 +233,7 @@ async function run() {
   music('jb'); snowOn = true; startChug(); show(6, 'COACH 2026');
   const st6 = $('s6').querySelector('.stage'); st6.classList.remove('go'); void st6.offsetWidth; st6.classList.add('go');
   await say($('t6'), 'Halfway across the sky…', 50); await wait(4000); await say($('t6'), '…the moon came out to see you.', 45); await wait(9000);
-  hint('h6', 'Tap the moon and make a wish'); await tap($('moonT')); hint('h6', ''); $('moonGlow').style.width = '34%'; shootStar(); chime();
+  hint('h6', 'Tap the moon and make a wish'); await tap($('moonT')); hint('h6', ''); chip(true); $('moonGlow').style.width = '34%'; shootStar(); chime();
   await say($('t6'), 'Wish granted.', 55); await wait(1200);
   startFx();
   textPts(S.to, Math.min(SW * 0.24, 110), H * 0.74, RM ? 7 : 4).forEach(([x, y]) => parts.push({ x: x + (Math.random() - 0.5) * 40, y: H + 20, tx: x, ty: y, e: 0.015 + Math.random() * 0.03, r: 1.2, a: 1, c: Math.random() < 0.6 ? '#ffd27a' : '#fff6d8', ph: Math.random() * 9 }));
@@ -233,7 +242,7 @@ async function run() {
   await chapter('CHAPTER VI', 'The Mail Car', 'Letters for 2027.', 7);
   show(7, 'COACH 2027'); cam('cam7', 1.7, 0, 32, 0); await wait(80); cam('cam7', 1, 0, 0, 6000);
   await say($('t7'), 'Thousands of letters, going everywhere…', 45); await wait(2600);
-  await say($('t7'), '…one of them is for you.', 50); hint('h7', 'Open the mail sack'); await tap($('tSack')); hint('h7', '');
+  await say($('t7'), '…one of them is for you.', 50); hint('h7', 'Open the mail sack'); await tap($('tSack')); hint('h7', ''); chip(true);
   const [sx0, sy0] = ctr($('tSack')); noise(0.6, 900, 300, 0.2);
   for (let i = 0; i < 16; i++) {
     const f = document.createElement('div'); f.className = 'fly'; f.style.left = sx0 - 23 + 'px'; f.style.top = sy0 - 15 + 'px'; document.body.appendChild(f);
@@ -414,10 +423,47 @@ async function arrival(skipped) {
   }
   confetti();
   $('sheet').classList.add('on');
+  if (!PREVIEW) setTimeout(endBanner, 1300);   // once the sheet has risen: below the letter, never in the sender's preview
+}
+
+// ---- the sponsored chip (free ride only; /xmas/ads.json express_chapter_chips): one muted "AD · Sponsored" link in the
+// same place in every chapter, shown only after the chapter's main tap, hidden when a new chapter starts. Never a reward
+// or a gate: nothing waits for it. It steps out of the way (hides) whenever a tap ring, hint, next button, "Skip to the
+// letter" or a letter piece comes within 80 px of it.
+let chipEl = null, chipWant = false, chipTimer = 0;
+function makeChip(href) {
+  const a = document.createElement('a'); a.id = 'adchip'; a.className = 'adchip'; a.href = href; a.target = '_blank'; a.rel = 'sponsored noopener';
+  a.setAttribute('aria-label', 'Advertisement: sponsored link, opens in a new tab'); a.hidden = true;
+  a.innerHTML = '<b>AD</b> · Sponsored <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  document.body.appendChild(a); chipEl = a; if (chipWant) chip(true);
+}
+function chip(on) {
+  chipWant = on; if (!chipEl) return;
+  clearInterval(chipTimer);
+  if (!on) { chipEl.hidden = true; return; }
+  const away = () => {
+    const r = chipEl.getBoundingClientRect(), A = { l: r.left - 80, t: r.top - 80, r: r.right + 80, b: r.bottom + 80 };
+    const busy = $('piece').classList.contains('on') || $('chap').classList.contains('on');
+    const near = busy || [...document.querySelectorAll('.scene.on .tgt.on, .scene.on .env.on, .nextb.on, #skip:not([hidden]), .scene.on .hint, .scene.on .btn, .scene.on #punch, #ltn, .scene.on #cord, .scene.on #frost, .scene.on #dark:not(.gone), .scene.on #gl, #seal, .xc8.in')].some(e => {
+      if (e.classList.contains('hint') && !e.textContent.trim()) return false;
+      const q = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!q.width || !q.height || cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.05) return false;
+      return q.left < A.r && q.right > A.l && q.top < A.b && q.bottom > A.t;
+    });
+    chipEl.classList.toggle('away', near);
+  };
+  chipEl.hidden = false; away(); chipTimer = setInterval(away, 300);
+}
+/** ★1 (/xmas/ads.json express_ride_end): one banner below the open letter, in a sandboxed frame; 300x250 if there is room. */
+function endBanner() {
+  const sh = $('sheet'); if (!sh.classList.contains('on') || $('adEnd')) return;
+  const el = document.createElement('div'); el.id = 'adEnd'; el.className = 'ad-slot ad-end'; el.dataset.adSlot = 'express_ride_end'; el.setAttribute('data-ad-sandbox', '');
+  const card = $('xc8').getBoundingClientRect(), first = sh.firstElementChild.getBoundingClientRect();
+  el.dataset.adSizes = first.top - card.bottom >= 280 ? '300x250,320x50' : '320x50';
+  sh.appendChild(el); adSlot(el);
 }
 
 function skip() {
-  gen++;                                    // the running story stops where it is
+  gen++; chip(false);                                    // the running story stops where it is
   $('skip').hidden = true;
   ['piece', 'chap', 'full', 'bigsteam', 'flash', 'ltn'].forEach(id => $(id).classList.remove('on'));
   $('dark').classList.add('gone'); $('echo').replaceChildren();
@@ -440,7 +486,10 @@ function init() {
   $('re').onclick = () => location.reload();
   // the one labelled sponsored link (site.json); never in the sender's own preview
   const k = $('kiosk'), href = k.dataset.href || '';
-  if (!PREVIEW && /^https:\/\/[^\s"'<>{}]+$/.test(href)) { k.href = href; k.hidden = false; }
+  if (!PREVIEW && /^https:\/\/[^\s"'<>{}]+$/.test(href)) {
+    k.href = href;
+    adConfig().then(c => { k.hidden = !c.on('express_kiosk'); if (c.on('express_chapter_chips')) makeChip(href); });
+  }
   if (PREVIEW) {
     const chip = document.createElement('div'); chip.className = 'preview-chip'; chip.textContent = 'Preview: this is what they will see'; document.body.appendChild(chip);
     const mk = $('mk'); mk.textContent = 'Back to my letter ✦'; mk.removeAttribute('href'); mk.setAttribute('role', 'button'); mk.tabIndex = 0;

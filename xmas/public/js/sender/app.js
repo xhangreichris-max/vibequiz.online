@@ -372,7 +372,7 @@ function go(i) {
   if (s === 'verse') renderVerse();
   if (s === 'message') renderMessages();
   if (s === 'when') renderWhen();
-  if (s === 'share') { renderShare(); mountAds($('#ad-slot')); }
+  if (s === 'share') { renderShare(); mountAds($('#ad-slot'), 'window_share'); }
   scrollTo(0, 0);
 }
 

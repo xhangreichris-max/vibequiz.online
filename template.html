@@ -52,7 +52,10 @@
     </noscript>
   </div>
 
+  <style>#results-app[hidden]~.ad-slot[data-ad-slot="quiz_result"]{display:none}</style>
   <div id="results-app" hidden></div>
+  <!-- ★3 (/xmas/ads.json quiz_result): one banner after the result and its share buttons; only once a result is showing, lazy -->
+  <div class="ad-slot" data-ad-slot="quiz_result" data-ad-sizes="728x90,300x250"></div>
 
   <section id="all-results">
     <h2 class="visually-hidden">All Aesthetics</h2>
@@ -61,6 +64,8 @@
 
   <article id="quiz-article">
     {{ARTICLE_HTML}}
+    <!-- 7 (/xmas/ads.json quiz_article): the native banner at the end of the article, labelled Sponsored; lazy -->
+    <div class="ad-slot" data-ad-slot="quiz_article" data-ad-type="native"></div>
   </article>
 
   <section id="quiz-faq">
@@ -81,5 +86,6 @@
 
 <script type="application/json" id="quiz-data">{{QUIZ_DATA_JSON}}</script>
 <script src="/quiz-engine.min.js" defer></script>
+<script type="module" src="/xmas/js/core/adslots.js"></script>
 </body>
 </html>
