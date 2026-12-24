@@ -15,7 +15,7 @@ import { LETTER_1 } from '../public/js/family/config.js';
 const BASE = process.env.BASE || 'http://localhost:8770';
 const [SHOTS = 'family-maker-shots', PHOTOS = '.'] = process.argv.slice(2);
 mkdirSync(SHOTS, { recursive: true });
-let fails = 0, port = 9800;
+let fails = 0, port = 9800, PRICE_REPLY = null;   // what the stubbed Worker's GET /price answers (null: invalid → INR fallback)
 const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
 const b64u = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const fakeTok = p => b64u({ v: 1, exp: Math.floor(Date.now() / 1000) + 864e3, ...p }) + '.test';
@@ -33,7 +33,7 @@ async function open(view = [390, 844]) {
       if (m.params.request.method === 'OPTIONS') return b.send('Fetch.fulfillRequest', { requestId: id, responseCode: 204, responseHeaders: cors });
       if (/api\.cloudinary\.com/.test(u)) { up++; return json({ public_id: `xmas/testph${up}aaa` }); }
       if (/localhost:8787\/claim/.test(u)) { const card = JSON.parse(m.params.request.postData).card; claims.push(card); return json({ ok: true, card, token: fakeTok({ t: 'card', card, fam: 1 }), left: 8 }); }
-      if (/localhost:8787\/price/.test(u)) return json({ ok: true, currency: 'INR' });
+      if (/localhost:8787\/price/.test(u)) return json(PRICE_REPLY || { ok: true, currency: 'INR' });
       const n = /testph(\d)/.exec(u)?.[1] || '1';
       b.send('Fetch.fulfillRequest', { requestId: id, responseCode: 200, responseHeaders: [...cors, { name: 'Content-Type', value: 'image/jpeg' }], body: readFileSync(join(PHOTOS, `testph${((n - 1) % 3) + 1}.jpg`)).toString('base64') });
     }
@@ -197,6 +197,26 @@ if (!process.env.ONLY_PAY) {
   await shot(b, 'maker-8-buy-360');
   ok(!errors.length, `no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   b.close();
+}
+
+/* ================= outside India: the Worker's /price says USD → $9.99 everywhere on the page ================= */
+if (!process.env.ONLY_PAY) {
+  console.log('\n== maker 390×844, a visitor outside India (/price answers USD, as the Worker does for country ≠ IN)');
+  PRICE_REPLY = { ok: true, currency: 'USD', symbol: '$', pro: 1.99, family: 9.99, familyCards: 10, approx: null };
+  const { b, errors } = await open([390, 844]);
+  await b.send('Fetch.enable', { patterns: [{ urlPattern: 'http://localhost:8787/*' }] });
+  await b.goto(`${BASE}/xmas/family/`); await sleep(2000);
+  const lead = await txt(b, '#price-h + .fm-lead');
+  ok(/\$9\.99/.test(lead) && !/₹/.test(lead), `USD: "Part of the Family Pack" shows ${lead.match(/[$₹][\d.]+/)}`);
+  await type(b, '#fFam', 'Ng'); await type(b, '#fFrom', 'Wei'); await tap(b, '#fNext');
+  await type(b, '#fPax .fm-card:nth-child(1) input[type=text]', 'Wei'); await type(b, '#fPax .fm-card:nth-child(2) input[type=text]', 'Mei');
+  for (let i = 0; i < 5; i++) await tap(b, '#fNext');
+  await sleep(800);
+  const pay = await txt(b, '#fPay');
+  ok(/Get the Family Pack · \$9\.99/.test(pay) && /\$9\.99 one-time payment/.test(pay) && !/₹/.test(pay), `USD: the buy box says "Get the Family Pack · $9.99", no ₹ (${pay.slice(0, 90)}…)`);
+  await shot(b, 'maker-9-buy-usd');
+  ok(!errors.length, `USD: no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+  b.close(); PRICE_REPLY = null;
 }
 
 /* ================= Part B: Razorpay TEST mode, local dev Worker ================= */

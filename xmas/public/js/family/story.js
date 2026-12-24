@@ -56,7 +56,7 @@ function sample() {
 }
 
 /* ---------- small helpers (as in the demo) ---------- */
-function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); }
+function toast(t, ms = 2800, top = false) { const e = $('toast'); e.textContent = t; e.classList.toggle('top', top); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); }
 async function type(el, txt, ms = 40) { el.textContent = ''; for (const c of txt) { el.textContent += c; await wait(ms); } }
 async function say(el, txt, ms) { el.style.transition = 'opacity .5s'; el.style.opacity = 0; await wait(400); el.style.opacity = 1; await type(el, txt, ms); }
 const hint = (id, t) => { const e = $(id); e.textContent = t; e.style.display = t ? 'block' : 'none'; };
@@ -116,13 +116,13 @@ async function member(i, first) {
   cam('cam2', 2.6, -10, -4, 900); step(); await wait(300); step();
   show('s3', null, 's4'); const px = $('px' + i); if (px) px.classList.add('on');
   $('c3').textContent = m.n.toUpperCase() + (m.role ? ' · ' + m.role.toUpperCase() : ''); $('t3').textContent = ''; $('mood').style.background = MOODS[i % MOODS.length];
-  const ph = $('ph3'); ph.classList.remove('on'); ph.style.backgroundImage = `url('${photo(i)}')`; $('cone').classList.remove('on');
+  const ph = $('ph3'); ph.classList.remove('on'); ph.parentElement.classList.remove('lit'); ph.style.backgroundImage = `url('${photo(i)}')`; $('cone').classList.remove('on');
   cam('cam3', 1.45, 0, 12, 0); await wait(60); step(); cam('cam3', 1.12, 0, 8, 2600); await wait(900);
-  $('cone').classList.add('on'); click(); await wait(500); ph.classList.add('on'); const sw = $('sw3'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); tone(N(79), now(), 1.8, 'sine', 0.05);
+  $('cone').classList.add('on'); click(); await wait(500); ph.classList.add('on'); ph.parentElement.classList.add('lit'); const sw = $('sw3'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); tone(N(79), now(), 1.8, 'sine', 0.05);
   await wait(500); await say($('t3'), first ? `A first-class seat, reserved for ${m.n}.` : `${m.n}'s seat.`, 30); await wait(first ? 1200 : 700);
   cam('cam3', 1.3, 0, 26, 900); await wait(500);
   show('s4', null, lastOne ? 's5' : 's2'); cam('cam4', 2, 0, -10, 0); $('tgN').textContent = m.n.toUpperCase(); $('tgN').classList.remove('on'); $('tgY').classList.remove('on'); $('tgL').innerHTML = '';
-  await wait(60); cam('cam4', 1.55, 0, 6, 2200); await wait(800); $('tgN').classList.add('on'); await wait(300); await handwrite($('tgL'), m.line || 'Here for every moment of 2026.'); $('tgY').classList.add('on'); chime();
+  await wait(60); cam('cam4', 1.55, 0, 6, 2200); await wait(800); $('tgN').classList.add('on'); await wait(300); const tl = m.line || 'Here for every moment of 2026.'; fitTag(tl); await handwrite($('tgL'), tl); $('tgY').classList.add('on'); chime();
   await wait(first ? 1500 : 1000);
 }
 
@@ -216,11 +216,11 @@ async function run() {
   // VI · ARRIVAL: braking, steam, the portrait
   await chapter('CHAPTER VI', 'Arrival', 'The last stop is always home.');
   startChug(); music(null); await wait(900); screech(); $('steam').classList.add('on'); const s7 = $('s7'); s7.classList.add('shake'); buzz([60, 40, 60]); await wait(1100); stopChug(); s7.classList.remove('shake');
-  show('s8', 'ARRIVALS', 's9'); $('ph8').classList.remove('on'); $('ph8').style.backgroundImage = `url('${famPhoto()}')`; $('plq').style.opacity = 0; $('plq').innerHTML = '';
+  show('s8', 'ARRIVALS', 's9'); $('ph8').classList.remove('on'); $('ph8').parentElement.classList.remove('lit'); $('ph8').style.backgroundImage = `url('${famPhoto()}')`; $('plq').style.opacity = 0; $('plq').innerHTML = '';
   cam('cam8', 1.1, 0, -4, 0); await wait(400); $('steam').classList.remove('on'); cam('cam8', 1, 0, 0, 3200); whistle();
   await say($('t8'), 'Someone left a frame on the platform…', 42);
   hint('h8', 'Tap the frame'); await tap($('tP')); hint('h8', '');
-  step(); cam('cam8', 1.35, 0, 6, 2200); $('ph8').classList.add('on'); const s8 = $('sw8'); s8.classList.remove('go'); void s8.offsetWidth; s8.classList.add('go'); chime();
+  step(); cam('cam8', 1.35, 0, 6, 2200); $('ph8').classList.add('on'); $('ph8').parentElement.classList.add('lit'); const s8 = $('sw8'); s8.classList.remove('go'); void s8.offsetWidth; s8.classList.add('go'); chime();
   await wait(1300); $('plq').style.opacity = 1; await engraveText($('plq'), F.fam.toUpperCase() + ' · CHRISTMAS 2026'); sparks(...ctr($('plq')), 30);
   await say($('t8'), 'Every year, one more memory.', 40); await wait(1500);
   // midnight: hold to count down
@@ -250,7 +250,7 @@ async function buildFan() {
   await wait(200); const n = pas.length, gap = n > 5 ? 46 : n > 4 ? 60 : 70;
   [...fan.children].forEach((d, k) => { setTimeout(() => { d.style.opacity = 1; d.style.transform = `translate(-50%,${k * gap}%) rotate(${k % 2 ? 2.5 : -2.5}deg)`; tick(); }, k * 240 * SP); });
   await wait(n * 240 + 900); const sl = $('seal'), last = fan.lastElementChild; sl.style.top = `calc(9% + ${last.offsetHeight * ((n - 1) * gap / 100 + 1) + 12}px)`;
-  sl.classList.add('on'); chime(); sparks(view.W / 2, view.H * 0.62, 30); toast('One more ticket appeared…');
+  sl.classList.add('on'); chime(); sparks(view.W / 2, view.H * 0.62, 30); toast('One more ticket appeared…', 2000, true);   // above the tickets, never over the save buttons
   sl.onclick = () => { sl.classList.remove('wig'); void sl.offsetWidth; sl.classList.add('wig'); tick(); toast('Sealed until 24 December 2027. See you on board next year.'); };
 }
 function loadImg(src) { return new Promise(r => { if (!src) { r(null); return; } const im = new Image(), t = setTimeout(() => r(null), 8000); im.crossOrigin = 'anonymous'; im.onload = () => { clearTimeout(t); r(im); }; im.onerror = () => { clearTimeout(t); r(null); }; im.src = src; }); }   // never waits forever
@@ -276,6 +276,14 @@ async function saveTicket(m, i, extra) {
   await frame(); const fn = `${m.n}-first-class-ticket.png`.replace(/[^\w.-]+/g, '-');
   c.toBlob(b => { if (!b) { toast('Could not make the picture'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Ticket saved'); }, 'image/png');
 }
+/** The luggage tag's 2026 line: wrapped inside the tag, and smaller when long, so it never runs off the tag. Sizes the
+ *  full line first (hidden), then handwrite() writes it at that size. */
+function fitTag(line) {
+  const L = $('tgL'), box = L.parentElement, st = $('s4').querySelector('.stage'); if (!st._w) return;
+  L.style.visibility = 'hidden'; L.textContent = line; let fs = 1.75;
+  for (let k = 0; k < 12; k++) { L.style.fontSize = st._w * fs / 100 + 'px'; if (box.scrollHeight <= box.clientHeight + 1 && L.scrollWidth <= L.clientWidth + 1) break; fs *= 0.9; }
+  L.dataset.fs = fs.toFixed(3); L.textContent = ''; L.style.visibility = '';
+}
 function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 function wrap(x, t, a, b, mw, lh) { let line = '', y = b; for (const w of t.split(' ')) { const tt = line ? line + ' ' + w : w; if (x.measureText(tt).width > mw) { x.fillText(line, a, y); line = w; y += lh; } else line = tt; } x.fillText(line, a, y); }
 
@@ -287,7 +295,7 @@ async function init() {
   F = d ? fromLink(d) : sample();
   document.querySelectorAll('.fam').forEach(e => { e.textContent = F.fam; }); document.querySelectorAll('.from').forEach(e => { e.textContent = F.from; });
   $('sample').hidden = !F.sample;
-  $('note').textContent = F.sample ? 'A sample family (fictional people). Sound on 🔊 · about 4 minutes.' : `from ${F.from} · sound on 🔊 · about 4 minutes`;
+  $('note').textContent = F.sample ? 'A sample family (fictional people). Sound on 🔊 · about 3 minutes.' : `from ${F.from} · sound on 🔊 · about 3 minutes`;
   fit(); addEventListener('resize', fit); playOnly('s0');
   $('snd').onclick = () => { const m = toggleSound(); $('snd').textContent = m ? '🔇' : '🔊'; $('snd').setAttribute('aria-label', m ? 'Sound off. Turn the sound on' : 'Sound on. Turn the sound off'); $('snd').setAttribute('aria-pressed', String(m)); };   // ornaments + avatars are built on Board, once the fonts are in
   const first = document.querySelector('#s0 img.bg'); (first.complete ? Promise.resolve() : new Promise(r => first.addEventListener('load', r, { once: true }))).then(() => { prepare('s0'); prepare('s1'); playOnly('s0', 's1'); });
@@ -302,4 +310,4 @@ async function init() {
 }
 init();
 // test hook (local only)
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__family = { get scene() { return cur; }, get F() { return F; }, stats, audioStats };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__family = { get scene() { return cur; }, get F() { return F; }, stats, audioStats, fitTag, prepare, playOnly, cam, handwrite };

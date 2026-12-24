@@ -57,8 +57,8 @@ export function prepare(id) {
     const n = img.dataset.v; if (!VIDS.has(n) || img._v) return;
     const v = document.createElement('video'); v.className = 'bg'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
     v.preload = 'auto'; v.poster = img.src || img.dataset.src || ''; v.style.cssText = img.style.cssText; v.dataset.src = v.src = `${ART}vid/${n}.mp4`;
-    v.addEventListener('playing', () => v.classList.add('ready'));
-    v.addEventListener('error', () => { if (v.getAttribute('src')) { v.remove(); img._v = null; } });   // no video: the still stays (not when we empty it)   // no video: the still stays
+    v.addEventListener('playing', () => { v.classList.add('ready'); sc.classList.add('vid'); });   // .vid: slots follow the video's frame
+    v.addEventListener('error', () => { if (v.getAttribute('src')) { sc.classList.remove('vid'); v.remove(); img._v = null; } });   // no video: the still stays (not when we empty it)   // no video: the still stays
     img.after(v); img._v = v;
   });
 }
@@ -70,6 +70,6 @@ export function playOnly(id, nextId) {
     if (sid === id || sid === nextId) {
       if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; }
       if (sid === id) { const p = v.play(); if (p) p.catch(() => {}); } else if (!v.paused) v.pause();
-    } else if (v.getAttribute('src')) { v.pause(); v.classList.remove('ready'); v.removeAttribute('src'); v.preload = 'none'; v.load(); }
+    } else if (v.getAttribute('src')) { v.pause(); v.classList.remove('ready'); v.closest('.scene').classList.remove('vid'); v.removeAttribute('src'); v.preload = 'none'; v.load(); }
   });
 }

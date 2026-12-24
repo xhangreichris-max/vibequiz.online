@@ -28,6 +28,16 @@ const six = { fam: 'The Okonkwo-Fernandes', from: 'Grandpa', s: 777,
   mem: [0, 1, 2, 3].map(i => ({ photo: IDS[i % 2], cap: ['Summer at the lake', 'The first snow', 'Diwali lights', 'Our road trip'][i] })), letter: 'We made it through 2026 together. Next stop: 2027. ❤️' };
 const two = { fam: 'Ng', from: 'Wei', s: 42, m: [{ n: 'Wei', role: '', line: '', photo: '' }, { n: 'Mei', role: 'PARTNER', line: 'You make every trip an adventure.', photo: '' }], x: null, famPhoto: '', mem: [], letter: '' };
 
+const PILL = `(() => {
+  const p = document.getElementById('sample'); if (p.hidden) return [];
+  const a = p.getBoundingClientRect(), sc = document.getElementById(window.__family.scene), hits = [];
+  for (const e of sc.querySelectorAll('.top, .cap, .hint, .low, .save, .nextb, button, #note, #fan .tk')) {
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(e).visibility === 'hidden' || +getComputedStyle(e).opacity === 0) continue;
+    const ink = e.textContent.trim() || e.tagName === 'BUTTON'; if (!ink) continue;
+    if (r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top) hits.push((e.id || e.className || e.tagName) + ' "' + e.textContent.trim().slice(0, 24) + '"');
+  }
+  return hits;
+})()`;
 const NEXT = `(() => {
   const $ = id => document.getElementById(id), cur = window.__family ? window.__family.scene : 's0';
   const box = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); return { x, y, w: r.width, h: r.height, hit: !!t && (t === el || el.contains(t)) }; };
@@ -61,12 +71,16 @@ async function ride(name, card, { throttle = false, view = [390, 844], stall = f
   await b.goto(`${BASE}/family/ride/${Q}${hash ? '#' + hash : ''}`); await sleep(1500);
   const shot = async n => { if (process.env.NOSHOT) return; const r = await within(b.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 }), 20000, 'screenshot'); writeFileSync(join(SHOTS, `${name}-${n}.jpg`), Buffer.from(r.data, 'base64')); };
   await shot('00-cover');
+  const pillHits = []; let toastNow = null;
   const seen = new Set(['s0']), order = []; let last = '', t0 = Date.now(), freeze = null, stuck = Date.now(), maxVids = 0, rideSecs = null, stalled = null;
   try {
     for (;;) {
       const a = await within(b.eval(NEXT), 10000, 'page call');
       if (a.cur !== last) { order.push(a.cur); last = a.cur; maxVids = Math.max(maxVids, await within(b.eval(`document.querySelectorAll('video.bg[src]').length`), 10000, 'videos')); }
-      if (a.kind === 'done') { rideSecs = await within(b.eval(`(()=>{const s=window.__family.stats;return {t:(performance.now()-s.board)/1000,w:s.waited/1000,n:s.steps}})()`), 10000, 'stats'); break; }
+      if (!card && a.cur !== 's0') {   // the SAMPLE pill never covers a title, caption, hint or button
+        const o = await within(b.eval(PILL), 10000, 'pill'); if (o.length) pillHits.push(a.cur + ': ' + o.join(', '));
+      }
+      if (a.kind === 'done') { toastNow = await within(b.eval(`(()=>{const t=document.getElementById('toast'),q=t.getBoundingClientRect(),hit=id=>{const v=document.getElementById(id).getBoundingClientRect();return !(q.bottom<=v.top||q.top>=v.bottom||q.right<=v.left||q.left>=v.right)};return {txt:t.textContent,on:t.classList.contains('on'),top:Math.round(q.top),bottom:Math.round(q.bottom),saves:hit('saves'),fan:hit('fan')}})()`), 10000, 'toast'); await shot('s10-toast'); rideSecs = await within(b.eval(`(()=>{const s=window.__family.stats;return {t:(performance.now()-s.board)/1000,w:s.waited/1000,n:s.steps}})()`), 10000, 'stats'); break; }
       if (stall && a.cur === 's1' && a.kind !== 'wait' && !stalled) {   // the safety net: no input for 20 s → Continue
         const before = await within(b.eval(`!document.getElementById('cont').hidden`), 10000, 'cont'); await sleep(21000);
         const shown = await within(b.eval(`!document.getElementById('cont').hidden`), 10000, 'cont'); await shot('stall-continue');
@@ -94,12 +108,14 @@ async function ride(name, card, { throttle = false, view = [390, 844], stall = f
   if (!freeze) {
     await sleep(1200); await shot('s10-tickets');
     const r = await within(b.eval(`({ pax: document.querySelectorAll('#pax i').length, fan: document.querySelectorAll('#fan .tk').length, stars: document.querySelectorAll('#stars .star').length,
-      saves: document.querySelectorAll('#saves .save').length, sample: !document.getElementById('sample').hidden, lt: window.__lt,
+      saves: document.querySelectorAll('#saves .save').length, toast: (()=>{const t=document.getElementById('toast'),q=t.getBoundingClientRect(),v=document.getElementById('saves').getBoundingClientRect();return {txt:t.textContent,on:t.classList.contains('on'),top:t.classList.contains('top'),overlap:t.classList.contains('on')&&!(q.bottom<=v.top||q.top>=v.bottom)}})(), sample: !document.getElementById('sample').hidden, lt: window.__lt,
       videos: [...document.querySelectorAll('video.bg')].map(v => (v.dataset.src || '').split('/').pop() + (v.classList.contains('ready') ? ':played' : ':still')) })`), 10000, 'final');
     const want = card ? card.m.length + (card.x ? 1 : 0) : 5;
     ok(r.pax === want && r.fan === want && r.stars === want && r.saves === want, `${name}: ${want} passengers → avatars ${r.pax}, tickets ${r.fan}, stars ${r.stars}, save buttons ${r.saves}`);
     ok(order.filter(s => s === 's2').length === (card ? card.m.length : 4), `${name}: one door per passenger (${order.filter(s => s === 's2').length})`);
     ok(r.sample === !card, `${name}: SAMPLE label ${r.sample ? 'shown' : 'hidden'}`);
+    if (!card) ok(!pillHits.length, `${name}: the SAMPLE pill covers no title, caption, hint or button in any scene${pillHits.length ? ': ' + pillHits.join(' | ') : ''}`);
+    ok(!!toastNow && toastNow.txt === 'One more ticket appeared…' && toastNow.on && !toastNow.saves, `${name}: "One more ticket appeared…" while on screen: ${toastNow && toastNow.top}–${toastNow && toastNow.bottom} px, over the save buttons: ${toastNow && toastNow.saves}, over the tickets: ${toastNow && toastNow.fan}; gone after 2 s: ${!r.toast.on}`);
     console.log(`   long tasks > 50 ms: ${r.lt.n} (longest ${Math.round(r.lt.max)} ms) · videos: ${r.videos.join(', ') || 'none'}`);
     if (process.env.LT) console.log('   ' + r.lt.list.map(([t, d, s]) => `${t}s:${d}ms@${s}`).join(' '));
     const au = await within(b.eval(`({ at: window.__family.audioStats.at / 1000, ms: window.__family.audioStats.ms })`), 10000, 'audio');

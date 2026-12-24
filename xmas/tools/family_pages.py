@@ -70,7 +70,7 @@ def build_maker(sp, site, season, prices):
 <div class="fm-low">
 <p class="fm-sub">A Christmas train ride for your whole family: a ticket, a compartment and a star for every name, your memories and a letter from you.</p>
 <div class="fm-cta"><a class="lx-btn" href="/xmas/family/ride/">Watch the sample ride</a><a class="fm-quiet" href="#make">Make yours</a></div>
-<p class="lx-fine">The sample ride shows a fictional sample family. About 4 minutes, sound on.</p>
+<p class="lx-fine">The sample ride shows a fictional sample family. About 3 minutes, sound on.</p>
 </div>
 </section>
 <div class="fm-sec">{crumbs_html}</div>

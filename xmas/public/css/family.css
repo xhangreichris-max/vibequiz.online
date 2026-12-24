@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ph.on::after{opacity:.07}
 .ph.on{opacity:1;animation:live 9s ease-in-out infinite alternate}
 @keyframes live{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.5%,-1%)}}
-.slot::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 22px 6px #000c;background:linear-gradient(125deg,transparent 35%,#ffffff1c 45%,transparent 55%)}
+.slot::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;box-shadow:inset 0 0 22px 6px #000c;background:linear-gradient(125deg,transparent 35%,#ffffff1c 45%,transparent 55%)}
 .sweep{position:absolute;inset:-20%;background:linear-gradient(110deg,transparent 40%,#fff6dd66 50%,transparent 60%);transform:translateX(-120%);pointer-events:none;z-index:2}
 .sweep.go{transition:transform 1.6s ease;transform:translateX(120%)}
 .engr{position:absolute;display:flex;align-items:center;justify-content:center;font:700 1px "Cinzel",serif;color:#4a2f08;text-shadow:0 1px 0 #fff0b866,0 -1px 0 #2a1600aa;letter-spacing:.12em;white-space:nowrap}
@@ -121,9 +121,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cone.on{animation:coneOn 1.2s forwards}
 @keyframes coneOn{0%{opacity:0}10%{opacity:1}18%{opacity:.2}30%{opacity:1}40%{opacity:.6}100%{opacity:1}}
 #mood{position:absolute;inset:0;opacity:.6;pointer-events:none;transition:background 1s}
-.ink{position:absolute;color:#4b2c12;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4%}
+.ink{position:absolute;color:#4b2c12;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4%;box-sizing:border-box;overflow:hidden}
 .ink .nm{font:700 1px "Cinzel",serif;letter-spacing:.14em;opacity:0;transition:opacity .8s}
-.ink .ln{font:italic 500 1px "Cormorant Garamond",serif;line-height:1.25;margin-top:.4em}
+.ink .ln{font:italic 500 1px "Cormorant Garamond",serif;line-height:1.25;margin-top:.4em;width:100%;max-width:100%;overflow-wrap:anywhere;word-break:normal}
 .ink .ln i{font-style:inherit;opacity:0;transition:opacity .2s}
 .ink .ln i.on{opacity:1}
 .ink .yr{font:1px "Great Vibes",cursive;opacity:0;transition:opacity .8s}
@@ -214,5 +214,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #snd{display:grid;place-items:center;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:50%;background:transparent;font-size:18px;line-height:1;cursor:pointer;pointer-events:none}
 #hud.on #snd{pointer-events:auto}
 #snd:focus-visible{outline:2px solid #ffe3a0;outline-offset:-4px}
-/* during the ride the SAMPLE label is a small pill in the HUD row (left, after the scene name), not over the titles */
-#sample.inhud{top:calc(12px + env(safe-area-inset-top,0px));right:auto;left:max(10px,calc(50vw - 250px));transform:translateY(22px);font-size:8px;padding:2px 7px;letter-spacing:.14em;opacity:.92}
+/* during the ride the SAMPLE label is a small pill in the bottom-left corner: clear of every title, hint and button */
+#sample.inhud{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);right:auto;left:max(8px,calc(50vw - 252px));font-size:8px;padding:2px 7px;letter-spacing:.14em;opacity:.9}
+/* the slot's inner shadow + glare only once its photo is on (an empty slot showed a dark box) */
+.slot.lit::after{opacity:1}
+/* a note during the tickets: above them, not over the save buttons */
+#toast.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 30px);padding:6px 14px;font-size:13px;white-space:nowrap}
+/* the portrait slot: on the still's frame, and on the video's frame while the portrait loop plays (it sits lower) */
+#sl8{left:26.5%;top:28.2%;width:40.6%;height:29%}
+#s8.vid #sl8{left:28.1%;top:35.4%;width:39.8%;height:22.8%}
