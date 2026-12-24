@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en" data-season-mode="auto" data-season-dates="11-01,12-26,01-15">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Family Express: a family Christmas train ride | Vibequiz</title>
+<meta name="description" content="A first-class Christmas train ride for your whole family: a ticket, a compartment and a star for every name, your photos and a letter. Part of the Family Pack.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://vibequiz.online/xmas/family/">
+<meta name="theme-color" content="#030409">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="vibequiz">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Family Express: a family Christmas train ride | Vibequiz">
+<meta property="og:description" content="A first-class Christmas train ride for your whole family: a ticket, a compartment and a star for every name, your photos and a letter. Part of the Family Pack.">
+<meta property="og:url" content="https://vibequiz.online/xmas/family/">
+<meta property="og:image" content="https://vibequiz.online/xmas/og/family.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A gold-framed family portrait on a station platform">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Family Express: a family Christmas train ride | Vibequiz">
+<meta name="twitter:description" content="A first-class Christmas train ride for your whole family: a ticket, a compartment and a star for every name, your photos and a letter. Part of the Family Pack.">
+<meta name="twitter:image" content="https://vibequiz.online/xmas/og/family.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function (d) {
+  var h = d.documentElement, page = h.getAttribute('data-season-page'), mode = h.getAttribute('data-season-mode') || 'auto';
+  var s = page || mode;
+  if (s === 'auto') {
+    var p = (h.getAttribute('data-season-dates') || '11-01,12-26,01-15').split(',').map(function (x) {
+      var a = x.split('-'); return +a[0] * 100 + +a[1];
+    });
+    var ist = new Date(Date.now() + 5.5 * 3600e3), md = (ist.getUTCMonth() + 1) * 100 + ist.getUTCDate();
+    s = (md >= p[1] || md <= p[2]) ? 'newyear' : md >= p[0] ? 'christmas' : 'default';
+  }
+  try { var q = new URLSearchParams(location.search).get('season'); if (/^(christmas|newyear|default)$/.test(q)) s = q; } catch (e) {}
+  h.setAttribute('data-season', s);
+  h.classList.add('js');   // before the first paint: script-only layouts (the folded intro) never jump
+})(document);</script>
+<link rel="preload" href="/xmas/art/family/portrait.webp" as="image" fetchpriority="high">
+<link rel="preload" href="/xmas/fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/xmas/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 600 800; font-display: swap;
+src: url(/xmas/fonts/playfair-display-latin.woff2) format('woff2');
+unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 400 700; font-display: swap;
+src: url(/xmas/fonts/montserrat-latin.woff2) format('woff2');
+unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: swap;
+src: url(/xmas/fonts/great-vibes-latin.woff2) format('woff2');
+unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root {
+--burgundy: #5E1224;
+--wine: #7A1C2E;
+--cream: #F3EAD8;
+--forest: #1F3A2B;
+--gold: #C9A24A;
+--gold-hi: #E6C877;
+--gold-lo: #8E6B22;
+--velvet-deep: #2A0710;
+--ink: #2B1A12;
+--ink-soft: #6B5546;
+--cream-dim: rgba(243, 234, 216, .74);
+--ground: var(--burgundy);
+--ground-deep: var(--velvet-deep);
+--accent: var(--gold);
+--accent-hi: var(--gold-hi);
+--on-ground: var(--cream);
+--on-ground-dim: var(--cream-dim);
+--paper: var(--cream);
+--on-paper: var(--ink);
+--f-display: 'Playfair Display', 'Iowan Old Style', Georgia, serif;
+--f-ui: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+--f-script: 'Great Vibes', 'Pinyon Script', cursive;
+--t-xs: .78rem;  --t-sm: .875rem;  --t-md: 1rem;  --t-lg: 1.25rem;
+--t-xl: clamp(1.6rem, 6.4vw, 2.1rem);
+--t-hero: clamp(2.2rem, 10.4vw, 3.6rem);
+--lh-tight: 1.08;  --lh-body: 1.55;  --lh-serif: 1.6;
+--s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;  --s-5: 24px;  --s-6: 32px;  --s-7: 48px;  --s-8: 64px;
+--gutter: max(20px, env(safe-area-inset-left));
+--r-paper: 3px;  --r-photo: 6px;  --r-card: 14px;  --r-pill: 999px;
+--sh-paper: 0 1px 1px rgba(42, 7, 16, .18), 0 10px 24px -10px rgba(20, 3, 8, .55);
+--sh-lift: 0 2px 2px rgba(42, 7, 16, .2), 0 28px 48px -18px rgba(12, 2, 5, .75);
+--sh-glow: 0 0 0 1px rgba(230, 200, 119, .35), 0 8px 30px -6px rgba(201, 162, 74, .55);
+--ease-out: cubic-bezier(.25, 1, .5, 1);
+--ease-out-strong: cubic-bezier(.16, 1, .3, 1);
+--ease-in-out: cubic-bezier(.65, 0, .35, 1);
+--ease-spring: cubic-bezier(.34, 1.32, .64, 1);
+--d-1: 120ms;  --d-2: 200ms;  --d-3: 320ms;  --d-4: 600ms;
+}
+:root[data-season="newyear"] {
+--ground: #0E1A3A;
+--ground-deep: #060C1F;
+--accent: #D8B45A;
+--accent-hi: #F2DC97;
+--on-ground: #F4EEDD;
+--on-ground-dim: rgba(244, 238, 221, .72);
+}
+:root[data-season="default"] {
+--ground: var(--forest);
+--ground-deep: #0F2017;
+}
+.lx-velvet { background: image-set(url(/xmas/art/luxe/bg-velvet-hero-800.avif) type('image/avif'), url(/xmas/art/luxe/bg-velvet-hero-800.webp) type('image/webp')) center top / cover no-repeat, var(--ground); }
+@media (min-width: 700px) {
+.lx-velvet { background-image: image-set(url(/xmas/art/luxe/bg-velvet-hero-1024.avif) type('image/avif'), url(/xmas/art/luxe/bg-velvet-hero-1024.webp) type('image/webp')); }
+}
+:root[data-season="newyear"] .lx-velvet { background: image-set(url(/xmas/art/luxe/bg-midnight-newyear-800.avif) type('image/avif'), url(/xmas/art/luxe/bg-midnight-newyear-800.webp) type('image/webp')) center top / cover no-repeat,
+radial-gradient(120% 80% at 50% 0%, #1B2C5C 0%, #0E1A3A 45%, #060C1F 100%); }
+@media (min-width: 700px) {
+:root[data-season="newyear"] .lx-velvet { background-image: image-set(url(/xmas/art/luxe/bg-midnight-newyear-1024.avif) type('image/avif'), url(/xmas/art/luxe/bg-midnight-newyear-1024.webp) type('image/webp')), radial-gradient(120% 80% at 50% 0%, #1B2C5C 0%, #0E1A3A 45%, #060C1F 100%); }
+}
+:root[data-season="newyear"] .faq-sec { padding-bottom: 44px; background: linear-gradient(180deg, var(--ground-deep), rgba(6, 12, 31, 0) 90px),
+image-set(url(/xmas/art/luxe/bg-forest-green-800.avif) type('image/avif'), url(/xmas/art/luxe/bg-forest-green-800.webp) type('image/webp')) center / cover no-repeat, #17301F; }
+@media (min-width: 760px) { :root[data-season="newyear"] .faq-sec { border-radius: var(--r-card); } }
+:root[data-season="default"] .lx-velvet { background: radial-gradient(120% 80% at 50% 0%, #2C4E3A 0%, var(--forest) 50%, #0F2017 100%); }
+.lx-paper { background: var(--paper) image-set(url(/xmas/art/luxe/tex-paper-embossed-480.avif) type('image/avif'), url(/xmas/art/luxe/tex-paper-embossed-480.webp) type('image/webp')) center / 190%; }
+@media (min-width: 700px) {
+.lx-paper { background-image: image-set(url(/xmas/art/luxe/tex-paper-embossed-768.avif) type('image/avif'), url(/xmas/art/luxe/tex-paper-embossed-768.webp) type('image/webp')); }
+}
+@media (prefers-reduced-motion: reduce) {
+:root { --d-1: 1ms; --d-2: 1ms; --d-3: 1ms; --d-4: 1ms; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--ground-deep); color-scheme: dark; }
+body {
+margin: 0; min-height: 100dvh; background: var(--ground-deep); color: var(--on-ground);
+font: 400 var(--t-md)/var(--lh-body) var(--f-ui);
+-webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent-hi); }
+:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lx-top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+padding: calc(env(safe-area-inset-top) + 14px) var(--gutter) 0; }
+.lx-mark { font: 700 1.15rem/1 var(--f-ui); color: var(--on-ground); text-decoration: none; letter-spacing: -.01em; }
+.lx-mark i { font-style: normal; color: var(--accent); }
+.lx-top a.lx-link { font: 600 var(--t-sm)/1 var(--f-ui); color: var(--on-ground-dim); text-decoration: none; padding: 10px 0 10px 12px; }
+.lx-btn {
+display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 56px; padding: 0 30px;
+border: 0; border-radius: var(--r-pill); cursor: pointer; text-decoration: none;
+font: 700 1.06rem/1 var(--f-ui); letter-spacing: .005em; color: #2A1606;
+background: linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 55%, #B08A35 100%);
+box-shadow: inset 0 1px 0 rgba(255, 246, 214, .7), inset 0 -2px 0 rgba(110, 76, 18, .35), var(--sh-glow);
+transition: transform var(--d-1) var(--ease-out), box-shadow var(--d-2) var(--ease-out);
+-webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.lx-btn:active { transform: scale(.97); }
+@media (hover: hover) { .lx-btn:hover { box-shadow: inset 0 1px 0 rgba(255, 246, 214, .8), inset 0 -2px 0 rgba(110, 76, 18, .35), 0 0 0 1px rgba(230, 200, 119, .5), 0 10px 36px -6px rgba(201, 162, 74, .75); } }
+.lx-btn--wide { width: 100%; }
+.lx-fine { margin: 10px 0 0; font-size: var(--t-xs); color: var(--on-ground-dim); }
+.lx-sample { position: absolute; z-index: 3; top: 8px; left: 8px; padding: 3px 8px; border-radius: var(--r-pill);
+font: 700 .66rem/1.2 var(--f-ui); letter-spacing: .04em; color: var(--cream); background: rgba(42, 7, 16, .72); }
+.crumbs { padding: 0 var(--gutter); font: 500 var(--t-xs)/1.4 var(--f-ui); color: var(--on-ground-dim); }
+.crumbs ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.crumbs li + li::before { content: '›'; margin-right: 6px; opacity: .6; }
+.crumbs a { color: var(--on-ground-dim); }
+.sec { padding: 56px var(--gutter) 8px; max-width: 720px; margin: 0 auto; }
+.sec h2 { margin: 0; font: 700 var(--t-xl)/1.15 var(--f-display); letter-spacing: -.01em; text-wrap: balance; font-variant-numeric: lining-nums; }
+.sec-sub { margin: 10px 0 0; max-width: 46ch; color: var(--on-ground-dim); }
+.lede { padding-top: 20px; }
+.lede p { margin: 0; max-width: 62ch; font: 400 1.04rem/var(--lh-serif) var(--f-ui); color: var(--on-ground); }
+.also { margin: 18px 0 0; font-size: var(--t-sm); color: var(--on-ground-dim); line-height: 1.6; }
+.lx-btn--quiet { margin-top: 26px; min-height: 52px; background: transparent; color: var(--accent-hi);
+box-shadow: inset 0 0 0 1.5px var(--accent); }
+.tiles { margin: 22px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 14px 14px; border-radius: var(--r-paper);
+color: var(--on-paper); text-decoration: none; box-shadow: var(--sh-paper); transition: transform var(--d-1) var(--ease-out); }
+.tile:active { transform: scale(.98); }
+.tile-ic { display: block; width: 44px; height: 44px; margin: -4px 0 2px -4px; }
+.tile-ic:empty { display: none; }
+.tile-ic img { width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(42, 7, 16, .28)); }
+.js .lede-fold:not(.open) .lede-t p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.lede-more { display: none; margin-top: 6px; padding: 8px 0; border: 0; background: none; cursor: pointer; font: 700 var(--t-sm)/1 var(--f-ui);
+color: var(--accent-hi); text-decoration: underline; text-underline-offset: 3px; }
+.js .lede-more { display: inline-block; }
+.tile b { font: 700 1rem/1.2 var(--f-display); color: var(--burgundy); }
+.tile span:not(.tile-ic) { font-size: .8rem; line-height: 1.4; color: var(--ink-soft); }
+.tile small { margin-top: auto; padding-top: 4px; font: 700 .7rem/1 var(--f-ui); color: var(--gold-lo); }
+.msg-list { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.msg { padding: 18px 16px 14px; border-radius: var(--r-paper); color: var(--on-paper); box-shadow: var(--sh-paper); }
+.msg p { margin: 0; font: 600 1.06rem/1.5 var(--f-display); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn.sm { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-pill); cursor: pointer;
+font: 700 .8rem/1 var(--f-ui); text-decoration: none; color: var(--burgundy); background: rgba(94, 18, 36, .08);
+box-shadow: inset 0 0 0 1px rgba(94, 18, 36, .25); touch-action: manipulation; transition: transform var(--d-1) var(--ease-out); }
+.btn.sm:active { transform: scale(.96); }
+.btn.sm.gold { color: #2A1606; background: linear-gradient(180deg, var(--accent-hi), var(--accent)); box-shadow: none; }
+.more { margin-top: 12px; }
+.more summary { cursor: pointer; padding: 12px 0; font: 700 var(--t-sm)/1.4 var(--f-ui); color: var(--accent-hi); list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: ' +'; }
+.more[open] summary::after { content: ' −'; }
+.more .msg-list { margin-top: 4px; }
+.faq { margin-top: 16px; border-top: 1px solid rgba(201, 162, 74, .25); }
+.faq details { border-bottom: 1px solid rgba(201, 162, 74, .25); }
+.faq summary { position: relative; cursor: pointer; padding: 16px 36px 16px 0; font: 700 1.02rem/1.35 var(--f-display); list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -6px;
+border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); rotate: 45deg; transition: rotate var(--d-2) var(--ease-out); }
+.faq details[open] summary::after { rotate: -135deg; margin-top: -2px; }
+.faq p { margin: 0 0 16px; color: var(--on-ground-dim); }
+.foot { margin-top: 56px; padding: 32px var(--gutter) calc(env(safe-area-inset-bottom) + 76px); text-align: center; font-size: var(--t-xs);
+color: var(--on-ground-dim); background: rgba(0, 0, 0, .22); border-top: 1px solid rgba(201, 162, 74, .2); }
+.foot a { color: var(--on-ground-dim); }
+.foot-cta { margin: 0 0 22px; }
+.foot-cta .lx-btn { width: min(100%, 360px); color: #2A1606; }
+.foot-small { max-width: 52ch; margin: 12px auto; line-height: 1.6; }
+.sticky-cta { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 6px var(--gutter) calc(env(safe-area-inset-bottom) + 6px);
+background: color-mix(in srgb, var(--ground-deep) 94%, transparent); box-shadow: 0 -1px 0 rgba(201, 162, 74, .22), 0 -10px 24px -8px rgba(0, 0, 0, .5);
+translate: 0 110%;
+transition: translate 180ms var(--ease-out); pointer-events: none; }
+.sticky-cta.on { translate: 0 0; pointer-events: auto; transition: translate 280ms var(--ease-out-strong); }
+.lx-btn--slim { min-height: 44px; font-size: .98rem; }
+.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 70px); translate: -50% 20px; opacity: 0;
+padding: 10px 16px; border-radius: var(--r-pill); font: 600 var(--t-sm)/1.2 var(--f-ui); color: var(--on-paper); background: var(--paper);
+box-shadow: var(--sh-lift); transition: opacity var(--d-2) var(--ease-out), translate var(--d-2) var(--ease-out); pointer-events: none; }
+.toast.on { opacity: 1; translate: -50% 0; }
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+.maker { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--ground-deep); color: var(--on-ground); }
+.maker[open] { display: flex; flex-direction: column; animation: sheet-up 340ms var(--ease-out-strong); }
+.maker::backdrop { background: rgba(10, 2, 4, .6); }
+@keyframes sheet-up { from { translate: 0 100%; } to { translate: 0 0; } }
+.maker-bar { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto;
+padding: calc(env(safe-area-inset-top) + 6px) 8px 6px var(--gutter); border-bottom: 1px solid rgba(201, 162, 74, .25); }
+.maker-bar b { font: 700 1rem/1 var(--f-display); }
+.maker-x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(243, 234, 216, .08); font-size: 1.1rem; cursor: pointer; }
+.maker iframe { flex: 1 1 auto; width: 100%; border: 0; background: #120807; }
+html.sheet-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .maker[open] { animation: none; } .sticky-cta, .sticky-cta.on { transition: none; } }
+.name-banner { padding-top: 36px; }
+.nb { position: relative; overflow: hidden; padding: 24px 18px 20px; border-radius: var(--r-card); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .35), var(--sh-lift); }
+.nb h2 { margin: 0; font: 700 1.45rem/1.2 var(--f-display); text-wrap: balance; }
+.nb-name { font: 400 1.25em/1 var(--f-script); color: var(--accent-hi); white-space: nowrap; }
+.nb-art { position: relative; width: 108%; margin: 10px -4% 4px; rotate: -5deg; filter: drop-shadow(0 18px 20px rgba(12, 2, 5, .5)); }
+.nb-art img { width: 100%; }
+.nb-env-ph { display: block; aspect-ratio: 3 / 2; border-radius: var(--r-paper); background: var(--paper); }
+.nb-tag { position: absolute; left: 60%; top: 74%; translate: -50% -50%; rotate: -29deg; max-width: 21%; overflow: hidden; text-overflow: ellipsis;
+white-space: nowrap; font: 400 clamp(.95rem, 4.6vw, 1.35rem)/1.1 var(--f-script); color: var(--wine); }
+.nb-form label { display: block; margin: 6px 0 6px; font: 600 var(--t-sm)/1.3 var(--f-ui); color: var(--on-ground-dim); }
+.nb-in { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.nb-in input { min-height: 52px; padding: 0 16px; border: 0; border-radius: var(--r-pill); font: 600 16px/1 var(--f-ui); color: var(--on-paper);
+background: var(--paper); box-shadow: inset 0 0 0 1.5px rgba(201, 162, 74, .6); }
+.nb-in input:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+.nb .lx-btn { width: 100%; }
+.xp-promo { display: flex; align-items: center; gap: 12px; max-width: 420px; margin: 18px auto 0; padding: 8px 12px 8px 8px; border-radius: var(--r-card);
+background: rgba(3, 4, 9, .55); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .45); color: var(--on-ground); text-decoration: none; text-align: left; }
+.xp-promo picture, .xp-promo img { flex: none; width: 54px; height: 72px; object-fit: cover; border-radius: 4px; }
+.xp-promo-t { flex: 1; min-width: 0; font-size: var(--t-xs); line-height: 1.4; color: var(--on-ground-dim); }
+.xp-promo-t b { display: block; margin-bottom: 2px; font: 700 var(--t-sm)/1.3 var(--f-ui); color: var(--on-ground); }
+.xp-promo-t i { font-style: normal; color: var(--accent-hi); }
+.xp-promo-go { font: 400 1.6rem/1 var(--f-ui); color: var(--accent); }
+@media (hover: hover) { .xp-promo:hover { box-shadow: inset 0 0 0 1px var(--accent-hi); } }
+.xp-promo + .xp-promo { margin-top: 8px; }
+.xp-promo-sec .xp-promo { margin: 8px 0 0; max-width: 520px; background: rgba(3, 4, 9, .35); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 500 700; font-display: swap; src: url(/xmas/fonts/cinzel-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url(/xmas/fonts/cormorant-garamond-italic-latin.woff2) format('woff2'); }
+[hidden] { display: none !important; }
+.fm-hero { position: relative; min-height: min(100svh, 860px); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: #030409; isolation: isolate; }
+.fm-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: -2; }
+.fm-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(3,4,9,.7) 0%, rgba(3,4,9,0) 28%, rgba(3,4,9,0) 50%, rgba(3,4,9,.88) 76%, #030409 100%); }
+.fm-title { padding: calc(env(safe-area-inset-top) + 64px) var(--gutter) 0; text-align: center; }
+.fm-kick { margin: 0; font: 700 .72rem/1 'Cinzel', serif; letter-spacing: .34em; color: var(--gold-hi); }
+.fm-title h1 { margin: 8px 0 0; font: 700 clamp(1.6rem, 7.6vw, 2.4rem)/1.05 'Cinzel', var(--f-display); color: #f3dca0; text-shadow: 0 2px 18px #000; }
+.fm-title h1 span { display: block; margin-top: 4px; font: 400 clamp(2.6rem, 12vw, 4.4rem)/1 var(--f-script); color: #fbe7b5; }
+.fm-low { padding: 0 var(--gutter) calc(env(safe-area-inset-bottom) + 28px); text-align: center; max-width: 560px; margin: 0 auto; }
+.fm-sub { margin: 0 0 16px; font: italic 500 clamp(1.1rem, 4.6vw, 1.35rem)/1.4 'Cormorant Garamond', Georgia, serif; color: #f6ecd6; text-shadow: 0 2px 12px #000; text-wrap: balance; }
+.fm-cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.fm-cta .lx-btn, .fm-cta .fm-quiet { flex: 1 1 180px; }
+.fm-quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border-radius: var(--r-pill); border: 1.5px solid var(--accent); background: rgba(3,4,9,.5); color: var(--on-ground); font: 700 1rem/1 var(--f-ui); cursor: pointer; text-decoration: none; }
+.fm-form .fm-quiet, .fm-done .fm-quiet { border-color: var(--burgundy); color: var(--burgundy); background: transparent; }
+.fm-sec { padding: 44px var(--gutter) 0; max-width: 980px; margin: 0 auto; }
+.fm-sec > h2 { margin: 0 0 6px; font: 700 var(--t-xl)/1.15 var(--f-display); color: var(--on-ground); }
+.fm-lead { margin: 0 0 18px; color: var(--on-ground-dim); max-width: 62ch; }
+.fm-lead a { color: var(--accent-hi); }
+.fm-chapters { display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 10px; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; scrollbar-width: none; }
+.fm-chapters::-webkit-scrollbar { display: none; }
+.fm-chapters li { scroll-snap-align: start; }
+.fm-chapters img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--r-photo); box-shadow: var(--sh-paper); background: #120a08; }
+.fm-chapters b { display: block; margin-top: 10px; font: 700 .72rem/1.2 'Cinzel', serif; letter-spacing: .16em; color: var(--accent); }
+.fm-chapters h3 { margin: 3px 0 2px; font: 700 1.02rem/1.25 var(--f-display); color: var(--on-ground); }
+.fm-chapters p { margin: 0; font-size: var(--t-sm); color: var(--on-ground-dim); line-height: 1.45; }
+@media (min-width: 760px) { .fm-chapters { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; margin: 0; padding: 4px 0 0; } }
+.fm-steps { display: flex; gap: 6px; list-style: none; margin: 0 0 12px; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.fm-steps button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid rgba(201,162,74,.45); background: rgba(3,4,9,.4); color: var(--on-ground-dim); font: 700 .8rem/1 var(--f-ui); white-space: nowrap; cursor: pointer; }
+.fm-steps button span { font-weight: 600; }
+.fm-steps button.on { background: var(--accent); color: #2a1606; border-color: var(--accent); }
+.fm-steps button.done { color: var(--on-ground); }
+.fm-form, .fm-done { position: relative; padding: 22px 18px 20px; border-radius: var(--r-paper); color: var(--on-paper); box-shadow: var(--sh-lift); max-width: 680px; }
+.fm-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.fm-form legend { margin: 0 0 12px; padding: 0; font: 700 1.2rem/1.2 var(--f-display); color: var(--burgundy); }
+.fm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 380px) { .fm-grid { grid-template-columns: 1fr; } }
+.fm-field { margin-bottom: 12px; }
+.fm-field label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font: 600 var(--t-sm)/1.3 var(--f-ui); color: var(--ink-soft); }
+.fm-field label i { font-style: normal; font-variant-numeric: tabular-nums; font-size: var(--t-xs); }
+.fm-form input[type="text"], .fm-form textarea { width: 100%; font: 500 16px/1.45 var(--f-ui); color: var(--ink); background: #fffdf7; border: 1px solid rgba(94,18,36,.28); border-radius: 8px; padding: 10px 12px; }
+.fm-form textarea { resize: vertical; font: italic 500 1.1rem/1.45 'Cormorant Garamond', Georgia, serif; }
+.fm-form input:focus-visible, .fm-form textarea:focus-visible { outline: 2px solid var(--wine); outline-offset: 1px; border-color: var(--wine); }
+.fm-hint { margin: 4px 0 0; font-size: var(--t-xs); color: var(--ink-soft); line-height: 1.45; }
+.fm-err { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #fbe3e0; color: #7a1c2e; font: 600 var(--t-sm)/1.4 var(--f-ui); }
+.fm-check { display: flex; gap: 10px; align-items: center; min-height: 44px; font: 600 var(--t-sm)/1.35 var(--f-ui); color: var(--ink); cursor: pointer; }
+.fm-check input { width: 22px; height: 22px; accent-color: var(--burgundy); }
+.fm-card { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; padding: 12px; margin-bottom: 12px; border-radius: 10px; background: rgba(255,253,247,.7); box-shadow: inset 0 0 0 1px rgba(94,18,36,.15); }
+.fm-card .fm-field { margin-bottom: 8px; }
+.fm-card h4 { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin: 0; font: 700 .78rem/1 'Cinzel', serif; letter-spacing: .14em; color: var(--burgundy); }
+.fm-x { min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: rgba(94,18,36,.08); color: var(--burgundy); font: 600 var(--t-xs)/1 var(--f-ui); cursor: pointer; }
+.fm-pic { position: relative; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; background: #efe3c8 center/cover; box-shadow: inset 0 0 0 2px #c9a24f; display: grid; place-items: center; text-align: center; font: 600 .7rem/1.2 var(--f-ui); color: var(--burgundy); cursor: pointer; }
+.fm-pic.sq { border-radius: 8px; width: 84px; height: 112px; }
+.fm-pic input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fm-pic:focus-within { outline: 2px solid var(--wine); outline-offset: 2px; }
+.fm-pic.has span { display: none; }
+.fm-add { min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); border: 1.5px dashed rgba(94,18,36,.45); background: #fffdf7; color: var(--burgundy); font: 600 var(--t-sm)/1 var(--f-ui); cursor: pointer; }
+.fm-nav { display: flex; gap: 10px; margin-top: 16px; }
+.fm-nav > * { flex: 1 1 0; }
+.fm-pay { margin-top: 16px; padding: 16px; border-radius: 10px; background: #fff7e6; box-shadow: inset 0 0 0 1px rgba(201,162,74,.6); }
+.fm-pay h3, .fm-done h2 { margin: 0 0 6px; font: 700 1.25rem/1.25 var(--f-display); color: var(--burgundy); overflow-wrap: anywhere; }
+.fm-pay p, .fm-done p { margin: 0 0 12px; font-size: var(--t-sm); line-height: 1.5; color: var(--ink-soft); }
+.fm-pay .lx-btn, .fm-done .lx-btn { width: 100%; }
+.fm-pay .fm-quiet, .fm-done .fm-quiet { width: 100%; margin-top: 10px; }
+.fm-restore { display: flex; gap: 8px; margin-top: 12px; }
+.fm-restore input { flex: 1; min-width: 0; }
+.fm-bar { height: 6px; border-radius: 3px; background: rgba(94,18,36,.14); overflow: hidden; margin-top: 10px; }
+.fm-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-hi)); transition: width .25s linear; }
+.fm-link { width: 100%; font: 500 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink-soft); background: #fffdf7; border: 1px solid rgba(94,18,36,.28); border-radius: 8px; padding: 10px; }
+.fm-row { display: flex; gap: 10px; margin-top: 10px; }
+.fm-row > * { flex: 1 1 0; margin-top: 0 !important; }
+.fm-faq { padding-bottom: 8px; }
+.fm-faq .faq > div { padding: 14px 0; border-top: 1px solid rgba(201,162,74,.25); }
+.fm-faq h3 { margin: 0 0 6px; font: 700 1.05rem/1.3 var(--f-display); color: var(--on-ground); }
+.fm-faq p { margin: 0; color: var(--on-ground-dim); line-height: 1.55; max-width: 66ch; }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vibequiz.online/"},{"@type":"ListItem","position":2,"name":"Christmas e-cards","item":"https://vibequiz.online/xmas/"},{"@type":"ListItem","position":3,"name":"Family Express","item":"https://vibequiz.online/xmas/family/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the Family Express?","acceptedAnswer":{"@type":"Answer","text":"A Christmas train ride for your whole family that opens from one link: each of you gets a ticket, a compartment with your photo and a star in the sky, with your memories and a letter from you."}},{"@type":"Question","name":"How much is it?","acceptedAnswer":{"@type":"Answer","text":"It is part of the Family Pack, a one-time payment. A Family Pack has 10 cards; each Family Express ride uses 1, and the rest work as Pro film cards."}},{"@type":"Question","name":"Can I see it before I pay?","acceptedAnswer":{"@type":"Answer","text":"Yes. The whole ride plays free with a sample family, so you can see every chapter first."}},{"@type":"Question","name":"How many people can ride?","acceptedAnswer":{"@type":"Answer","text":"From 2 to 6 passengers, plus an optional extra seat for someone far away or remembered."}},{"@type":"Question","name":"Where do our photos go?","acceptedAnswer":{"@type":"Answer","text":"They are uploaded only when you make your link, and they delete themselves after 60 days. Without photos, each person gets a gold monogram instead."}}]}</script>
+</head>
+<body>
+
+
+<header class="lx-top"><a class="lx-mark" href="/">vibequiz<i>.</i></a></header>
+<main>
+<section class="fm-hero" aria-labelledby="h1">
+<img src="/xmas/art/family/portrait.webp" alt="" width="948" height="1659" fetchpriority="high">
+<div class="fm-title"><p class="fm-kick">FAMILY EXPRESS</p><h1 id="h1">First Class <span>for the Family</span></h1></div>
+<div class="fm-low">
+<p class="fm-sub">A Christmas train ride for your whole family: a ticket, a compartment and a star for every name, your memories and a letter from you.</p>
+<div class="fm-cta"><a class="lx-btn" href="/xmas/family/ride/">Watch the sample ride</a><a class="fm-quiet" href="#make">Make yours</a></div>
+<p class="lx-fine">The sample ride shows a fictional sample family. About 3 minutes, sound on.</p>
+</div>
+</section>
+<div class="fm-sec"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/xmas/">Christmas e-cards</a></li><li aria-current="page">Family Express</li></ol></nav></div>
+
+<section class="fm-sec" aria-labelledby="ch-h">
+<h2 id="ch-h">Seven chapters, one family</h2>
+<p class="fm-lead">They open one link and ride the train themselves: tapping, holding and walking through each car.</p>
+<ol class="fm-chapters"><li><img src="/xmas/art/family/t-wallet.webp" width="300" height="400" loading="lazy" decoding="async" alt=""><b>Chapter I</b><h3>First Class</h3><p>A ticket wallet with a ticket for every passenger, and one surprise seat.</p></li><li><img src="/xmas/art/family/t-door.webp" width="300" height="400" loading="lazy" decoding="async" alt=""><b>Chapter II</b><h3>Reserved for You</h3><p>A door with each name on it. Hold the handle and it swings open.</p></li><li><img src="/xmas/art/family/t-corridor.webp" width="300" height="400" loading="lazy" decoding="async" alt=""><b>Chapter III</b><h3>The Memory Corridor</h3><p>Walk slowly: your memories light up in the frames as you pass.</p></li><li><img src="/xmas/art/family/t-lounge.webp" width="300" height="400" loading="lazy" decoding="async" alt=""><b>Chapter IV</b><h3>The Lounge Car</h3><p>Photo ornaments spin on the tree, and a letter rises from under it.</p></li><li><img src="/xmas/art/family/t-dome.webp" width="300" height="400" loading="lazy" decoding="async" alt=""><b>Chapter V</b><h3>Under the Stars</h3><p>A star for each of you, joined into one constellation.</p></li><li><img src="/xmas/art/family/t-portrait.webp" width="300" height="400" loading="lazy" decoding="async" alt=""><b>Chapter VI</b><h3>Arrival</h3><p>Your family portrait in a gold frame, waiting on the platform.</p></li><li><img src="/xmas/art/family/t-clock.webp" width="300" height="400" loading="lazy" decoding="async" alt=""><b>Chapter VII</b><h3>Midnight</h3><p>Hold the clock to count down to 2027, then your tickets to keep.</p></li></ol>
+</section>
+
+<section class="fm-sec" id="make" aria-labelledby="make-h">
+<h2 id="make-h">Make your family's ride</h2>
+<p class="fm-lead">Six short steps. You can see the whole sample ride before you pay.</p>
+<ol class="fm-steps" id="fmSteps"><li><button type="button" data-go="0" aria-label="Step 1: Family">1<span>Family</span></button></li><li><button type="button" data-go="1" aria-label="Step 2: Passengers">2<span>Passengers</span></button></li><li><button type="button" data-go="2" aria-label="Step 3: +1 seat">3<span>+1 seat</span></button></li><li><button type="button" data-go="3" aria-label="Step 4: Family photo">4<span>Family photo</span></button></li><li><button type="button" data-go="4" aria-label="Step 5: Memories">5<span>Memories</span></button></li><li><button type="button" data-go="5" aria-label="Step 6: Letter">6<span>Letter</span></button></li></ol>
+<form class="fm-form lx-paper" id="fmForm" novalidate>
+<p class="fm-err" id="fmErr" role="alert" hidden></p>
+<fieldset class="fm-step" data-step="0"><legend>Your family</legend>
+<div class="fm-grid"><div class="fm-field"><label for="fFam">Family name</label><input type="text" id="fFam" maxlength="22" placeholder="e.g. The Carters" autocomplete="off"></div>
+<div class="fm-field"><label for="fFrom">From</label><input type="text" id="fFrom" maxlength="16" placeholder="e.g. Mum" autocomplete="off"></div></div>
+<p class="fm-hint">The family name is on every ticket and on the portrait's plaque. "From" signs the letter.</p></fieldset>
+<fieldset class="fm-step" data-step="1" hidden><legend>Passengers (2 to 6)</legend>
+<div id="fPax"></div><button type="button" class="fm-add" id="fAddPax">+ Add a passenger</button>
+<p class="fm-hint">Each passenger gets a door with their name, a compartment with their photo, a luggage tag with their line for 2026, an ornament, a star and a ticket.</p></fieldset>
+<fieldset class="fm-step" data-step="2" hidden><legend>A +1 seat (optional)</legend>
+<label class="fm-check"><input type="checkbox" id="fXon"> Add an extra seat for someone far away, or remembered</label>
+<div id="fX" hidden></div></fieldset>
+<fieldset class="fm-step" data-step="3" hidden><legend>Family photo (optional)</legend>
+<div id="fFamPh"></div><p class="fm-hint">It waits in a gold frame on the platform at the end. Without one, a gold monogram.</p></fieldset>
+<fieldset class="fm-step" data-step="4" hidden><legend>Memories (up to 4, optional)</legend>
+<div id="fMem"></div><p class="fm-hint">They hang in the memory corridor. Each gets a short caption.</p></fieldset>
+<fieldset class="fm-step" data-step="5" hidden><legend>The letter under the tree</legend>
+<div class="fm-field"><label for="fLetter">Your letter <i id="fLetterN">0 / 300</i></label><textarea id="fLetter" maxlength="300" rows="5"></textarea></div>
+<p class="fm-hint">It rises from under the tree in the lounge car, signed with your name.</p></fieldset>
+<div class="fm-nav"><button type="button" class="fm-quiet" id="fBack">Back</button><button type="button" class="lx-btn" id="fNext">Next</button></div>
+<div class="fm-pay" id="fPay" hidden></div>
+<p class="lx-fine">Photos are uploaded only when you make your link, and auto-delete after 60 days.</p>
+</form>
+<div class="fm-done lx-paper" id="fDone" hidden tabindex="-1"></div>
+</section>
+
+<section class="fm-sec" aria-labelledby="price-h">
+<h2 id="price-h">Part of the Family Pack</h2>
+<p class="fm-lead">A Family Pack is <b data-price="family">₹199</b>, a one-time payment, with 10 cards. Each Family Express ride uses 1 card; the others work as Pro film cards, with the Dinner Table film and printable QR cards. <a href="/pricing/">See all prices</a>.</p>
+</section>
+
+<section class="fm-sec fm-faq" aria-labelledby="faq-h">
+<h2 id="faq-h">Questions</h2>
+<div class="faq"><div><h3>What is the Family Express?</h3><p>A Christmas train ride for your whole family that opens from one link: each of you gets a ticket, a compartment with your photo and a star in the sky, with your memories and a letter from you.</p></div><div><h3>How much is it?</h3><p>It is part of the Family Pack, a one-time payment. A Family Pack has 10 cards; each Family Express ride uses 1, and the rest work as Pro film cards.</p></div><div><h3>Can I see it before I pay?</h3><p>Yes. The whole ride plays free with a sample family, so you can see every chapter first.</p></div><div><h3>How many people can ride?</h3><p>From 2 to 6 passengers, plus an optional extra seat for someone far away or remembered.</p></div><div><h3>Where do our photos go?</h3><p>They are uploaded only when you make your link, and they delete themselves after 60 days. Without photos, each person gets a gold monogram instead.</p></div></div>
+</section>
+</main>
+<footer class="foot">
+<p><a href="/xmas/">Christmas e-cards</a> · <a href="/xmas/express/">The Christmas Eve Express</a> · <a href="/xmas/pro/make.html">Pro film cards</a> · <a href="/">vibequiz quizzes</a></p>
+<p class="foot-small">Illustrations and the sample family are created with AI; the sample family is fictional. Photos you add auto-delete after 60 days.</p>
+<p><a href="/pricing/">Pricing</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/contact/">Contact</a></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/xmas/js/family/maker.js"></script>
+</body>
+</html>
