@@ -73,7 +73,9 @@ document.addEventListener('click', async e => {
     const file = new File([blob], name, { type: 'image/jpeg' });
     let shared = false;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: b.dataset.ref }); shared = true; }
+      try { await navigator.share({ files: [file], text: `${b.dataset.ref}
+
+More Christmas verses and free cards: ${(document.querySelector('link[rel=canonical]') || {}).href || 'https://vibequiz.online/xmas/'}` }); shared = true; }
       catch (err) { if (err.name === 'AbortError') shared = true; }   // closed the share sheet: done; any other refusal → save it
     }
     if (!shared) {

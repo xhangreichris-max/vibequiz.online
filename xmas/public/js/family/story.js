@@ -297,7 +297,7 @@ function wrap(x, t, a, b, mw, lh) { let line = '', y = b; for (const w of t.spli
 /** The maker's preview: a "PREVIEW · only on this phone" pill all the way, and at the end "Get the Family Pack" back to
  *  the maker's buy box (the maker keeps the family; nothing here can share or save). */
 function startPreview() {
-  $('pv').hidden = false;
+  $('pv').hidden = false; $('mkown').hidden = true;   // the preview has its own "Get the Family Pack"
   const g = $('getpack'); g.hidden = false;
   localPrices().then(p => { g.textContent = `Get the Family Pack · ${priceText('family', p)}`; }).catch(() => {});
   g.onclick = () => { try { sessionStorage.setItem('vq-fam-pay', '1'); } catch (e) { /* private mode: the maker opens at the start */ } location.href = '../#make'; };
