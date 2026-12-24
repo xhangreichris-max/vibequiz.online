@@ -38,7 +38,8 @@ async function open(url) {
   await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: RECORD });
   if (url) await b.goto(url);
-  const press = async (product, button, js, opt) => { await b.eval('window.__sent=[]'); const r = await b.eval(`(()=>{const e=${js};if(!e)return false;e.click();return true})()`); if (!r) { ok(false, `${product} · ${button}: button not found`); return; } await sleep(opt && opt.wait || 900); judge(product, button, await b.eval('window.__sent'), opt); };
+  const press = async (product, button, js, opt) => { await b.eval('window.__sent=[]'); const r = await b.eval(`(()=>{const e=${js};if(!e)return false;e.click();return true})()`); if (!r) { ok(false, `${product} · ${button}: button not found`); return; } await sleep(opt && opt.wait || 900);
+    if (opt && opt.upTo) for (let t = 0; t < opt.upTo && !(await b.eval('window.__sent.length')); t += 500) await sleep(500); judge(product, button, await b.eval('window.__sent'), opt); };
   const until = async (js, ms = 30000) => { for (let t = 0; t < ms; t += 300) { if (await b.eval(js)) return true; await sleep(300); } return false; };
   return { b, errors, press, until };
 }
@@ -48,7 +49,13 @@ const tok = p => Buffer.from(JSON.stringify({ v: 1, exp: Math.floor(Date.now() /
 
 // 1. free window card maker: the share step
 { const P = 'Window card maker (free)'; console.log(`\n== ${P}`);
-  const { b, press, until } = await open(`${BASE}/xmas/window.html?dev=share&to=Anna&from=Chris&w=stable&static=1`);
+  // localhost: the dev shortcut to the share step; the live site: through the maker's own steps
+  const { b, press, until } = await open(BASE.includes('localhost') ? `${BASE}/xmas/window.html?dev=share&to=Anna&from=Chris&w=stable&static=1` : `${BASE}/xmas/window.html`);
+  if (!BASE.includes('localhost')) {
+    await sleep(2500);
+    await b.eval(`(()=>{for(const [i,v] of [['to','Anna'],['from','Chris']]){const e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}})()`);
+    for (let i = 0; i < 10 && !(await b.eval(`!document.getElementById('shareB').classList.contains('hidden')`)); i++) { await b.eval(`document.getElementById('nextB').click()`); await sleep(900); }
+  }
   await until(`/ready|✓/i.test((${q('#gifStat')}||{}).textContent||'')`, 60000); await sleep(800);
   await press(P, 'Share card', q('#shareB'));
   await press(P, 'WhatsApp', q('#waB'));
@@ -87,8 +94,8 @@ let filmLink = '';
   b.close(); }
 // 5. Pro film receiver: Save card (the keepsake on the share sheet)
 { const P = 'Pro film receiver'; console.log(`\n== ${P}`);
-  const { b, press } = await open(filmLink.replace('https://vibequiz.online', BASE)); await sleep(4500);
-  await press(P, 'Save card', q('#saveB'), { wait: 5000 });   // the keepsake PNG takes a few seconds
+  const { b, press } = await open(filmLink.replace('https://vibequiz.online', BASE)); await sleep(9000);   // the film page builds its card first (slower on the live site)
+  await press(P, 'Save card', q('#saveB'), { wait: 2000, upTo: 12000 });   // the keepsake PNG takes a few seconds
   console.log(`   receiver page: Make your own → ${await b.eval(`(${q('#makeB')}||{}).href||'missing'`)}`);
   b.close(); }
 // 6. Christmas wishes + Bible verses pages
