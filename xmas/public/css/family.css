@@ -228,3 +228,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pv{position:fixed;z-index:32;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);left:max(8px,calc(50vw - 252px));font:700 8px "Cinzel",serif;letter-spacing:.14em;color:#1a0d05;background:#ffd98a;border-radius:20px;padding:2px 7px;pointer-events:none}
 #s10 .getpack{display:block;margin:12px auto 0;min-height:48px;padding:0 22px;border-radius:99px;border:0;background:linear-gradient(180deg,#f3d27a,#c99a3e);color:#2a1606;font:700 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px #0008}
 #s10 .getpack[hidden]{display:none}
+/* the receiver's "Make your family's ride" (every receiver page has a make-your-own) */
+#s10 .mkown{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:10px auto 0;padding:0 20px;border-radius:99px;border:1px solid #e9c46a99;color:#fbe7b5;font:600 14px system-ui,sans-serif;text-decoration:none}
+#s10 .mkown[hidden]{display:none}

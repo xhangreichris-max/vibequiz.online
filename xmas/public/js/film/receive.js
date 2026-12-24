@@ -147,7 +147,8 @@ export async function start() {
       if (!blob) return;
       const file = new File([blob], name, { type: 'image/png' });
       if (navigator.canShare && matchMedia('(pointer: coarse)').matches) {
-        try { if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `A Christmas card for ${card.to}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        const back = new URL(location.pathname + location.hash, 'https://vibequiz.online').href;   // this film's page, on vibequiz.online
+        try { if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `A Christmas card for ${card.to}`, text: `🎄 A Christmas card for ${card.to}. Watch it in full and make your own: ${back}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);

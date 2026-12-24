@@ -905,7 +905,7 @@
         return entry ? entry.id : "";
       }).join(".");
       var archetype = computeArchetype(passport);
-      var shareUrl = location.origin + "/?dna=" + dna;
+      var shareUrl = "https://vibequiz.online/?dna=" + dna;
       var shareData = { title: "My Vibe DNA", text: "I'm " + archetype.name + ". What's yours?", url: shareUrl };
       var original = btn.textContent;
       function showCopiedFeedback() {
@@ -931,7 +931,7 @@
     var takeQuizBtn = resultsApp.querySelector(".take-quiz-yourself-btn");
 
     shareBtn.addEventListener("click", function () {
-      var shareUrl = location.origin + location.pathname + "?r=" + encodeURIComponent(winnerId);
+      var shareUrl = "https://vibequiz.online" + location.pathname + "?r=" + encodeURIComponent(winnerId);
       var shareData = {
         title: "My Vibe",
         text: "Apparently I'm " + winnerName + ". What are you? vibequiz.online/" + quizData.slug + "/index.html?r=" + winnerId,

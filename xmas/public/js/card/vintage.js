@@ -211,7 +211,8 @@ async function makeWallpaper() {
   const sh = $('#pShare');
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     sh.classList.remove('hidden');
-    sh.onclick = () => navigator.share({ files: [file], title: 'My Christmas window' }).catch(() => {});
+    const back = new URL(location.pathname + location.hash, 'https://vibequiz.online').href;   // the card's own page, on vibequiz.online
+    sh.onclick = () => navigator.share({ files: [file], title: 'My Christmas window', text: `🎄 My Christmas window card. Open it and make your own: ${back}` }).catch(() => {});
   } else {
     // Desktop: plain download. Phones without file sharing: long-press the image.
     sh.textContent = 'Download';
