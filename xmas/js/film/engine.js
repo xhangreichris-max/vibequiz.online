@@ -216,7 +216,7 @@ export async function createFilm({ canvas, state, scale = { x: 1, y: 1 }, lite =
       if (!enterEnding(F.style, o, W, H, F.notes.KEEPC, k2, tr)) {   // a Pro style's own entrance (endings.js), else the theme card's
         o.save(); o.globalAlpha = k2; const sc = lerp(.9, 1, k2); o.translate(W / 2, H / 2); o.scale(sc, sc); o.translate(-W / 2, -H / 2); o.shadowColor = 'rgba(0,0,0,.6)'; o.shadowBlur = 40; o.drawImage(F.notes.KEEPC, 0, 0, W, H); o.restore();
       }
-      const e2 = promo ? prog(tr, 28.6, .6) : 0; if (e2 > 0) { o.save(); o.globalAlpha = e2; o.fillStyle = 'rgba(12,8,6,.82)'; o.beginPath(); o.roundRect(W / 2 - 235, H * .948, 470, 50, 25); o.fill(); o.fillStyle = '#ffe3a3'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.font = `800 20px ${UI}`; o.fillText('🎄 Make yours free · vibequiz.online/xmas', W / 2, H * .948 + 25); o.restore(); }
+      const e2 = promo ? prog(tr, 28.6, .6) : 0; if (e2 > 0) { o.save(); o.globalAlpha = e2; o.fillStyle = 'rgba(12,8,6,.82)'; o.beginPath(); o.roundRect(W / 2 - 235, H * .948, 470, 50, 25); o.fill(); o.fillStyle = '#ffe3a3'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.font = `800 20px ${UI}`; o.fillText('🎄 Make one for someone · vibequiz.online/xmas', W / 2, H * .948 + 25); o.restore(); }
     }
     const cv2 = 1 - io(prog(tr, .25, 1.0));
     if (cv2 > 0) { o.save(); o.globalAlpha = cv2; const sc = 1 + io(prog(tr, .25, 1.0)) * .35; o.translate(W / 2, H / 2); o.scale(sc, sc); o.translate(-W / 2, -H / 2); o.drawImage(F.notes.COVC, 0, 0, W, H); o.restore(); }
