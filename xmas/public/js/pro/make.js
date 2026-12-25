@@ -403,7 +403,18 @@ async function uploadAll(onProgress) {
   }
 }
 
-/** The consent sheet, shown when WhatsApp / Copy / QR is tapped with uploads that are not in the link yet. */
+/** The video sheet, with the film link as it is now (after any uploads). */
+async function openVideo() {
+  const b = $('videoB'); b.disabled = true;
+  try {
+    const [{ openVideoSheet }, { lowMemory }] = await Promise.all([importRetry('./videosheet.js'), importRetry('../film/export.js')]);
+    openVideoSheet({ to: card().to, link: link(), make: makeVideo, isPro, lowMemory: lowMemory(), houseAds: !FRAMED,
+      onUpgrade: () => upgrade('HD video without the watermark is a Pro feature.') });
+  } catch (e) { toast('Could not load the video maker. Check your connection.'); }
+  finally { b.disabled = false; }
+}
+
+/** The consent sheet, shown when WhatsApp / Copy / QR / Make video is tapped with uploads that are not in the link yet. */
 function linkSheet(kind) {
   const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
   const ov = el('div', 'vs-ov', null, document.body);
@@ -457,6 +468,7 @@ function linkSheet(kind) {
   }
   function ready(msg) {
     updateActions();
+    if (kind === 'video') { busy = false; ov.remove(); document.removeEventListener('keydown', esc); openVideo(); return; }   // uploads done: the video's link carries them
     body.textContent = ''; title.textContent = msg;
     const text = caption(card().to, link());
     if (kind === 'wa') {
@@ -682,15 +694,9 @@ async function main() {
     if (needsUpload()) { linkSheet('copy'); return; }
     copy(caption(card().to, link()));
   });
-  $('videoB').addEventListener('click', async () => {
-    const b = $('videoB'); b.disabled = true; stopFilm();
-    try {
-      const [{ openVideoSheet }, { lowMemory }] = await Promise.all([importRetry('./videosheet.js'), importRetry('../film/export.js')]);
-      openVideoSheet({ to: card().to, link: link(), make: makeVideo, isPro, lowMemory: lowMemory(), houseAds: !FRAMED,
-        onUpgrade: () => upgrade('HD video without the watermark is a Pro feature.') });
-    } catch (e) { toast('Could not load the video maker. Check your connection.'); }
-    finally { b.disabled = false; }
-  });
+  // "Make video": photos / voice / song not in the link yet are uploaded first (the consent sheet, asked once), so the
+  // video's share text always carries the full film link with them, whichever button is tapped first
+  $('videoB').addEventListener('click', () => { stopFilm(); if (needsUpload()) { linkSheet('video'); return; } openVideo(); });
   updateActions(); paintCover();
   applyPrices();   // the Pro buttons' price: USD outside India (from the Worker), else the ₹ in the HTML
   if (ho) {
