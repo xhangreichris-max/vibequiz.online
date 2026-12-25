@@ -63,7 +63,7 @@ function watermark(ctx, w, h) {
 /** The film's options for a tier: the output size, and the "Make yours free" pill only on the Free video. */
 export function filmOptions(tier, canvas, state, lite = false) {
   const cfg = TIERS[tier] || TIERS.hd;
-  return { canvas, state, scale: { x: cfg.w / 720, y: cfg.h / 1280 }, lite, promo: !!cfg.wm };
+  return { canvas, state, scale: { x: cfg.w / 720, y: cfg.h / 1280 }, lite, promo: true };   // the "Make one for someone" end card on every video, all tiers (our CTA)
 }
 
 export async function exportFilm({ state, song = null, voice = null, tier = 'hd', onProgress = () => {}, signal, lite = lowMemory(), audio = true, overlay = null }) {
