@@ -18,7 +18,7 @@ function sheet() {
     <div class="fmts" data-fmts></div><div class="chips" data-ratio hidden><button type="button" class="chip on" data-r="9x16">Phone 9:16</button><button type="button" class="chip" data-r="4x5">Post 4:5</button></div>
     <div class="prog" data-prog hidden><div class="ring" data-ring></div><div class="cz" data-ptxt style="font-size:14px;color:var(--gold)">Rendering…</div></div>
     <div class="out" data-out></div>
-    <div class="row2" data-btns hidden><button class="btn pri" type="button" data-share>Share</button><button class="btn" type="button" data-dl>Download</button></div>
+    <div class="row2" data-btns hidden><button class="btn pri" type="button" data-share>Share</button><button class="btn" type="button" data-dl>Save to phone</button></div>
     <p class="note-s" data-note></p>
     <div class="ad-slot" data-ad-slot="ny-save" data-ad-sizes="300x250" data-ad-manual></div>${chipHTML('ny-sl-save')}</div>`;
   document.body.append(el);
@@ -67,13 +67,18 @@ export async function openSave({ cfg, card, photoSrc, text, formats = ['video', 
     out.innerHTML = file.type.startsWith('video') ? `<video src="${url}" controls playsinline loop muted autoplay></video>` : `<img src="${url}" alt="Your New Year card">`;
     q('btns').hidden = false;
     q('note').textContent = f === 'image' ? 'Saved as a PNG. On a phone you can also press and hold the image.' : f === 'gif' ? 'A small looping GIF for Pinterest, Facebook and Telegram.' : f === 'teaser' ? 'Only the wrapped gift, never the surprise. Post it with your link.' : 'Your full card with music, ending on “Make yours”. Post it on your Status.';
+    // Share (primary) opens the phone's share sheet with the file; only where files can be shared (https, a browser that
+    // supports it). Otherwise only "Save to phone" shows, as the main button.
+    let canShare = false;
+    try { canShare = !!(window.isSecureContext && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
+    q('share').hidden = !canShare;
+    q('dl').className = canShare ? 'btn' : 'btn pri';
     q('share').onclick = async () => {
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
-      } catch (e) { if (e.name === 'AbortError') return; }
-      download(file, url); toast('Saved. Share it from your gallery or files.');
+      try { await navigator.share({ files: [file], text }); } catch (e) {
+        if (e.name !== 'AbortError') { download(file, url); toast('Saved to your phone. Share it from your gallery or files.'); }
+      }
     };
-    q('dl').onclick = () => download(file, url);
+    q('dl').onclick = () => { download(file, url); toast('Saved to your phone'); };
   };
   q('fmts').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.f); };
   q('ratio').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; ratio = b.dataset.r; [...q('ratio').children].forEach(x => x.classList.toggle('on', x === b)); pick('image'); };

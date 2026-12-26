@@ -40,11 +40,12 @@ a{color:#f0d9a0}
 .card .sweep{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,#fff3d6 50%,transparent 58%);opacity:0;pointer-events:none;mix-blend-mode:overlay}
 .card .sweep.go{animation:sweep 1.4s cubic-bezier(.3,.1,.2,1) forwards}
 @keyframes sweep{0%{opacity:0;transform:translateX(-70%)}20%{opacity:1}100%{opacity:0;transform:translateX(70%)}}
-.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;transition:transform .6s ease-out}
+/* the words are centred as one block in the safe area: top 6% … bottom 90% of the card (same rule as js/render.js) */
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:transform .6s ease-out;padding:calc(var(--W) * 1.7778 * .06) 0 calc(var(--W) * 1.7778 * .1)}
 .msg::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity 1.4s}
 .open .msg::before{opacity:1}
 .msg>*{position:relative}
-.yr{margin-top:10%;font-family:Cinzel,serif;font-weight:700;font-size:calc(var(--W)*.2);line-height:1;letter-spacing:.04em;display:flex}
+.yr{margin-top:0;font-family:Cinzel,serif;font-weight:700;font-size:calc(var(--W)*.2);line-height:1;letter-spacing:.04em;display:flex}
 .yr span{display:inline-block;background:var(--foil);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 var(--emb)) drop-shadow(0 6px 18px #e7c98340);opacity:0}
 .hny{width:86%;margin-top:1%;visibility:hidden}
 .play .hny,.static .hny{visibility:visible}
@@ -54,6 +55,7 @@ a{color:#f0d9a0}
 .ph::after{content:"";position:absolute;inset:4%;border-radius:50%;background:#0b0a0b}
 .ph img{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;object-fit:cover;z-index:1}
 .nophoto .ph{display:none}
+.short .ph{width:36.8%}                                  /* a short message: the photo 15% larger */
 @keyframes spin{to{transform:rotate(360deg)}}
 .nm{font-family:Cinzel,serif;font-size:calc(var(--W)*.05);letter-spacing:.24em;color:var(--t2);margin-top:3%;opacity:0;max-width:90%;overflow-wrap:anywhere}
 .note{width:78%;font-style:italic;font-size:calc(var(--W)*.046);line-height:1.35;color:var(--t3);margin-top:1.5%;opacity:0;text-shadow:var(--tsh);white-space:pre-line;overflow-wrap:anywhere}

@@ -97,6 +97,7 @@ export function Card(stageEl, opt = {}) {
     const all = c.who === 'all', ph = q('.ph img');
     if (photoSrc) ph.src = photoSrc; else ph.removeAttribute('src');
     card.classList.toggle('nophoto', !photoSrc);
+    card.classList.toggle('short', String(c.note || '').length <= 70);       // same rule as render.js
     q('.nm').textContent = all ? 'WISHING YOU ALL' : (c.to || '').toUpperCase();
     q('.note').textContent = c.note || '';
     q('.fr').textContent = c.from ? (all ? `from ${c.from}` : `with love, ${c.from}`) : '';

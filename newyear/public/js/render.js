@@ -77,9 +77,21 @@ function wrapLines(c, text, maxW) {
 }
 
 /** the words (2027, Happy New Year, photo, name, message, from); each part's progress comes from t (Infinity = all shown) */
+// the whole block (2027 → from-line) is centred in the card's safe area (top 6% … bottom 90%: the watermark and the
+// decorations below stay clear); a short message gets a 15% larger photo. Same rules as the live card (ny.css .msg).
+export const SAFE = [0.06, 0.9];
+const isShort = cfg => String(cfg.note || '').length <= 70;
+const photoD = (R, U, compact) => (compact ? 0.24 : 0.32) * U * (isShort(R.cfg) ? 1.15 : 1);
+function blockHeight(c, R, U, compact) {
+  const s = 0.86 * U / 760, ms = (R.ph ? 0.046 : 0.054) * U;
+  c.save(); c.font = `italic 500 ${ms}px "Cormorant Garamond", serif`; const n = wrapLines(c, R.cfg.note, 0.78 * U).length; c.restore();
+  return 0.2 * U + 0.01 * U + 130 * s + 0.01 * U + (R.ph ? photoD(R, U, compact) + 0.01 * U : 0.02 * U)
+    + 0.03 * U + 0.05 * U * 1.3 + 0.015 * U + ms * (0.4 + n * 1.35) + (R.cfg.from ? 0.01 * U + 0.07 * U * 1.25 : 0);
+}
 function words(c, R, W, H, t, { compact = false } = {}) {
   const T = R.text, cfg = R.cfg, all = cfg.who === 'all', U = W;      // sizes follow the card width, as in the CSS
-  let y = (compact ? 0.06 : 0.1) * U;
+  const top = SAFE[0] * H, avail = (SAFE[1] - SAFE[0]) * H;
+  let y = top + Math.max(0, (avail - blockHeight(c, R, U, compact)) / 2);
   c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   // 2027: four stamped digits with a moving foil shine
   const fs = 0.2 * U; c.font = `700 ${fs}px Cinzel, serif`;
@@ -107,7 +119,7 @@ function words(c, R, W, H, t, { compact = false } = {}) {
   y += 130 * (0.86 * U / 760) + 0.01 * U;
   // photo in a gold ring
   if (R.ph) {
-    const d = (compact ? 0.24 : 0.32) * U, p = clamp((t - 3.4) / 0.9);
+    const d = photoD(R, U, compact), p = clamp((t - 3.4) / 0.9);
     if (p > 0) {
       const sc = 0.6 + 0.4 * backOut(p), cx = W / 2, cy = y + d / 2, r = d / 2 * sc;
       c.save(); c.globalAlpha = clamp(p * 1.5);
@@ -180,9 +192,13 @@ function particles(c, R, W, H, t) {
   });
   c.restore();
 }
-function watermark(c, W, H) {
-  c.save(); c.textAlign = 'center'; c.font = `500 ${Math.round(W * 0.028)}px Cinzel, serif`; c.fillStyle = 'rgba(243,220,160,.88)';
-  c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = W * 0.008; c.fillText('vibequiz.online/newyear', W / 2, H - W * 0.04); c.restore();
+function watermark(c, W, H) {                                  // a small gold line on a dark pill, inside the bottom 4%
+  const fs = Math.round(W * 0.032), txt = 'vibequiz.online/newyear';
+  c.save(); c.font = `500 ${fs}px Cinzel, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const w = c.measureText(txt).width + fs * 1.4, h = Math.min(fs * 1.7, H * 0.034), cy = H - H * 0.02;
+  c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath();
+  if (c.roundRect) c.roundRect(W / 2 - w / 2, cy - h / 2, w, h, h / 2); else c.rect(W / 2 - w / 2, cy - h / 2, w, h);
+  c.fill(); c.fillStyle = 'rgba(243,220,160,.95)'; c.fillText(txt, W / 2, cy + fs * 0.04); c.restore();
 }
 function endFrame(c, W, H, a) {
   if (a <= 0) return;
