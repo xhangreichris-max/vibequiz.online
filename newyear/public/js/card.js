@@ -5,11 +5,14 @@
 // prefers-reduced-motion the decorations are drawn once, still, and the reveal skips its particles.
 //
 //   const C = Card(stageEl, { live, teaser, preview, now: () => ms, onOpen })
-//   C.set(cfg, card, photoSrc)   cfg = payload fields (who, to, from, note, mode, music)
+//   C.set(cfg, card, photoSrc)   cfg = payload fields (who, to, from, note, mode, music, layout, zoom, px, py, caption)
+//   photo layouts: full (top ~50%, soft fades so the card's corner decorations stay visible) | arch | polaroid
+//   C.setPhoto({ zoom, px, py })  move / zoom the photo inside its frame (the maker's drag + pinch)
 //   C.reset()  wrapped again (foil redrawn, midnight countdown started)    C.showOpen()  final state, no animation
 //   C.reveal() play the opening    C.destroy()
 import { asset, cardVars, twinkle, reduced } from './cards.js';
 import * as A from './audio.js';
+import { photoRect } from './photo.js';
 
 let uid = 0;
 const NY = () => new Date(2027, 0, 1, 0, 0, 0, 0).getTime();     // midnight, 1 Jan 2027, the receiver's local time
@@ -51,10 +54,10 @@ const sprite = (() => {
 export function Card(stageEl, opt = {}) {
   const k = ++uid, now = opt.now || (() => Date.now());
   const C = { el: stageEl, state: 'wrapped', live: !!opt.live, P: [], ambient: false, tm: [], fx: [], tw: [], taps: 0 };
-  stageEl.innerHTML = `<div class="card wrapped"><img class="bg" alt="" decoding="async" fetchpriority="high"><div class="vig"></div>
+  stageEl.innerHTML = `<div class="card wrapped"><img class="bg" alt="" decoding="async" fetchpriority="high"><div class="pfull"><img alt="Photo"></div><div class="vig"></div>
   <canvas class="fx"></canvas>
   <div class="msg"><div class="yr" aria-label="2027"><span>2</span><span>0</span><span>2</span><span>7</span></div><svg class="hny" viewBox="0 0 760 130" role="img" aria-label="Happy New Year"><text x="380" y="100" text-anchor="middle">Happy New Year</text></svg>
-  <div class="ph"><img alt="Photo"></div><div class="nm"></div><div class="note"></div><div class="fr"></div></div>
+  <div class="pf"><div class="pfi"><img alt="Photo"></div><div class="pcap"></div></div><div class="nm"></div><div class="note"></div><div class="fr"></div></div>
   <div class="sweep"></div><div class="ribwrap"></div><canvas class="foil" aria-label="Gold foil: scratch to open"></canvas>
   <div class="hint">PULL THE RIBBON · OR HOLD<i></i></div>
   <div class="cd" role="timer"><small>OPENS AT MIDNIGHT</small><b>00:00:00</b><p class="cdp"></p><button type="button" class="cdb"></button></div></div>`;
@@ -69,7 +72,17 @@ export function Card(stageEl, opt = {}) {
     stageEl.style.setProperty('--W', W + 'px');
     if (C.mode === 'foil' && C.state === 'wrapped') drawFoil();
     if (RM) drawStill();
+    placePhoto();
   };
+  // the photo inside its frame: the same placement as the exports (photo.js)
+  const frameEl = () => (C.c && C.c.layout === 'full' ? q('.pfull') : q('.pfi'));
+  function placePhoto() {
+    const f = frameEl(), img = f && f.querySelector('img'); if (!img || !img.naturalWidth || !C.c) return;
+    const r = photoRect(f.offsetWidth, f.offsetHeight, img.naturalWidth, img.naturalHeight, C.c);
+    Object.assign(img.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  }
+  C.frame = frameEl; C.placePhoto = placePhoto;
+  C.setPhoto = pos => { Object.assign(C.c, pos); placePhoto(); };
   C.ro = new ResizeObserver(fit); C.ro.observe(stageEl);
   C.io = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; }); C.io.observe(stageEl);
 
@@ -94,9 +107,13 @@ export function Card(stageEl, opt = {}) {
       twinkle(cardData).then(p => { if (C.data === cardData) { C.tw = p.map(t => ({ x: t[0], y: t[1], r: t[2], b: t[3], s: 0.8 + Math.random() * 1.6, ph: Math.random() * 6.28 })); if (RM) drawStill(); } });
       C.flakes = null;
     }
-    const all = c.who === 'all', ph = q('.ph img');
-    if (photoSrc) ph.src = photoSrc; else ph.removeAttribute('src');
+    const all = c.who === 'all', layout = photoSrc ? (c.layout || 'full') : '';
+    for (const img of card.querySelectorAll('.pfull img, .pfi img')) {
+      if (photoSrc) { if (img.getAttribute('src') !== photoSrc) { img.onload = placePhoto; img.src = photoSrc; } } else img.removeAttribute('src');
+    }
     card.classList.toggle('nophoto', !photoSrc);
+    card.className = card.className.replace(/\bpl-\w+/g, '').trim() + (layout ? ' pl-' + layout : '');
+    q('.pcap').textContent = layout === 'polaroid' ? (c.caption || '') : '';
     card.classList.toggle('short', String(c.note || '').length <= 70);       // same rule as render.js
     q('.nm').textContent = all ? 'WISHING YOU ALL' : (c.to || '').toUpperCase();
     q('.note').textContent = c.note || '';

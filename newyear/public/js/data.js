@@ -1,6 +1,6 @@
 // data.js: the words of the New Year cards (message templates per relation, fortunes, music and reveal choices).
-export const RELATIONS = ['Mom', 'Dad', 'Friend', 'Love', 'Sibling', 'Colleague', 'Far'];
-export const REL_NAME = { Mom: 'Mom', Dad: 'Dad', Friend: 'Friend', Love: 'Love', Sibling: 'Sibling', Colleague: 'Colleague', Far: 'Far away', Everyone: 'Everyone' };
+export const RELATIONS = ['Mom', 'Dad', 'Friend', 'Love', 'Sibling', 'Colleague', 'Far', 'Funny'];
+export const REL_NAME = { Mom: 'Mom', Dad: 'Dad', Friend: 'Friend', Love: 'Love', Sibling: 'Sibling', Colleague: 'Colleague', Far: 'Far away', Funny: 'Funny', Everyone: 'Everyone' };
 
 export const TEMPLATES = {
   Mom: ["Mom, every good thing in me started with you. Here's to a gentle, joyful 2027.",
@@ -24,6 +24,12 @@ export const TEMPLATES = {
   Far: ['Miles apart, but you were close every day this year. Counting down to the next hug.',
     "Different skies, same midnight. Wherever you are, I'm wishing for you.",
     'The distance is long, but my wishes travel fast. Happy New Year from afar.'],
+  Funny: ['New year, same me… but with better snacks. Happy 2027!',
+    'My resolution: stay this awesome. Clearly it’s working. Happy New Year!',
+    'Cheers to 2027! May your coffee be strong and your Mondays be short.',
+    'Another year older, none the wiser, still twice as fun. Happy New Year!',
+    'I planned to be productive in 2027. Then I remembered there’s cake. Happy New Year!',
+    'May your Wi-Fi be fast, your battery last and your 2027 a blast!'],
   Everyone: ['Wishing all of you a year full of health, laughter and good news. Happy New Year!',
     'Thank you for being part of my 2026. May 2027 be kind, bright and full of little joys.',
     'New year, same gratitude for the people around me. Cheers to all of you!'],
@@ -61,3 +67,7 @@ export const MUSIC_IDS = MUSIC.map(m => m.id);
 export const shareText = (c, link) => (c.who === 'all'
   ? `🎁 ${c.from || 'Someone'} sent you all a New Year wish. Tap to open: ${link}`
   : `🎁 ${c.from || 'Someone'} sent you a New Year gift. Tap to open: ${link}`);
+
+/** photo layouts (step 4 of the maker); "full" is the default when a photo is added */
+export const LAYOUT_NAMES = { full: 'Full photo', arch: 'Arch', polaroid: 'Polaroid' };
+export const SHARP_PX = 900;          // a photo narrower than this gets the Arch layout (Full photo needs a sharper one)
