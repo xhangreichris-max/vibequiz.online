@@ -4,7 +4,8 @@
       [--relation Mom,Friend] [--style dark,gold] [--fx twinkle,glitter,snow] [--force]
 
 Writes newyear/public/cards/<id>/:
-  card.webp    1080×1920 (cover crop, centred), the card art
+  card-720.webp the same at 720×1280 (phones pick it through srcset)
+  card.webp    1080×1920 (cover crop, centred; smaller art is upscaled with Lanczos + a light unsharp mask)
   thumb.webp   270×480, for the gallery and the maker strip
   twinkle.json the twinkle "mask": the bright spots of the art (fairy lights, glitter, ornament highlights) as
                [x, y, r, b] in 0..1 card units (r = glow radius, b = brightness); the browser pulses them
@@ -59,30 +60,35 @@ def dominant_hue(img):
     return tuple(a / n for a in acc) if n > 60 else None
 
 
-def twinkle_points(img, limit=140):
+def twinkle_points(img, limit=120):
+    """bright highlights (fairy lights, glitter, ornament shine) on the decorated border: local maxima that stand out
+    from their surroundings; the words' area in the middle is left calm"""
     g = ImageOps.grayscale(img.resize((TW, TH)))
     blur = g.filter(ImageFilter.GaussianBlur(1.2))
-    px = blur.load()
+    wide = g.filter(ImageFilter.GaussianBlur(8))
+    px, bg = blur.load(), wide.load()
     vals = sorted(pixels(blur), reverse=True)
-    thr = max(170, vals[int(len(vals) * 0.015)])          # the brightest ~1.5%, never dull pixels
+    thr = max(170, vals[int(len(vals) * 0.02)])
     pts = []
     for y in range(3, TH - 3):
         for x in range(3, TW - 3):
             v = px[x, y]
-            if v < thr:
-                continue
+            if v < thr or v - bg[x, y] < 22:
+                continue                                      # not a highlight: just a bright area (cream, snow)
+            if 0.14 < x / TW < 0.86 and 0.07 < y / TH < 0.76:
+                continue                                      # the words' area
             if any(px[x + dx, y + dy] > v for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)):
-                continue                                      # local maxima only
-            pts.append((v, x, y))
+                continue
+            pts.append((v - bg[x, y], v, x, y))
     pts.sort(reverse=True)
     keep = []
-    for v, x, y in pts:
-        if all((x - a) ** 2 + (y - b) ** 2 > 36 for _, a, b in keep):
-            keep.append((v, x, y))
+    for c, v, x, y in pts:
+        if all((x - a) ** 2 + (y - b) ** 2 > 49 for _, _, a, b in keep):
+            keep.append((c, v, x, y))
         if len(keep) >= limit:
             break
-    return [[round(x / TW, 4), round(y / TH, 4), round(0.006 + 0.012 * (v - thr) / max(1, 255 - thr), 4), round(v / 255, 2)]
-            for v, x, y in keep]
+    return [[round(x / TW, 4), round(y / TH, 4), round(0.006 + 0.012 * min(1, c / 90), 4), round(v / 255, 2)]
+            for c, v, x, y in keep]
 
 
 def suggest(img):
@@ -92,14 +98,16 @@ def suggest(img):
     centre = ImageStat.Stat(img.crop((int(W * .15), int(H * .08), int(W * .85), int(H * .7)))).mean[:3]
     accent = dominant_hue(img)
     light = lum(centre) > 0.55
-    bg = shade(edge, 0.55 if not light else 0.35)
-    bg2 = shade(edge2, 0.25 if not light else 0.15)
+    field = ImageStat.Stat(img.crop((int(W * .3), int(H * .25), int(W * .7), int(H * .55)))).mean[:3]   # the card's main colour
+    base = (accent or field) if light else field
+    bg = shade(base, 0.62 if not light else 0.34)             # the page stays dark (gold UI on top)
+    bg2 = shade(base, 0.2 if not light else 0.12)
     if light:                                                 # light art → dark ink, light scrim, bronze foil
         ink = shade(accent or (110, 70, 45), 0.42)
         text = {"t1": hexc(shade(ink, 1.0)), "t2": hexc(shade(ink, 1.25)), "t3": hexc(shade(ink, 0.8)),
                 "emb": "#fff8ef", "tsh": "0 1px 0 #fff8",
                 "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
-                "foil": ["#5e3a24", "#d9a77f", "#8a5a3c", "#f5d2b4", "#7a4e33"]}
+                "foil": ["#4a2a16", "#a8754e", "#5e3a24", "#c49068", "#4e2e1a"]}
         band = shade(accent or (196, 160, 138), 0.85)
     else:                                                     # dark art → gold / cream text, dark scrim, gold foil
         text = {"t1": "#f6e2ad", "t2": "#e7c983", "t3": "#f4ead2", "emb": hexc(shade(bg, 0.6)),
@@ -125,10 +133,14 @@ def main():
     ap.add_argument("--force", action="store_true", help="overwrite colours already in cards.json")
     a = ap.parse_args()
 
-    img = ImageOps.fit(Image.open(a.image).convert("RGB"), (W, H), Image.LANCZOS)
+    src = Image.open(a.image).convert("RGB")
+    img = ImageOps.fit(src, (W, H), Image.LANCZOS)
+    if src.width < W or src.height < H:                       # upscaled (e.g. 941x1672 art): a light unsharp mask
+        img = img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=55, threshold=2))
     out = os.path.join(CARDS, a.id)
     os.makedirs(out, exist_ok=True)
-    img.save(os.path.join(out, "card.webp"), quality=86, method=6)
+    img.save(os.path.join(out, "card.webp"), quality=80, method=6)
+    img.resize((720, 1280), Image.LANCZOS).save(os.path.join(out, "card-720.webp"), quality=80, method=6)   # phones (srcset)
     img.resize((TW, TH), Image.LANCZOS).save(os.path.join(out, "thumb.webp"), quality=80, method=6)
     pts = twinkle_points(img)
     with open(os.path.join(out, "twinkle.json"), "w", encoding="utf-8") as f:
@@ -140,7 +152,7 @@ def main():
     rel = [r.strip() for r in a.relation.split(",") if r.strip()]
     entry = {
         "id": a.id, "name": a.name,
-        "image": f"{a.id}/card.webp", "thumb": f"{a.id}/thumb.webp", "twinkle": f"{a.id}/twinkle.json",
+        "image": f"{a.id}/card.webp", "image720": f"{a.id}/card-720.webp", "thumb": f"{a.id}/thumb.webp", "twinkle": f"{a.id}/twinkle.json",
         "tags": {"relation": sorted(set(rel + ["Everyone"]), key=lambda r: RELATIONS.index(r) if r in RELATIONS else 99),
                  "style": [x.strip() for x in a.style.split(",") if x.strip()] or (["light"] if s["light"] else ["dark"])},
         "theme": s["theme"], "text": s["text"], "ribbon": s["ribbon"],

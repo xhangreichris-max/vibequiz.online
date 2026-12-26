@@ -37,13 +37,14 @@ const cardState = () => ev(`(()=>{const c=document.querySelector('#rxStage .card
 // ---------- gallery ----------
 await b.goto(`${BASE}/newyear/`); await sleep(1800);
 await shot('01-gallery');
-ok('gallery shows cards', await ev(`document.querySelectorAll('#grid .tile').length`) >= 6);
+const allTiles = await ev(`document.querySelectorAll('#grid .tile').length`);
+ok('gallery shows cards', allTiles >= 6, allTiles + ' cards');
 await click('#fRel .chip[data-v="Love"]'); await sleep(300);
-ok('relation filter narrows', await ev(`document.querySelectorAll('#grid .tile').length`) < 6);
+ok('relation filter narrows', await ev(`document.querySelectorAll('#grid .tile').length`) < allTiles);
 await click('#fRel .chip[data-v="All"]');
 
 // ---------- maker ----------
-await b.goto(`${BASE}/newyear/make/?card=standin-burg&rel=Friend`); await sleep(1500);
+await b.goto(`${BASE}/newyear/make/?card=04-burgundy-velvet&rel=Friend`); await sleep(1500);
 await shot('02-maker-card');
 await click('#next'); await sleep(300);
 await type('#to', 'Emma'); await type('#from', 'Jack'); await sleep(400);
@@ -79,7 +80,7 @@ ok('send one back swaps names', names[0] === 'Jack' && names[1] === 'Emma', name
 await shot('13-sendback-maker');
 
 // ---------- receiver: hold + tap twice ----------
-const base = { c: 'standin-noir', w: 'one', to: 'Emma', fr: 'Jack', r: 'Friend', n: 'Another year of terrible ideas and great memories.', m: 'ribbon', mu: 'none' };
+const base = { c: '01-black-gold-crystal', w: 'one', to: 'Emma', fr: 'Jack', r: 'Friend', n: 'Another year of terrible ideas and great memories.', m: 'ribbon', mu: 'none' };
 await b.goto(rxLink(base)); await sleep(1200); [cx, cy] = await center('#rxStage');
 await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: cx, y: cy, button: 'left', buttons: 1, clickCount: 1 }); await sleep(800);
 await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cx, y: cy, button: 'left', buttons: 0, clickCount: 1 }); await sleep(800);
@@ -90,7 +91,7 @@ await sleep(600);
 ok('ribbon tap twice opens', (await cardState()).includes('gone'));
 
 // ---------- receiver: gold foil ----------
-await b.goto(rxLink({ ...base, c: 'standin-champ', m: 'foil' })); await sleep(1400);
+await b.goto(rxLink({ ...base, c: '02-champagne-pearl', m: 'foil' })); await sleep(1400);
 await shot('14-rx-foil-wrapped');
 [cx, cy, w, h] = await center('#rxStage');
 for (let row = 0; row < 9; row++) { const y = cy - h * 0.42 + row * h * 0.105; await drag(cx - w * 0.45, y, cx + w * 0.45, y, 10); if ((await cardState()).includes('open') || (await cardState()).includes('gone')) break; }
@@ -99,7 +100,7 @@ ok('foil scratch opens', /gone|open/.test(await cardState()));
 await sleep(5200); await shot('16-rx-foil-open');
 
 // ---------- receiver: midnight (mocked clock) ----------
-const mid = { ...base, c: 'standin-midnight', m: 'midnight' };
+const mid = { ...base, c: '09-midnight-clock', m: 'midnight' };
 await b.goto(rxLink(mid, '?now=2026-12-26T12:00:00')); await sleep(1300);
 await shot('17-rx-midnight-days');
 ok('midnight >24h shows days', /DAYS/.test(await ev(`document.querySelector('.cd b').textContent`)), await ev(`document.querySelector('.cd b').textContent`));
@@ -116,13 +117,13 @@ await b.goto(rxLink(mid, '?now=2027-01-01T09:00:00')); await sleep(1300);
 ok('after midnight opens normally (ribbon)', (await cardState()).includes('m-ribbon'));
 
 // ---------- Everyone mode ----------
-const all = { c: 'standin-emerald', w: 'all', fr: 'Jack', n: 'Wishing all of you a year full of health, laughter and good news. Happy New Year!', m: 'ribbon', mu: 'none' };
+const all = { c: '03-emerald-frost', w: 'all', fr: 'Jack', n: 'Wishing all of you a year full of health, laughter and good news. Happy New Year!', m: 'ribbon', mu: 'none' };
 await b.goto(rxLink(all)); await sleep(1200); [cx, cy, w, h] = await center('#rxStage');
 await drag(cx, cy, cx - w * 0.3, cy - h * 0.2, 14); await sleep(6000);
 await shot('21-rx-everyone-open');
 ok('everyone: wishing you all', (await ev(`document.querySelector('.nm').textContent`)) === 'WISHING YOU ALL');
 ok('everyone: make your own', (await ev(`document.getElementById('sendBack').textContent`)) === 'Make your own card');
-await b.goto(`${BASE}/newyear/make/?card=standin-emerald&rel=Everyone`); await sleep(1400);
+await b.goto(`${BASE}/newyear/make/?card=03-emerald-frost&rel=Everyone`); await sleep(1400);
 for (let i = 0; i < 4; i++) { await click('#next'); await sleep(200); }
 await type('#from2', 'Jack'); await sleep(200);
 for (let i = 0; i < 3; i++) { await click('#next'); await sleep(250); }

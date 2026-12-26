@@ -553,7 +553,9 @@ def main():
         spec = importlib.util.spec_from_file_location("ny_pages", os.path.join(ROOT, "newyear", "tools", "pages.py"))
         ny_pages = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(ny_pages)
-        ny_urls = ny_pages.build(os.path.join(DIST, "newyear"), site)
+        with open(os.path.join(ROOT, "xmas", "data", "site.json"), encoding="utf-8") as f:
+            ny_smartlink = json.load(f).get("newyear_smartlink", "")
+        ny_urls = ny_pages.build(os.path.join(DIST, "newyear"), site, ny_smartlink)
         print(f"  built {len(ny_urls)} New Year pages")
 
     build_sitemap(quizzes, site, page_urls + xmas_urls + ny_urls)

@@ -53,6 +53,6 @@ export function decode(hash, kind = 'n1') {
   } catch (e) { return null; }
 }
 
-const ORIGIN = typeof location !== 'undefined' && /^(localhost|127\.|192\.168\.)/.test(location.hostname) ? location.origin : 'https://vibequiz.online';
+const ORIGIN = typeof location !== 'undefined' && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) ? location.origin : 'https://vibequiz.online';
 export const receiverUrl = c => new URL('/newyear/c/#' + encode(c), ORIGIN).href;
 export const makerUrl = (c, kind = 'd1') => new URL('/newyear/make/' + (c ? '#' + encode(c, kind) : ''), ORIGIN).href;

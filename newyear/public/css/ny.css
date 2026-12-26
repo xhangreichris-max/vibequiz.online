@@ -33,7 +33,6 @@ a{color:#f0d9a0}
 .stage{position:relative;width:100%;aspect-ratio:9/16;perspective:1400px;--W:300px}
 .card{position:absolute;inset:0;border-radius:20px;overflow:hidden;box-shadow:0 26px 70px #000c,0 0 0 1px #e7c98330;background:radial-gradient(90% 60% at 50% 40%,#3a2c16,#0d0a07);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .card .bg,.card video.bgv{position:absolute;left:-4%;top:-4%;width:108%;height:108%;object-fit:cover;transition:transform .6s ease-out,filter 1.2s ease,opacity .6s}
-.card .bg:not(.ok){opacity:0}
 .card video.bgv{opacity:0}.card video.bgv.ok{opacity:1}
 .card.wrapped .bg,.card.wrapped video.bgv{filter:brightness(.7) saturate(.9)}
 .card .vig{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 35%,transparent 40%,#0008 100%);pointer-events:none}
@@ -192,3 +191,31 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .grid .wide{grid-column:1/-1}
 .empty{text-align:center;color:var(--mute);font-style:italic;padding:20px}
 @media (min-width:700px){.app.wide{max-width:900px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---------------- save & share ---------------- */
+.save{position:fixed;inset:0;z-index:30;overflow-y:auto;background:radial-gradient(120% 70% at 50% 0%,#1d1711 0%,#0b0a09 60%,#060506 100%);display:none}
+.save.on{display:block}
+.save .app{padding-top:calc(12px + env(safe-area-inset-top))}
+.svh{margin:0;font-size:18px;color:var(--gold)}
+.fmts{display:grid;gap:8px}
+.fmts button{border:1px solid #e7c98333;background:#ffffff05;border-radius:14px;padding:10px 4px;min-height:74px;font-size:13px;line-height:1.25}
+.fmts button b{display:block;font-family:Cinzel,serif;font-weight:500;font-size:12px;letter-spacing:.06em;color:#f3dca0;margin-bottom:2px}
+.fmts button.on{border-color:#ecd291;background:#e7c9831f}
+.prog{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0}
+.out{width:66%;margin:0 auto}
+.out img,.out video{width:100%;border-radius:16px;display:block;box-shadow:0 20px 60px #000b;background:#000}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
+
+/* ---------------- ads (labelled, never on or inside the card) ---------------- */
+.sl{align-self:center;display:inline-flex;align-items:center;gap:8px;border:1px dashed #e7c98344;border-radius:10px;padding:6px 12px;min-height:36px;font-size:14px;color:#cdbb97;text-decoration:none;background:transparent;font-style:italic}
+.sl i{font-style:normal;font-family:system-ui,sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;background:#e7c98322;color:#d9c08a;border-radius:4px;padding:2px 6px}
+.ny-ad{margin:18px auto 0}
+.ad-gap{height:14px}
+.stick{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:4px 0 calc(4px + env(safe-area-inset-bottom));background:#0a0908ee;border-top:1px solid #e7c98322;z-index:15;transition:transform .3s}
+.stick.away{transform:translateY(110%)}
+.stick .ad-slot{margin:0 auto}
+.stick .ad-label{display:none!important}
+.grid .ad-cell{grid-column:1/-1;margin:4px 0}
+.ad-cell .ad-slot{margin:0 auto}
+.ad-cell .ad-label{font-family:Cinzel,serif!important;color:var(--mute)}
+.ad-cell .ad-label{font-size:0!important}.ad-cell .ad-label::after{content:"Sponsored";font-size:10px;letter-spacing:.14em}

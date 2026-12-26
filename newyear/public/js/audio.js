@@ -23,7 +23,7 @@ export const soundOn = () => on;
 export function setSound(v) { on = !!v; if (!on) stopMusic(); }
 
 function tone(bus, f, t0, g, dur, parts = [[1, 1], [2.01, 0.4], [3.02, 0.18], [4.2, 0.08]], type = 'sine') {
-  const a = AC;
+  const a = bus.context;
   parts.forEach(([r, amp]) => {
     const o = a.createOscillator(), e = a.createGain(); o.type = type; o.frequency.value = f * r;
     e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g * amp, t0 + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / r);
@@ -84,4 +84,48 @@ export function playMusic(id) {
     }
   };
   sched(); M = { id, g, iv: setInterval(sched, 120) };
+}
+
+/** schedule a song into any context (live or offline) from t0 to t1 (seconds, context time) */
+function scheduleSong(a, g, id, t0, t1) {
+  const s = SONG[id]; if (!s) return;
+  const bt = 60 / s.bpm; let t = t0, i = 0, bar = 0, beats = 0;
+  while (t < t1) {
+    if (s.kind === 'box') {
+      const [n, b] = s.mel[i % s.mel.length]; if (i % s.mel.length === 0) beats = 0;
+      if (n) tone(g, N(n + 12), t, 0.11, 1.6, [[1, 1], [3, 0.12], [5.4, 0.05]]);
+      if (Math.abs(beats % 4) < 0.01) s.ch[Math.floor(beats / 4) % s.ch.length].forEach(m => tone(g, N(m), t, 0.03, 3.2, [[1, 1], [2, 0.2]], 'triangle'));
+      beats += b; t += b * bt; i++;
+    } else if (s.kind === 'bell') {
+      const [n, b] = s.mel[i % 4]; tone(g, N(n + 12), t, 0.08, 1.3);
+      if (i % 4 === 0) { s.ch[bar % 4].forEach(m => tone(g, N(m), t, 0.025, 3 * bt * 1.2, [[1, 1], [2, 0.3]], 'triangle')); bar++; }
+      t += b * bt; i++;
+    } else {
+      const c = s.arp[Math.floor(i / 8) % 4], n = c[[0, 2, 4, 1, 3, 4, 2, 1][i % 8]];
+      tone(g, N(n + 12), t, 0.07, 2.4, [[1, 1], [2, 0.25], [3, 0.08]]);
+      if (i % 8 === 0) tone(g, N(c[0] - 12), t, 0.05, 5, [[1, 1], [2, 0.2]], 'triangle');
+      t += bt / 2; i++;
+    }
+  }
+}
+
+/** the Status video soundtrack, rendered offline: reveal whoosh + bells at `reveal` s, the music after it, fireworks
+ *  thumps, fade out at the end. → AudioBuffer (stereo) */
+export async function renderSoundtrack(music, seconds, rate, { reveal = 1.0, booms = [] } = {}) {
+  const a = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
+  const master = a.createGain(); master.gain.value = 0.34; master.connect(a.destination);
+  master.gain.setValueAtTime(0.34, Math.max(0, seconds - 1.2)); master.gain.linearRampToValueAtTime(0, seconds);
+  const fx = a.createGain(); fx.gain.value = 0.42; fx.connect(master);
+  const mu = a.createGain(); mu.gain.value = 0.62; mu.connect(master);
+  // whoosh
+  const n = Math.floor(rate * 0.9), nb = a.createBuffer(1, n, rate), d = nb.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const ns = a.createBufferSource(); ns.buffer = nb; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(300, reveal); bp.frequency.exponentialRampToValueAtTime(4500, reveal + 0.9);
+  const ne = a.createGain(); ne.gain.setValueAtTime(0, reveal); ne.gain.linearRampToValueAtTime(0.18, reveal + 0.36); ne.gain.linearRampToValueAtTime(0, reveal + 0.9);
+  ns.connect(bp); bp.connect(ne); ne.connect(fx); ns.start(reveal);
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(fx, f, reveal + 0.55 + i * 0.12, 0.08, 2.2));
+  booms.forEach(t => { const o = a.createOscillator(), e = a.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.5); e.gain.setValueAtTime(0.1, t); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(e); e.connect(fx); o.start(t); o.stop(t + 0.8); });
+  if (music && music !== 'none') { const g = a.createGain(); g.gain.setValueAtTime(0, reveal + 0.35); g.gain.linearRampToValueAtTime(1, reveal + 1.6); g.connect(mu); scheduleSong(a, g, music, reveal + 0.4, seconds); }
+  return a.startRendering();
 }

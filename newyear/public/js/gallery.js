@@ -4,6 +4,7 @@
 import { $, esc } from './ui.js';
 import { loadCards, asset, applyTheme, twinkle, reduced } from './cards.js';
 import { REL_NAME, MODES } from './data.js';
+import { mount, isOn } from './ads.js';
 
 const cards = await loadCards();
 const REL = ['All', 'Mom', 'Dad', 'Friend', 'Love', 'Sibling', 'Colleague', 'Far', 'Everyone'];
@@ -18,9 +19,23 @@ chips($('fSty'), styles, 'sty', v => v[0].toUpperCase() + v.slice(1));
 chips($('fRev'), MODES.map(m => m.id), 'rev', v => MODES.find(m => m.id === v).name);
 
 const tiles = new Map();
+// in-feed ads: ONE native after card 6 (Adsterra's native works once per page, so the same element is reused on every
+// redraw), then a 300×250 (ny-gallery-2) after every further 6 cards; each labelled "Sponsored", only when switched on
+let nativeOn = false, bannerOn = false;                 // known later: ads never delay the cards
+let nativeCell = null;
+const adCell = slot => { const d = document.createElement('div'); d.className = 'ad-cell'; d.innerHTML = `<div class="ad-slot" data-ad-slot="${slot}"${slot === 'ny-gallery' ? ' data-ad-type="native"' : ' data-ad-sizes="300x250"'} data-ad-manual></div>`; return d; };
+function placeAds() {
+  const list = [...$('grid').querySelectorAll('.tile')];
+  list.forEach((a, i) => {
+    const n = i + 1; if (n % 6 || n === list.length) return;
+    if (n === 6 && nativeOn) { nativeCell ||= adCell('ny-gallery'); a.after(nativeCell); mount(nativeCell.firstChild); }
+    else if (n > 6 && bannerOn) { const d = adCell('ny-gallery-2'); a.after(d); mount(d.firstChild); }
+  });
+}
 function draw() {
   const list = cards.filter(c => (f.rel === 'All' || (c.tags.relation || []).includes(f.rel)) && (f.sty === 'All' || (c.tags.style || []).includes(f.sty)));
   const q = new URLSearchParams(); if (f.rel !== 'All') q.set('rel', f.rel); if (f.rev) q.set('reveal', f.rev);
+  if (nativeCell) nativeCell.remove();
   $('grid').innerHTML = list.map(c => {
     const p = new URLSearchParams(q); p.set('card', c.id);
     return `<a class="tile" href="/newyear/make/?${esc(p.toString())}" data-id="${esc(c.id)}"><img src="${esc(asset(c.thumb))}" alt="${esc(c.name)} New Year card" loading="lazy" width="270" height="480"><canvas aria-hidden="true"></canvas><span>${esc(c.name)}</span></a>`;
@@ -29,6 +44,7 @@ function draw() {
   tiles.clear();
   $('grid').querySelectorAll('.tile').forEach(a => { const c = cards.find(x => x.id === a.dataset.id); tiles.set(a, { c, cv: a.querySelector('canvas'), pts: [], vis: false }); io.observe(a); twinkle(c).then(p => { const t = tiles.get(a); if (t) t.pts = p.map(x => ({ x: x[0], y: x[1], r: x[2], b: x[3], s: 0.8 + Math.random() * 1.6, ph: Math.random() * 6.28 })); }); });
   if (list[0]) applyTheme(list[0]);
+  placeAds();
 }
 const io = new IntersectionObserver(es => es.forEach(e => { const t = tiles.get(e.target); if (t) t.vis = e.isIntersecting; }), { rootMargin: '100px' });
 $('grid').addEventListener('pointerover', e => { const a = e.target.closest('.tile'); if (a && tiles.get(a)) applyTheme(tiles.get(a).c); });
@@ -51,4 +67,5 @@ function loop(ts) {
   });
 }
 draw();
+Promise.all([isOn('ny-gallery'), isOn('ny-gallery-2')]).then(([a, b]) => { nativeOn = a; bannerOn = b; if (a || b) placeAds(); });
 if (!reduced()) requestAnimationFrame(loop);

@@ -1,0 +1,21 @@
+{
+ "_": "One entry per final card image in newyear/cards-src/ (named by what the image actually shows; Chris's list is the guide). tools/process_cards.py runs make_card.py for each. relation: Mom Dad Friend Love Sibling Colleague Far (Everyone is added to all).",
+ "cards": [
+  {"file": "01.png", "id": "01-black-gold-crystal", "name": "Black Gold Crystal", "relation": "Mom,Dad,Friend,Colleague", "style": "dark,gold,luxe", "fx": "twinkle,glitter,shimmer,parallax"},
+  {"file": "02.png", "id": "02-champagne-pearl", "name": "Champagne Pearl", "relation": "Mom,Love,Colleague", "style": "light,gold,elegant", "fx": "twinkle,glitter,shimmer,parallax"},
+  {"file": "03.png", "id": "03-emerald-frost", "name": "Emerald Frost", "relation": "Dad,Sibling,Colleague", "style": "dark,green,classic", "fx": "twinkle,glitter,snow,parallax"},
+  {"file": "04.png", "id": "04-burgundy-velvet", "name": "Burgundy Velvet", "relation": "Love,Mom,Sibling", "style": "dark,red,classic", "fx": "twinkle,glitter,shimmer,parallax"},
+  {"file": "05.png", "id": "05-ivory-rose-gold", "name": "Ivory Rose Gold", "relation": "Mom,Love,Friend", "style": "light,rose-gold,snow", "fx": "twinkle,glitter,snow,shimmer"},
+  {"file": "06.png", "id": "06-midnight-stars", "name": "Midnight Stars", "relation": "Far,Love,Friend", "style": "dark,blue,stars", "fx": "twinkle,glitter,bokeh,shimmer,parallax"},
+  {"file": "07.png", "id": "07-silver-snow", "name": "Silver Snow", "relation": "Far,Mom,Colleague", "style": "light,silver,snow", "fx": "twinkle,glitter,snow,shimmer"},
+  {"file": "08.png", "id": "08-champagne-toast", "name": "Champagne Toast", "relation": "Friend,Colleague,Love", "style": "dark,gold,party", "fx": "twinkle,glitter,bokeh,shimmer,parallax"},
+  {"file": "09.png", "id": "09-midnight-clock", "name": "Midnight Clock", "relation": "Far,Friend,Sibling", "style": "dark,blue,midnight", "fx": "twinkle,glitter,bokeh,shimmer,parallax"},
+  {"file": "10.png", "id": "10-golden-fireworks", "name": "Golden Fireworks", "relation": "Friend,Sibling,Colleague", "style": "dark,blue,party", "fx": "twinkle,glitter,bokeh,shimmer,parallax"},
+  {"file": "11.png", "id": "11-evergreen-lantern", "name": "Evergreen Lantern", "relation": "Mom,Dad,Sibling", "style": "dark,green,cosy", "fx": "twinkle,glitter,snow,parallax"},
+  {"file": "12.png", "id": "12-rose-romance", "name": "Rose Romance", "relation": "Love,Mom", "style": "light,pink,romantic", "fx": "twinkle,glitter,shimmer,parallax"},
+  {"file": "13.png", "id": "13-ruby-lantern", "name": "Ruby Lantern", "relation": "Love,Mom,Dad", "style": "dark,red,cosy", "fx": "twinkle,glitter,snow,parallax"},
+  {"file": "14.png", "id": "14-peacock-royal", "name": "Peacock Royal", "relation": "Mom,Dad,Colleague", "style": "dark,teal,festive", "fx": "twinkle,glitter,shimmer,parallax"},
+  {"file": "15.png", "id": "15-ivory-evergreen", "name": "Ivory Evergreen", "relation": "Colleague,Mom,Far", "style": "light,green,classic", "fx": "twinkle,glitter,snow,shimmer"},
+  {"file": "16.png", "id": "16-marigold-glow", "name": "Marigold Glow", "relation": "Mom,Dad,Sibling", "style": "light,festive,marigold", "fx": "twinkle,glitter,shimmer,parallax"}
+ ]
+}

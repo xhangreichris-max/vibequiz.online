@@ -51,7 +51,7 @@ const sprite = (() => {
 export function Card(stageEl, opt = {}) {
   const k = ++uid, now = opt.now || (() => Date.now());
   const C = { el: stageEl, state: 'wrapped', live: !!opt.live, P: [], ambient: false, tm: [], fx: [], tw: [], taps: 0 };
-  stageEl.innerHTML = `<div class="card wrapped"><img class="bg" alt="" decoding="async"><div class="vig"></div>
+  stageEl.innerHTML = `<div class="card wrapped"><img class="bg" alt="" decoding="async" fetchpriority="high"><div class="vig"></div>
   <canvas class="fx"></canvas>
   <div class="msg"><div class="yr" aria-label="2027"><span>2</span><span>0</span><span>2</span><span>7</span></div><svg class="hny" viewBox="0 0 760 130" role="img" aria-label="Happy New Year"><text x="380" y="100" text-anchor="middle">Happy New Year</text></svg>
   <div class="ph"><img alt="Photo"></div><div class="nm"></div><div class="note"></div><div class="fr"></div></div>
@@ -80,6 +80,7 @@ export function Card(stageEl, opt = {}) {
       C.data = cardData;
       for (const [a, b] of Object.entries(cardVars(cardData))) card.style.setProperty(a, b);
       const bg = q('.bg'); bg.classList.remove('ok'); bg.onload = () => bg.classList.add('ok'); bg.onerror = () => bg.classList.remove('ok');
+      if (cardData.image720) { bg.sizes = '(max-width: 520px) 100vw, 480px'; bg.srcset = `${asset(cardData.image720)} 720w, ${asset(cardData.image)} 1080w`; } else bg.removeAttribute('srcset');
       bg.src = asset(cardData.image);
       const oldV = q('video.bgv'); if (oldV) oldV.remove();
       if (cardData.video && !RM) {

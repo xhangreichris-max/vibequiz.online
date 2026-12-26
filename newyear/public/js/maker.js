@@ -8,6 +8,7 @@ import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, shareText } from './data.
 import { decode, receiverUrl, MAX_MSG } from './payload.js';
 import * as A from './audio.js';
 import { upload } from '/xmas/js/pro/upload.js';
+import { mount, chips } from './ads.js';
 
 const cards = await loadCards();
 const qs = new URLSearchParams(location.search);
@@ -117,7 +118,7 @@ const show = v => { document.querySelectorAll('.view').forEach(x => x.classList.
 /* making → share */
 let teaser = null, link = '';
 async function make() {
-  show('vMaking');
+  show('vMaking'); mount(document.querySelector('[data-ad-slot="ny-making"]'));
   const msgs = ['Wrapping your card…', 'Tying the ribbon…', 'Adding a little gold…'];
   let p = 0, up = 0, done = !photoData;
   const ring = $('ring'), txt = $('mkTxt');
@@ -152,13 +153,17 @@ function toShare(photo) {
   teaser.reset();
   teaser.card.querySelector('.tn').textContent = all ? 'YOU' : (cfg.to || '').toUpperCase();
   applyTheme(card);
+  shared = c; mount(document.querySelector('[data-ad-slot="ny-share"]'));
 }
+let shared = null;
 $('copy').onclick = async () => toast(await copyText(link) ? 'Link copied' : 'Press and hold the link to copy it');
 $('shareBtn').onclick = () => navigator.share({ text: shareText({ ...cfg }, link).replace(link, '').trim(), url: link }).catch(() => {});
-$('teaserBtn').onclick = () => toast('The teaser video comes in the next build step');
-$('dlFull').onclick = () => toast('Saving the full card comes in the next build step');
+const saveOpts = formats => ({ cfg: { ...shared, to: shared.who === 'all' ? '' : shared.to }, card: byId(shared.card), photoSrc: photoData, text: shareText(shared, link), formats });
+$('teaserBtn').onclick = async () => (await import('./save.js')).openSave(saveOpts(['teaser']));
+$('dlFull').onclick = async () => (await import('./save.js')).openSave(saveOpts(['video', 'image', 'gif']));
 $('again').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); show('vMaker'); go(0); };
 
 drawTpls(); drawOpts(); drawMus(); markRel(); markWho(); $('note').value = cfg.note; count();
 go(step);
+mount(document.querySelector('[data-ad-slot="ny-maker"]')); chips();
 if (draft) toast(`Now making a card for ${cfg.to || 'them'}`);
