@@ -195,6 +195,7 @@ def render_footer_links(quizzes):
     for quiz in quizzes:
         label = FOOTER_LABELS.get(quiz["slug"], quiz["card_title"])
         parts.append(f'<a href="/{esc(quiz["slug"])}/index.html">{esc(label)}</a>')
+    parts.append('<a href="/xmas/">Free Christmas e-cards</a>')   # every quiz page links the /xmas hub
     return "\n".join(parts)
 
 
