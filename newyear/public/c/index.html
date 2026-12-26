@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A New Year gift for you 🎁</title>
+<meta name="robots" content="noindex,follow">
+<meta name="description" content="Someone sent you a New Year gift. Tap to open.">
+<meta name="theme-color" content="#1d1711">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Someone sent you a New Year gift 🎁">
+<meta property="og:description" content="Tap to open">
+<meta property="og:image" content="https://vibequiz.online/newyear/og/gift.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/xmas/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/xmas/fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/newyear/css/ny.css">
+</head>
+<body>
+<div class="app">
+<div class="top"><a class="brand" href="/newyear/"><b>vibequiz</b> · New Year 2027</a><button class="btn sm" id="mute" type="button" aria-pressed="false">Sound on</button></div>
+<section class="view on" id="vRx">
+  <div class="stage" id="rxStage"></div>
+  <div class="after" id="after" aria-live="polite">
+    <div class="fort" id="fort"><h3>YOUR 2027 FORTUNE</h3><p id="fortTxt">There's a little message from the year ahead, just for you.</p><button class="btn pri" id="fortBtn" type="button">Reveal my 2027</button></div>
+    <button class="btn pri" id="saveRx" type="button">Save &amp; share my card</button>
+    <a class="btn" id="sendBack" href="/newyear/make/">Send one back</a>
+    <button class="btn" id="replay" type="button">Replay</button>
+  </div>
+</section>
+<section class="view" id="vBad"><div class="bad"><h2 style="color:var(--gold)">This card link looks incomplete</h2><p>Ask the sender to copy the whole link again, or make your own New Year card.</p><a class="btn pri" href="/newyear/">Make a New Year card</a></div></section>
+<p class="foot">Made with <a href="/newyear/">vibequiz New Year cards</a> · free · <a href="/privacy/">Privacy</a></p>
+<div class="rxpad"></div>
+</div>
+<script type="module" src="/newyear/js/receiver.js"></script>
+</body>
+</html>

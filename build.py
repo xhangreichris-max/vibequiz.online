@@ -543,7 +543,20 @@ def main():
         spec.loader.exec_module(family_pages)
         xmas_urls += family_pages.build(os.path.join(DIST, "xmas"), site, seo_pages, read_prices())
 
-    build_sitemap(quizzes, site, page_urls + xmas_urls)
+    # New Year 2027 cards: copy newyear/public/ to dist/newyear/ (tools/ and the reference demos stay out), then
+    # newyear/tools/pages.py fills the gallery grid. See newyear/public/cards/cards.json.
+    ny_urls = []
+    ny_src = os.path.join(ROOT, "newyear", "public")
+    if os.path.isdir(ny_src):
+        import importlib.util
+        shutil.copytree(ny_src, os.path.join(DIST, "newyear"), ignore=shutil.ignore_patterns(".gitkeep"))
+        spec = importlib.util.spec_from_file_location("ny_pages", os.path.join(ROOT, "newyear", "tools", "pages.py"))
+        ny_pages = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ny_pages)
+        ny_urls = ny_pages.build(os.path.join(DIST, "newyear"), site)
+        print(f"  built {len(ny_urls)} New Year pages")
+
+    build_sitemap(quizzes, site, page_urls + xmas_urls + ny_urls)
 
     print(f"\nBuild complete: {len(quizzes)} quiz pages + homepage written to {DIST}")
 

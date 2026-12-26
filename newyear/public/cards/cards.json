@@ -1,0 +1,388 @@
+{
+ "cards": [
+  {
+   "id": "standin-noir",
+   "name": "Stand-in: Black Gold",
+   "image": "standin-noir/card.webp",
+   "thumb": "standin-noir/thumb.webp",
+   "twinkle": "standin-noir/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Friend",
+     "Colleague",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "gold"
+    ]
+   },
+   "theme": {
+    "bg": "#151311",
+    "bg2": "#030303"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#0d0b0a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#0a0909cc 0%,#0a090999 50%,#0a090966 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#271f11",
+     "#81745c",
+     "#3d311a",
+     "#a29987",
+     "#2b2313"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#aba292",
+     "#342a16",
+     "#786b51",
+     "#1e180d"
+    ]
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "shimmer",
+    "parallax"
+   ]
+  },
+  {
+   "id": "standin-champ",
+   "name": "Stand-in: Champagne",
+   "image": "standin-champ/card.webp",
+   "thumb": "standin-champ/thumb.webp",
+   "twinkle": "standin-champ/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Love",
+     "Colleague",
+     "Everyone"
+    ],
+    "style": [
+     "light",
+     "gold"
+    ]
+   },
+   "theme": {
+    "bg": "#554f44",
+    "bg2": "#201c15"
+   },
+   "text": {
+    "t1": "#5f5646",
+    "t2": "#878074",
+    "t3": "#4c4538",
+    "emb": "#fff8ef",
+    "tsh": "0 1px 0 #fff8",
+    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
+    "foil": [
+     "#5e3a24",
+     "#d9a77f",
+     "#8a5a3c",
+     "#f5d2b4",
+     "#7a4e33"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#574e40",
+     "#d0c2aa",
+     "#877a63",
+     "#ddd2c0",
+     "#605747"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#e0d6c6",
+     "#746855",
+     "#cdbea4",
+     "#433d31"
+    ]
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "bokeh",
+    "shimmer"
+   ]
+  },
+  {
+   "id": "standin-burg",
+   "name": "Stand-in: Burgundy",
+   "image": "standin-burg/card.webp",
+   "thumb": "standin-burg/thumb.webp",
+   "twinkle": "standin-burg/twinkle.json",
+   "tags": {
+    "relation": [
+     "Friend",
+     "Love",
+     "Sibling",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "rich"
+    ]
+   },
+   "theme": {
+    "bg": "#381017",
+    "bg2": "#0a0304"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#21090e",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#1c080ccc 0%,#1c080c99 50%,#1c080c66 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#140508",
+     "#62484e",
+     "#20080d",
+     "#8c797d",
+     "#170609"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#968589",
+     "#1b070b",
+     "#573c42",
+     "#100406"
+    ]
+   },
+   "fx": [
+    "twinkle",
+    "bokeh",
+    "shimmer",
+    "parallax"
+   ]
+  },
+  {
+   "id": "standin-ivory",
+   "name": "Stand-in: Ivory Snow",
+   "image": "standin-ivory/card.webp",
+   "thumb": "standin-ivory/thumb.webp",
+   "twinkle": "standin-ivory/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "light",
+     "snow"
+    ]
+   },
+   "theme": {
+    "bg": "#565451",
+    "bg2": "#211f1d"
+   },
+   "text": {
+    "t1": "#2e1d13",
+    "t2": "#62564e",
+    "t3": "#25180f",
+    "emb": "#fff8ef",
+    "tsh": "0 1px 0 #fff8",
+    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
+    "foil": [
+     "#5e3a24",
+     "#d9a77f",
+     "#8a5a3c",
+     "#f5d2b4",
+     "#7a4e33"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#4b3d35",
+     "#bda698",
+     "#755f52",
+     "#cebeb3",
+     "#53443b"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#d3c4ba",
+     "#645246",
+     "#b8a091",
+     "#3a3029"
+    ]
+   },
+   "fx": [
+    "twinkle",
+    "snow",
+    "shimmer"
+   ]
+  },
+  {
+   "id": "standin-emerald",
+   "name": "Stand-in: Emerald Frost",
+   "image": "standin-emerald/card.webp",
+   "thumb": "standin-emerald/thumb.webp",
+   "twinkle": "standin-emerald/twinkle.json",
+   "tags": {
+    "relation": [
+     "Dad",
+     "Sibling",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "green"
+    ]
+   },
+   "theme": {
+    "bg": "#0e251e",
+    "bg2": "#030605"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#081612",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#07130fcc 0%,#07130f99 50%,#07130f66 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#0a110d",
+     "#505d56",
+     "#0f1b15",
+     "#7e8883",
+     "#0b130f"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#8a938e",
+     "#0d1712",
+     "#44524b",
+     "#070e0a"
+    ]
+   },
+   "fx": [
+    "twinkle",
+    "snow",
+    "glitter",
+    "parallax"
+   ]
+  },
+  {
+   "id": "standin-midnight",
+   "name": "Stand-in: Midnight Stars",
+   "image": "standin-midnight/card.webp",
+   "thumb": "standin-midnight/thumb.webp",
+   "twinkle": "standin-midnight/twinkle.json",
+   "tags": {
+    "relation": [
+     "Friend",
+     "Love",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "stars"
+    ]
+   },
+   "theme": {
+    "bg": "#101324",
+    "bg2": "#020205"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#0a0b15",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#080a12cc 0%,#080a1299 50%,#080a1266 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#07080f",
+     "#4b4d59",
+     "#0a0c18",
+     "#7b7c85",
+     "#070911"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#878890",
+     "#090a14",
+     "#3f414e",
+     "#05060c"
+    ]
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "bokeh",
+    "shimmer",
+    "parallax"
+   ]
+  }
+ ]
+}

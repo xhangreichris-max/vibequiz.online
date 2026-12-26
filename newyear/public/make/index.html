@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Make a New Year 2027 card · vibequiz</title>
+<meta name="description" content="Make a free animated New Year 2027 card: pick a design, add their name, a message and a photo, then choose how it opens: untie a ribbon, scratch gold foil or unlock at midnight.">
+<link rel="canonical" href="https://vibequiz.online/newyear/make/">
+<meta name="theme-color" content="#1d1711">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Make a New Year 2027 card">
+<meta property="og:description" content="Free animated New Year cards with your names, your message and a gold reveal.">
+<meta property="og:image" content="https://vibequiz.online/newyear/og/gallery.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/xmas/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/newyear/css/ny.css">
+</head>
+<body>
+<div class="app">
+<div class="top"><a class="brand" href="/newyear/"><b>vibequiz</b> · New Year 2027</a><a class="btn sm" href="/newyear/">All cards</a></div>
+
+<!-- MAKER -->
+<section class="view on" id="vMaker" aria-label="Make your card">
+  <div class="steps" id="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div class="stage prev" id="prevStage"></div>
+  <div class="panel">
+    <div class="step on" data-s="0">
+      <h2>Choose your card</h2><p class="sub">Swipe to see more designs.</p>
+      <div class="thumbs" id="thumbs" role="listbox" aria-label="Card designs"></div>
+    </div>
+    <div class="step" data-s="1">
+      <h2>Who is it for?</h2><p class="sub">One person gets a link. Everyone means a Status wish.</p>
+      <div class="chips" id="who"><button class="chip on" data-w="one" type="button">One person</button><button class="chip" data-w="all" type="button">Everyone · Status wish</button></div>
+      <div id="oneBox"><label for="to">Their name</label><input type="text" id="to" maxlength="18" placeholder="e.g. Emma" autocomplete="off">
+        <label for="from">Your name</label><input type="text" id="from" maxlength="18" placeholder="e.g. Jack" autocomplete="off">
+        <label id="relL">They are your…</label><div class="chips" id="rel" role="group" aria-labelledby="relL"></div></div>
+      <div id="allBox" hidden><label for="from2">Your name</label><input type="text" id="from2" maxlength="18" placeholder="e.g. Jack" autocomplete="off"></div>
+    </div>
+    <div class="step" data-s="2">
+      <h2>Your message</h2><p class="sub">Pick one, then make it yours.</p>
+      <div class="tpls" id="tpls"></div>
+      <label for="note">Edit message</label><textarea id="note" maxlength="160"></textarea><div class="count" id="count">0 / 160</div>
+    </div>
+    <div class="step" data-s="3">
+      <h2>Add a photo</h2><p class="sub">Optional. It appears in a gold frame.</p>
+      <div class="up"><img class="pv" id="pv" alt="Your photo"><label class="btn" for="file">Upload photo</label><input type="file" id="file" accept="image/*" hidden><button class="btn" id="nophoto" type="button">No photo</button></div>
+      <p class="sub" style="margin:10px 0 0">Your photo is uploaded only when you create the card, so it can show in their link.</p>
+    </div>
+    <div class="step" data-s="4">
+      <h2>How should it open?</h2><p class="sub">Try it on the card above, then choose the music.</p>
+      <div class="opts" id="opts"></div>
+      <div class="mus" id="mus"></div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn" id="back" type="button">Back</button><button class="btn pri" id="next" type="button">Next</button></div>
+</section>
+
+<!-- MAKING -->
+<section class="view" id="vMaking" aria-live="polite">
+  <div class="mk"><div class="ring" id="ring"></div><h2 id="mkTxt">Wrapping your card…</h2></div>
+</section>
+
+<!-- SHARE -->
+<section class="view" id="vShare">
+  <div class="ok"><h2>Your card is ready ✨</h2><p id="okTxt"></p></div>
+  <div class="link"><code id="lnk"></code><button class="btn" id="copy" type="button">Copy</button></div>
+  <a class="btn pri wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+  <button class="btn" id="shareBtn" type="button" hidden>Share link…</button>
+  <div class="share2">
+    <div class="stage" id="teaserStage"></div>
+    <div class="col">
+      <p><b>TEASER</b>This goes to Status and Stories. It shows only the wrapped gift, never the surprise.</p>
+      <button class="btn pri" id="teaserBtn" type="button">Share the teaser</button>
+      <a class="btn" id="openRx" target="_blank" rel="noopener">Open it as they would</a>
+    </div>
+  </div>
+  <button class="btn" id="dlFull" type="button">Save full card · video, image, GIF</button>
+  <p class="note-s" id="dlNote">Best after they've opened it.</p>
+  <button class="btn" id="again" type="button">Make another</button>
+</section>
+<p class="foot">Free · no sign-up. Photos you add are stored only for your card link. <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
+</div>
+<script type="module" src="/newyear/js/maker.js"></script>
+</body>
+</html>
