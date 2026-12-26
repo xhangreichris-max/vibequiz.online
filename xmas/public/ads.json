@@ -1,5 +1,6 @@
 {
   "_": "Runtime ad switches (read by js/core/adslots.js on every page view; no rebuild needed). A slot shows only when master AND its own switch are true; if this file can't be read, nothing shows. Slots that are not listed never show. Never-ad pages (Pro, Family Express, payment, pricing, terms, privacy, refund, contact, 404, Bible verses, kids/religious/teacher/family wishes) have no slots at all.",
+  "_ny": "New Year 2027 cards (/newyear/): banners ny-maker (320x50 under the step buttons), ny-making, ny-share, ny-save (300x250), ny-rx-sticky (320x50 sticky bar on the receiver, hidden while it would cover the card), ny-rx-after (native, after the reveal), ny-gallery (native after card 6), ny-gallery-2 (300x250 after every further 6). Smartlink chips ny-sl-* ('AD · Sponsored', URL = site.json newyear_smartlink via /newyear/smartlink.json). Never on or inside the card, never before the reveal except the sticky bar.",
   "master": true,
   "slots": {
     "express_ride_end": true,
@@ -12,7 +13,20 @@
     "window_share": true,
     "home_grid": false,
     "xmas_hub_end": false,
-    "card_end": false
+    "card_end": false,
+    "ny-maker": true,
+    "ny-making": true,
+    "ny-share": true,
+    "ny-rx-sticky": true,
+    "ny-rx-after": true,
+    "ny-save": true,
+    "ny-gallery": true,
+    "ny-gallery-2": true,
+    "ny-sl-maker": true,
+    "ny-sl-making": true,
+    "ny-sl-share": true,
+    "ny-sl-rx": true,
+    "ny-sl-save": true
   },
   "host": "https://bauval.org",
   "zones": {

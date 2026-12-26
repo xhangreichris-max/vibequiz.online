@@ -9,5 +9,7 @@
   "ads": "off",
   "_express_note": "The ONE approved exception (user, 21 Dec 2026): a single labelled sponsored LINK (no ad script) on the Christmas Eve Express arrival screen only. express_ad 'on' shows it, 'off' (or an empty express_smartlink) hides it. 'ads' above stays 'off' for the rest of the site.",
   "express_ad": "on",
-  "express_smartlink": "https://asiafilm.org/4/415435d0d31bcf11e0be9ecadc2f7d1c"
+  "express_smartlink": "https://asiafilm.org/4/415435d0d31bcf11e0be9ecadc2f7d1c",
+  "_newyear_note": "New Year cards smartlink chips (Chris, 26 Dec 2026): for now the same URL as express_smartlink; Chris replaces it with a New Year smartlink later. Each chip has its own switch in public/ads.json (ny-sl-*).",
+  "newyear_smartlink": "https://asiafilm.org/4/415435d0d31bcf11e0be9ecadc2f7d1c"
 }

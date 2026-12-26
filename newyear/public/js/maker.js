@@ -1,0 +1,169 @@
+// maker.js: /newyear/make/ (5 steps with a live preview) → making screen → share screen.
+// Opens with ?card=<id>&rel=<relation>&reveal=<mode> from the gallery, or #d1.<draft> from "Send one back".
+// The photo is uploaded only on "Create my card" (Cloudinary, /xmas upload.js, unchanged); the card goes in the link.
+import { $, esc, toast, copyText } from './ui.js';
+import { loadCards, asset, applyTheme } from './cards.js';
+import { Card } from './card.js';
+import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, shareText } from './data.js';
+import { decode, receiverUrl, MAX_MSG } from './payload.js';
+import * as A from './audio.js';
+import { upload } from '/xmas/js/pro/upload.js';
+import { mount, chips } from './ads.js';
+
+const cards = await loadCards();
+const qs = new URLSearchParams(location.search);
+const draft = decode(location.hash, 'd1');
+const byId = id => cards.find(c => c.id === id);
+const cfg = { card: cards[0] && cards[0].id, who: 'one', to: '', from: '', rel: 'Friend', tpl: 0, note: TEMPLATES.Friend[0], photo: '', mode: 'ribbon', music: 'auld' };
+if (byId(qs.get('card'))) cfg.card = qs.get('card');
+if (RELATIONS.includes(qs.get('rel'))) cfg.rel = qs.get('rel');
+if (qs.get('rel') === 'Everyone') cfg.who = 'all';
+if (MODES.some(m => m.id === qs.get('reveal'))) cfg.mode = qs.get('reveal');
+if (draft) Object.assign(cfg, { card: byId(draft.card) ? draft.card : cfg.card, who: draft.who, to: draft.to, from: draft.from, rel: draft.rel === 'Everyone' ? 'Friend' : draft.rel, mode: draft.mode, music: draft.music });
+if (cfg.who === 'all') cfg.rel = 'Everyone';
+cfg.note = TEMPLATES[cfg.rel][0];
+if (draft) history.replaceState(null, '', location.pathname);
+let photoData = '';                                     // the chosen photo as a data: URL (uploaded on Create)
+
+const prev = Card($('prevStage'), { live: true, preview: true, onHint: () => toast('Pull the ribbon, hold it, or tap once more') });
+let step = draft ? 1 : 0;
+const view = () => ({ ...cfg, to: cfg.who === 'all' ? '' : (cfg.to || 'Their name'), from: cfg.from || 'You' });
+function render() {
+  const card = byId(cfg.card); if (!card) return;
+  applyTheme(card);
+  prev.set(view(), card, photoData);
+  if (step < 4) prev.showOpen(); else prev.reset();
+}
+
+/* step 0: cards */
+$('thumbs').innerHTML = cards.map(c => `<button type="button" role="option" data-id="${esc(c.id)}" aria-label="${esc(c.name)}"><img src="${esc(asset(c.thumb))}" alt="" loading="lazy" width="270" height="480"><span>${esc(c.name)}</span></button>`).join('');
+const markThumb = () => [...$('thumbs').children].forEach(b => { const on = b.dataset.id === cfg.card; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+$('thumbs').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.card = b.dataset.id; markThumb(); render(); };
+markThumb();
+const sel = $('thumbs').querySelector('.on'); if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+
+/* step 1: who */
+$('rel').innerHTML = RELATIONS.map(r => `<button type="button" class="chip" data-r="${r}">${REL_NAME[r]}</button>`).join('');
+const markRel = () => [...$('rel').children].forEach(b => b.classList.toggle('on', b.dataset.r === cfg.rel));
+const markWho = () => { [...$('who').children].forEach(b => b.classList.toggle('on', b.dataset.w === cfg.who)); $('oneBox').hidden = cfg.who === 'all'; $('allBox').hidden = cfg.who !== 'all'; };
+const setTemplates = () => { cfg.tpl = 0; cfg.note = TEMPLATES[cfg.rel][0]; $('note').value = cfg.note; drawTpls(); };
+$('rel').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg.rel = b.dataset.r; markRel(); setTemplates(); render(); };
+$('who').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b || b.dataset.w === cfg.who) return;
+  cfg.who = b.dataset.w;
+  if (cfg.who === 'all') { cfg.prevRel = cfg.rel; cfg.rel = 'Everyone'; if (cfg.mode === 'midnight') cfg.mode = 'ribbon'; } else cfg.rel = cfg.prevRel || 'Friend';
+  markWho(); markRel(); setTemplates(); drawOpts(); render();
+};
+$('to').value = cfg.to; $('from').value = cfg.from; $('from2').value = cfg.from;
+$('to').oninput = e => { cfg.to = e.target.value.trim(); render(); };
+$('from').oninput = e => { cfg.from = e.target.value.trim(); $('from2').value = cfg.from; render(); };
+$('from2').oninput = e => { cfg.from = e.target.value.trim(); $('from').value = cfg.from; render(); };
+
+/* step 2: message */
+function drawTpls() { $('tpls').innerHTML = TEMPLATES[cfg.rel].map((t, i) => `<button type="button" data-i="${i}" class="${i === cfg.tpl ? 'on' : ''}">${esc(t)}</button>`).join(''); count(); }
+const count = () => { $('count').textContent = `${$('note').value.length} / ${MAX_MSG}`; };
+$('tpls').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.tpl = +b.dataset.i; cfg.note = TEMPLATES[cfg.rel][cfg.tpl]; $('note').value = cfg.note; drawTpls(); render(); };
+$('note').oninput = e => { cfg.note = e.target.value; count(); render(); };
+
+/* step 3: photo (downscaled on the phone before anything is uploaded) */
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.86)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); }; img.src = url;
+  });
+}
+$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { photoData = await shrink(f); $('pv').src = photoData; render(); } catch (err) { toast("That photo couldn't be read. Try another one."); } e.target.value = ''; };
+$('nophoto').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); render(); };
+
+/* step 4: reveal + music */
+function drawOpts() {
+  $('opts').innerHTML = MODES.map(m => { const off = m.id === 'midnight' && cfg.who === 'all'; return `<button type="button" data-m="${m.id}" class="${m.id === cfg.mode ? 'on' : ''}"${off ? ' disabled title="Midnight is for one person"' : ''}><svg viewBox="0 0 28 28" aria-hidden="true">${m.ic}</svg><b>${m.name}</b>${m.d}</button>`; }).join('');
+}
+$('opts').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; cfg.mode = b.dataset.m; drawOpts(); render(); };
+function drawMus() {
+  const p = A.playing();
+  $('mus').innerHTML = MUSIC.map(m => `<div class="${m.id === cfg.music ? 'on' : ''}"><button type="button" class="pick" data-m="${m.id}">${esc(m.name)}<small>${esc(m.d)}</small></button>${m.id === 'none' ? '' : `<button type="button" class="play" data-p="${m.id}" aria-label="Preview ${esc(m.name)}">${p === m.id ? '❚❚' : '▶'}</button>`}</div>`).join('');
+}
+$('mus').onclick = e => {
+  const p = e.target.closest('.play'), k = e.target.closest('.pick');
+  if (k) { cfg.music = k.dataset.m; if (cfg.music === 'none') A.stopMusic(); }
+  if (p) { A.ensure(); const id = p.dataset.p; if (A.playing() === id) A.stopMusic(); else { A.setSound(true); A.playMusic(id); cfg.music = id; } }
+  drawMus();
+};
+
+/* steps */
+function go(s) {
+  step = Math.max(0, Math.min(4, s));
+  document.querySelectorAll('.step').forEach(x => x.classList.toggle('on', +x.dataset.s === step));
+  [...$('steps').children].forEach((x, i) => x.classList.toggle('on', i <= step));
+  $('back').style.visibility = step ? 'visible' : 'hidden';
+  $('next').textContent = step === 4 ? 'Create my card' : 'Next';
+  if (step !== 4) A.stopMusic(), drawMus();
+  render();
+}
+$('back').onclick = () => go(step - 1);
+$('next').onclick = () => {
+  if (step < 4) {
+    if (step === 1 && cfg.who === 'one' && !cfg.to) { $('to').focus(); return toast('Add their name first'); }
+    if (step === 1 && !cfg.from) { (cfg.who === 'all' ? $('from2') : $('from')).focus(); return toast('Add your name first'); }
+    return go(step + 1);
+  }
+  if (cfg.who === 'one' && !cfg.to) { go(1); return toast('Add their name first'); }
+  if (!cfg.from) { go(1); return toast('Add your name first'); }
+  A.stopMusic(); make();
+};
+const show = v => { document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === v)); scrollTo(0, 0); };
+
+/* making → share */
+let teaser = null, link = '';
+async function make() {
+  show('vMaking'); mount(document.querySelector('[data-ad-slot="ny-making"]'));
+  const msgs = ['Wrapping your card…', 'Tying the ribbon…', 'Adding a little gold…'];
+  let p = 0, up = 0, done = !photoData;
+  const ring = $('ring'), txt = $('mkTxt');
+  const iv = setInterval(() => { p = Math.min(done ? 100 : 92, p + 3); ring.style.setProperty('--p', p + '%'); txt.textContent = photoData && !done ? `Adding your photo… ${Math.round(up * 100)}%` : msgs[Math.min(2, Math.floor(p / 34))]; }, 80);
+  let photo = '';
+  if (photoData) {
+    try { photo = await upload('image', photoData, 'photo.jpg', v => { up = v; }); } catch (e) { toast("Your photo couldn't upload. The card is sent without it."); }
+    done = true;
+  }
+  await new Promise(r => { const w = setInterval(() => { if (p >= 100) { clearInterval(w); r(); } }, 60); });
+  clearInterval(iv);
+  toShare(photo);
+}
+function toShare(photo) {
+  const card = byId(cfg.card), all = cfg.who === 'all';
+  const c = { ...cfg, photo, to: all ? '' : cfg.to };
+  link = receiverUrl(c);
+  show('vShare');
+  $('okTxt').textContent = all ? 'Post the teaser on your Status, or send the link to your groups.' : `Send it to ${cfg.to} on WhatsApp.`;
+  $('lnk').textContent = link.replace(/^https?:\/\//, '');
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText(c, link));
+  $('openRx').href = link; $('openRx').textContent = all ? 'Open it as your friends would' : `Open it as ${cfg.to} would`;
+  $('shareBtn').hidden = !navigator.share;
+  // Everyone mode: the full card (Status video) is the main button; one person: the teaser is, full card secondary
+  $('dlFull').textContent = all ? 'Make my Status video' : 'Save full card · video, image, GIF';
+  $('dlFull').className = all ? 'btn pri' : 'btn'; $('dlNote').hidden = all;
+  if (!teaser) {
+    teaser = Card($('teaserStage'), { teaser: true });
+    teaser.card.insertAdjacentHTML('beforeend', '<div class="tcap">FOR <span class="tn"></span><small>your card is waiting ✨</small></div>');
+  }
+  teaser.set({ ...c, mode: 'ribbon' }, card, '');
+  teaser.reset();
+  teaser.card.querySelector('.tn').textContent = all ? 'YOU' : (cfg.to || '').toUpperCase();
+  applyTheme(card);
+  shared = c; mount(document.querySelector('[data-ad-slot="ny-share"]'));
+}
+let shared = null;
+$('copy').onclick = async () => toast(await copyText(link) ? 'Link copied' : 'Press and hold the link to copy it');
+$('shareBtn').onclick = () => navigator.share({ text: shareText({ ...cfg }, link).replace(link, '').trim(), url: link }).catch(() => {});
+const saveOpts = formats => ({ cfg: { ...shared, to: shared.who === 'all' ? '' : shared.to }, card: byId(shared.card), photoSrc: photoData, text: shareText(shared, link), formats });
+$('teaserBtn').onclick = async () => (await import('./save.js')).openSave(saveOpts(['teaser']));
+$('dlFull').onclick = async () => (await import('./save.js')).openSave(saveOpts(['video', 'image', 'gif']));
+$('again').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); show('vMaker'); go(0); };
+
+drawTpls(); drawOpts(); drawMus(); markRel(); markWho(); $('note').value = cfg.note; count();
+go(step);
+mount(document.querySelector('[data-ad-slot="ny-maker"]')); chips();
+if (draft) toast(`Now making a card for ${cfg.to || 'them'}`);
