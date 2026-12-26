@@ -4,7 +4,7 @@
 //                                                        "Make video" (xmas/js/pro/export.js): WebCodecs H.264 + AAC
 //                                                        muxed with /xmas/vendor/mp4-muxer.mjs, real-time
 //                                                        MediaRecorder fallback, else NoVideoSupport ("Use Chrome").
-//   makePNG(R, '9x16' | '4x5') → File                   1080×1920 or 1080×1350
+//   makePNG(R, '9x16' | '4x5') → File                   JPG q92 (≤ 800 KB), 1080×1920 or 1080×1350
 //   makeGIF(R, { onProgress }) → File                    480 px wide, 3.5 s loop, encoded in a Worker (gifenc)
 // Every file carries the small gold vibequiz.online/newyear watermark; never an ad.
 import { Muxer, ArrayBufferTarget } from '/xmas/vendor/mp4-muxer.mjs';
@@ -114,8 +114,10 @@ async function viaRecorder(draw, dur, sound, name, onProgress, signal) {
 export async function makePNG(R, format = '9x16') {
   const W = 1080, H = format === '4x5' ? 1350 : 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   drawOpen(cv.getContext('2d'), W, H, R, 1.75, { compact: format === '4x5' });
-  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-  return new File([blob], fileName(R, format === '4x5' ? 'post' : '', 'png'), { type: 'image/png' });
+  // JPG quality 92, at most 800 KB (steps the quality down only if a very detailed card would be bigger)
+  let blob = null;
+  for (const q of [0.92, 0.88, 0.84, 0.8]) { blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); if (blob && blob.size <= 800 * 1024) break; }
+  return new File([blob], fileName(R, format === '4x5' ? 'post' : '', 'jpg'), { type: 'image/jpeg' });
 }
 
 export async function makeGIF(R, { onProgress = () => {}, signal } = {}) {

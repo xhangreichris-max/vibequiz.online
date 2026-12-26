@@ -1,5 +1,5 @@
 // save.js: the "Save & share" screen (maker share screen, Everyone mode, receiver after the reveal).
-// Formats: Status video (MP4 9:16, music) · Card image (PNG 9:16 or 4:5 post) · GIF (480 px loop) · Teaser (wrapped gift).
+// Formats: Status video (MP4 9:16, music) · Card image (JPG 9:16 or 4:5 post) · GIF (480 px loop) · Teaser (wrapped gift).
 // While a file renders: progress ring + the ny-save ad + a sponsored chip. Then Share (files, on https) or Download.
 //   openSave({ cfg, card, photoSrc, text, formats: ['video','image','gif'] | ['teaser'], start })
 import { esc, toast } from './ui.js';
@@ -7,7 +7,7 @@ import { prepare } from './render.js';
 import { makeVideo, makePNG, makeGIF, NoVideoSupport } from './export.js';
 import { mount, chips, chipHTML } from './ads.js';
 
-const LABEL = { video: ['Status video', '9:16 · music · 10 s'], image: ['Card image', 'PNG · posts & print'], gif: ['GIF', 'Pinterest · FB · Telegram'], teaser: ['Teaser video', 'wrapped gift · 6 s'] };
+const LABEL = { video: ['Status video', '9:16 · music · 10 s'], image: ['Card image', 'JPG · posts & print'], gif: ['GIF', 'Pinterest · FB · Telegram'], teaser: ['Teaser video', 'wrapped gift · 6 s'] };
 let el = null, job = null;
 
 function sheet() {
@@ -66,7 +66,7 @@ export async function openSave({ cfg, card, photoSrc, text, formats = ['video', 
     const url = URL.createObjectURL(file), out = q('out');
     out.innerHTML = file.type.startsWith('video') ? `<video src="${url}" controls playsinline loop muted autoplay></video>` : `<img src="${url}" alt="Your New Year card">`;
     q('btns').hidden = false;
-    q('note').textContent = f === 'image' ? 'Saved as a PNG. On a phone you can also press and hold the image.' : f === 'gif' ? 'A small looping GIF for Pinterest, Facebook and Telegram.' : f === 'teaser' ? 'Only the wrapped gift, never the surprise. Post it with your link.' : 'Your full card with music, ending on “Make yours”. Post it on your Status.';
+    q('note').textContent = f === 'image' ? 'A sharp JPG for posts and printing. On a phone you can also press and hold the image.' : f === 'gif' ? 'A small looping GIF for Pinterest, Facebook and Telegram.' : f === 'teaser' ? 'Only the wrapped gift, never the surprise. Post it with your link.' : 'Your full card with music, ending on “Make yours”. Post it on your Status.';
     // Share (primary) opens the phone's share sheet with the file; only where files can be shared (https, a browser that
     // supports it). Otherwise only "Save to phone" shows, as the main button.
     let canShare = false;
