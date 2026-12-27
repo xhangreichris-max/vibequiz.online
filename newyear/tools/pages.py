@@ -10,7 +10,11 @@ Returns [(url, lastmod)] for the sitemap. The receiver page /newyear/c/ is noind
 import html
 import json
 import os
+import sys
 from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board_pages  # noqa: E402  (/newyear/wallpapers/ and /newyear/vision-board/)
 
 REL = {"Mom": "Mom", "Dad": "Dad", "Friend": "friends", "Love": "your love", "Sibling": "siblings", "Colleague": "colleagues", "Far": "someone far away"}
 
@@ -83,4 +87,5 @@ def build(dist_ny, site, smartlink=""):
     with open(os.path.join(dist_ny, "smartlink.json"), "w", encoding="utf-8") as f:
         json.dump({"url": url}, f)
     today = date.today().isoformat()
-    return [(f"{base}/newyear/", today), (f"{base}/newyear/make/", today)] + [(f"{base}/newyear/card/{c['id']}/", today) for c in cards]
+    boards = [(u, today) for u in board_pages.build(dist_ny, base, cards)] if cards else []
+    return [(f"{base}/newyear/", today), (f"{base}/newyear/make/", today)] + boards + [(f"{base}/newyear/card/{c['id']}/", today) for c in cards]

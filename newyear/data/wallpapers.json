@@ -1,0 +1,26 @@
+{
+ "_": "New Year wallpapers page (/newyear/wallpapers/). text_at: where 'Happy New Year 2027' sits when the card's middle isn't free (cx, cy = share of width / height). extra: designs that are not cards (plain only). groups: the order on the page. Images: tools/make_textures.py, then tools/make_wallpapers.mjs.",
+ "text_at": {"08-champagne-toast": {"cy": 0.4, "cx": 0.48}, "04-burgundy-velvet": {"cx": 0.43}, "03-emerald-frost": {"cx": 0.49}, "09-midnight-clock": {"cy": 0.5}},
+ "extra": [
+  {"id": "plain-dark", "name": "Plain Dark Velvet", "alt": "Plain dark phone wallpaper: black velvet with one fine gold cord", "about": "Black velvet and one fine gold cord. No year and no message, so it works all year and keeps your clock easy to read.", "card": "01-black-gold-crystal"},
+  {"id": "festive-loom", "name": "Festive Loom", "alt": "Boho phone wallpaper: handwoven cloth look in burgundy, emerald, black and gold", "about": "Our own woven pattern in burgundy, emerald, black and gold, with thread texture and no text. The top stays calm for your clock.", "card": "04-burgundy-velvet"}
+ ],
+ "about": {
+  "01-black-gold-crystal": "Soft black with a satin bow, crystal and warm gold lights.",
+  "02-champagne-pearl": "Champagne gold with pearls and a black satin ribbon.",
+  "03-emerald-frost": "Deep emerald with frosted pine and silver.",
+  "04-burgundy-velvet": "Burgundy velvet with dark baubles and poinsettia.",
+  "05-ivory-rose-gold": "Ivory with rose gold ribbon, gifts and soft snow.",
+  "06-midnight-stars": "Midnight blue velvet with hanging gold stars and candlelight.",
+  "07-silver-snow": "Silver snow, frost and lantern light. The plain one works all winter.",
+  "08-champagne-toast": "Two glasses, bubbles and gold confetti on warm brown.",
+  "09-midnight-clock": "A gold clock, almost at midnight, on dark blue.",
+  "10-golden-fireworks": "Golden fireworks over a dark blue sky.",
+  "11-evergreen-lantern": "Forest green with a lantern, berries and snow.",
+  "12-rose-romance": "Blush pink with roses, velvet ribbon and candlelight.",
+  "13-ruby-lantern": "Ruby red with a glowing lantern and fresh snow.",
+  "14-peacock-royal": "Peacock teal with feathers and gold.",
+  "15-ivory-evergreen": "Ivory with evergreen ribbon and brass lanterns.",
+  "16-marigold-glow": "Warm cream with marigolds and an orange velvet bow."
+ }
+}

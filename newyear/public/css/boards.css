@@ -1,0 +1,77 @@
+/* boards.css: /newyear/wallpapers/ and /newyear/vision-board/ (on top of ny.css) */
+html{scroll-padding-top:14px}
+body{background:radial-gradient(120% 900px at 50% 0,#2a1f14 0,#110d0a 60%,#0a0908 100%) no-repeat #0a0908}
+.app.wide{gap:0}
+.hero{padding:14px 0 6px}
+.hero h1{font-size:clamp(25px,6.6vw,40px);line-height:1.14;text-wrap:balance}
+.hero p{max-width:36em;margin:10px auto 0;font-size:18px;line-height:1.4}
+.hero .jump{margin-top:14px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.jump a{border:1px solid #e7c98344;border-radius:99px;padding:9px 15px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-size:16px;color:#f3e3bd}
+h2.sec{font-size:clamp(20px,5vw,28px);line-height:1.2;color:var(--gold);margin:52px 0 6px;text-align:center;text-wrap:balance}
+.lead{margin:0 auto 18px;max-width:36em;text-align:center;color:#e9dcc0;font-size:17px;line-height:1.42}
+/* wallpapers */
+.walls{display:grid;gap:44px;margin-top:22px}
+.wall h3{margin:0;font-size:18px;color:#f3dca0;text-align:center}
+.wall>p{margin:3px auto 12px;max-width:30em;text-align:center;color:#d9c9a8;font-size:16px;line-height:1.35}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:520px;margin:0 auto}
+.pair.one{grid-template-columns:minmax(0,1fr);max-width:260px}
+.shot{display:flex;flex-direction:column;gap:9px;margin:0}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:#1b1510;box-shadow:0 14px 34px #000a,0 0 0 1px #e7c98338}
+.shot figcaption{font-size:15px;color:#d9c9a8;text-align:center}
+.shot .btn,.two .btn{width:100%;padding-inline:10px}
+.wall .mk1{display:flex;max-width:520px;margin:12px auto 0}
+.wall:target h3::after{content:"";display:block;width:64px;height:2px;margin:7px auto 0;background:linear-gradient(90deg,transparent,#ecd291,transparent)}
+/* text panels */
+.how{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0 24px;margin-top:56px}
+.how h2.sec{margin-top:24px}
+.cols{display:grid;gap:18px 34px;max-width:720px;margin:0 auto}
+.cols h3{margin:0 0 4px;font-size:15px;color:#f3dca0}
+.cols ol,.cols ul{margin:0;padding-left:1.25em;color:#eadfc6;font-size:17px;line-height:1.42}
+.cols li{margin:0 0 6px}
+.tip{max-width:36em;margin:16px auto 0;text-align:center;color:#d9c9a8;font-size:16px}
+/* ads: a band of its own, at least 72 px from anything that can be tapped; the space is kept so nothing jumps */
+.adband{margin:72px 0;min-height:278px;display:flex;align-items:center;justify-content:center;border-block:1px solid #e7c98318}
+.adband.nat{min-height:220px}
+.adband .ad-slot{margin:0 auto;width:100%}
+.adband .ad-label{color:#cdbb97}
+.end{text-align:center;margin-top:52px}
+.end .btn{margin-top:4px}
+/* vision board */
+.sheet{display:grid;gap:18px;justify-items:center;margin-top:14px}
+.sheet img{width:100%;max-width:430px;height:auto;border-radius:6px;box-shadow:0 20px 50px #000b}
+.sheet.land img{max-width:380px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:430px;margin:0 auto}
+.two.solo{grid-template-columns:minmax(0,1fr);max-width:320px}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px;margin:0 auto;padding:0;list-style:none}
+.words button{border:0;border-radius:3px;min-height:44px;padding:8px 16px;font-size:19px;line-height:1.1;outline:1px solid var(--e);outline-offset:-4px;background:var(--p);color:var(--i)}
+.words .caps{font-family:Cinzel,serif;font-weight:600;font-size:16px;letter-spacing:.04em}
+.words .script{font-family:"Great Vibes",cursive;font-size:25px}
+.words .serif{font-style:italic}
+.words button:focus-visible{outline:3px solid #fff1cc;outline-offset:2px}
+.K{--p:#0d0b0a;--i:#ecd291;--e:#8f733c}.E{--p:#0f4a35;--i:#f0d998;--e:#9c8746}.B{--p:#5e1224;--i:#f0d998;--e:#a27a45}.I{--p:#f3ead8;--i:#5a3520;--e:#a5835a}.C{--p:#e9d3b0;--i:#55311d;--e:#9a7550}
+.tool{display:grid;gap:18px;max-width:760px;margin:0 auto}
+.tool canvas{display:block;width:62%;max-width:270px;margin:0 auto;aspect-ratio:9/16;height:auto;border-radius:22px;background:#15100c;box-shadow:0 20px 50px #000b,0 0 0 1px #e7c98340}
+.tool input[type=text]{font-size:20px;min-height:52px}
+.tool label.t{font-size:16px;color:#e9dcc0;margin:0 0 6px}
+.tool .grp{margin-top:16px}
+.tool .btn{width:100%;margin-top:18px}
+.chip{min-height:44px}
+.quotes{display:grid;gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.q{background:var(--p);color:var(--i);padding:22px 18px 14px;display:flex;flex-direction:column;gap:14px;justify-content:space-between;outline:1px solid var(--e);outline-offset:-7px;border-radius:3px;text-align:center}
+.q p{margin:0;font-style:italic;font-size:23px;line-height:1.25;text-wrap:balance}
+.q div{display:flex;gap:8px;justify-content:center}
+.q button{background:transparent;border:1px solid var(--e);border-radius:99px;min-height:44px;padding:6px 15px;font-size:16px;line-height:1.1;color:inherit}
+.q button:focus-visible{outline:3px solid #fff1cc;outline-offset:2px}
+.loomq .q{background:#efe2c8 url(/newyear/vision-board/loom-strip.jpg) center/cover;padding:26px 16px;outline:0}
+.loomq .q>article{background:#f3ead8;color:#5a3520;padding:18px 12px 14px;display:flex;flex-direction:column;gap:12px;outline:1px solid #a5835a;outline-offset:-6px;width:min(100%,310px);margin:0 auto}
+.loomq .q p{font:600 24px/1.1 Cinzel,serif;letter-spacing:.05em;font-style:normal}
+.shape{justify-content:center;margin:0 0 4px}
+/* the finished picture */
+.pic{position:fixed;inset:0;z-index:40;border:0;margin:0;padding:16px;width:100%;height:100%;max-width:none;max-height:none;background:#070605f2;color:var(--ink);overflow:auto}
+.pic[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.pic img{max-width:min(78vw,340px);max-height:60vh;width:auto;height:auto;border-radius:12px;box-shadow:0 20px 60px #000}
+.pic p{margin:0;text-align:center;font-size:17px;max-width:24em}
+.pic .row2{width:min(100%,380px)}
+@media(min-width:640px){.cols{grid-template-columns:1fr 1fr}.quotes{grid-template-columns:repeat(2,minmax(0,1fr))}.tool{grid-template-columns:270px 1fr;align-items:start}.tool canvas{width:100%}.walls{grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 32px}.walls.solo2{max-width:640px;margin-inline:auto}}
+@media(min-width:900px){.quotes{grid-template-columns:repeat(3,minmax(0,1fr))}}

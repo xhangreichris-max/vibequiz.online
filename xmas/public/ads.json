@@ -1,6 +1,6 @@
 {
   "_": "Runtime ad switches (read by js/core/adslots.js on every page view; no rebuild needed). A slot shows only when master AND its own switch are true; if this file can't be read, nothing shows. Slots that are not listed never show. Never-ad pages (Pro, Family Express, payment, pricing, terms, privacy, refund, contact, 404, Bible verses, kids/religious/teacher/family wishes) have no slots at all.",
-  "_ny": "New Year 2027 cards (/newyear/): banners ny-maker (320x50 under the step buttons), ny-making, ny-share, ny-save (300x250), ny-rx-sticky (320x50 sticky bar on the receiver, hidden while it would cover the card), ny-rx-after (native, after the reveal), ny-gallery (native after card 6), ny-gallery-2 (300x250 after every further 6). Smartlink chips ny-sl-* ('AD · Sponsored', URL = site.json newyear_smartlink via /newyear/smartlink.json). Never on or inside the card, never before the reveal except the sticky bar.",
+  "_ny": "New Year 2027 cards (/newyear/): banners ny-maker (320x50 under the step buttons), ny-making, ny-share, ny-save (300x250), ny-rx-sticky (320x50 sticky bar on the receiver, hidden while it would cover the card), ny-rx-after (native, after the reveal), ny-gallery (native after card 6), ny-gallery-2 (300x250 after every further 6). Wallpapers and vision board: ny-wp-mid / ny-vb-mid (300x250, sandboxed) after the how-to text, ny-wp-end / ny-vb-end (native) above the footer; never next to a download. Smartlink chips ny-sl-* ('AD · Sponsored', URL = site.json newyear_smartlink via /newyear/smartlink.json). Never on or inside the card, never before the reveal except the sticky bar.",
   "master": true,
   "slots": {
     "express_ride_end": true,
@@ -22,6 +22,10 @@
     "ny-save": true,
     "ny-gallery": true,
     "ny-gallery-2": true,
+    "ny-wp-mid": true,
+    "ny-wp-end": true,
+    "ny-vb-mid": true,
+    "ny-vb-end": true,
     "ny-sl-maker": true,
     "ny-sl-making": true,
     "ny-sl-share": true,
