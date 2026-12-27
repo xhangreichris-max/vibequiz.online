@@ -73,6 +73,132 @@
    }
   },
   {
+   "id": "20-mountain-balcony",
+   "name": "Mountain Balcony",
+   "image": "20-mountain-balcony/card.webp",
+   "image720": "20-mountain-balcony/card-720.webp",
+   "thumb": "20-mountain-balcony/thumb.webp",
+   "twinkle": "20-mountain-balcony/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Friend",
+     "Love",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "snow"
+    ]
+   },
+   "theme": {
+    "bg": "#342f3e",
+    "bg2": "#110f14"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#20130d",
+     "#755f55",
+     "#311d14",
+     "#9a8a82",
+     "#23150e"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#a3958e",
+     "#2a1911",
+     "#6b554a",
+     "#190f0a"
+    ],
+    "set": "loom"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "loom"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.23,
+     0.06,
+     0.56
+    ],
+    "ty": 0.44,
+    "glow": [
+     [
+      0.255,
+      0.255,
+      0.2,
+      1
+     ],
+     [
+      0.105,
+      0.83,
+      0.09,
+      1
+     ],
+     [
+      0.225,
+      0.72,
+      0.06,
+      0.5
+     ]
+    ],
+    "steam": [
+     [
+      0.235,
+      0.69
+     ],
+     [
+      0.355,
+      0.672
+     ]
+    ],
+    "fog": [
+     [
+      0.55,
+      0.12,
+      0.22
+     ],
+     [
+      0.59,
+      0.1,
+      0.16
+     ]
+    ],
+    "fw": [
+     0.6,
+     0.95,
+     0.05,
+     0.3
+    ],
+    "snow": 90
+   }
+  },
+  {
    "id": "02-champagne-pearl",
    "name": "Champagne Pearl",
    "image": "02-champagne-pearl/card.webp",
@@ -144,36 +270,36 @@
    }
   },
   {
-   "id": "03-emerald-frost",
-   "name": "Emerald Frost",
-   "image": "03-emerald-frost/card.webp",
-   "image720": "03-emerald-frost/card-720.webp",
-   "thumb": "03-emerald-frost/thumb.webp",
-   "twinkle": "03-emerald-frost/twinkle.json",
+   "id": "27-northern-lights",
+   "name": "Northern Lights",
+   "image": "27-northern-lights/card.webp",
+   "image720": "27-northern-lights/card-720.webp",
+   "thumb": "27-northern-lights/thumb.webp",
+   "twinkle": "27-northern-lights/twinkle.json",
    "tags": {
     "relation": [
-     "Dad",
-     "Sibling",
-     "Colleague",
+     "Friend",
+     "Love",
+     "Far",
      "Everyone"
     ],
     "style": [
+     "realistic",
      "dark",
-     "green",
-     "classic"
+     "stars"
     ]
    },
    "theme": {
-    "bg": "#073825",
-    "bg2": "#02120c"
+    "bg": "#2b3943",
+    "bg2": "#0e1215"
    },
    "text": {
-    "t1": "#f6e2ad",
-    "t2": "#e7c983",
-    "t3": "#f4ead2",
-    "emb": "#042216",
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
     "tsh": "0 2px 10px #000",
-    "scrim": "linear-gradient(180deg,#031c13cc 0%,#031c1399 50%,#031c1366 66%,transparent 85%)",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
     "foil": [
      "#8a6526",
      "#f7e4a8",
@@ -184,11 +310,11 @@
    },
    "ribbon": {
     "band": [
-     "#06160f",
-     "#4a6559",
-     "#0a2317",
-     "#7a8e85",
-     "#071911"
+     "#141314",
+     "#626060",
+     "#201e1f",
+     "#8c8a8b",
+     "#171616"
     ],
     "edge": [
      "#8a6526",
@@ -196,22 +322,97 @@
      "#9a7230"
     ],
     "bow": [
-     "#869890",
-     "#081e14",
-     "#3e5b4d",
-     "#05110c"
+     "#969595",
+     "#1b1a1a",
+     "#575556",
+     "#100f0f"
     ],
     "set": "satin"
    },
    "fx": [
-    "twinkle",
-    "glitter",
-    "snow",
-    "parallax"
+    "scene"
    ],
    "wrap": {
-    "reveal": "bundle",
-    "fabric": "sunrise"
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.18,
+     0.04,
+     0.46
+    ],
+    "ty": 0.41,
+    "glow": [
+     [
+      0.12,
+      0.68,
+      0.14,
+      1
+     ],
+     [
+      0.28,
+      0.76,
+      0.06,
+      0.8
+     ],
+     [
+      0.41,
+      0.79,
+      0.06,
+      0.8
+     ]
+    ],
+    "aurora": [
+     [
+      0.2,
+      0.37
+     ],
+     [
+      0.33,
+      0.33
+     ],
+     [
+      0.5,
+      0.29
+     ],
+     [
+      0.64,
+      0.23
+     ],
+     [
+      0.76,
+      0.16
+     ],
+     [
+      0.88,
+      0.09
+     ],
+     [
+      1.0,
+      0.05
+     ]
+    ],
+    "fog": [
+     [
+      0.49,
+      0.04,
+      0.2
+     ]
+    ],
+    "water": [
+     0.1,
+     0.52,
+     0.95,
+     0.75
+    ],
+    "fw": [
+     0.72,
+     0.95,
+     0.27,
+     0.36
+    ]
    }
   },
   {
@@ -283,6 +484,132 @@
    "wrap": {
     "reveal": "curtain",
     "fabric": "heritage-border"
+   }
+  },
+  {
+   "id": "30-starry-meadow",
+   "name": "Starry Meadow",
+   "image": "30-starry-meadow/card.webp",
+   "image720": "30-starry-meadow/card-720.webp",
+   "thumb": "30-starry-meadow/thumb.webp",
+   "twinkle": "30-starry-meadow/twinkle.json",
+   "tags": {
+    "relation": [
+     "Friend",
+     "Love",
+     "Sibling",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "stars"
+    ]
+   },
+   "theme": {
+    "bg": "#202c42",
+    "bg2": "#0a0e15"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#14100f",
+     "#615b59",
+     "#1f1918",
+     "#8b8785",
+     "#161211"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#959290",
+     "#1a1614",
+     "#56504e",
+     "#0f0d0c"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.26,
+     0.02,
+     0.48
+    ],
+    "ty": 0.37,
+    "glow": [
+     [
+      0.17,
+      0.65,
+      0.11,
+      1
+     ],
+     [
+      0.31,
+      0.7,
+      0.06,
+      0.8
+     ],
+     [
+      0.38,
+      0.76,
+      0.06,
+      0.8
+     ]
+    ],
+    "steam": [
+     [
+      0.49,
+      0.72
+     ],
+     [
+      0.61,
+      0.725
+     ]
+    ],
+    "fog": [
+     [
+      0.545,
+      0.05,
+      0.2
+     ]
+    ],
+    "flies": [
+     0.1,
+     0.52,
+     0.95,
+     0.75
+    ],
+    "fw": [
+     0.72,
+     0.95,
+     0.27,
+     0.38
+    ]
    }
   },
   {
@@ -429,6 +756,133 @@
    }
   },
   {
+   "id": "23-frosty-window",
+   "name": "Frosty Window",
+   "image": "23-frosty-window/card.webp",
+   "image720": "23-frosty-window/card-720.webp",
+   "thumb": "23-frosty-window/thumb.webp",
+   "twinkle": "23-frosty-window/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Sibling",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "cosy",
+     "snow"
+    ]
+   },
+   "theme": {
+    "bg": "#2a2b37",
+    "bg2": "#0e0e12"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#170f0b",
+     "#675952",
+     "#241711",
+     "#8f8580",
+     "#1a110c"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#99908c",
+     "#1f140e",
+     "#5d4e46",
+     "#120c08"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.25,
+     0.04,
+     0.5
+    ],
+    "ty": 0.4,
+    "glow": [
+     [
+      0.86,
+      0.57,
+      0.07,
+      1
+     ],
+     [
+      0.97,
+      0.64,
+      0.07,
+      1
+     ],
+     [
+      0.15,
+      0.82,
+      0.14,
+      1
+     ],
+     [
+      0.86,
+      0.66,
+      0.05,
+      0.6
+     ]
+    ],
+    "steam": [
+     [
+      0.55,
+      0.69
+     ],
+     [
+      0.71,
+      0.7
+     ]
+    ],
+    "fw": [
+     0.74,
+     0.9,
+     0.2,
+     0.33
+    ],
+    "snow": 36,
+    "snowBox": [
+     0.1,
+     0.03,
+     0.9,
+     0.57
+    ]
+   }
+  },
+  {
    "id": "07-silver-snow",
    "name": "Silver Snow",
    "image": "07-silver-snow/card.webp",
@@ -497,6 +951,209 @@
    "wrap": {
     "reveal": "curtain",
     "fabric": "ember"
+   }
+  },
+  {
+   "id": "03-emerald-frost",
+   "name": "Emerald Frost",
+   "image": "03-emerald-frost/card.webp",
+   "image720": "03-emerald-frost/card-720.webp",
+   "thumb": "03-emerald-frost/thumb.webp",
+   "twinkle": "03-emerald-frost/twinkle.json",
+   "tags": {
+    "relation": [
+     "Dad",
+     "Sibling",
+     "Colleague",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "green",
+     "classic"
+    ]
+   },
+   "theme": {
+    "bg": "#073825",
+    "bg2": "#02120c"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#042216",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#031c13cc 0%,#031c1399 50%,#031c1366 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#06160f",
+     "#4a6559",
+     "#0a2317",
+     "#7a8e85",
+     "#071911"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#869890",
+     "#081e14",
+     "#3e5b4d",
+     "#05110c"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "snow",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   }
+  },
+  {
+   "id": "25-beach-lanterns",
+   "name": "Beach Lanterns",
+   "image": "25-beach-lanterns/card.webp",
+   "image720": "25-beach-lanterns/card-720.webp",
+   "thumb": "25-beach-lanterns/thumb.webp",
+   "twinkle": "25-beach-lanterns/twinkle.json",
+   "tags": {
+    "relation": [
+     "Friend",
+     "Love",
+     "Sibling",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "festive"
+    ]
+   },
+   "theme": {
+    "bg": "#121723",
+    "bg2": "#06080b"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#20120a",
+     "#755e51",
+     "#321d10",
+     "#9a897f",
+     "#24140b"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#a3948b",
+     "#2b190d",
+     "#6c5445",
+     "#190e08"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "foil"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.27,
+     0.06,
+     0.5
+    ],
+    "ty": 0.42,
+    "glow": [
+     [
+      0.15,
+      0.14,
+      0.07,
+      0.8
+     ],
+     [
+      0.12,
+      0.35,
+      0.06,
+      0.8
+     ],
+     [
+      0.12,
+      0.69,
+      0.13,
+      1
+     ],
+     [
+      0.28,
+      0.62,
+      0.06,
+      0.8
+     ],
+     [
+      0.29,
+      0.75,
+      0.06,
+      0.8
+     ],
+     [
+      0.43,
+      0.77,
+      0.07,
+      1
+     ],
+     [
+      0.53,
+      0.81,
+      0.05,
+      0.8
+     ]
+    ],
+    "water": [
+     0.45,
+     0.48,
+     1.0,
+     0.7
+    ],
+    "fw": [
+     0.74,
+     0.98,
+     0.24,
+     0.4
+    ]
    }
   },
   {
@@ -572,6 +1229,469 @@
    }
   },
   {
+   "id": "12-rose-romance",
+   "name": "Rose Romance",
+   "image": "12-rose-romance/card.webp",
+   "image720": "12-rose-romance/card-720.webp",
+   "thumb": "12-rose-romance/thumb.webp",
+   "twinkle": "12-rose-romance/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Love",
+     "Everyone"
+    ],
+    "style": [
+     "light",
+     "pink",
+     "romantic"
+    ]
+   },
+   "theme": {
+    "bg": "#402d23",
+    "bg2": "#17100c"
+   },
+   "text": {
+    "t1": "#4f382c",
+    "t2": "#7b6a61",
+    "t3": "#402d23",
+    "emb": "#fff8ef",
+    "tsh": "0 1px 0 #fff8",
+    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
+    "foil": [
+     "#4a2a16",
+     "#a8754e",
+     "#5e3a24",
+     "#c49068",
+     "#4e2e1a"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#483328",
+     "#b89582",
+     "#714f3e",
+     "#cbb1a3",
+     "#50392c"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#d0b8ac",
+     "#604435",
+     "#b48e7a",
+     "#38281f"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "shimmer",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   }
+  },
+  {
+   "id": "22-lakeside-pier",
+   "name": "Lakeside Pier",
+   "image": "22-lakeside-pier/card.webp",
+   "image720": "22-lakeside-pier/card-720.webp",
+   "thumb": "22-lakeside-pier/thumb.webp",
+   "twinkle": "22-lakeside-pier/twinkle.json",
+   "tags": {
+    "relation": [
+     "Dad",
+     "Love",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "snow"
+    ]
+   },
+   "theme": {
+    "bg": "#172030",
+    "bg2": "#070a0f"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#17100f",
+     "#665b59",
+     "#231917",
+     "#8f8785",
+     "#191211"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#999290",
+     "#1e1614",
+     "#5b504e",
+     "#120d0c"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.22,
+     0.03,
+     0.56
+    ],
+    "ty": 0.42,
+    "glow": [
+     [
+      0.88,
+      0.78,
+      0.15,
+      1
+     ],
+     [
+      0.16,
+      0.53,
+      0.05,
+      0.8
+     ],
+     [
+      0.4,
+      0.54,
+      0.05,
+      0.8
+     ],
+     [
+      0.58,
+      0.59,
+      0.06,
+      0.8
+     ],
+     [
+      0.02,
+      0.53,
+      0.05,
+      0.7
+     ]
+    ],
+    "steam": [
+     [
+      0.28,
+      0.73
+     ],
+     [
+      0.405,
+      0.755
+     ]
+    ],
+    "fog": [
+     [
+      0.465,
+      0.05,
+      0.18
+     ]
+    ],
+    "water": [
+     0.05,
+     0.5,
+     0.95,
+     0.62
+    ],
+    "fw": [
+     0.74,
+     0.97,
+     0.25,
+     0.38
+    ],
+    "snow": 40
+   }
+  },
+  {
+   "id": "13-ruby-lantern",
+   "name": "Ruby Lantern",
+   "image": "13-ruby-lantern/card.webp",
+   "image720": "13-ruby-lantern/card-720.webp",
+   "thumb": "13-ruby-lantern/thumb.webp",
+   "twinkle": "13-ruby-lantern/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Love",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "red",
+     "cosy"
+    ]
+   },
+   "theme": {
+    "bg": "#3c030e",
+    "bg2": "#140105"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#240208",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#1e0207cc 0%,#1e020799 50%,#1e020766 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#1c0908",
+     "#6f4f4d",
+     "#2c0f0c",
+     "#957e7c",
+     "#1f0a09"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#9f8a88",
+     "#250c0a",
+     "#654441",
+     "#160706"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "snow",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "heritage"
+   }
+  },
+  {
+   "id": "15-ivory-evergreen",
+   "name": "Ivory Evergreen",
+   "image": "15-ivory-evergreen/card.webp",
+   "image720": "15-ivory-evergreen/card-720.webp",
+   "thumb": "15-ivory-evergreen/thumb.webp",
+   "twinkle": "15-ivory-evergreen/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Colleague",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "light",
+     "green",
+     "classic"
+    ]
+   },
+   "theme": {
+    "bg": "#3e3021",
+    "bg2": "#16110c"
+   },
+   "text": {
+    "t1": "#4d3b29",
+    "t2": "#796c5e",
+    "t3": "#3d2f21",
+    "emb": "#fff8ef",
+    "tsh": "0 1px 0 #fff8",
+    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
+    "foil": [
+     "#4a2a16",
+     "#a8754e",
+     "#5e3a24",
+     "#c49068",
+     "#4e2e1a"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#463625",
+     "#b4997d",
+     "#6c533a",
+     "#c8b4a0",
+     "#4d3b29"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#cdbba9",
+     "#5d4731",
+     "#af9275",
+     "#362a1d"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "snow",
+    "shimmer"
+   ],
+   "wrap": {
+    "reveal": "curtain",
+    "fabric": "ember"
+   }
+  },
+  {
+   "id": "28-mountain-sunrise",
+   "name": "Mountain Sunrise",
+   "image": "28-mountain-sunrise/card.webp",
+   "image720": "28-mountain-sunrise/card-720.webp",
+   "thumb": "28-mountain-sunrise/thumb.webp",
+   "twinkle": "28-mountain-sunrise/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Colleague",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "gold"
+    ]
+   },
+   "theme": {
+    "bg": "#584946",
+    "bg2": "#1c1817"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#2c1e15",
+     "#897263",
+     "#442f21",
+     "#a8978d",
+     "#312118"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#b0a197",
+     "#3a281c",
+     "#816859",
+     "#221710"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "foil"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.21,
+     0.03,
+     0.48
+    ],
+    "ty": 0.4,
+    "glow": [
+     [
+      0.17,
+      0.58,
+      0.1,
+      1
+     ]
+    ],
+    "steam": [
+     [
+      0.33,
+      0.6
+     ]
+    ],
+    "sun": [
+     0.76,
+     0.335,
+     0.28
+    ],
+    "fog": [
+     [
+      0.445,
+      0.05,
+      0.26
+     ],
+     [
+      0.535,
+      0.06,
+      0.22
+     ]
+    ],
+    "fw": [
+     0.74,
+     0.95,
+     0.05,
+     0.17
+    ]
+   }
+  },
+  {
    "id": "09-midnight-clock",
    "name": "Midnight Clock",
    "image": "09-midnight-clock/card.webp",
@@ -641,6 +1761,860 @@
    "wrap": {
     "reveal": "bundle",
     "fabric": "sunrise"
+   }
+  },
+  {
+   "id": "16-marigold-glow",
+   "name": "Marigold Glow",
+   "image": "16-marigold-glow/card.webp",
+   "image720": "16-marigold-glow/card-720.webp",
+   "thumb": "16-marigold-glow/thumb.webp",
+   "twinkle": "16-marigold-glow/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Sibling",
+     "Everyone"
+    ],
+    "style": [
+     "light",
+     "festive",
+     "marigold"
+    ]
+   },
+   "theme": {
+    "bg": "#402a17",
+    "bg2": "#170f08"
+   },
+   "text": {
+    "t1": "#4f341c",
+    "t2": "#7b6755",
+    "t3": "#3f2a17",
+    "emb": "#fff8ef",
+    "tsh": "0 1px 0 #fff8",
+    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
+    "foil": [
+     "#4a2a16",
+     "#a8754e",
+     "#5e3a24",
+     "#c49068",
+     "#4e2e1a"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#482f1a",
+     "#b88f6b",
+     "#704a28",
+     "#cbad92",
+     "#50351d"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#d0b49c",
+     "#603f23",
+     "#b38761",
+     "#382514"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "shimmer",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "curtain",
+    "fabric": "sunrise"
+   }
+  },
+  {
+   "id": "24-snowy-street",
+   "name": "Snowy Street",
+   "image": "24-snowy-street/card.webp",
+   "image720": "24-snowy-street/card-720.webp",
+   "thumb": "24-snowy-street/thumb.webp",
+   "twinkle": "24-snowy-street/twinkle.json",
+   "tags": {
+    "relation": [
+     "Friend",
+     "Sibling",
+     "Colleague",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "snow"
+    ]
+   },
+   "theme": {
+    "bg": "#473a37",
+    "bg2": "#171312"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#22150c",
+     "#786254",
+     "#352013",
+     "#9c8c81",
+     "#26170d"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#a5968d",
+     "#2d1b10",
+     "#6f5748",
+     "#1a1009"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.3,
+     0.03,
+     0.48
+    ],
+    "ty": 0.4,
+    "glow": [
+     [
+      0.39,
+      0.24,
+      0.11,
+      1
+     ],
+     [
+      0.36,
+      0.41,
+      0.04,
+      0.7
+     ],
+     [
+      0.74,
+      0.46,
+      0.04,
+      0.7
+     ],
+     [
+      0.64,
+      0.5,
+      0.03,
+      0.6
+     ],
+     [
+      0.14,
+      0.83,
+      0.11,
+      1
+     ],
+     [
+      0.29,
+      0.64,
+      0.04,
+      0.7
+     ]
+    ],
+    "fog": [
+     [
+      0.53,
+      0.08,
+      0.2
+     ]
+    ],
+    "water": [
+     0.4,
+     0.62,
+     0.95,
+     0.95
+    ],
+    "fw": [
+     0.72,
+     0.95,
+     0.07,
+     0.2
+    ],
+    "snow": 120
+   }
+  },
+  {
+   "id": "17-ruby-velvet-gifts",
+   "name": "Ruby Velvet Gifts",
+   "image": "17-ruby-velvet-gifts/card.webp",
+   "image720": "17-ruby-velvet-gifts/card-720.webp",
+   "thumb": "17-ruby-velvet-gifts/thumb.webp",
+   "twinkle": "17-ruby-velvet-gifts/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Sibling",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "red",
+     "cosy"
+    ]
+   },
+   "theme": {
+    "bg": "#2e0309",
+    "bg2": "#0f0103"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#1c0206",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#170205cc 0%,#17020599 50%,#17020566 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#1c0c09",
+     "#6f544e",
+     "#2c120e",
+     "#95817d",
+     "#1f0d0a"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#9f8d89",
+     "#26100c",
+     "#654842",
+     "#160907"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "snow",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   }
+  },
+  {
+   "id": "26-lantern-hills",
+   "name": "Lantern Hills",
+   "image": "26-lantern-hills/card.webp",
+   "image720": "26-lantern-hills/card-720.webp",
+   "thumb": "26-lantern-hills/thumb.webp",
+   "twinkle": "26-lantern-hills/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "cosy"
+    ]
+   },
+   "theme": {
+    "bg": "#171d27",
+    "bg2": "#07090c"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#190f09",
+     "#69584e",
+     "#27170e",
+     "#91857d",
+     "#1c100a"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#9b9089",
+     "#21140c",
+     "#5f4d42",
+     "#130b07"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "ember"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.26,
+     0.04,
+     0.5
+    ],
+    "ty": 0.4,
+    "glow": [
+     [
+      0.11,
+      0.22,
+      0.09,
+      1
+     ],
+     [
+      0.89,
+      0.68,
+      0.15,
+      1
+     ],
+     [
+      0.75,
+      0.74,
+      0.07,
+      1
+     ]
+    ],
+    "steam": [
+     [
+      0.54,
+      0.73
+     ]
+    ],
+    "fog": [
+     [
+      0.455,
+      0.05,
+      0.2
+     ],
+     [
+      0.525,
+      0.06,
+      0.18
+     ]
+    ],
+    "fw": [
+     0.74,
+     0.95,
+     0.17,
+     0.32
+    ]
+   }
+  },
+  {
+   "id": "11-evergreen-lantern",
+   "name": "Evergreen Lantern",
+   "image": "11-evergreen-lantern/card.webp",
+   "image720": "11-evergreen-lantern/card-720.webp",
+   "thumb": "11-evergreen-lantern/thumb.webp",
+   "twinkle": "11-evergreen-lantern/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Sibling",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "green",
+     "cosy"
+    ]
+   },
+   "theme": {
+    "bg": "#0b2514",
+    "bg2": "#040c06"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#07160c",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#05120acc 0%,#05120a99 50%,#05120a66 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#1b140a",
+     "#6c6151",
+     "#291f10",
+     "#938b7f",
+     "#1e160b"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#9d968b",
+     "#231b0e",
+     "#625645",
+     "#150f08"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "snow",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   }
+  },
+  {
+   "id": "29-forest-waterfall",
+   "name": "Forest Waterfall",
+   "image": "29-forest-waterfall/card.webp",
+   "image720": "29-forest-waterfall/card-720.webp",
+   "thumb": "29-forest-waterfall/thumb.webp",
+   "twinkle": "29-forest-waterfall/twinkle.json",
+   "tags": {
+    "relation": [
+     "Dad",
+     "Colleague",
+     "Far",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "green"
+    ]
+   },
+   "theme": {
+    "bg": "#293a4f",
+    "bg2": "#0d1319"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#191b1a",
+     "#696c6b",
+     "#262a28",
+     "#919393",
+     "#1b1e1d"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#9b9d9c",
+     "#212423",
+     "#5f6361",
+     "#131514"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "foil"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.26,
+     0.03,
+     0.46
+    ],
+    "ty": 0.38,
+    "glow": [
+     [
+      0.13,
+      0.78,
+      0.13,
+      1
+     ],
+     [
+      0.83,
+      0.56,
+      0.05,
+      0.8
+     ],
+     [
+      0.92,
+      0.6,
+      0.06,
+      0.8
+     ]
+    ],
+    "falls": [
+     0.43,
+     0.29,
+     0.79,
+     0.6
+    ],
+    "water": [
+     0.45,
+     0.6,
+     1.0,
+     0.9
+    ],
+    "fog": [
+     [
+      0.58,
+      0.06,
+      0.22
+     ]
+    ],
+    "flies": [
+     0.0,
+     0.42,
+     0.4,
+     0.78
+    ],
+    "fw": [
+     0.78,
+     0.97,
+     0.07,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "14-peacock-royal",
+   "name": "Peacock Royal",
+   "image": "14-peacock-royal/card.webp",
+   "image720": "14-peacock-royal/card-720.webp",
+   "thumb": "14-peacock-royal/thumb.webp",
+   "twinkle": "14-peacock-royal/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Dad",
+     "Colleague",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "teal",
+     "festive"
+    ]
+   },
+   "theme": {
+    "bg": "#01201f",
+    "bg2": "#000a0a"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#001313",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#001010cc 0%,#00101099 50%,#00101066 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#1f190d",
+     "#736955",
+     "#302714",
+     "#999182",
+     "#221c0e"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#a29b8e",
+     "#292111",
+     "#6a5f4a",
+     "#18130a"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "shimmer",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "ember"
+   }
+  },
+  {
+   "id": "18-crimson-peony",
+   "name": "Crimson Peony",
+   "image": "18-crimson-peony/card.webp",
+   "image720": "18-crimson-peony/card-720.webp",
+   "thumb": "18-crimson-peony/thumb.webp",
+   "twinkle": "18-crimson-peony/twinkle.json",
+   "tags": {
+    "relation": [
+     "Mom",
+     "Friend",
+     "Love",
+     "Everyone"
+    ],
+    "style": [
+     "dark",
+     "red",
+     "elegant"
+    ]
+   },
+   "theme": {
+    "bg": "#2d0308",
+    "bg2": "#0f0103"
+   },
+   "text": {
+    "t1": "#f6e2ad",
+    "t2": "#e7c983",
+    "t3": "#f4ead2",
+    "emb": "#1b0205",
+    "tsh": "0 2px 10px #000",
+    "scrim": "linear-gradient(180deg,#170204cc 0%,#17020499 50%,#17020466 66%,transparent 85%)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#1d0c08",
+     "#70544d",
+     "#2d130d",
+     "#96827d",
+     "#200e09"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#a08d89",
+     "#27100b",
+     "#664942",
+     "#160906"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "twinkle",
+    "glitter",
+    "shimmer",
+    "parallax"
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   }
+  },
+  {
+   "id": "21-city-lights-toast",
+   "name": "City Lights Toast",
+   "image": "21-city-lights-toast/card.webp",
+   "image720": "21-city-lights-toast/card-720.webp",
+   "thumb": "21-city-lights-toast/thumb.webp",
+   "twinkle": "21-city-lights-toast/twinkle.json",
+   "tags": {
+    "relation": [
+     "Friend",
+     "Love",
+     "Colleague",
+     "Everyone"
+    ],
+    "style": [
+     "realistic",
+     "dark",
+     "party"
+    ]
+   },
+   "theme": {
+    "bg": "#191926",
+    "bg2": "#08080c"
+   },
+   "text": {
+    "t1": "#fbe7b8",
+    "t2": "#ecd08e",
+    "t3": "#f6ecd6",
+    "emb": "#07060a",
+    "tsh": "0 2px 10px #000",
+    "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+    "foil": [
+     "#8a6526",
+     "#f7e4a8",
+     "#c79a4c",
+     "#fff6d8",
+     "#b98d43"
+    ]
+   },
+   "ribbon": {
+    "band": [
+     "#1c120a",
+     "#6e5d51",
+     "#2c1c10",
+     "#95897f",
+     "#1f140b"
+    ],
+    "edge": [
+     "#8a6526",
+     "#f6e2a4",
+     "#9a7230"
+    ],
+    "bow": [
+     "#9f938b",
+     "#25180d",
+     "#655345",
+     "#160e08"
+    ],
+    "set": "satin"
+   },
+   "fx": [
+    "scene"
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   },
+   "kind": "scene",
+   "scene": {
+    "photo": [
+     0.22,
+     0.03,
+     0.52
+    ],
+    "ty": 0.4,
+    "glow": [
+     [
+      0.12,
+      0.86,
+      0.1,
+      1
+     ],
+     [
+      0.985,
+      0.45,
+      0.08,
+      0.8
+     ]
+    ],
+    "bubbles": [
+     [
+      0.36,
+      0.655,
+      0.75,
+      0.025
+     ],
+     [
+      0.5,
+      0.655,
+      0.75,
+      0.025
+     ]
+    ],
+    "water": [
+     0.55,
+     0.6,
+     1.0,
+     0.69
+    ],
+    "fw": [
+     0.66,
+     0.95,
+     0.36,
+     0.5
+    ]
    }
   },
   {
@@ -716,36 +2690,37 @@
    }
   },
   {
-   "id": "11-evergreen-lantern",
-   "name": "Evergreen Lantern",
-   "image": "11-evergreen-lantern/card.webp",
-   "image720": "11-evergreen-lantern/card-720.webp",
-   "thumb": "11-evergreen-lantern/thumb.webp",
-   "twinkle": "11-evergreen-lantern/twinkle.json",
+   "id": "19-midnight-toast",
+   "name": "Midnight Toast",
+   "image": "19-midnight-toast/card.webp",
+   "image720": "19-midnight-toast/card-720.webp",
+   "thumb": "19-midnight-toast/thumb.webp",
+   "twinkle": "19-midnight-toast/twinkle.json",
    "tags": {
     "relation": [
-     "Mom",
-     "Dad",
-     "Sibling",
+     "Friend",
+     "Love",
+     "Colleague",
      "Everyone"
     ],
     "style": [
      "dark",
-     "green",
-     "cosy"
+     "gold",
+     "party",
+     "midnight"
     ]
    },
    "theme": {
-    "bg": "#0b2514",
-    "bg2": "#040c06"
+    "bg": "#0d0c0f",
+    "bg2": "#040405"
    },
    "text": {
     "t1": "#f6e2ad",
     "t2": "#e7c983",
     "t3": "#f4ead2",
-    "emb": "#07160c",
+    "emb": "#080709",
     "tsh": "0 2px 10px #000",
-    "scrim": "linear-gradient(180deg,#05120acc 0%,#05120a99 50%,#05120a66 66%,transparent 85%)",
+    "scrim": "linear-gradient(180deg,#060608cc 0%,#06060899 50%,#06060866 66%,transparent 85%)",
     "foil": [
      "#8a6526",
      "#f7e4a8",
@@ -756,11 +2731,11 @@
    },
    "ribbon": {
     "band": [
-     "#1b140a",
-     "#6c6151",
-     "#291f10",
-     "#938b7f",
-     "#1e160b"
+     "#21150c",
+     "#776254",
+     "#342013",
+     "#9c8c82",
+     "#25170e"
     ],
     "edge": [
      "#8a6526",
@@ -768,376 +2743,23 @@
      "#9a7230"
     ],
     "bow": [
-     "#9d968b",
-     "#231b0e",
-     "#625645",
-     "#150f08"
+     "#a5978d",
+     "#2c1c10",
+     "#6e5849",
+     "#1a100a"
     ],
-    "set": "satin"
+    "set": "loom"
    },
    "fx": [
     "twinkle",
     "glitter",
-    "snow",
-    "parallax"
-   ],
-   "wrap": {
-    "reveal": "bundle",
-    "fabric": "sunrise"
-   }
-  },
-  {
-   "id": "12-rose-romance",
-   "name": "Rose Romance",
-   "image": "12-rose-romance/card.webp",
-   "image720": "12-rose-romance/card-720.webp",
-   "thumb": "12-rose-romance/thumb.webp",
-   "twinkle": "12-rose-romance/twinkle.json",
-   "tags": {
-    "relation": [
-     "Mom",
-     "Love",
-     "Everyone"
-    ],
-    "style": [
-     "light",
-     "pink",
-     "romantic"
-    ]
-   },
-   "theme": {
-    "bg": "#402d23",
-    "bg2": "#17100c"
-   },
-   "text": {
-    "t1": "#4f382c",
-    "t2": "#7b6a61",
-    "t3": "#402d23",
-    "emb": "#fff8ef",
-    "tsh": "0 1px 0 #fff8",
-    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
-    "foil": [
-     "#4a2a16",
-     "#a8754e",
-     "#5e3a24",
-     "#c49068",
-     "#4e2e1a"
-    ]
-   },
-   "ribbon": {
-    "band": [
-     "#483328",
-     "#b89582",
-     "#714f3e",
-     "#cbb1a3",
-     "#50392c"
-    ],
-    "edge": [
-     "#8a6526",
-     "#f6e2a4",
-     "#9a7230"
-    ],
-    "bow": [
-     "#d0b8ac",
-     "#604435",
-     "#b48e7a",
-     "#38281f"
-    ],
-    "set": "satin"
-   },
-   "fx": [
-    "twinkle",
-    "glitter",
+    "bokeh",
     "shimmer",
     "parallax"
    ],
    "wrap": {
     "reveal": "ribbon",
-    "ribbon": "satin"
-   }
-  },
-  {
-   "id": "13-ruby-lantern",
-   "name": "Ruby Lantern",
-   "image": "13-ruby-lantern/card.webp",
-   "image720": "13-ruby-lantern/card-720.webp",
-   "thumb": "13-ruby-lantern/thumb.webp",
-   "twinkle": "13-ruby-lantern/twinkle.json",
-   "tags": {
-    "relation": [
-     "Mom",
-     "Dad",
-     "Love",
-     "Everyone"
-    ],
-    "style": [
-     "dark",
-     "red",
-     "cosy"
-    ]
-   },
-   "theme": {
-    "bg": "#3c030e",
-    "bg2": "#140105"
-   },
-   "text": {
-    "t1": "#f6e2ad",
-    "t2": "#e7c983",
-    "t3": "#f4ead2",
-    "emb": "#240208",
-    "tsh": "0 2px 10px #000",
-    "scrim": "linear-gradient(180deg,#1e0207cc 0%,#1e020799 50%,#1e020766 66%,transparent 85%)",
-    "foil": [
-     "#8a6526",
-     "#f7e4a8",
-     "#c79a4c",
-     "#fff6d8",
-     "#b98d43"
-    ]
-   },
-   "ribbon": {
-    "band": [
-     "#1c0908",
-     "#6f4f4d",
-     "#2c0f0c",
-     "#957e7c",
-     "#1f0a09"
-    ],
-    "edge": [
-     "#8a6526",
-     "#f6e2a4",
-     "#9a7230"
-    ],
-    "bow": [
-     "#9f8a88",
-     "#250c0a",
-     "#654441",
-     "#160706"
-    ],
-    "set": "satin"
-   },
-   "fx": [
-    "twinkle",
-    "glitter",
-    "snow",
-    "parallax"
-   ],
-   "wrap": {
-    "reveal": "bundle",
-    "fabric": "heritage"
-   }
-  },
-  {
-   "id": "14-peacock-royal",
-   "name": "Peacock Royal",
-   "image": "14-peacock-royal/card.webp",
-   "image720": "14-peacock-royal/card-720.webp",
-   "thumb": "14-peacock-royal/thumb.webp",
-   "twinkle": "14-peacock-royal/twinkle.json",
-   "tags": {
-    "relation": [
-     "Mom",
-     "Dad",
-     "Colleague",
-     "Everyone"
-    ],
-    "style": [
-     "dark",
-     "teal",
-     "festive"
-    ]
-   },
-   "theme": {
-    "bg": "#01201f",
-    "bg2": "#000a0a"
-   },
-   "text": {
-    "t1": "#f6e2ad",
-    "t2": "#e7c983",
-    "t3": "#f4ead2",
-    "emb": "#001313",
-    "tsh": "0 2px 10px #000",
-    "scrim": "linear-gradient(180deg,#001010cc 0%,#00101099 50%,#00101066 66%,transparent 85%)",
-    "foil": [
-     "#8a6526",
-     "#f7e4a8",
-     "#c79a4c",
-     "#fff6d8",
-     "#b98d43"
-    ]
-   },
-   "ribbon": {
-    "band": [
-     "#1f190d",
-     "#736955",
-     "#302714",
-     "#999182",
-     "#221c0e"
-    ],
-    "edge": [
-     "#8a6526",
-     "#f6e2a4",
-     "#9a7230"
-    ],
-    "bow": [
-     "#a29b8e",
-     "#292111",
-     "#6a5f4a",
-     "#18130a"
-    ],
-    "set": "satin"
-   },
-   "fx": [
-    "twinkle",
-    "glitter",
-    "shimmer",
-    "parallax"
-   ],
-   "wrap": {
-    "reveal": "bundle",
-    "fabric": "ember"
-   }
-  },
-  {
-   "id": "15-ivory-evergreen",
-   "name": "Ivory Evergreen",
-   "image": "15-ivory-evergreen/card.webp",
-   "image720": "15-ivory-evergreen/card-720.webp",
-   "thumb": "15-ivory-evergreen/thumb.webp",
-   "twinkle": "15-ivory-evergreen/twinkle.json",
-   "tags": {
-    "relation": [
-     "Mom",
-     "Colleague",
-     "Far",
-     "Everyone"
-    ],
-    "style": [
-     "light",
-     "green",
-     "classic"
-    ]
-   },
-   "theme": {
-    "bg": "#3e3021",
-    "bg2": "#16110c"
-   },
-   "text": {
-    "t1": "#4d3b29",
-    "t2": "#796c5e",
-    "t3": "#3d2f21",
-    "emb": "#fff8ef",
-    "tsh": "0 1px 0 #fff8",
-    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
-    "foil": [
-     "#4a2a16",
-     "#a8754e",
-     "#5e3a24",
-     "#c49068",
-     "#4e2e1a"
-    ]
-   },
-   "ribbon": {
-    "band": [
-     "#463625",
-     "#b4997d",
-     "#6c533a",
-     "#c8b4a0",
-     "#4d3b29"
-    ],
-    "edge": [
-     "#8a6526",
-     "#f6e2a4",
-     "#9a7230"
-    ],
-    "bow": [
-     "#cdbba9",
-     "#5d4731",
-     "#af9275",
-     "#362a1d"
-    ],
-    "set": "satin"
-   },
-   "fx": [
-    "twinkle",
-    "glitter",
-    "snow",
-    "shimmer"
-   ],
-   "wrap": {
-    "reveal": "curtain",
-    "fabric": "ember"
-   }
-  },
-  {
-   "id": "16-marigold-glow",
-   "name": "Marigold Glow",
-   "image": "16-marigold-glow/card.webp",
-   "image720": "16-marigold-glow/card-720.webp",
-   "thumb": "16-marigold-glow/thumb.webp",
-   "twinkle": "16-marigold-glow/twinkle.json",
-   "tags": {
-    "relation": [
-     "Mom",
-     "Dad",
-     "Sibling",
-     "Everyone"
-    ],
-    "style": [
-     "light",
-     "festive",
-     "marigold"
-    ]
-   },
-   "theme": {
-    "bg": "#402a17",
-    "bg2": "#170f08"
-   },
-   "text": {
-    "t1": "#4f341c",
-    "t2": "#7b6755",
-    "t3": "#3f2a17",
-    "emb": "#fff8ef",
-    "tsh": "0 1px 0 #fff8",
-    "scrim": "radial-gradient(80% 55% at 50% 38%,#fffaf2cc 0%,#fffaf288 60%,transparent 85%)",
-    "foil": [
-     "#4a2a16",
-     "#a8754e",
-     "#5e3a24",
-     "#c49068",
-     "#4e2e1a"
-    ]
-   },
-   "ribbon": {
-    "band": [
-     "#482f1a",
-     "#b88f6b",
-     "#704a28",
-     "#cbad92",
-     "#50351d"
-    ],
-    "edge": [
-     "#8a6526",
-     "#f6e2a4",
-     "#9a7230"
-    ],
-    "bow": [
-     "#d0b49c",
-     "#603f23",
-     "#b38761",
-     "#382514"
-    ],
-    "set": "satin"
-   },
-   "fx": [
-    "twinkle",
-    "glitter",
-    "shimmer",
-    "parallax"
-   ],
-   "wrap": {
-    "reveal": "curtain",
-    "fabric": "sunrise"
+    "ribbon": "loom"
    }
   }
  ]

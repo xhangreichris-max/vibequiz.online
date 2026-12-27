@@ -60,22 +60,40 @@ def dominant_hue(img):
     return tuple(a / n for a in acc) if n > 60 else None
 
 
-def twinkle_points(img, limit=120):
+def in_box(x, y, b):
+    return b[0] <= x <= b[2] and b[1] <= y <= b[3]
+
+
+def twinkle_points(img, limit=120, scene=None):
     """bright highlights (fairy lights, glitter, ornament shine) on the decorated border: local maxima that stand out
-    from their surroundings; the words' area in the middle is left calm"""
+    from their surroundings; the words' area in the middle is left calm.
+    scene: a realistic scene card's config. Then: small WARM points anywhere (fairy lights, windows, village lights),
+    but never inside the photo spot or the text band, and never on a lantern / candle (those get their own glow)."""
+    if scene:
+        pl, pt, pw = scene["photo"]
+        keep_out = [(pl, pt, pl + pw, pt + pw * 1.25 * 9 / 16), (0.12, scene["ty"] - 0.01, 0.88, scene["ty"] + 0.24)]
+        keep_out += [(gx - gr * 0.6, gy - gr * 0.6 * 9 / 16, gx + gr * 0.6, gy + gr * 0.6 * 9 / 16) for gx, gy, gr, *_ in scene.get("glow", [])]
+        rgb = img.resize((TW, TH)).load()
     g = ImageOps.grayscale(img.resize((TW, TH)))
     blur = g.filter(ImageFilter.GaussianBlur(1.2))
     wide = g.filter(ImageFilter.GaussianBlur(8))
     px, bg = blur.load(), wide.load()
     vals = sorted(pixels(blur), reverse=True)
-    thr = max(170, vals[int(len(vals) * 0.02)])
+    thr = max(140, vals[int(len(vals) * 0.05)]) if scene else max(170, vals[int(len(vals) * 0.02)])
+    lift = 14 if scene else 22                                # scenes: smaller, softer lights count too
     pts = []
     for y in range(3, TH - 3):
         for x in range(3, TW - 3):
             v = px[x, y]
-            if v < thr or v - bg[x, y] < 22:
+            if v < thr or v - bg[x, y] < lift:
                 continue                                      # not a highlight: just a bright area (cream, snow)
-            if 0.14 < x / TW < 0.86 and 0.07 < y / TH < 0.76:
+            if scene:
+                if any(in_box(x / TW, y / TH, b) for b in keep_out):
+                    continue
+                r_, g_, b_ = rgb[x, y]
+                if not (r_ >= g_ >= b_ and r_ - b_ > 30):
+                    continue                                  # warm lights only (not snow, stars, water)
+            elif 0.14 < x / TW < 0.86 and 0.07 < y / TH < 0.76:
                 continue                                      # the words' area
             if any(px[x + dx, y + dy] > v for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)):
                 continue
@@ -83,7 +101,7 @@ def twinkle_points(img, limit=120):
     pts.sort(reverse=True)
     keep = []
     for c, v, x, y in pts:
-        if all((x - a) ** 2 + (y - b) ** 2 > 49 for _, _, a, b in keep):
+        if all((x - a) ** 2 + (y - b) ** 2 > (16 if scene else 49) for _, _, a, b in keep):
             keep.append((c, v, x, y))
         if len(keep) >= limit:
             break
@@ -130,6 +148,7 @@ def main():
     ap.add_argument("--style", default="")
     ap.add_argument("--fx", default="twinkle,glitter")
     ap.add_argument("--video", default="")
+    ap.add_argument("--scene", default="", help="JSON scene config: a realistic scene card (kind scene)")
     ap.add_argument("--force", action="store_true", help="overwrite colours already in cards.json")
     a = ap.parse_args()
 
@@ -142,10 +161,16 @@ def main():
     img.save(os.path.join(out, "card.webp"), quality=80, method=6)
     img.resize((720, 1280), Image.LANCZOS).save(os.path.join(out, "card-720.webp"), quality=80, method=6)   # phones (srcset)
     img.resize((TW, TH), Image.LANCZOS).save(os.path.join(out, "thumb.webp"), quality=80, method=6)
-    pts = twinkle_points(img)
+    scene = json.loads(a.scene) if a.scene else None
+    pts = twinkle_points(img, 160 if scene else 120, scene)
     with open(os.path.join(out, "twinkle.json"), "w", encoding="utf-8") as f:
         json.dump(pts, f, separators=(",", ":"))
     s = suggest(img)
+    if scene:                                                 # a photo-real scene: gold words on a soft dark radial scrim
+        s["light"] = False
+        s["text"] = {"t1": "#fbe7b8", "t2": "#ecd08e", "t3": "#f6ecd6", "emb": "#07060a", "tsh": "0 2px 10px #000",
+                     "scrim": "radial-gradient(closest-side,#07081acc,#07081a00)",
+                     "foil": ["#8a6526", "#f7e4a8", "#c79a4c", "#fff6d8", "#b98d43"]}
 
     man = json.load(open(MANIFEST, encoding="utf-8")) if os.path.exists(MANIFEST) else {"cards": []}
     old = next((c for c in man["cards"] if c["id"] == a.id), None)

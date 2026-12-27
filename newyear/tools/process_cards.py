@@ -3,6 +3,7 @@ cards that are no longer listed (the generated stand-ins) from cards.json and pu
 
   python -I newyear/tools/process_cards.py            new or changed images only (keeps hand-set colours)
   python -I newyear/tools/process_cards.py --force    remake all and re-suggest colours
+  python -I newyear/tools/process_cards.py --scenes   remake the realistic scenes (after changing a scene block)
 
 A new image (e.g. 17.png): add one entry to cards_src.json, run this. Card order in the gallery = list order.
 """
@@ -30,10 +31,14 @@ def main():
             print(f"  missing {e['file']}, skipped")
             continue
         out = os.path.join(CARDS, e["id"], "card.webp")
-        if not force and e["id"] in have and os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(img):
+        if "--scenes" in sys.argv and e.get("scene"):
+            pass                                              # scene configs changed: remake their twinkle masks
+        elif not force and e["id"] in have and os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(img):
             continue
         cmd = [sys.executable, "-I", os.path.join(HERE, "make_card.py"), img, "--id", e["id"], "--name", e["name"],
                "--relation", e["relation"], "--style", e["style"], "--fx", e["fx"]] + (["--force"] if force else [])
+        if e.get("scene"):
+            cmd += ["--scene", json.dumps(e["scene"])]
         subprocess.run(cmd, check=True)
     # keep only listed cards, in list order
     man = json.load(open(MANIFEST, encoding="utf-8"))
@@ -49,6 +54,10 @@ def main():
         w = by[c["id"]].get("wrap") or {"reveal": "ribbon", "ribbon": "satin"}
         c["wrap"] = w
         c.setdefault("ribbon", {})["set"] = w.get("ribbon", "satin") if w.get("reveal") == "ribbon" else "satin"
+        if by[c["id"]].get("scene"):                         # a realistic scene: its config (photo spot, words, fx points)
+            c["kind"], c["scene"], c["fx"] = "scene", by[c["id"]]["scene"], ["scene"]
+        else:
+            c.pop("kind", None), c.pop("scene", None)
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1, ensure_ascii=False)
         f.write("\n")

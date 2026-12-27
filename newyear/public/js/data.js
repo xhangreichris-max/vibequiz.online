@@ -80,6 +80,7 @@ export const shareText = (c, link) => (c.who === 'all'
   ? `🎁 ${c.from || 'Someone'} sent you all a New Year wish. Tap to open: ${link}`
   : `🎁 ${c.from || 'Someone'} sent you a New Year gift. Tap to open: ${link}`);
 
-/** photo layouts (step 4 of the maker); "full" is the default when a photo is added */
-export const LAYOUT_NAMES = { full: 'Full photo', arch: 'Arch', polaroid: 'Polaroid' };
+/** photo layouts (step 4 of the maker); "full" is the default when a photo is added, "scene" on a realistic scene card */
+export const LAYOUT_NAMES = { scene: 'Scene photo', full: 'Full photo', arch: 'Arch', polaroid: 'Polaroid' };
+export const SCENE_SHARP_PX = 560;   // the Scene photo is ~56% of the card wide, so it is happy with a smaller photo
 export const SHARP_PX = 900;          // a photo narrower than this gets the Arch layout (Full photo needs a sharper one)

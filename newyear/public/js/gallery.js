@@ -12,14 +12,15 @@ const REL = ['All', 'Mom', 'Dad', 'Friend', 'Love', 'Sibling', 'Colleague', 'Far
 const LOOM = 'festive-loom', isLoom = c => !!c.wrap && (c.wrap.ribbon === 'loom' || c.wrap.reveal === 'bundle' || c.wrap.reveal === 'curtain');
 // "Raivat Heritage": cards that open in the Raivat Heritage cloth (bundle or curtain) by default
 const HER = 'raivat-heritage', isHer = c => /^heritage/.test((c.wrap && c.wrap.fabric) || '');
-const styles = ['All', LOOM, HER, ...new Set(cards.flatMap(c => (c.tags && c.tags.style) || []))];
+const REAL = 'realistic';                                // "Realistic scenes": the photo-real scene cards (kind scene)
+const styles = ['All', LOOM, HER, REAL, ...new Set(cards.flatMap(c => (c.tags && c.tags.style) || []).filter(s => s !== REAL))];
 const f = { rel: 'All', sty: 'All', rev: '' };
 const chips = (el, list, key, label = x => x) => {
   el.innerHTML = list.map(v => `<button type="button" class="chip${f[key] === v ? ' on' : ''}" data-v="${esc(v)}">${esc(label(v))}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; f[key] = f[key] === b.dataset.v && key === 'rev' ? '' : b.dataset.v; chips(el, list, key, label); draw(); };
 };
 chips($('fRel'), REL, 'rel', v => (v === 'All' ? 'All' : REL_NAME[v]));
-chips($('fSty'), styles, 'sty', v => (v === LOOM ? 'Festive Loom' : v === HER ? 'Raivat Heritage' : v[0].toUpperCase() + v.slice(1)));
+chips($('fSty'), styles, 'sty', v => (v === LOOM ? 'Festive Loom' : v === HER ? 'Raivat Heritage' : v === REAL ? 'Realistic scenes' : v[0].toUpperCase() + v.slice(1)));
 chips($('fRev'), MODES.map(m => m.id), 'rev', v => MODES.find(m => m.id === v).name);
 
 const tiles = new Map();
@@ -27,7 +28,8 @@ const tiles = new Map();
 // redraw), then a 300×250 (ny-gallery-2) after every further 6 cards; each labelled "Sponsored", only when switched on
 let nativeOn = false, bannerOn = false;                 // known later: ads never delay the cards
 let nativeCell = null;
-const adCell = slot => { const d = document.createElement('div'); d.className = 'ad-cell'; d.innerHTML = `<div class="ad-slot" data-ad-slot="${slot}"${slot === 'ny-gallery' ? ' data-ad-type="native"' : ' data-ad-sizes="300x250"'} data-ad-manual></div>`; return d; };
+const adCell = slot => { const d = document.createElement('div'); d.className = 'ad-cell ' + (slot === 'ny-gallery' ? 'nat' : 'ban');   // its height is kept from the start (ny.css)
+  d.innerHTML = `<div class="ad-slot" data-ad-slot="${slot}"${slot === 'ny-gallery' ? ' data-ad-type="native"' : ' data-ad-sizes="300x250"'} data-ad-manual></div>`; return d; };
 function placeAds() {
   const list = [...$('grid').querySelectorAll('.tile')];
   list.forEach((a, i) => {
