@@ -6,7 +6,8 @@
 //
 //   const C = Card(stageEl, { live, teaser, preview, now: () => ms, onOpen })
 //   C.set(cfg, card, photoSrc)   cfg = payload fields (who, to, from, note, mode, music, layout, zoom, px, py, caption)
-//   photo layouts: full (top ~50%, soft fades so the card's corner decorations stay visible) | arch | polaroid
+//   photo layouts: full (top ~50%, soft fades so the card's corner decorations stay visible) | arch | polaroid |
+//   scene (realistic scene cards, kind "scene": a big feathered photo in the calm sky, scene.js draws the living parts)
 //   C.setPhoto({ zoom, px, py })  move / zoom the photo inside its frame (the maker's drag + pinch)
 //   wrappings (cfg.mode): ribbon (cfg.ribbon satin | loom = Festive Loom) | bundle (cloth, cfg.fabric) | curtain | foil;
 //   cfg.midnight locks any wrapping until 1 Jan 2027 00:00 (receiver's time), then it opens with its own animation.
@@ -16,6 +17,7 @@ import { asset, cardVars, twinkle, reduced } from './cards.js';
 import * as A from './audio.js';
 import { photoRect } from './photo.js';
 import { HINTS } from './data.js';
+import { drawScene, sceneZoom, fwAt } from './scene.js';
 
 let uid = 0;
 const NY = () => new Date(2027, 0, 1, 0, 0, 0, 0).getTime();     // midnight, 1 Jan 2027, the receiver's local time
@@ -78,7 +80,7 @@ export function Card(stageEl, opt = {}) {
     placePhoto();
   };
   // the photo inside its frame: the same placement as the exports (photo.js)
-  const frameEl = () => (C.c && C.c.layout === 'full' ? q('.pfull') : q('.pfi'));
+  const frameEl = () => (card.classList.contains('pl-full') || card.classList.contains('pl-scene') ? q('.pfull') : q('.pfi'));
   function placePhoto() {
     const f = frameEl(), img = f && f.querySelector('img'); if (!img || !img.naturalWidth || !C.c) return;
     const r = photoRect(f.offsetWidth, f.offsetHeight, img.naturalWidth, img.naturalHeight, C.c);
@@ -107,10 +109,13 @@ export function Card(stageEl, opt = {}) {
       q('.ribwrap').innerHTML = ribbonSVG(cardData.ribbon || { band: ['#050506', '#2b2a2f', '#0e0e10', '#3a3940', '#0b0b0c'], edge: ['#8a6526', '#f6e2a4', '#9a7230'], bow: ['#3d3c44', '#101012', '#2c2b31', '#050506'] }, k);
       bindBow();
       C.fx = cardData.fx || []; C.tw = [];
+      C.scene = cardData.kind === 'scene' && cardData.scene ? cardData.scene : null; C.z = 1; card.classList.toggle('k-scene', !!C.scene);
+      if (C.scene) { const [l, t, w] = C.scene.photo; card.style.setProperty('--spx', l); card.style.setProperty('--spy', t); card.style.setProperty('--spw', w); card.style.setProperty('--sty', C.scene.ty); }
+      else q('.bg').style.transform = '';
       twinkle(cardData).then(p => { if (C.data === cardData) { C.tw = p.map(t => ({ x: t[0], y: t[1], r: t[2], b: t[3], s: 0.8 + Math.random() * 1.6, ph: Math.random() * 6.28 })); if (RM) drawStill(); } });
       C.flakes = null;
     }
-    const all = c.who === 'all', layout = photoSrc ? (c.layout || 'full') : '';
+    const all = c.who === 'all', want = c.layout || 'full', layout = photoSrc ? (want === 'scene' && !C.scene ? 'full' : want) : '';
     for (const img of card.querySelectorAll('.pfull img, .pfi img')) {
       if (photoSrc) { if (img.getAttribute('src') !== photoSrc) { img.onload = placePhoto; img.src = photoSrc; } } else img.removeAttribute('src');
     }
@@ -152,7 +157,7 @@ export function Card(stageEl, opt = {}) {
   C.dust = dust; C.firework = firework;
   const has = f => C.fx.includes(f);
   // the image box (108% of the card, centred, moved by the parallax) → card px
-  const ix = x => -0.04 * W + x * 1.08 * W + off.x, iy = y => -0.04 * H + y * 1.08 * H + off.y;
+  const ix = x => (C.scene ? W / 2 + (x * W - W / 2) * C.z : -0.04 * W + x * 1.08 * W + off.x), iy = y => (C.scene ? H / 2 + (y * H - H / 2) * C.z : -0.04 * H + y * 1.08 * H + off.y);
   const outsideText = (x, y) => y < 0.09 || y > 0.82 || x < 0.08 || x > 0.92;
   function drawTwinkles(t, still) {
     const s = sprite(); cx.globalCompositeOperation = 'lighter';
@@ -164,7 +169,7 @@ export function Card(stageEl, opt = {}) {
     }
     cx.globalAlpha = 1;
   }
-  function drawStill() { if (!W) return; cx.clearRect(0, 0, W, H); if (has('twinkle')) drawTwinkles(0, true); }
+  function drawStill() { if (!W) return; cx.clearRect(0, 0, W, H); if (C.scene) drawScene(cx, W, H, C.scene, 0, 1, { still: true }); if (has('twinkle') || C.scene) drawTwinkles(0, true); }
   function weather(t) {
     if (!C.flakes) {
       C.flakes = [];
@@ -189,6 +194,11 @@ export function Card(stageEl, opt = {}) {
     if (C.dead) return; requestAnimationFrame(loop);
     if (!W || !visible || document.hidden || RM) return;
     const t = ts / 1000; cx.clearRect(0, 0, W, H);
+    if (C.scene) {                                           // slow Ken Burns zoom of the art, then its living parts
+      C.z = sceneZoom(t); q('.bg').style.transform = `scale(${C.z.toFixed(5)})`;
+      drawScene(cx, W, H, C.scene, t, C.z); drawTwinkles(t, false);
+      if (C.ambient && t > (C.nextFw || 0)) { const [fx_, fy_] = fwAt(C.scene, Math.random(), Math.random() * 0.25); firework(W * fx_, H * fy_, 0.7); C.nextFw = t + 1.2 + Math.random() * 2; }
+    }
     if (has('bokeh') || has('snow')) weather(t);
     if (has('twinkle')) drawTwinkles(t, false);
     if (has('glitter')) glitter();
@@ -231,7 +241,9 @@ export function Card(stageEl, opt = {}) {
       dust(W / 2, H / 2, 140, 6); if (A.playing() !== C.c.music) A.playMusic(C.c.music);
     }, d));
     C.tm.push(setTimeout(() => { card.classList.add('play'); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => A.bell(f, i * 0.12, 0.08)); }, base + 900));
-    [[1.9, 0.3, 0.17, 1.1], [2.5, 0.75, 0.13, 1], [3.2, 0.5, 0.08, 0.8], [4.3, 0.2, 0.22, 0.9], [5.0, 0.8, 0.2, 0.9]].forEach(([t, xf, yf, b]) => C.tm.push(setTimeout(() => firework(W * xf, H * yf, b), base + t * 1000)));
+    [[1.9, 0.3, 0.17, 1.1], [2.5, 0.75, 0.13, 1], [3.2, 0.5, 0.08, 0.8], [4.3, 0.2, 0.22, 0.9], [5.0, 0.8, 0.2, 0.9]].forEach(([t, xf, yf, b]) => C.tm.push(setTimeout(() => {
+      if (C.scene) { const [x, y] = fwAt(C.scene, xf, yf); firework(W * x, H * y, b * 0.75); } else firework(W * xf, H * yf, b);
+    }, base + t * 1000)));
     C.tm.push(setTimeout(() => { C.ambient = true; }, base + 2000));
     C.tm.push(setTimeout(() => opt.onOpen && opt.onOpen(), RM ? 600 : base + 5200));
   };

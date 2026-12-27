@@ -129,7 +129,7 @@ export async function makeGIF(R, { onProgress = () => {}, signal } = {}) {
     const out = new Promise((res, rej) => { worker.onmessage = e => { if (e.data.done) res(e.data.bytes); else if (e.data.p != null) onProgress(0.5 + e.data.p / 2, 'Making your GIF…'); }; worker.onerror = e => rej(e); });
     worker.postMessage({ start: { W, H, n, delay: Math.round(1000 / fps) } });
     for (let i = 0; i < n; i++) {
-      aborted(signal); drawOpen(c, W, H, R, i / fps, { loop });
+      aborted(signal); drawOpen(c, W, H, R, i / fps, { loop, gif: true });
       const d = c.getImageData(0, 0, W, H).data; worker.postMessage({ frame: d.buffer, i }, [d.buffer]);
       if (i % 4 === 0) { onProgress(i / n / 2, 'Drawing your GIF…'); await tick(); }
     }
