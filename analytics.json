@@ -1,5 +1,5 @@
 {
   "_": "Visitor counting (Google Analytics 4). ga4_id: the Measurement ID (G-…) from Google Analytics > Admin > Data streams. Empty = no page gets any analytics. consent_bar: true = visitors in the EU, EEA, UK and Switzerland (by their device's time zone) are only counted after they tap Accept; false = everyone is counted without asking. Needs a rebuild. Private card links (/c/, /ride/, the Pro card page) never get analytics: see tag_analytics() in build.py.",
-  "ga4_id": "",
+  "ga4_id": "G-QJ4XV3SNVK",
   "consent_bar": true
 }
