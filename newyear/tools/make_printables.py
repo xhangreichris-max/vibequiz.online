@@ -216,8 +216,6 @@ cards("2027-vision-board-quote-cards.pdf", "30 quote cards for a 2027 vision boa
 cards("2027-funny-goals-cards.pdf", "Honest 2027 goals (free printable)", "HONEST 2027 GOALS", D["funny"], "IKCBE")
 loom()
 preview("2027-vision-board-words.pdf", "word-sheet.webp", 640, png="2027-vision-board-words.png")
-preview("2027-vision-board-quote-cards.pdf", "quote-cards.webp", 420)
-preview("2027-funny-goals-cards.pdf", "funny-cards.webp", 420)
 preview("festive-loom-word-cards.pdf", "loom-cards.webp", 640)
 # the square card behind "Save as image" for the loom words
 Image.open(os.path.join(HERE, "_src", "loom-card.png")).convert("RGB").save(os.path.join(NY, "public", "vision-board", "loom-card.jpg"), quality=86, optimize=True, progressive=True)
