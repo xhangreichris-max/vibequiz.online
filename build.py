@@ -448,6 +448,51 @@ def build_cname(site):
 
 
 # --------------------------------------------------------------------------
+# Analytics (Google Analytics 4, analytics.json + analytics.js)
+# --------------------------------------------------------------------------
+
+# noindex pages that anyone can open and that hold no card: these are counted. Every other noindex page is a private card
+# link (or the ad frame) and is not, so a new receiver page stays out by itself as long as it is noindex.
+ANALYTICS_NOINDEX_OK = {"404.html", "xmas/window.html", "xmas/pro/make.html"}
+
+
+def tag_analytics():
+    """Adds analytics.js to every public page in dist/. No Measurement ID in analytics.json = no page is touched."""
+    with open(os.path.join(ROOT, "analytics.json"), encoding="utf-8") as f:
+        cfg = json.load(f)
+    ga4_id = cfg.get("ga4_id", "").strip()
+    if not ga4_id:
+        print("  analytics: off (no ga4_id in analytics.json)")
+        return
+    if not re.fullmatch(r"G-[A-Z0-9]{6,14}", ga4_id):
+        sys.exit(f"build: ga4_id {ga4_id!r} in analytics.json is not a Measurement ID (G-…)")
+    ask = "1" if cfg.get("consent_bar", True) else "0"
+    shutil.copy(os.path.join(ROOT, "analytics.js"), os.path.join(DIST, "analytics.js"))
+    tagged, private = 0, []
+    for root, _, files in os.walk(DIST):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, DIST).replace(os.sep, "/")
+            with open(path, encoding="utf-8", newline="") as f:
+                page = f.read()
+            noindex = re.search(r'<meta name="robots" content="[^"]*noindex', page)
+            if re.search(r"(^|/)(c|ride|ads)/", rel) or (noindex and rel not in ANALYTICS_NOINDEX_OK):
+                private.append(rel)
+                continue
+            if "</head>" not in page:
+                sys.exit(f"build: no </head> in {rel}, can't add analytics")
+            # data-page: the fixed address that is reported, so nothing in the visitor's address bar is
+            url = "/" + (rel[:-len("index.html")] if name == "index.html" else rel)
+            tag = f'<script defer src="/analytics.js" data-id="{ga4_id}" data-page="{esc(url)}" data-ask="{ask}"></script>\n'
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(page.replace("</head>", tag + "</head>", 1))
+            tagged += 1
+    print(f"  analytics: {ga4_id} on {tagged} public pages, not on {len(private)} private ones")
+
+
+# --------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------
 
@@ -559,6 +604,7 @@ def main():
         print(f"  built {len(ny_urls)} New Year pages")
 
     build_sitemap(quizzes, site, page_urls + xmas_urls + ny_urls)
+    tag_analytics()      # last: every page exists by now
 
     print(f"\nBuild complete: {len(quizzes)} quiz pages + homepage written to {DIST}")
 
