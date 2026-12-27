@@ -4,7 +4,8 @@
 import { $, esc, toast, copyText } from './ui.js';
 import { loadCards, asset, applyTheme } from './cards.js';
 import { Card } from './card.js';
-import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, shareText } from './data.js';
+import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, shareText, SHARP_PX } from './data.js';
+import { dragTo } from './photo.js';
 import { decode, receiverUrl, MAX_MSG } from './payload.js';
 import * as A from './audio.js';
 import { upload } from '/xmas/js/pro/upload.js';
@@ -14,10 +15,12 @@ const cards = await loadCards();
 const qs = new URLSearchParams(location.search);
 const draft = decode(location.hash, 'd1');
 const byId = id => cards.find(c => c.id === id);
-const cfg = { card: cards[0] && cards[0].id, who: 'one', to: '', from: '', rel: 'Friend', tpl: 0, note: TEMPLATES.Friend[0], photo: '', mode: 'ribbon', music: 'auld' };
+const cfg = { card: cards[0] && cards[0].id, who: 'one', to: '', from: '', rel: 'Friend', tpl: 0, note: TEMPLATES.Friend[0], photo: '', mode: 'ribbon', music: 'auld', layout: 'full', zoom: 1, px: 0, py: 0, caption: '' };
 if (byId(qs.get('card'))) cfg.card = qs.get('card');
-if (RELATIONS.includes(qs.get('rel'))) cfg.rel = qs.get('rel');
-if (qs.get('rel') === 'Everyone') cfg.who = 'all';
+// ?rel=friend|love|mom|dad|funny|everyone|… (Pinterest links): any case; picks that relation and its first template
+const relQ = String(qs.get('rel') || '').toLowerCase(), relHit = RELATIONS.find(r => r.toLowerCase() === relQ);
+if (relHit) cfg.rel = relHit;
+if (relQ === 'everyone') cfg.who = 'all';
 if (MODES.some(m => m.id === qs.get('reveal'))) cfg.mode = qs.get('reveal');
 if (draft) Object.assign(cfg, { card: byId(draft.card) ? draft.card : cfg.card, who: draft.who, to: draft.to, from: draft.from, rel: draft.rel === 'Everyone' ? 'Friend' : draft.rel, mode: draft.mode, music: draft.music });
 if (cfg.who === 'all') cfg.rel = 'Everyone';
@@ -32,6 +35,7 @@ function render() {
   const card = byId(cfg.card); if (!card) return;
   applyTheme(card);
   prev.set(view(), card, photoData);
+  prev.card.classList.toggle('editph', step === 3 && !!photoData);
   if (step < 4) prev.showOpen(); else prev.reset();
 }
 
@@ -65,16 +69,62 @@ const count = () => { $('count').textContent = `${$('note').value.length} / ${MA
 $('tpls').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.tpl = +b.dataset.i; cfg.note = TEMPLATES[cfg.rel][cfg.tpl]; $('note').value = cfg.note; drawTpls(); render(); };
 $('note').oninput = e => { cfg.note = e.target.value; count(); render(); };
 
-/* step 3: photo (downscaled on the phone before anything is uploaded) */
+/* step 3: photo (downscaled on the phone before anything is uploaded) + its layout, caption, zoom and position */
 function shrink(file) {
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.86)); };
+    img.onload = () => { const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res({ data: c.toDataURL('image/jpeg', 0.86), w: img.width }); };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); }; img.src = url;
   });
 }
-$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { photoData = await shrink(f); $('pv').src = photoData; render(); } catch (err) { toast("That photo couldn't be read. Try another one."); } e.target.value = ''; };
-$('nophoto').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); render(); };
+const markLayout = () => {
+  [...$('layout').children].forEach(b => b.classList.toggle('on', b.dataset.l === cfg.layout));
+  $('capBox').hidden = cfg.layout !== 'polaroid'; $('phOpts').hidden = !photoData; $('zoom').value = cfg.zoom;
+};
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const r = await shrink(f); photoData = r.data; $('pv').src = photoData;
+    const soft = r.w < SHARP_PX;                          // too soft for Full photo: Arch, with a note
+    Object.assign(cfg, { layout: soft ? 'arch' : 'full', zoom: 1, px: 0, py: 0 });
+    $('sharpNote').hidden = !soft; markLayout(); render();
+  } catch (err) { toast("That photo couldn't be read. Try another one."); }
+  e.target.value = '';
+};
+$('nophoto').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); $('sharpNote').hidden = true; markLayout(); render(); };
+$('layout').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; Object.assign(cfg, { layout: b.dataset.l, zoom: 1, px: 0, py: 0 }); markLayout(); render(); };
+$('cap').oninput = e => { cfg.caption = e.target.value.slice(0, 24); render(); };
+$('zoom').oninput = e => { cfg.zoom = +e.target.value; prev.setPhoto({ zoom: cfg.zoom }); };
+// drag (one finger / mouse) and pinch (two fingers) the photo inside its frame, on the preview card
+{
+  const pts = new Map(); let start = null;
+  const frameImg = () => { const f = prev.frame && prev.frame(); return f ? [f, f.querySelector('img')] : []; };
+  prev.el.addEventListener('pointerdown', e => {
+    const [f, img] = frameImg(); if (step !== 3 || !photoData || !f || !f.contains(e.target) || !img.naturalWidth) return;
+    e.preventDefault(); try { prev.el.setPointerCapture(e.pointerId); } catch (_) {}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    start = { pos: { zoom: cfg.zoom, px: cfg.px, py: cfg.py }, pts: new Map([...pts].map(([k, v]) => [k, { ...v }])) };
+  });
+  prev.el.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId) || !start) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [f, img] = frameImg(); if (!f) return;
+    const ids = [...pts.keys()];
+    if (ids.length >= 2 && start.pts.size >= 2) {
+      const d = m => Math.hypot(m.get(ids[0]).x - m.get(ids[1]).x, m.get(ids[0]).y - m.get(ids[1]).y);
+      const d0 = start.pts.get(ids[0]) && start.pts.get(ids[1]) ? d(start.pts) : 0;
+      if (d0) cfg.zoom = Math.max(1, Math.min(3, start.pos.zoom * d(pts) / d0));
+    } else {
+      const p0 = start.pts.get(e.pointerId); if (!p0) return;
+      Object.assign(cfg, dragTo(start.pos, e.clientX - p0.x, e.clientY - p0.y, f.offsetWidth, f.offsetHeight, img.naturalWidth, img.naturalHeight));
+      cfg.zoom = start.pos.zoom;
+    }
+    prev.setPhoto({ zoom: cfg.zoom, px: cfg.px, py: cfg.py }); $('zoom').value = cfg.zoom;
+  });
+  const up = e => { pts.delete(e.pointerId); start = pts.size ? { pos: { zoom: cfg.zoom, px: cfg.px, py: cfg.py }, pts: new Map([...pts].map(([k, v]) => [k, { ...v }])) } : null; };
+  prev.el.addEventListener('pointerup', up); prev.el.addEventListener('pointercancel', up);
+  prev.el.addEventListener('wheel', e => { if (step !== 3 || !photoData) return; e.preventDefault(); cfg.zoom = Math.max(1, Math.min(3, cfg.zoom * (e.deltaY < 0 ? 1.06 : 0.94))); prev.setPhoto({ zoom: cfg.zoom }); $('zoom').value = cfg.zoom; }, { passive: false });
+}
 
 /* step 4: reveal + music */
 function drawOpts() {
@@ -163,7 +213,7 @@ $('teaserBtn').onclick = async () => (await import('./save.js')).openSave(saveOp
 $('dlFull').onclick = async () => (await import('./save.js')).openSave(saveOpts(['video', 'image', 'gif']));
 $('again').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); show('vMaker'); go(0); };
 
-drawTpls(); drawOpts(); drawMus(); markRel(); markWho(); $('note').value = cfg.note; count();
+drawTpls(); drawOpts(); drawMus(); markRel(); markWho(); $('note').value = cfg.note; count(); markLayout();
 go(step);
 mount(document.querySelector('[data-ad-slot="ny-maker"]')); chips();
 if (draft) toast(`Now making a card for ${cfg.to || 'them'}`);

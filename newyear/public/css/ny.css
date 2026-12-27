@@ -40,8 +40,8 @@ a{color:#f0d9a0}
 .card .sweep{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,#fff3d6 50%,transparent 58%);opacity:0;pointer-events:none;mix-blend-mode:overlay}
 .card .sweep.go{animation:sweep 1.4s cubic-bezier(.3,.1,.2,1) forwards}
 @keyframes sweep{0%{opacity:0;transform:translateX(-70%)}20%{opacity:1}100%{opacity:0;transform:translateX(70%)}}
-/* the words are centred as one block in the safe area: top 6% … bottom 90% of the card (same rule as js/render.js) */
-.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:transform .6s ease-out;padding:calc(var(--W) * 1.7778 * .06) 0 calc(var(--W) * 1.7778 * .1)}
+/* the words are centred as one block in the safe area: top 6% … bottom 86% of the card (same rule as js/render.js) */
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:transform .6s ease-out;padding:calc(var(--W) * 1.7778 * .06) 0 calc(var(--W) * 1.7778 * .14)}
 .msg::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity 1.4s}
 .open .msg::before{opacity:1}
 .msg>*{position:relative}
@@ -50,25 +50,50 @@ a{color:#f0d9a0}
 .hny{width:86%;margin-top:1%;visibility:hidden}
 .play .hny,.static .hny{visibility:visible}
 .hny text{font-family:"Great Vibes",cursive;font-size:96px;fill:var(--t1);fill-opacity:0;stroke:var(--t1);stroke-width:1.2;stroke-dasharray:900;stroke-dashoffset:900}
-.ph{position:relative;width:32%;aspect-ratio:1;margin-top:1%;opacity:0}
-.ph::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,var(--r1),var(--r2),var(--r3),var(--r2),var(--r1));animation:spin 6s linear infinite}
-.ph::after{content:"";position:absolute;inset:4%;border-radius:50%;background:#0b0a0b}
-.ph img{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;object-fit:cover;z-index:1}
-.nophoto .ph{display:none}
-.short .ph{width:36.8%}                                  /* a short message: the photo 15% larger */
+/* ---- photo layouts (card.js puts .pl-full | .pl-arch | .pl-polaroid on the card; js/photo.js places the image) ---- */
+.pfull,.pf{display:none}
+.pfull img,.pfi img{position:absolute;max-width:none}
+/* Full photo: the top ~52%, soft fades at the bottom and the sides so the card's corner decorations stay visible */
+.pl-full .pfull{display:block;position:absolute;left:0;top:0;width:100%;height:52%;overflow:hidden;opacity:0;transition:opacity 1s;
+  -webkit-mask-image:radial-gradient(66% 95% at 50% 24%,#000 40%,transparent 100%);mask-image:radial-gradient(66% 95% at 50% 24%,#000 40%,transparent 100%)}
+.pl-full .msg{justify-content:flex-start;padding-top:calc(var(--W) * 1.7778 * .38)}
+.pl-full .yr{font-size:calc(var(--W)*.17)}
+.pl-full .msg::before{top:26%;-webkit-mask-image:linear-gradient(transparent,#000 10%);mask-image:linear-gradient(transparent,#000 10%)}
+.static.pl-full .pfull,.play.pl-full .pfull,.teaser-open.pl-full .pfull{opacity:1}
+/* Arch: rounded-top 4:5 frame, ~52% wide, thin gold border, soft shadow */
+.pl-arch .pf,.pl-polaroid .pf{display:block;position:relative;margin-top:1.5%;opacity:0}
+.pl-arch .pf{width:52%}
+.pl-arch .pfi{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:50% 50% 0 0 / 38% 38% 0 0;border:2px solid var(--r2);box-shadow:0 10px 28px #0009}
+.short.pl-arch .pf{width:58%}
+.long.pl-arch .pf{width:44%}
+/* Polaroid: cream frame tilted -4°, gold tape, optional caption in Great Vibes */
+.pl-polaroid .pf{width:50%;padding:5% 5% 0;background:#fbf6ea;box-shadow:0 12px 30px #000a;transform:rotate(-4deg);border-radius:2px}
+.pl-polaroid .pf::before{content:"";position:absolute;left:33%;top:-5%;width:34%;height:9%;background:linear-gradient(90deg,#e9cf8fcc,#f7e4a8dd,#d9b468cc);transform:rotate(3deg);box-shadow:0 2px 6px #0004}
+.pl-polaroid .pfi{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#ddd}
+.pl-polaroid .pcap{height:calc(var(--W)*.1);display:flex;align-items:center;justify-content:center;font-family:"Great Vibes",cursive;font-size:calc(var(--W)*.055);color:#4a3a28;line-height:1}
+.short.pl-polaroid .pf{width:56%}
+.long.pl-polaroid .pf{width:42%}
+.pl-arch .yr,.pl-polaroid .yr{font-size:calc(var(--W)*.15)}
+.pl-arch .hny,.pl-polaroid .hny{width:72%}
+/* the maker's photo step: drag + pinch the photo inside its frame */
+.editph .pfull,.editph .pfi{pointer-events:auto;touch-action:none;cursor:grab}
 @keyframes spin{to{transform:rotate(360deg)}}
 .nm{font-family:Cinzel,serif;font-size:calc(var(--W)*.05);letter-spacing:.24em;color:var(--t2);margin-top:3%;opacity:0;max-width:90%;overflow-wrap:anywhere}
 .note{width:78%;font-style:italic;font-size:calc(var(--W)*.046);line-height:1.35;color:var(--t3);margin-top:1.5%;opacity:0;text-shadow:var(--tsh);white-space:pre-line;overflow-wrap:anywhere}
 .nophoto .note{font-size:calc(var(--W)*.054);margin-top:4%}
 .fr{font-family:"Great Vibes",cursive;font-size:calc(var(--W)*.07);color:var(--t2);margin-top:1%;opacity:0;max-width:90%;overflow-wrap:anywhere}
-.static .yr span,.static .ph,.static .nm,.static .note,.static .fr{opacity:1}.static .hny text{fill-opacity:1;stroke-dashoffset:0;stroke-width:.3}
+.static .yr span,.static .pf,.static .nm,.static .note,.static .fr{opacity:1}.static .hny text{fill-opacity:1;stroke-dashoffset:0;stroke-width:.3}
 .play .yr span{animation:stamp .7s cubic-bezier(.2,1.4,.4,1) forwards,shine 5s 1.6s ease-in-out infinite}
 .play .yr span:nth-child(2){animation-delay:.12s,1.72s}.play .yr span:nth-child(3){animation-delay:.24s,1.84s}.play .yr span:nth-child(4){animation-delay:.36s,1.96s}
 @keyframes stamp{0%{opacity:0;transform:translateY(-30%) scale(1.5);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
 @keyframes shine{0%,60%{background-position:100% 0}100%{background-position:-100% 0}}
 .play .hny text{animation:draw 2.2s 1.2s ease forwards}
 @keyframes draw{70%{stroke-dashoffset:0;fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1;stroke-width:.3}}
-.play .ph{animation:pop .9s 2.4s cubic-bezier(.2,1.3,.4,1) both}
+.play .pf{animation:pop .9s 2.4s cubic-bezier(.2,1.3,.4,1) both}
+.pl-polaroid.play .pf{animation:popTilt .9s 2.4s cubic-bezier(.2,1.3,.4,1) both}
+.static.pl-polaroid .pf{opacity:1}
+@keyframes popTilt{from{opacity:0;transform:rotate(-4deg) scale(.6)}to{opacity:1;transform:rotate(-4deg)}}
+.play.pl-full .pfull{transition-delay:.4s}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .play .nm{animation:up 1s 3.0s ease both}.play .note{animation:up 1.2s 3.4s ease both}.play .fr{animation:up 1s 4.1s ease both}
 .play.nophoto .nm{animation-delay:2.4s}.play.nophoto .note{animation-delay:2.8s}.play.nophoto .fr{animation-delay:3.5s}
@@ -221,3 +246,4 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .ad-cell .ad-slot{margin:0 auto}
 .ad-cell .ad-label{font-family:Cinzel,serif!important;color:var(--mute)}
 .ad-cell .ad-label{font-size:0!important}.ad-cell .ad-label::after{content:"Sponsored";font-size:10px;letter-spacing:.14em}
+input[type=range]{width:100%;accent-color:#e7c983}

@@ -115,6 +115,7 @@ export function Card(stageEl, opt = {}) {
     card.className = card.className.replace(/\bpl-\w+/g, '').trim() + (layout ? ' pl-' + layout : '');
     q('.pcap').textContent = layout === 'polaroid' ? (c.caption || '') : '';
     card.classList.toggle('short', String(c.note || '').length <= 70);       // same rule as render.js
+    card.classList.toggle('long', String(c.note || '').length > 80);         // a smaller photo frame
     q('.nm').textContent = all ? 'WISHING YOU ALL' : (c.to || '').toUpperCase();
     q('.note').textContent = c.note || '';
     q('.fr').textContent = c.from ? (all ? `from ${c.from}` : `with love, ${c.from}`) : '';

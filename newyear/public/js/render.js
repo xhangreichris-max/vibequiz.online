@@ -7,6 +7,7 @@
 //   drawTeaser(ctx, W, H, R, t)                          the wrapped gift only (never the surprise)
 //   drawOpen(ctx, W, H, R, t)                            the opened card, looping shimmer (GIF), t ≥ 0
 import { asset, twinkle } from './cards.js';
+import { photoRect } from './photo.js';
 
 export const VIDEO_SECONDS = 10, REVEAL = 1.0;
 const BOOMS = [[2.9, 0.3, 0.17, 1.1], [3.5, 0.75, 0.13, 1], [4.2, 0.5, 0.08, 0.8], [5.3, 0.2, 0.22, 0.9], [6.0, 0.8, 0.2, 0.9]];
@@ -66,9 +67,15 @@ function scrim(c, R, W, H, a) {
   const s = R.text.scrim || '', light = /radial/.test(s), m = /#([0-9a-f]{6})/i.exec(s), col = m ? m[1] : '000000';
   const rgb = [0, 2, 4].map(i => parseInt(col.slice(i, i + 2), 16)).join(',');
   c.save(); c.globalAlpha = a;
-  if (light) { const g = c.createRadialGradient(W / 2, H * 0.38, 0, W / 2, H * 0.38, W * 0.9); g.addColorStop(0, `rgba(${rgb},.8)`); g.addColorStop(0.6, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; }
-  else { const g = c.createLinearGradient(0, 0, 0, H * 0.85); g.addColorStop(0, `rgba(${rgb},.8)`); g.addColorStop(0.55, `rgba(${rgb},.6)`); g.addColorStop(0.78, `rgba(${rgb},.4)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; }
-  c.fillRect(0, 0, W, H); c.restore();
+  // Full photo: the shading starts lower (from 26% down, soft top edge) so the photo stays bright (ny.css .pl-full)
+  const full = layoutOf(R) === 'full', y0 = full ? H * 0.26 : 0, cy = full ? H * 0.6 : H * 0.38;
+  if (light) { const g = c.createRadialGradient(W / 2, cy, 0, W / 2, cy, W * 0.9); g.addColorStop(0, `rgba(${rgb},.8)`); g.addColorStop(0.6, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; }
+  else {
+    const g = c.createLinearGradient(0, y0, 0, y0 + (H - y0) * 0.85);
+    if (full) { g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.12, `rgba(${rgb},.8)`); } else g.addColorStop(0, `rgba(${rgb},.8)`);
+    g.addColorStop(0.55, `rgba(${rgb},.6)`); g.addColorStop(0.78, `rgba(${rgb},.4)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g;
+  }
+  c.fillRect(0, y0, W, H - y0); c.restore();
 }
 function wrapLines(c, text, maxW) {
   const words = String(text || '').split(/\s+/).filter(Boolean), lines = []; let line = '';
@@ -78,23 +85,66 @@ function wrapLines(c, text, maxW) {
 
 /** the words (2027, Happy New Year, photo, name, message, from); each part's progress comes from t (Infinity = all shown) */
 // the whole block (2027 → from-line) is centred in the card's safe area (top 6% … bottom 90%: the watermark and the
-// decorations below stay clear); a short message gets a 15% larger photo. Same rules as the live card (ny.css .msg).
-export const SAFE = [0.06, 0.9];
+// decorations below stay clear; safe area top 6% … bottom 86%). Photo layouts, same sizes as ny.css: full (top 52%, text from 38% down), arch (52%
+// wide, 4:5, rounded top), polaroid (50% wide, cream frame tilted -4°, caption); a short message gets a bigger frame.
+export const SAFE = [0.06, 0.86];
 const isShort = cfg => String(cfg.note || '').length <= 70;
-const photoD = (R, U, compact) => (compact ? 0.24 : 0.32) * U * (isShort(R.cfg) ? 1.15 : 1);
+const isLong = cfg => String(cfg.note || '').length > 80;        // a long message: a smaller frame (ny.css .long)
+const layoutOf = R => (R.ph ? (R.cfg.layout || 'full') : 'none');
+function geo(R, U, compact) {
+  const L = layoutOf(R), short = isShort(R.cfg), long = isLong(R.cfg), k = compact ? 0.8 : 1;
+  const g = { L, fs: (L === 'full' ? 0.17 : L === 'none' ? 0.2 : 0.15) * U, hw: (L === 'arch' || L === 'polaroid' ? 0.72 : 0.86) * U, fw: 0, fh: 0 };
+  if (L === 'arch') { g.fw = (short ? 0.58 : long ? 0.44 : 0.52) * U * k; g.fh = g.fw * 1.25; }
+  if (L === 'polaroid') { g.fw = (short ? 0.56 : long ? 0.42 : 0.5) * U * k; g.pad = 0.05 * U * k; g.inner = g.fw - 2 * g.pad; g.cap = 0.1 * U * k; g.fh = g.pad + g.inner + g.cap; }
+  return g;
+}
 function blockHeight(c, R, U, compact) {
-  const s = 0.86 * U / 760, ms = (R.ph ? 0.046 : 0.054) * U;
+  const g = geo(R, U, compact), s = g.hw / 760, ms = (R.ph ? 0.046 : 0.054) * U;
   c.save(); c.font = `italic 500 ${ms}px "Cormorant Garamond", serif`; const n = wrapLines(c, R.cfg.note, 0.78 * U).length; c.restore();
-  return 0.2 * U + 0.01 * U + 130 * s + 0.01 * U + (R.ph ? photoD(R, U, compact) + 0.01 * U : 0.02 * U)
+  return g.fs + 0.01 * U + 130 * s + 0.01 * U + (g.fh ? g.fh + 0.03 * U : 0.02 * U)
     + 0.03 * U + 0.05 * U * 1.3 + 0.015 * U + ms * (0.4 + n * 1.35) + (R.cfg.from ? 0.01 * U + 0.07 * U * 1.25 : 0);
+}
+/** the Full photo layer: the top 52% of the card, soft radial fade (corner decorations stay visible) */
+let fullCv = null;
+function fullPhoto(c, R, W, H, alpha) {
+  if (layoutOf(R) !== 'full' || alpha <= 0) return;
+  const h = Math.round(H * 0.52); fullCv ||= document.createElement('canvas');
+  if (fullCv.width !== W || fullCv.height !== h) { fullCv.width = W; fullCv.height = h; }
+  const x = fullCv.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, h);
+  const r = photoRect(W, h, R.ph.width, R.ph.height, R.cfg); x.drawImage(R.ph, r.x, r.y, r.w, r.h);
+  x.globalCompositeOperation = 'destination-in'; x.save(); x.translate(W * 0.5, h * 0.24); x.scale(W * 0.66, h * 0.95);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0.4, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(-2, -2, 4, 4); x.restore();
+  c.save(); c.globalAlpha = alpha; c.drawImage(fullCv, 0, 0); c.restore();
+}
+function framedPhoto(c, R, U, g, cx, y, p) {              // arch / polaroid, popping in (p 0..1)
+  if (p <= 0) return;
+  const sc = 0.6 + 0.4 * backOut(p);
+  c.save(); c.globalAlpha = clamp(p * 1.5); c.translate(cx, y + g.fh / 2); if (g.L === 'polaroid') c.rotate(-4 * Math.PI / 180); c.scale(sc, sc);
+  const w = g.fw, h = g.fh, x0 = -w / 2, y0 = -h / 2;
+  if (g.L === 'arch') {
+    const ry = 0.38 * h, path = new Path2D();
+    path.moveTo(x0, y0 + h); path.lineTo(x0, y0 + ry); path.ellipse(0, y0 + ry, w / 2, ry, 0, Math.PI, 2 * Math.PI); path.lineTo(x0 + w, y0 + h); path.closePath();
+    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = U * 0.05; c.shadowOffsetY = U * 0.02; c.fillStyle = '#0b0a0b'; c.fill(path); c.restore();
+    c.save(); c.clip(path); const r = photoRect(w, h, R.ph.width, R.ph.height, R.cfg); c.drawImage(R.ph, x0 + r.x, y0 + r.y, r.w, r.h); c.restore();
+    c.lineWidth = Math.max(1.5, U * 0.005); c.strokeStyle = R.foil[1]; c.stroke(path);
+  } else {
+    c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = U * 0.05; c.shadowOffsetY = U * 0.02; c.fillStyle = '#fbf6ea'; c.fillRect(x0, y0, w, h); c.restore();
+    c.save(); c.beginPath(); c.rect(x0 + g.pad, y0 + g.pad, g.inner, g.inner); c.clip();
+    const r = photoRect(g.inner, g.inner, R.ph.width, R.ph.height, R.cfg); c.drawImage(R.ph, x0 + g.pad + r.x, y0 + g.pad + r.y, r.w, r.h); c.restore();
+    if (R.cfg.caption) { c.fillStyle = '#4a3a28'; c.font = `${U * 0.055}px "Great Vibes", cursive`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(R.cfg.caption, 0, y0 + g.pad + g.inner + g.cap / 2); }
+    c.save(); c.rotate(7 * Math.PI / 180); const tg = c.createLinearGradient(-w * 0.17, 0, w * 0.17, 0); tg.addColorStop(0, 'rgba(233,207,143,.85)'); tg.addColorStop(0.5, 'rgba(247,228,168,.9)'); tg.addColorStop(1, 'rgba(217,180,104,.85)');
+    c.fillStyle = tg; c.fillRect(-w * 0.17, y0 - h * 0.05, w * 0.34, h * 0.08); c.restore();
+  }
+  c.restore();
 }
 function words(c, R, W, H, t, { compact = false } = {}) {
   const T = R.text, cfg = R.cfg, all = cfg.who === 'all', U = W;      // sizes follow the card width, as in the CSS
-  const top = SAFE[0] * H, avail = (SAFE[1] - SAFE[0]) * H;
-  let y = top + Math.max(0, (avail - blockHeight(c, R, U, compact)) / 2);
+  const g = geo(R, U, compact), top = SAFE[0] * H, avail = (SAFE[1] - SAFE[0]) * H;
+  let y = g.L === 'full' ? H * 0.38 : top + Math.max(0, (avail - blockHeight(c, R, U, compact)) / 2);
   c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   // 2027: four stamped digits with a moving foil shine
-  const fs = 0.2 * U; c.font = `700 ${fs}px Cinzel, serif`;
+  const fs = g.fs; c.font = `700 ${fs}px Cinzel, serif`;
   const digits = ['2', '0', '2', '7'], ws = digits.map(d => c.measureText(d).width), tot = ws.reduce((a, b) => a + b, 0) + fs * 0.04 * 3;
   let x = W / 2 - tot / 2; const shine = ((t - 1.6) % 5) / 5;
   const fg = c.createLinearGradient(W / 2 - tot / 2 - tot * (1 - shine) * 2, 0, W / 2 + tot / 2 + tot * shine * 2, 0);
@@ -110,30 +160,18 @@ function words(c, R, W, H, t, { compact = false } = {}) {
   });
   y += fs + 0.01 * U;
   // Happy New Year: written left to right
-  const hs = 96 * (0.86 * U / 760), hp = clamp((t - 2.2) / 2.0);
+  const hk = g.hw / 760, hs = 96 * hk, hp = clamp((t - 2.2) / 2.0);
   if (hp > 0) {
-    const yb = y + 100 * (0.86 * U / 760);                  // the baseline, as in the live card's SVG
-    c.save(); c.beginPath(); c.rect(W / 2 - 0.47 * U, yb - hs * 1.15, 0.94 * U * ease(hp), hs * 1.6); c.clip();
+    const yb = y + 100 * hk;                                  // the baseline, as in the live card's SVG
+    c.save(); c.beginPath(); c.rect(W / 2 - g.hw * 0.55, yb - hs * 1.15, g.hw * 1.1 * ease(hp), hs * 1.6); c.clip();
     c.font = `${hs}px "Great Vibes", cursive`; c.fillStyle = T.t1 || '#f6e2ad'; c.fillText('Happy New Year', W / 2, yb); c.restore();
   }
-  y += 130 * (0.86 * U / 760) + 0.01 * U;
-  // photo in a gold ring
-  if (R.ph) {
-    const d = photoD(R, U, compact), p = clamp((t - 3.4) / 0.9);
-    if (p > 0) {
-      const sc = 0.6 + 0.4 * backOut(p), cx = W / 2, cy = y + d / 2, r = d / 2 * sc;
-      c.save(); c.globalAlpha = clamp(p * 1.5);
-      const rg = c.createConicGradient ? c.createConicGradient(t * 1.05, cx, cy) : null;
-      if (rg) { [R.foil[0], R.foil[1], R.foil[2], R.foil[1], R.foil[0]].forEach((col, i) => rg.addColorStop(i / 4, col)); c.fillStyle = rg; } else c.fillStyle = R.foil[1];
-      c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.fillStyle = '#0b0a0b'; c.beginPath(); c.arc(cx, cy, r * 0.92, 0, 7); c.fill();
-      c.beginPath(); c.arc(cx, cy, r * 0.88, 0, 7); c.clip();
-      const k = Math.max(2 * r * 0.88 / R.ph.width, 2 * r * 0.88 / R.ph.height); c.drawImage(R.ph, cx - R.ph.width * k / 2, cy - R.ph.height * k / 2, R.ph.width * k, R.ph.height * k);
-      c.restore();
-    }
-    y += d + 0.01 * U;
-  } else y += 0.02 * U;
+  y += 130 * hk + 0.01 * U;
+  // the framed photo (arch / polaroid)
+  if (g.fh) { framedPhoto(c, R, U, g, W / 2, y + 0.015 * U, clamp((t - 3.4) / 0.9)); y += g.fh + 0.03 * U; }
+  else y += 0.02 * U;
   const up = (t0, dur) => { const p = clamp((t - t0) / dur); return [ease(p), (1 - ease(p)) * 12 * U / 300]; };
-  const base = R.ph ? 0 : -0.6;
+  const base = g.fh ? 0 : -0.6;
   // name
   let [a, dy] = up(3.9 + base, 1); const ns = 0.05 * U;
   if (a > 0) { c.globalAlpha = a; c.font = `500 ${ns}px Cinzel, serif`; c.fillStyle = T.t2 || '#e7c983'; const nm = all ? 'WISHING YOU ALL' : (cfg.to || '').toUpperCase(); c.fillText(nm.split('').join(String.fromCharCode(8202)), W / 2, y + 0.03 * U + ns + dy); }
@@ -216,6 +254,7 @@ export function drawCard(c, W, H, R, t, { video = false, compact = false } = {})
   cover(c, R.bg, W, H, z);
   const open = clamp((t - REVEAL - 0.2) / 1.2);
   if (open < 1) { c.fillStyle = `rgba(0,0,0,${0.3 * (1 - open)})`; c.fillRect(0, 0, W, H); }
+  fullPhoto(c, R, W, H, clamp((t - REVEAL - 0.4) / 1.0));
   twinkles(c, R, W, H, t);
   scrim(c, R, W, H, clamp((t - REVEAL - 0.35) / 1.4));
   words(c, R, W, H, t, { compact });
@@ -228,7 +267,8 @@ export function drawCard(c, W, H, R, t, { video = false, compact = false } = {})
 }
 export function drawOpen(c, W, H, R, t, { compact = false, loop = 3.5 } = {}) {
   cover(c, R.bg, W, H);
-  twinkles(c, R, W, H, t * (6.283 / loop) / 1.6 * 1.6);
+  fullPhoto(c, R, W, H, 1);
+  twinkles(c, R, W, H, t);
   scrim(c, R, W, H, 1);
   words(c, R, W, H, 99, { compact });
   sweep(c, W, H, t / loop * 1.25 - 0.1);
