@@ -8,6 +8,7 @@
 //   drawOpen(ctx, W, H, R, t)                            the opened card, looping shimmer (GIF), t ≥ 0
 import { asset, twinkle } from './cards.js';
 import { photoRect } from './photo.js';
+import { drawScene, sceneZoom, fwAt, photoSpot, sceneScrim } from './scene.js';
 
 export const VIDEO_SECONDS = 10, REVEAL = 1.0;
 // seconds the card opens later than with the satin ribbon (the cloth bundle unfolds four flaps, the curtain parts)
@@ -29,7 +30,9 @@ export async function prepare(card, cfg, photoSrc) {
   const t = card.text || {}, R = { card, cfg, bg, ph, tw: tw || [], text: t, foil: t.foil || ['#8a6526', '#f7e4a8', '#c79a4c', '#fff6d8', '#b98d43'], rib: card.ribbon };
   // fireworks: fixed particles per burst (the same video every time for the same card)
   const r = rng(7);
-  R.bursts = BOOMS.map(([tb, xf, yf, b]) => ({ tb, xf, yf, c: r() < 0.5 ? '247,214,140' : '255,240,205', p: Array.from({ length: Math.round(70 * b) }, (_, i) => { const ang = i / Math.round(70 * b) * 6.283 + r() * 0.1; const s = (2.2 + r() * 1.6) * b; return { vx: Math.cos(ang) * s, vy: Math.sin(ang) * s, d: 0.009 + r() * 0.006, r: 1.1 + r() * 1.2 }; }) }));
+  R.scene = card.kind === 'scene' && card.scene ? card.scene : null;
+  const booms = R.scene ? [...BOOMS, [7.3, 0.35, 0.1, 0.8], [8.4, 0.7, 0.18, 0.9]].map(([tb, xf, yf, b]) => [tb, ...fwAt(R.scene, xf, yf), b * 0.75]) : BOOMS;   // a scene: its own small sky corner, and it keeps going
+  R.bursts = booms.map(([tb, xf, yf, b]) => ({ tb, xf, yf, c: r() < 0.5 ? '247,214,140' : '255,240,205', p: Array.from({ length: Math.round(70 * b) }, (_, i) => { const ang = i / Math.round(70 * b) * 6.283 + r() * 0.1; const s = (2.2 + r() * 1.6) * b; return { vx: Math.cos(ang) * s, vy: Math.sin(ang) * s, d: 0.009 + r() * 0.006, r: 1.1 + r() * 1.2 }; }) }));
   R.dust = Array.from({ length: 140 }, () => { const a = r() * 6.283, s = r() * 6; return { vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, d: 0.006 + r() * 0.012, r: 0.6 + r() * 2.2, c: r() < 0.2 ? '255,250,235' : '240,205,130' }; });
   R.tws = R.tw.map(p => ({ x: p[0], y: p[1], r: p[2], b: p[3], s: 0.8 + r() * 1.6, ph: r() * 6.28 }));
   // the wrapping (Festive Loom textures only when needed) and how much later the card opens behind it
@@ -53,10 +56,10 @@ function sprite() {
   const x = glow.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(255,250,230,1)'); g.addColorStop(0.25, 'rgba(255,230,170,.55)'); g.addColorStop(1, 'rgba(255,220,150,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return glow;
 }
-function twinkles(c, R, W, H, t) {
+function twinkles(c, R, W, H, t, z = 1) {
   const s = sprite(); c.save(); c.globalCompositeOperation = 'lighter';
-  // the art is drawn 'cover' into W×H: map the 9:16 art coordinates into this frame
-  const k = Math.max(W / 1080, H / 1920), ox = (W - 1080 * k) / 2, oy = (H - 1920 * k) / 2;
+  // the art is drawn 'cover' into W×H (zoomed by z around the centre): map the 9:16 art coordinates into this frame
+  const k = Math.max(W / 1080, H / 1920) * z, ox = (W - 1080 * k) / 2, oy = (H - 1920 * k) / 2;
   for (const p of R.tws) {
     const a = p.b * (0.12 + 0.88 * Math.pow(Math.max(0, Math.sin(t * p.s + p.ph)), 3)); if (a < 0.02) continue;
     const r = Math.max(3, p.r * 1080 * k * 2.2) * (0.85 + 0.3 * a);
@@ -72,6 +75,7 @@ function sweep(c, W, H, p) {                                  // shimmer: a ligh
 }
 function scrim(c, R, W, H, a) {
   if (a <= 0) return;
+  if (R.scene) return sceneScrim(c, R.scene, W, H, a, layoutOf(R));
   const s = R.text.scrim || '', light = /radial/.test(s), m = /#([0-9a-f]{6})/i.exec(s), col = m ? m[1] : '000000';
   const rgb = [0, 2, 4].map(i => parseInt(col.slice(i, i + 2), 16)).join(',');
   c.save(); c.globalAlpha = a;
@@ -98,10 +102,10 @@ function wrapLines(c, text, maxW) {
 export const SAFE = [0.06, 0.86];
 const isShort = cfg => String(cfg.note || '').length <= 70;
 const isLong = cfg => String(cfg.note || '').length > 80;        // a long message: a smaller frame (ny.css .long)
-const layoutOf = R => (R.ph ? (R.cfg.layout || 'full') : 'none');
+const layoutOf = R => { if (!R.ph) return 'none'; const L = R.cfg.layout || 'full'; return L === 'scene' && !R.scene ? 'full' : L; };
 function geo(R, U, compact) {
   const L = layoutOf(R), short = isShort(R.cfg), long = isLong(R.cfg), k = compact ? 0.8 : 1;
-  const g = { L, fs: (L === 'full' ? 0.17 : L === 'none' ? 0.2 : 0.15) * U, hw: (L === 'arch' || L === 'polaroid' ? 0.72 : 0.86) * U, fw: 0, fh: 0 };
+  const g = { L, fs: (R.scene ? 0.15 : L === 'full' ? 0.17 : L === 'none' ? 0.2 : 0.15) * U, hw: (L === 'arch' || L === 'polaroid' ? 0.72 : R.scene ? 0.8 : 0.86) * U, fw: 0, fh: 0 };
   if (L === 'arch') { g.fw = (short ? 0.58 : long ? 0.44 : 0.52) * U * k; g.fh = g.fw * 1.25; }
   if (L === 'polaroid') { g.fw = (short ? 0.56 : long ? 0.42 : 0.5) * U * k; g.pad = 0.05 * U * k; g.inner = g.fw - 2 * g.pad; g.cap = 0.1 * U * k; g.fh = g.pad + g.inner + g.cap; }
   return g;
@@ -124,6 +128,19 @@ function fullPhoto(c, R, W, H, alpha) {
   const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0.4, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g; x.fillRect(-2, -2, 4, 4); x.restore();
   c.save(); c.globalAlpha = alpha; c.drawImage(fullCv, 0, 0); c.restore();
+}
+/** the Scene photo: a big photo in the scene's calm sky, soft feathered edges (radial mask), no frame */
+let sceneCv = null;
+function scenePhoto(c, R, W, H, p) {
+  if (layoutOf(R) !== 'scene' || p <= 0) return;
+  const [l, t, w, h] = photoSpot(R.scene, W, H), cw = Math.round(w), ch = Math.round(h); sceneCv ||= document.createElement('canvas');
+  if (sceneCv.width !== cw || sceneCv.height !== ch) { sceneCv.width = cw; sceneCv.height = ch; }
+  const x = sceneCv.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, cw, ch);
+  const r = photoRect(cw, ch, R.ph.width, R.ph.height, R.cfg); x.drawImage(R.ph, r.x, r.y, r.w, r.h);
+  x.globalCompositeOperation = 'destination-in'; x.save(); x.translate(cw / 2, ch / 2); x.scale(cw / 2, ch / 2);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0.58, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore();
+  const e = ease(p), sc = 1.06 - 0.06 * e;
+  c.save(); c.globalAlpha = e; c.translate(l + w / 2, t + h / 2); c.scale(sc, sc); c.drawImage(sceneCv, -w / 2, -h / 2, w, h); c.restore();
 }
 function framedPhoto(c, R, U, g, cx, y, p) {              // arch / polaroid, popping in (p 0..1)
   if (p <= 0) return;
@@ -149,7 +166,7 @@ function framedPhoto(c, R, U, g, cx, y, p) {              // arch / polaroid, po
 function words(c, R, W, H, t, { compact = false } = {}) {
   const T = R.text, cfg = R.cfg, all = cfg.who === 'all', U = W;      // sizes follow the card width, as in the CSS
   const g = geo(R, U, compact), top = SAFE[0] * H, avail = (SAFE[1] - SAFE[0]) * H;
-  let y = g.L === 'full' ? H * 0.38 : top + Math.max(0, (avail - blockHeight(c, R, U, compact)) / 2);
+  let y = R.scene && (g.L === 'scene' || g.L === 'none') ? H * R.scene.ty : g.L === 'full' ? H * 0.38 : top + Math.max(0, (avail - blockHeight(c, R, U, compact)) / 2);
   c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   // 2027: four stamped digits with a moving foil shine
   const fs = g.fs; c.font = `700 ${fs}px Cinzel, serif`;
@@ -374,12 +391,14 @@ function drawWrap(c, R, W, H, t, sway = 0) {
 }
 
 export function drawCard(c, W, H, R, t, { video = false, compact = false } = {}) {
-  const z = 1 + 0.04 * clamp(t / VIDEO_SECONDS), tc = t - (R.extra || 0);    // tc: the card's own time (after its wrapping)
+  const z = R.scene ? sceneZoom(t) : 1 + 0.04 * clamp(t / VIDEO_SECONDS), tc = t - (R.extra || 0);    // tc: the card's own time (after its wrapping)
   cover(c, R.bg, W, H, z);
   const open = clamp((tc - REVEAL - 0.2) / 1.2);
   if (open < 1) { c.fillStyle = `rgba(0,0,0,${0.3 * (1 - open)})`; c.fillRect(0, 0, W, H); }
+  if (R.scene) drawScene(c, W, H, R.scene, t, z);
   fullPhoto(c, R, W, H, clamp((tc - REVEAL - 0.4) / 1.0));
-  twinkles(c, R, W, H, t);
+  if (R.scene) scenePhoto(c, R, W, H, clamp((tc - REVEAL - 0.3) / 2.2));
+  twinkles(c, R, W, H, t, R.scene ? z : 1);
   scrim(c, R, W, H, clamp((tc - REVEAL - 0.35) / 1.4));
   words(c, R, W, H, tc, { compact });
   particles(c, R, W, H, tc);
@@ -389,9 +408,11 @@ export function drawCard(c, W, H, R, t, { video = false, compact = false } = {})
   watermark(c, W, H);
   if (video) endFrame(c, W, H, clamp((t - (VIDEO_SECONDS - 1.5)) / 0.6));
 }
-export function drawOpen(c, W, H, R, t, { compact = false, loop = 3.5 } = {}) {
+export function drawOpen(c, W, H, R, t, { compact = false, loop = 3.5, gif = false } = {}) {
   cover(c, R.bg, W, H);
+  if (R.scene) drawScene(c, W, H, R.scene, t, 1, { lite: gif });
   fullPhoto(c, R, W, H, 1);
+  if (R.scene) scenePhoto(c, R, W, H, 1);
   twinkles(c, R, W, H, t);
   scrim(c, R, W, H, 1);
   words(c, R, W, H, 99, { compact });
@@ -400,6 +421,7 @@ export function drawOpen(c, W, H, R, t, { compact = false, loop = 3.5 } = {}) {
 }
 export function drawTeaser(c, W, H, R, t) {
   cover(c, R.bg, W, H); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, 0, W, H);
+  if (R.scene) drawScene(c, W, H, R.scene, t);
   twinkles(c, R, W, H, t);
   drawWrap(c, R, W, H, 0, R.wrap === 'ribbon' ? 2 * Math.sin(t * 2.6) : t);   // the closed wrapping, gently moving
   sweep(c, W, H, ((t - 0.6) % 2.6) / 2.6);

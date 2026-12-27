@@ -247,7 +247,9 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .stick.away{transform:translateY(110%)}
 .stick .ad-slot{margin:0 auto}
 .stick .ad-label{display:none!important}
-.grid .ad-cell{grid-column:1/-1;margin:4px 0}
+.grid .ad-cell{grid-column:1/-1;margin:4px 0;display:flex;align-items:center;justify-content:center}
+.grid .ad-cell.ban{min-height:272px}.grid .ad-cell.nat{min-height:260px}   /* the ad's space is kept before it loads: nothing jumps */
+.grid{grid-auto-flow:row dense}   /* 4 columns: the cards fill the row before a full-width ad, so it always sits between rows */
 .ad-cell .ad-slot{margin:0 auto}
 .ad-cell .ad-label{font-family:Cinzel,serif!important;color:var(--mute)}
 .ad-cell .ad-label{font-size:0!important}.ad-cell .ad-label::after{content:"Sponsored";font-size:10px;letter-spacing:.14em}
@@ -365,3 +367,17 @@ input[type=range]{width:100%;accent-color:#e7c983}
 /* the side flaps show the weave turned 90°, so the four folds read clearly (same cloth, no extra image) */
 .fll .fa,.flr .fa{background:none}
 .fll .fa::before,.flr .fa::before{content:"";position:absolute;left:50%;top:50%;width:177.8%;height:56.25%;transform:translate(-50%,-50%) rotate(90deg);background:var(--fab) center/cover}
+/* --- realistic scene cards (cards.json kind "scene", card.js .k-scene; js/scene.js draws glow, steam, fog, snow…) ---
+   the art covers the card (no parallax box) and zooms slowly (card.js); "Scene photo" = a big photo in the calm sky,
+   soft feathered edges (radial mask), no frame; the words sit in the calm middle band on a soft dark radial scrim */
+.k-scene .bg{left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;transition:filter 1.2s ease,opacity .6s}
+.k-scene .vig{background:radial-gradient(95% 70% at 50% 42%,transparent 58%,#0006 100%)}
+.pl-scene .pfull{display:block;position:absolute;left:calc(var(--spx) * 100%);top:calc(var(--spy) * 100%);width:calc(var(--spw) * 100%);height:auto;aspect-ratio:4/5;overflow:hidden;opacity:0;transform:scale(1.06);filter:blur(6px);transition:opacity 2.2s ease,transform 2.2s ease,filter 2.2s ease;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent 100%);mask-image:radial-gradient(closest-side,#000 58%,transparent 100%)}
+.pl-scene .pfull img{filter:saturate(.92) sepia(.08) brightness(.97)}
+.static.pl-scene .pfull,.play.pl-scene .pfull,.teaser-open.pl-scene .pfull,.editph.pl-scene .pfull{opacity:1;transform:none;filter:none}
+.k-scene.pl-scene .msg,.k-scene.nophoto .msg{justify-content:flex-start;padding-top:calc(var(--W) * 1.7778 * var(--sty))}
+.k-scene .yr{font-size:calc(var(--W)*.15)}
+.k-scene .hny{width:80%}
+.k-scene .msg::before{-webkit-mask-image:none;mask-image:none;top:0;background:radial-gradient(50% 17% at 50% calc((var(--sty) + .12) * 100%),#07081acc,#07081a8c 55%,#07081a00)}
+.k-scene.pl-full .msg::before,.k-scene.pl-arch .msg::before,.k-scene.pl-polaroid .msg::before{background:radial-gradient(52% 32% at 50% 52%,#07081acc,#07081a8c 55%,#07081a00)}
+@media (prefers-reduced-motion:reduce){.pl-scene .pfull{transition:none;transform:none;filter:none}}

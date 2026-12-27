@@ -75,6 +75,7 @@ def wallpapers(base, cards):
                 + shot(x["name"], "Plain, no year", x["id"], x["alt"], "")
                 + f'</div><a class="btn pri mk1" href="/newyear/make/?card={x["card"]}">Put their name on a matching card</a></section>')
 
+    cards = sorted((c for c in cards if c["id"] in W["about"]), key=lambda c: c["id"])   # its own 16 designs, in id order (pins)
     dark, light = [c for c in cards if not is_light(c)], [c for c in cards if is_light(c)]
     body = f"""<h2 class="sec">Dark and gold</h2>
 <div class="walls">{"".join(card(c, k == 0) for k, c in enumerate(dark))}</div>

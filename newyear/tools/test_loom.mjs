@@ -110,7 +110,8 @@ ok('link carries the curtain', /#n1\./.test(link) && JSON.parse(Buffer.from(link
 await b.goto(`${BASE}/newyear/?t=g`); await sleep(1500);
 await ev(`document.querySelector('#fSty .chip[data-v="festive-loom"]').click()`); await sleep(500);
 const loomIds = await ev(`[...document.querySelectorAll('#grid .tile')].map(a=>a.dataset.id)`);
-ok('gallery: Festive Loom filter', loomIds.length === 13, loomIds.length + ' cards');
+const loomWant = await ev(`fetch('/newyear/cards/cards.json').then(r=>r.json()).then(m=>m.cards.filter(c=>c.wrap&&(c.wrap.ribbon==='loom'||c.wrap.reveal==='bundle'||c.wrap.reveal==='curtain')).length)`);
+ok('gallery: Festive Loom filter (every card whose default wrapping is woven)', loomIds.length === loomWant && loomWant >= 13, loomIds.length + ' cards');
 await ev(`document.getElementById('fSty').scrollIntoView({block:'start'})`); await sleep(300); await shot('76-gallery-festive-loom');
 
 // ---------- exports with the new wrappings ----------

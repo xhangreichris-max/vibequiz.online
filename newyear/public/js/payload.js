@@ -1,13 +1,13 @@
 // payload.js: the New Year card lives in the link (no server), like /xmas: /newyear/c/#n1.<base64url JSON>
 // { c: card id, w: 'one'|'all', to, fr, r: relation, n: message, p: photo id (Cloudinary, from /xmas upload.js),
-//   m: reveal mode, mu: music, pl: photo layout full|arch|polaroid, pz: zoom 1–3, px/py: photo position -1…1,
+//   m: reveal mode, mu: music, pl: photo layout full|arch|polaroid|scene, pz: zoom 1–3, px/py: photo position -1…1,
 //   pc: Polaroid caption, mn: 1 = locked until midnight, rs: ribbon set satin|loom, fb: fabric sunrise|ember|heritage (bundle)|heritage-border (curtain) }
 // m is the wrapping (ribbon | bundle | curtain | foil); old links with m: 'midnight' are a ribbon with the midnight lock.   The maker reads the same format as a draft (#d1.…) for "Send one back".
 // Links made before the photo layouts (no pl) open with the Full photo layout.
 import { WRAPS, MUSIC_IDS, RELATIONS, RIBBON_SETS, FABRICS, FABRIC_FOR } from './data.js';
 
 export const MAX_NAME = 18, MAX_MSG = 160, MAX_CAP = 24;
-export const LAYOUTS = ['full', 'arch', 'polaroid'];
+export const LAYOUTS = ['full', 'arch', 'polaroid', 'scene'];   // scene: only on realistic scene cards (others show it as full)
 export const defaultFabric = mode => (mode === 'curtain' ? 'ember' : 'sunrise');
 const num = (v, a, b, d) => { const x = Number(v); return Number.isFinite(x) ? Math.round(Math.min(b, Math.max(a, x)) * 100) / 100 : d; };
 const ID_RE = /^[a-z0-9-]{2,40}$/, PH_RE = /^[a-z0-9]{6,32}$/;

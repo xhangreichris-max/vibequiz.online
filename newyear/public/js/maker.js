@@ -4,7 +4,7 @@
 import { $, esc, toast, copyText } from './ui.js';
 import { loadCards, asset, applyTheme } from './cards.js';
 import { Card } from './card.js';
-import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, FABRIC_FOR, FABRIC_NOTE, shareText, SHARP_PX } from './data.js';
+import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, FABRIC_FOR, FABRIC_NOTE, shareText, SHARP_PX, SCENE_SHARP_PX } from './data.js';
 import { defaultFabric } from './payload.js';
 import { dragTo } from './photo.js';
 import { decode, receiverUrl, MAX_MSG } from './payload.js';
@@ -51,7 +51,7 @@ function render() {
 /* step 0: cards */
 $('thumbs').innerHTML = cards.map(c => `<button type="button" role="option" data-id="${esc(c.id)}" aria-label="${esc(c.name)}"><img src="${esc(asset(c.thumb))}" alt="" loading="lazy" width="270" height="480"><span>${esc(c.name)}</span></button>`).join('');
 const markThumb = () => [...$('thumbs').children].forEach(b => { const on = b.dataset.id === cfg.card; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-$('thumbs').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.card = b.dataset.id; if (!wrapPicked) { cardWrap(cfg.card); drawOpts(); } markThumb(); render(); };
+$('thumbs').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.card = b.dataset.id; if (!wrapPicked) { cardWrap(cfg.card); drawOpts(); } markThumb(); markLayout(); render(); };
 markThumb();
 const sel = $('thumbs').querySelector('.on'); if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
 
@@ -86,7 +86,15 @@ function shrink(file) {
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); }; img.src = url;
   });
 }
+let layoutPicked = false;                                  // the sender chose a layout chip: keep it
+const isScene = id => (byId(id) || {}).kind === 'scene';
+// a realistic scene card offers (and starts with) the Scene photo; other cards never show it
+function sceneLayout() {
+  const sc = isScene(cfg.card); $('layout').querySelector('[data-l="scene"]').hidden = !sc;
+  if (sc && cfg.layout === 'full' && !layoutPicked) cfg.layout = 'scene'; else if (!sc && cfg.layout === 'scene') cfg.layout = 'full';
+}
 const markLayout = () => {
+  sceneLayout();
   [...$('layout').children].forEach(b => b.classList.toggle('on', b.dataset.l === cfg.layout));
   $('capBox').hidden = cfg.layout !== 'polaroid'; $('phOpts').hidden = !photoData; $('zoom').value = cfg.zoom;
 };
@@ -94,14 +102,14 @@ $('file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const r = await shrink(f); photoData = r.data; $('pv').src = photoData;
-    const soft = r.w < SHARP_PX;                          // too soft for Full photo: Arch, with a note
-    Object.assign(cfg, { layout: soft ? 'arch' : 'full', zoom: 1, px: 0, py: 0 });
+    const sc = isScene(cfg.card), soft = r.w < (sc ? SCENE_SHARP_PX : SHARP_PX);   // too soft for Full / Scene photo: Arch, with a note
+    Object.assign(cfg, { layout: soft ? 'arch' : sc ? 'scene' : 'full', zoom: 1, px: 0, py: 0 }); layoutPicked = false;
     $('sharpNote').hidden = !soft; markLayout(); render();
   } catch (err) { toast("That photo couldn't be read. Try another one."); }
   e.target.value = '';
 };
 $('nophoto').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); $('sharpNote').hidden = true; markLayout(); render(); };
-$('layout').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; Object.assign(cfg, { layout: b.dataset.l, zoom: 1, px: 0, py: 0 }); markLayout(); render(); };
+$('layout').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; layoutPicked = true; Object.assign(cfg, { layout: b.dataset.l, zoom: 1, px: 0, py: 0 }); markLayout(); render(); };
 $('cap').oninput = e => { cfg.caption = e.target.value.slice(0, 24); render(); };
 $('zoom').oninput = e => { cfg.zoom = +e.target.value; prev.setPhoto({ zoom: cfg.zoom }); };
 // drag (one finger / mouse) and pinch (two fingers) the photo inside its frame, on the preview card
