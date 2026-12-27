@@ -1,10 +1,10 @@
 // payload.js: the New Year card lives in the link (no server), like /xmas: /newyear/c/#n1.<base64url JSON>
 // { c: card id, w: 'one'|'all', to, fr, r: relation, n: message, p: photo id (Cloudinary, from /xmas upload.js),
 //   m: reveal mode, mu: music, pl: photo layout full|arch|polaroid, pz: zoom 1–3, px/py: photo position -1…1,
-//   pc: Polaroid caption, mn: 1 = locked until midnight, rs: ribbon set satin|loom, fb: fabric sunrise|ember }
+//   pc: Polaroid caption, mn: 1 = locked until midnight, rs: ribbon set satin|loom, fb: fabric sunrise|ember|heritage (bundle)|heritage-border (curtain) }
 // m is the wrapping (ribbon | bundle | curtain | foil); old links with m: 'midnight' are a ribbon with the midnight lock.   The maker reads the same format as a draft (#d1.…) for "Send one back".
 // Links made before the photo layouts (no pl) open with the Full photo layout.
-import { WRAPS, MUSIC_IDS, RELATIONS, RIBBON_SETS, FABRICS } from './data.js';
+import { WRAPS, MUSIC_IDS, RELATIONS, RIBBON_SETS, FABRICS, FABRIC_FOR } from './data.js';
 
 export const MAX_NAME = 18, MAX_MSG = 160, MAX_CAP = 24;
 export const LAYOUTS = ['full', 'arch', 'polaroid'];
@@ -44,7 +44,7 @@ export function normalize(o) {
     caption: clean(o.caption ?? o.pc, MAX_CAP),
   };
   if (r.layout !== 'polaroid') r.caption = '';
-  if (!r.fabric) r.fabric = defaultFabric(r.mode);         // Cloth bundle: Sunrise, Curtain: Ember
+  if (!r.fabric || (FABRIC_FOR[r.mode] && !FABRIC_FOR[r.mode].includes(r.fabric))) r.fabric = defaultFabric(r.mode);   // Cloth bundle: Sunrise, Curtain: Ember
   if (all) r.midnight = false;                            // a Status wish has no midnight lock
   return r;
 }

@@ -68,7 +68,10 @@ export const MODES = [
 export const MODE_IDS = MODES.map(m => m.id);
 export const WRAPS = ['ribbon', 'bundle', 'curtain', 'foil'];
 export const RIBBON_SETS = { satin: 'Satin', loom: 'Festive Loom' };
-export const FABRICS = { sunrise: 'Sunrise', ember: 'Ember' };
+export const FABRICS = { sunrise: 'Sunrise', ember: 'Ember', heritage: 'Raivat Heritage', 'heritage-border': 'Raivat Heritage' };
+// which cloth each wrapping offers (Raivat Heritage: the full cloth for the bundle, the bordered one for the curtain)
+export const FABRIC_FOR = { bundle: ['sunrise', 'ember', 'heritage'], curtain: ['sunrise', 'ember', 'heritage-border'] };
+export const FABRIC_NOTE = { heritage: 'inspired by the Tangkhul Raivat Kachon', 'heritage-border': 'inspired by the Tangkhul Raivat Kachon' };
 export const HINTS = { ribbon: 'PULL THE RIBBON · OR HOLD', bundle: 'TAP THE KNOT', curtain: 'SWIPE TO OPEN' };
 export const MUSIC_IDS = MUSIC.map(m => m.id);
 

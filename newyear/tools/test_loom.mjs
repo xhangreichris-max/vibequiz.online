@@ -93,7 +93,7 @@ await ev(`(()=>{const t=document.getElementById('to');t.value='Emma';t.dispatchE
 for (let i = 0; i < 3; i++) { await ev(`document.getElementById('next').click()`); await sleep(250); }
 await sleep(800); await shot('72-maker-reveal-bundle');
 ok('maker: 5 choices', (await ev(`[...document.querySelectorAll('#opts button b')].map(x=>x.textContent).join(' · ')`)) === 'Ribbon · Cloth bundle · Curtain · Gold foil · Midnight');
-ok('maker: fabric sub-choice for the bundle', (await ev(`[...document.querySelectorAll('#subopts .chip')].map(x=>x.textContent).join('/')`)) === 'Sunrise/Ember');
+ok('maker: fabric sub-choice for the bundle', (await ev(`[...document.querySelectorAll('#subopts .chip')].map(x=>x.dataset.v).join('/')`)) === 'sunrise/ember/heritage');
 await ev(`document.querySelector('#opts [data-m="ribbon"]').click()`); await sleep(300);
 ok('maker: ribbon sub-choice Satin / Festive Loom', (await ev(`[...document.querySelectorAll('#subopts .chip')].map(x=>x.textContent).join('/')`)) === 'Satin/Festive Loom');
 await ev(`document.querySelector('#subopts [data-v="loom"]').click()`); await sleep(900); await shot('73-maker-reveal-loom');

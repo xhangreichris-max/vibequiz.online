@@ -46,7 +46,7 @@ def card_page(c, cards, base):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/newyear/css/ny.css">
-<style>body{{background:radial-gradient(120% 70% at 50% 0%,{e(th.get('bg', '#1d1711'))} 0%,{e(th.get('bg2', '#060506'))} 70%,#030303 100%) fixed}} .big{{width:72%;margin:0 auto;border-radius:18px;box-shadow:0 26px 70px #000c,0 0 0 1px #e7c98330;display:block;height:auto;aspect-ratio:9/16;object-fit:cover}}</style>
+<style>body{{background:radial-gradient(120% 70% at 50% 0%,{e(th.get('bg', '#1d1711'))} 0%,{e(th.get('bg2', '#060506'))} 70%,#030303 100%) fixed}} .her{{display:flex;gap:12px;align-items:center;max-width:30em;margin:4px auto 0;color:#e9dcc0;font-size:15px;line-height:1.35}} .her img{{border-radius:10px;flex:none;box-shadow:0 0 0 1px #e7c98340}} .big{{width:72%;margin:0 auto;border-radius:18px;box-shadow:0 26px 70px #000c,0 0 0 1px #e7c98330;display:block;height:auto;aspect-ratio:9/16;object-fit:cover}}</style>
 </head>
 <body>
 <div class="app">
@@ -54,7 +54,7 @@ def card_page(c, cards, base):
 <header class="hero"><h1>{e(c['name'])} New Year card</h1><p>A free animated New Year 2027 card for {e(who)}.</p></header>
 <img class="big" src="/newyear/cards/{e(c['image'])}" alt="{e(c['name'])} New Year 2027 card design" width="1080" height="1920">
 <a class="btn pri" href="/newyear/make/?card={e(c['id'])}">Use this card</a>
-<p style="text-align:center;margin:0;color:#e9dcc0">Add their name, your message and a photo. They open it by untying a ribbon, scratching gold foil, or at midnight on 1 January. Free, no sign-up, no app.</p>
+<p style="text-align:center;margin:0;color:#e9dcc0">Add their name, your message and a photo. They open it by untying a ribbon, scratching gold foil, or at midnight on 1 January. Free, no sign-up, no app.</p>{heritage(c)}
 <h2 style="font-size:16px;color:var(--gold);margin:14px 0 0;text-align:center">More cards like this</h2>
 <div class="grid">{rel_html}</div>
 <p class="foot">Card art created with AI. <a href="/newyear/">All New Year cards</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
@@ -62,6 +62,16 @@ def card_page(c, cards, base):
 </body>
 </html>
 """
+
+
+def heritage(c):
+    """cards that open in the Raivat Heritage cloth by default say so, with a small swatch of the cloth"""
+    fab = (c.get("wrap") or {}).get("fabric", "")
+    if not fab.startswith("heritage"):
+        return ""
+    how = "they tap the knot and the cloth unfolds" if c["wrap"].get("reveal") == "bundle" else "they swipe and the cloth curtain opens"
+    return (f'<p class="her"><img src="/newyear/loom/{fab}-sw.webp" alt="Raivat Heritage cloth, inspired by the Tangkhul Raivat Kachon" width="72" height="72" loading="lazy">'
+            f'<span>It comes wrapped in <b>Raivat Heritage</b> cloth, inspired by the Tangkhul Raivat Kachon: {how}.</span></p>')
 
 
 def build(dist_ny, site, smartlink=""):

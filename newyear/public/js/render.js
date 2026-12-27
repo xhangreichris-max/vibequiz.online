@@ -36,6 +36,7 @@ export async function prepare(card, cfg, photoSrc) {
   R.wrap = cfg.mode || 'ribbon';
   if (R.wrap === 'ribbon' && cfg.ribbon === 'loom') [R.bow, R.th, R.tv] = await Promise.all(['bow', 'tile-h', 'tile-v'].map(n => load(`/newyear/loom/${n}.webp`)));
   if (R.wrap === 'bundle' || R.wrap === 'curtain') R.fab = await load(`/newyear/loom/fabric-${cfg.fabric || (R.wrap === 'curtain' ? 'ember' : 'sunrise')}.webp`);
+  if (R.wrap === 'bundle' && cfg.fabric === 'heritage') R.knot = await Promise.all(['knot', 'knot-l', 'knot-r'].map(n => load(`/newyear/loom/${n}.webp`)));   // the real knot + its two tassels
   R.extra = WRAP_EXTRA[R.wrap] || 0;
   return R;
 }
@@ -285,6 +286,18 @@ function loomRibbon(c, R, W, H, p, sway) {                    // woven bands (ti
   c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = W * 0.04; c.shadowOffsetY = W * 0.025; c.drawImage(R.bow, -bw / 2, -bh * 0.4, bw, bh); c.restore();
   if (e < 1) { c.save(); c.globalAlpha = 1 - e; drawTag(c, W, W * 0.55, H / 2 + W * 0.16 + H * e, tagName(R), -8 + 38 * e); c.restore(); }
 }
+/** Raivat Heritage: the knot picture (480x753, knot middle at 50% / 23.5%) with the tassels cut at 51.5%, each swinging
+ *  on its cord (37% / 63%), as in ny.css .hk / .ht: gently while tied, more once the knot is tapped */
+function heritageKnot(c, R, W, ky, t, sway) {
+  const [k, tl, tr] = R.knot, kw = W * 0.44 * (t >= 0 ? 1 + 0.04 * clamp(t / 0.3) : 1), kh = kw * 753 / 480, x0 = W / 2 - kw / 2, y0 = ky - kh * 0.235, ty = y0 + kh * 0.515;
+  c.save(); c.shadowColor = "rgba(0,0,0,.8)"; c.shadowBlur = W * 0.04; c.shadowOffsetY = W * 0.024;
+  for (const [img, px, ox, ph] of [[tl, 0.37, 0, 0], [tr, 0.63, 0.5, 1.5]]) {
+    const ang = (t >= 0 ? 7 * Math.sin(t * 12.57 + ph) : 1.6 * Math.sin(sway * 1.85 + ph)) * Math.PI / 180;
+    c.save(); c.translate(x0 + kw * px, ty); c.rotate(ang); c.drawImage(img, x0 + kw * ox - (x0 + kw * px), 0, kw / 2, kh * 0.485); c.restore();
+  }
+  c.drawImage(k, x0, y0, kw, kh); c.restore();
+}
+
 function bundleWrap(c, R, W, H, t, sway) {                    // t: seconds since the reveal began (< 0 = still tied)
   if (!R.fab) return;
   const flaps = [                                              // draw order: bottom, left, right, top; [points, hinge axis, start]
@@ -311,6 +324,7 @@ function bundleWrap(c, R, W, H, t, sway) {                    // t: seconds sinc
   const gone = clamp((t0 - 0.0) / 0.35); if (gone >= 1) return;
   const loose = clamp(t / 0.38), kx = W / 2, ky = H / 2, kr = W * 0.09 * (1 + 0.12 * loose);
   c.save(); c.globalAlpha = 1 - gone;
+  if (R.knot) { heritageKnot(c, R, W, ky, t, sway); drawTag(c, W, W * 0.66, ky + W * 0.2, tagName(R), -8); c.restore(); return; }
   for (const [ox, sgn] of [[-0.46, -1], [0.54, 1]]) {         // the tassels swing
     const ang = (t >= 0 ? 16 * Math.sin(t * 7) : 4 * Math.sin(sway * 2 + ox * 3)) * Math.PI / 180;
     c.save(); c.translate(W * (0.5 + ox * 0.17), ky + W * 0.02); c.rotate(ang);
