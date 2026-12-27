@@ -8,14 +8,16 @@ import { mount, isOn } from './ads.js';
 
 const cards = await loadCards();
 const REL = ['All', 'Mom', 'Dad', 'Friend', 'Love', 'Sibling', 'Colleague', 'Far', 'Everyone'];
-const styles = ['All', ...new Set(cards.flatMap(c => (c.tags && c.tags.style) || []))];
+// "Festive Loom": cards whose default wrapping is the woven ribbon, a cloth bundle or a curtain
+const LOOM = 'festive-loom', isLoom = c => !!c.wrap && (c.wrap.ribbon === 'loom' || c.wrap.reveal === 'bundle' || c.wrap.reveal === 'curtain');
+const styles = ['All', LOOM, ...new Set(cards.flatMap(c => (c.tags && c.tags.style) || []))];
 const f = { rel: 'All', sty: 'All', rev: '' };
 const chips = (el, list, key, label = x => x) => {
   el.innerHTML = list.map(v => `<button type="button" class="chip${f[key] === v ? ' on' : ''}" data-v="${esc(v)}">${esc(label(v))}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; f[key] = f[key] === b.dataset.v && key === 'rev' ? '' : b.dataset.v; chips(el, list, key, label); draw(); };
 };
 chips($('fRel'), REL, 'rel', v => (v === 'All' ? 'All' : REL_NAME[v]));
-chips($('fSty'), styles, 'sty', v => v[0].toUpperCase() + v.slice(1));
+chips($('fSty'), styles, 'sty', v => (v === LOOM ? 'Festive Loom' : v[0].toUpperCase() + v.slice(1)));
 chips($('fRev'), MODES.map(m => m.id), 'rev', v => MODES.find(m => m.id === v).name);
 
 const tiles = new Map();
@@ -33,7 +35,7 @@ function placeAds() {
   });
 }
 function draw() {
-  const list = cards.filter(c => (f.rel === 'All' || (c.tags.relation || []).includes(f.rel)) && (f.sty === 'All' || (c.tags.style || []).includes(f.sty)));
+  const list = cards.filter(c => (f.rel === 'All' || (c.tags.relation || []).includes(f.rel)) && (f.sty === 'All' || (f.sty === LOOM ? isLoom(c) : (c.tags.style || []).includes(f.sty))));
   const q = new URLSearchParams(); if (f.rel !== 'All') q.set('rel', f.rel); if (f.rev) q.set('reveal', f.rev);
   if (nativeCell) nativeCell.remove();
   $('grid').innerHTML = list.map(c => {

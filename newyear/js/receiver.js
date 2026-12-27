@@ -48,6 +48,6 @@ if (!c || !card) {
   else {
     back.textContent = `Send one back to ${c.from || 'them'}`;
     const rel = ['Mom', 'Dad'].includes(c.rel) ? 'Friend' : c.rel;      // the sender is not their Mom/Dad: let them choose
-    back.href = makerUrl({ card: card.id, who: 'one', to: c.from, from: c.to, rel, note: '', mode: c.mode, music: c.music });
+    back.href = makerUrl({ card: card.id, who: 'one', to: c.from, from: c.to, rel, note: '', mode: c.mode, midnight: c.midnight, ribbon: c.ribbon, fabric: c.fabric, music: c.music });
   }
 }
