@@ -4,7 +4,7 @@
 import { $, esc, toast, copyText } from './ui.js';
 import { loadCards, asset, applyTheme } from './cards.js';
 import { Card } from './card.js';
-import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, shareText, SHARP_PX } from './data.js';
+import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, FABRIC_FOR, FABRIC_NOTE, shareText, SHARP_PX } from './data.js';
 import { defaultFabric } from './payload.js';
 import { dragTo } from './photo.js';
 import { decode, receiverUrl, MAX_MSG } from './payload.js';
@@ -142,11 +142,11 @@ function drawOpts() {
     const isMid = m.id === 'midnight', off = isMid && cfg.who === 'all', on = isMid ? cfg.midnight : m.id === cfg.mode;
     return `<button type="button" data-m="${m.id}" class="${on ? 'on' : ''}" aria-pressed="${on}"${off ? ' disabled title="Midnight is for one person"' : ''}><svg viewBox="0 0 28 28" aria-hidden="true">${m.ic}</svg><b>${m.name}</b>${isMid && on ? 'On · ' + m.d : m.d}</button>`;
   }).join('');
-  const sub = cfg.mode === 'ribbon' ? ['ribbon', RIBBON_SETS] : (cfg.mode === 'bundle' || cfg.mode === 'curtain') ? ['fabric', FABRICS] : null;
+  const sub = cfg.mode === 'ribbon' ? ['ribbon', RIBBON_SETS] : (cfg.mode === 'bundle' || cfg.mode === 'curtain') ? ['fabric', Object.fromEntries(FABRIC_FOR[cfg.mode].map(k => [k, FABRICS[k]]))] : null;
   $('subopts').hidden = !sub;
   if (sub) {
     $('subL').textContent = sub[0] === 'ribbon' ? 'Ribbon' : 'Fabric';
-    $('subopts').querySelector('.chips').innerHTML = Object.entries(sub[1]).map(([k, n]) => `<button type="button" class="chip${cfg[sub[0]] === k ? ' on' : ''}" data-k="${sub[0]}" data-v="${k}">${n}</button>`).join('');
+    $('subopts').querySelector('.chips').innerHTML = Object.entries(sub[1]).map(([k, n]) => `<button type="button" class="chip${cfg[sub[0]] === k ? ' on' : ''}${FABRIC_NOTE[k] ? ' sub2' : ''}" data-k="${sub[0]}" data-v="${k}" aria-pressed="${cfg[sub[0]] === k}">${n}${sub[0] === 'fabric' && FABRIC_NOTE[k] ? `<small>${FABRIC_NOTE[k]}</small>` : ''}</button>`).join('');
   }
 }
 $('opts').onclick = e => {

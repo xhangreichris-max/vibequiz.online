@@ -6,8 +6,9 @@
   bow-twinkle.json   its fairy-light highlights [x, y, r, b] (0..1 of the bow image), pulsed like the card twinkles
   tile-h.webp        the ribbon tile (stripes along the length), cropped to the band, for the horizontal bands
   tile-v.webp        the same tile turned 90° for the vertical bands (≤ 250 KB each)
-  fabric-sunrise.webp / fabric-ember.webp   the two cloth panels, 720×1280 (≤ 300 KB)
-Festive Loom is our own collection, inspired by handloom weaving; it is not a copy or a name of any real shawl.
+  fabric-<sunrise|ember|heritage|heritage-border>.webp   the cloth panels, 720×1280 (≤ 300 KB)
+  knot.webp + knot-l.webp + knot-r.webp + knot.json   the Raivat Heritage knot and its two tassels (≤ 250 KB in all)
+Festive Loom is our own collection, inspired by handloom weaving. Raivat Heritage is inspired by the Tangkhul Raivat Kachon.
 """
 import json
 import os
@@ -16,6 +17,9 @@ from PIL import Image, ImageFilter, ImageOps
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(HERE, "loom-src"), os.path.join(HERE, "public", "loom")
+# the knot picture: where the tassel layers are cut off (share of height), the cord x of each tassel (pivot), the knot's
+# middle (where the four flaps meet on the card). card.js / render.js read knot.json.
+KNOT = {"cut": 0.515, "lx": 0.37, "rx": 0.63, "cx": 0.5, "cy": 0.235}
 
 
 def save_webp(im, name, limit_kb, q=84):
@@ -75,9 +79,27 @@ def main():
     save_webp(tile, "tile-h.webp", 250)
     save_webp(tile.rotate(90, expand=True), "tile-v.webp", 250)
 
-    for name in ("sunrise", "ember"):
+    for name in ("sunrise", "ember", "heritage", "heritage-border"):
         fab = Image.open(os.path.join(SRC, f"loom-fabric-{name}.png")).convert("RGB")
         save_webp(ImageOps.fit(fab, (720, 1280), Image.LANCZOS), f"fabric-{name}.webp", 300, q=80)
+        if name.startswith("heritage"):                                  # a small swatch for the card pages
+            sw = fab.crop((0, fab.height * 0.30, fab.width, fab.height * 0.30 + fab.width)).resize((144, 144), Image.LANCZOS)
+            save_webp(sw, f"{name}-sw.webp", 20)
+
+    # Raivat Heritage bundle: the real knot, in three layers so the two tassels can swing on their own cords.
+    # Only the two cords cross the row at 52% of the picture, so the cut never runs through cloth.
+    knot = Image.open(os.path.join(SRC, "loom-knot-bundle.png")).convert("RGBA")
+    knot = knot.resize((480, round(knot.height * 480 / knot.width)), Image.LANCZOS)
+    w, h = knot.size
+    cut = round(h * KNOT["cut"])
+    top = knot.copy(); top.paste((0, 0, 0, 0), (0, cut + 2, w, h))
+    save_webp(top, "knot.webp", 120)
+    for side, box in (("l", (0, cut, w // 2, h)), ("r", (w // 2, cut, w, h))):
+        save_webp(knot.crop(box), f"knot-{side}.webp", 70)
+    with open(os.path.join(OUT, "knot.json"), "w", encoding="utf-8") as f:
+        json.dump(dict(KNOT, w=w, h=h), f, separators=(",", ":"))
+    kb = sum(os.path.getsize(os.path.join(OUT, n)) for n in ("knot.webp", "knot-l.webp", "knot-r.webp")) // 1024
+    print(f"  knot layers: {kb} KB in all")
 
 
 if __name__ == "__main__":
