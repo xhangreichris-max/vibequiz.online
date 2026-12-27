@@ -154,6 +154,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid #e7c98344;background:#ffffff06;border-radius:99px;padding:8px 14px;min-height:40px;font-size:15px}
 .chip.on{background:#e7c98326;border-color:#ecd291;color:#fff1cc}
+.chip.sub2{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-radius:18px;padding:7px 14px}
+.chip.sub2 small{font-size:12px;opacity:.78;font-style:italic;margin-top:2px}
 .tpls{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .tpls button{text-align:left;border:1px solid #e7c98333;background:#ffffff05;border-radius:12px;padding:10px 12px;font-style:italic;font-size:15px;line-height:1.35}
 .tpls button.on{border-color:#ecd291;background:#e7c9831a}
@@ -255,7 +257,7 @@ input[type=range]{width:100%;accent-color:#e7c983}
 .wrapl{position:absolute;inset:0;display:none;touch-action:none;cursor:grab}
 .wrapped .wrapl,.gone .wrapl{z-index:3}
 .gone .wrapl{pointer-events:none}
-.fb-sunrise{--fab:url("/newyear/loom/fabric-sunrise.webp")}.fb-ember{--fab:url("/newyear/loom/fabric-ember.webp")}
+.fb-sunrise{--fab:url("/newyear/loom/fabric-sunrise.webp")}.fb-ember{--fab:url("/newyear/loom/fabric-ember.webp")}.fb-heritage{--fab:url("/newyear/loom/fabric-heritage.webp")}.fb-heritage-border{--fab:url("/newyear/loom/fabric-heritage-border.webp")}
 /* the gold "FOR {name}" tag (HTML twin of the satin ribbon's SVG tag) */
 .ltag{position:absolute;padding:3% 4% 3.4%;min-width:26%;text-align:center;background:#0d0c0e;border:2px solid #d9b468;border-radius:8px;box-shadow:0 6px 16px #000a;transform:rotate(-8deg);transform-origin:20% 0;transition:transform .4s,opacity .6s}
 .ltag small{display:block;font-family:Cinzel,serif;font-size:calc(var(--W)*.028);letter-spacing:.2em;color:#e7c983}
@@ -320,6 +322,21 @@ input[type=range]{width:100%;accent-color:#e7c983}
 .gone .folds{opacity:0}
 .gone .knot,.gone .tas,.gone .bundle .ltag{opacity:0;transition:opacity .35s}
 .teaser .tas{animation:tasl 2.2s ease-in-out infinite}
+/* Raivat Heritage bundle: the real knot (knot.webp) with its two tassels as their own layers, each swinging on its cord.
+   Geometry from tools/make_loom.py KNOT: 480x753 picture, knot middle at (50%, 23.5%), tassels cut at 51.5%, cords at 37% / 63% */
+.hk{display:none;position:absolute;left:28%;top:calc(50% - var(--W) * .1622);width:44%;aspect-ratio:480/753;background:url("/newyear/loom/knot.webp") center/100% 100% no-repeat;z-index:6;filter:drop-shadow(0 12px 18px #000e) drop-shadow(0 0 3px #000c);transform-origin:50% 23.5%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.fb-heritage .hk{display:block}
+.fb-heritage .knot,.fb-heritage .tas{display:none}
+.ht{position:absolute;top:51.5%;width:50%;height:48.5%;background:center/100% 100% no-repeat;animation:htl 3.4s ease-in-out infinite}
+.tl{left:0;background-image:url("/newyear/loom/knot-l.webp");transform-origin:74% 0}
+.tr{right:0;background-image:url("/newyear/loom/knot-r.webp");transform-origin:26% 0;animation-delay:-1.5s}
+@keyframes htl{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
+.loose .hk{transform:scale(1.04)}
+.loose .ht{animation:hts .5s ease-in-out infinite}.loose .tr{animation-delay:-.25s}
+@keyframes hts{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+.gone .hk{opacity:0;transition:opacity .35s .1s}
+.fb-heritage .bundle .ltag{left:64%;top:calc(50% + var(--W) * .16)}
+@media (prefers-reduced-motion:reduce){.ht,.loose .ht{animation:none}}
 /* --- curtain: two cloth halves, warm light in the gap; they slide apart with a cloth wave --- */
 .wrapped.m-curtain .curtain,.gone.m-curtain .curtain{display:block}
 .ch{position:absolute;top:0;bottom:0;width:50.5%;background:var(--fab) no-repeat;background-size:200% 100%;box-shadow:0 0 22px #000a;transition:transform .2s}

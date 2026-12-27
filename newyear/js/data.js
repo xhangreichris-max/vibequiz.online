@@ -29,7 +29,8 @@ export const TEMPLATES = {
     'Cheers to 2027! May your coffee be strong and your Mondays be short.',
     'Another year older, none the wiser, still twice as fun. Happy New Year!',
     'I planned to be productive in 2027. Then I remembered there’s cake. Happy New Year!',
-    'May your Wi-Fi be fast, your battery last and your 2027 a blast!'],
+    'May your Wi-Fi be fast, your battery last and your 2027 a blast!',
+    'New year, same us. I checked, and there are still no refunds.'],
   Everyone: ['Wishing all of you a year full of health, laughter and good news. Happy New Year!',
     'Thank you for being part of my 2026. May 2027 be kind, bright and full of little joys.',
     'New year, same gratitude for the people around me. Cheers to all of you!'],
@@ -67,7 +68,10 @@ export const MODES = [
 export const MODE_IDS = MODES.map(m => m.id);
 export const WRAPS = ['ribbon', 'bundle', 'curtain', 'foil'];
 export const RIBBON_SETS = { satin: 'Satin', loom: 'Festive Loom' };
-export const FABRICS = { sunrise: 'Sunrise', ember: 'Ember' };
+export const FABRICS = { sunrise: 'Sunrise', ember: 'Ember', heritage: 'Raivat Heritage', 'heritage-border': 'Raivat Heritage' };
+// which cloth each wrapping offers (Raivat Heritage: the full cloth for the bundle, the bordered one for the curtain)
+export const FABRIC_FOR = { bundle: ['sunrise', 'ember', 'heritage'], curtain: ['sunrise', 'ember', 'heritage-border'] };
+export const FABRIC_NOTE = { heritage: 'inspired by the Tangkhul Raivat Kachon', 'heritage-border': 'inspired by the Tangkhul Raivat Kachon' };
 export const HINTS = { ribbon: 'PULL THE RIBBON · OR HOLD', bundle: 'TAP THE KNOT', curtain: 'SWIPE TO OPEN' };
 export const MUSIC_IDS = MUSIC.map(m => m.id);
 

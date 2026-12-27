@@ -61,7 +61,7 @@ export function Card(stageEl, opt = {}) {
   <canvas class="fx"></canvas>
   <div class="msg"><div class="yr" aria-label="2027"><span>2</span><span>0</span><span>2</span><span>7</span></div><svg class="hny" viewBox="0 0 760 130" role="img" aria-label="Happy New Year"><text x="380" y="100" text-anchor="middle">Happy New Year</text></svg>
   <div class="pf"><div class="pfi"><img alt="Photo"></div><div class="pcap"></div></div><div class="nm"></div><div class="note"></div><div class="fr"></div></div>
-  <div class="sweep"></div><div class="ribwrap"></div><div class="loomrib wrapl"><div class="lb lvt"></div><div class="lb lvb"></div><div class="lb lhl"></div><div class="lb lhr"></div><div class="lbow"><img alt="" src="/newyear/loom/bow.webp" decoding="async" draggable="false"></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="bundle wrapl"><div class="fl fb"><i class="fa"></i><i class="bk"></i></div><div class="fl fll"><i class="fa"></i><i class="bk"></i></div><div class="fl flr"><i class="fa"></i><i class="bk"></i></div><div class="fl ft"><i class="fa"></i><i class="bk"></i></div><svg class="folds" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#000" stroke-opacity=".45" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:6px;filter:blur(3px)"/><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#fff6dc" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke" transform="translate(0 -.25)"/></g></svg><div class="tas t1"><i></i></div><div class="tas t2"><i></i></div><div class="knot"></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="curtain wrapl"><div class="glow"></div><div class="flood"></div><div class="ch cl"></div><div class="ch cr"></div><div class="ltag"><small>FOR</small><b></b></div></div><canvas class="foil" aria-label="Gold foil: scratch to open"></canvas>
+  <div class="sweep"></div><div class="ribwrap"></div><div class="loomrib wrapl"><div class="lb lvt"></div><div class="lb lvb"></div><div class="lb lhl"></div><div class="lb lhr"></div><div class="lbow"><img alt="" src="/newyear/loom/bow.webp" decoding="async" draggable="false"></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="bundle wrapl"><div class="fl fb"><i class="fa"></i><i class="bk"></i></div><div class="fl fll"><i class="fa"></i><i class="bk"></i></div><div class="fl flr"><i class="fa"></i><i class="bk"></i></div><div class="fl ft"><i class="fa"></i><i class="bk"></i></div><svg class="folds" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#000" stroke-opacity=".45" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:6px;filter:blur(3px)"/><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#fff6dc" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke" transform="translate(0 -.25)"/></g></svg><div class="tas t1"><i></i></div><div class="tas t2"><i></i></div><div class="knot"></div><div class="hk" aria-hidden="true"><i class="ht tl"></i><i class="ht tr"></i></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="curtain wrapl"><div class="glow"></div><div class="flood"></div><div class="ch cl"></div><div class="ch cr"></div><div class="ltag"><small>FOR</small><b></b></div></div><canvas class="foil" aria-label="Gold foil: scratch to open"></canvas>
   <div class="hint"><span>PULL THE RIBBON · OR HOLD</span><i></i></div>
   <div class="cd" role="timer"><small>OPENS AT MIDNIGHT</small><b>00:00:00</b><p class="cdp"></p><button type="button" class="cdb"></button></div></div>`;
   const card = stageEl.firstChild, q = s => card.querySelector(s); C.card = card;
@@ -128,10 +128,10 @@ export function Card(stageEl, opt = {}) {
     setMode(c.mode);
     fit();
   };
-  // the wrapping classes: m-<wrap>, rs-<satin|loom>, fb-<sunrise|ember>, locked (midnight countdown over the wrapping)
+  // the wrapping classes: m-<wrap>, rs-<satin|loom>, fb-<sunrise|ember|heritage|heritage-border>, locked (midnight countdown over the wrapping)
   const setMode = m => {
     C.mode = m; const c = C.c || {};
-    card.className = card.className.replace(/\b(m|rs|fb)-\w+/g, '').trim() + ` m-${m} rs-${c.ribbon || 'satin'} fb-${c.fabric || 'sunrise'}`;
+    card.className = card.className.replace(/(^|\s)(m|rs|fb)-[\w-]+/g, ' ').trim() + ` m-${m} rs-${c.ribbon || 'satin'} fb-${c.fabric || 'sunrise'}`;
     C.pull = m === 'ribbon' && c.ribbon === 'loom' ? pullLoom : pullSatin;
     q('.hint span').textContent = HINTS[m] || '';
     loomTwinkles();
@@ -278,7 +278,7 @@ export function Card(stageEl, opt = {}) {
       const startOk = () => C.state === 'wrapped' && !C.locked && C.mode !== 'foil';
       el.addEventListener('pointerdown', e => {
         if (!startOk()) return; e.preventDefault();
-        dr = { x: e.clientX, y: e.clientY, p: 0, knot: !!e.target.closest('.knot, .tas, .bundle .ltag') };
+        dr = { x: e.clientX, y: e.clientY, p: 0, knot: !!e.target.closest('.knot, .tas, .hk, .bundle .ltag') };
         el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (_) {}
         A.ensure(); A.noise(0, 0.05, 0.4, 400, 900);
         clearTimeout(hold); hold = setTimeout(() => { if (dr && dr.p < 0.15) { dr = null; C.reveal(); } }, 650);
