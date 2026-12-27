@@ -40,8 +40,8 @@ a{color:#f0d9a0}
 .card .sweep{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,#fff3d6 50%,transparent 58%);opacity:0;pointer-events:none;mix-blend-mode:overlay}
 .card .sweep.go{animation:sweep 1.4s cubic-bezier(.3,.1,.2,1) forwards}
 @keyframes sweep{0%{opacity:0;transform:translateX(-70%)}20%{opacity:1}100%{opacity:0;transform:translateX(70%)}}
-/* the words are centred as one block in the safe area: top 6% … bottom 90% of the card (same rule as js/render.js) */
-.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:transform .6s ease-out;padding:calc(var(--W) * 1.7778 * .06) 0 calc(var(--W) * 1.7778 * .1)}
+/* the words are centred as one block in the safe area: top 6% … bottom 86% of the card (same rule as js/render.js) */
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:transform .6s ease-out;padding:calc(var(--W) * 1.7778 * .06) 0 calc(var(--W) * 1.7778 * .14)}
 .msg::before{content:"";position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity 1.4s}
 .open .msg::before{opacity:1}
 .msg>*{position:relative}
@@ -50,32 +50,58 @@ a{color:#f0d9a0}
 .hny{width:86%;margin-top:1%;visibility:hidden}
 .play .hny,.static .hny{visibility:visible}
 .hny text{font-family:"Great Vibes",cursive;font-size:96px;fill:var(--t1);fill-opacity:0;stroke:var(--t1);stroke-width:1.2;stroke-dasharray:900;stroke-dashoffset:900}
-.ph{position:relative;width:32%;aspect-ratio:1;margin-top:1%;opacity:0}
-.ph::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,var(--r1),var(--r2),var(--r3),var(--r2),var(--r1));animation:spin 6s linear infinite}
-.ph::after{content:"";position:absolute;inset:4%;border-radius:50%;background:#0b0a0b}
-.ph img{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;object-fit:cover;z-index:1}
-.nophoto .ph{display:none}
-.short .ph{width:36.8%}                                  /* a short message: the photo 15% larger */
+/* ---- photo layouts (card.js puts .pl-full | .pl-arch | .pl-polaroid on the card; js/photo.js places the image) ---- */
+.pfull,.pf{display:none}
+.pfull img,.pfi img{position:absolute;max-width:none}
+/* Full photo: the top ~52%, soft fades at the bottom and the sides so the card's corner decorations stay visible */
+.pl-full .pfull{display:block;position:absolute;left:0;top:0;width:100%;height:52%;overflow:hidden;opacity:0;transition:opacity 1s;
+  -webkit-mask-image:radial-gradient(66% 95% at 50% 24%,#000 40%,transparent 100%);mask-image:radial-gradient(66% 95% at 50% 24%,#000 40%,transparent 100%)}
+.pl-full .msg{justify-content:flex-start;padding-top:calc(var(--W) * 1.7778 * .38)}
+.pl-full .yr{font-size:calc(var(--W)*.17)}
+.pl-full .msg::before{top:26%;-webkit-mask-image:linear-gradient(transparent,#000 10%);mask-image:linear-gradient(transparent,#000 10%)}
+.static.pl-full .pfull,.play.pl-full .pfull,.teaser-open.pl-full .pfull{opacity:1}
+/* Arch: rounded-top 4:5 frame, ~52% wide, thin gold border, soft shadow */
+.pl-arch .pf,.pl-polaroid .pf{display:block;position:relative;margin-top:1.5%;opacity:0}
+.pl-arch .pf{width:52%}
+.pl-arch .pfi{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:50% 50% 0 0 / 38% 38% 0 0;border:2px solid var(--r2);box-shadow:0 10px 28px #0009}
+.short.pl-arch .pf{width:58%}
+.long.pl-arch .pf{width:44%}
+/* Polaroid: cream frame tilted -4°, gold tape, optional caption in Great Vibes */
+.pl-polaroid .pf{width:50%;padding:5% 5% 0;background:#fbf6ea;box-shadow:0 12px 30px #000a;transform:rotate(-4deg);border-radius:2px}
+.pl-polaroid .pf::before{content:"";position:absolute;left:33%;top:-5%;width:34%;height:9%;background:linear-gradient(90deg,#e9cf8fcc,#f7e4a8dd,#d9b468cc);transform:rotate(3deg);box-shadow:0 2px 6px #0004}
+.pl-polaroid .pfi{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#ddd}
+.pl-polaroid .pcap{height:calc(var(--W)*.1);display:flex;align-items:center;justify-content:center;font-family:"Great Vibes",cursive;font-size:calc(var(--W)*.055);color:#4a3a28;line-height:1}
+.short.pl-polaroid .pf{width:56%}
+.long.pl-polaroid .pf{width:42%}
+.pl-arch .yr,.pl-polaroid .yr{font-size:calc(var(--W)*.15)}
+.pl-arch .hny,.pl-polaroid .hny{width:72%}
+/* the maker's photo step: drag + pinch the photo inside its frame */
+.editph .pfull,.editph .pfi{pointer-events:auto;touch-action:none;cursor:grab}
 @keyframes spin{to{transform:rotate(360deg)}}
 .nm{font-family:Cinzel,serif;font-size:calc(var(--W)*.05);letter-spacing:.24em;color:var(--t2);margin-top:3%;opacity:0;max-width:90%;overflow-wrap:anywhere}
 .note{width:78%;font-style:italic;font-size:calc(var(--W)*.046);line-height:1.35;color:var(--t3);margin-top:1.5%;opacity:0;text-shadow:var(--tsh);white-space:pre-line;overflow-wrap:anywhere}
 .nophoto .note{font-size:calc(var(--W)*.054);margin-top:4%}
 .fr{font-family:"Great Vibes",cursive;font-size:calc(var(--W)*.07);color:var(--t2);margin-top:1%;opacity:0;max-width:90%;overflow-wrap:anywhere}
-.static .yr span,.static .ph,.static .nm,.static .note,.static .fr{opacity:1}.static .hny text{fill-opacity:1;stroke-dashoffset:0;stroke-width:.3}
+.static .yr span,.static .pf,.static .nm,.static .note,.static .fr{opacity:1}.static .hny text{fill-opacity:1;stroke-dashoffset:0;stroke-width:.3}
 .play .yr span{animation:stamp .7s cubic-bezier(.2,1.4,.4,1) forwards,shine 5s 1.6s ease-in-out infinite}
 .play .yr span:nth-child(2){animation-delay:.12s,1.72s}.play .yr span:nth-child(3){animation-delay:.24s,1.84s}.play .yr span:nth-child(4){animation-delay:.36s,1.96s}
 @keyframes stamp{0%{opacity:0;transform:translateY(-30%) scale(1.5);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
 @keyframes shine{0%,60%{background-position:100% 0}100%{background-position:-100% 0}}
 .play .hny text{animation:draw 2.2s 1.2s ease forwards}
 @keyframes draw{70%{stroke-dashoffset:0;fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1;stroke-width:.3}}
-.play .ph{animation:pop .9s 2.4s cubic-bezier(.2,1.3,.4,1) both}
+.play .pf{animation:pop .9s 2.4s cubic-bezier(.2,1.3,.4,1) both}
+.pl-polaroid.play .pf{animation:popTilt .9s 2.4s cubic-bezier(.2,1.3,.4,1) both}
+.static.pl-polaroid .pf{opacity:1}
+@keyframes popTilt{from{opacity:0;transform:rotate(-4deg) scale(.6)}to{opacity:1;transform:rotate(-4deg)}}
+.play.pl-full .pfull{transition-delay:.4s}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .play .nm{animation:up 1s 3.0s ease both}.play .note{animation:up 1.2s 3.4s ease both}.play .fr{animation:up 1s 4.1s ease both}
 .play.nophoto .nm{animation-delay:2.4s}.play.nophoto .note{animation-delay:2.8s}.play.nophoto .fr{animation-delay:3.5s}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* ribbon */
 svg.rib{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none;display:none}
-.wrapped.m-ribbon svg.rib,.wrapped.m-midnight svg.rib,.gone svg.rib{display:block}
+.wrapped.m-ribbon svg.rib,.gone.m-ribbon svg.rib{display:block}
+.rs-loom svg.rib{display:none!important}
 .rib g{transition:transform 1.1s cubic-bezier(.6,0,.2,1),opacity 1.1s ease}
 .wrapped svg.rib{cursor:grab}.gone svg.rib{pointer-events:none}
 .rib.drag .bow{transition:none}
@@ -85,14 +111,15 @@ svg.rib{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-
 .hint{position:absolute;left:50%;top:70%;transform:translateX(-50%);font-family:Cinzel,serif;font-size:calc(var(--W)*.036);letter-spacing:.22em;color:#f3dca0;text-shadow:0 2px 12px #000;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s;text-align:center}
 .hint i{display:block;margin:6px auto 0;width:2px;height:26px;background:linear-gradient(#f3dca0,transparent);animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(10px);opacity:1}}
-.live.wrapped.m-ribbon .hint{opacity:1}
+.live.wrapped:not(.locked):is(.m-ribbon,.m-bundle,.m-curtain) .hint{opacity:1}
+.m-bundle .hint{top:74%}.m-curtain .hint{top:78%}
 /* foil */
 canvas.foil{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;transition:opacity .8s}
 .wrapped.m-foil canvas.foil{display:block}
 .foil.fade{opacity:0;pointer-events:none}
 /* midnight */
 .cd{position:absolute;left:8%;right:8%;top:10%;text-align:center;padding:16px 10px 14px;border-radius:16px;background:#0b0a0cd8;border:1px solid #e7c98355;box-shadow:0 10px 40px #000a;display:none}
-.live.wrapped.m-midnight .cd{display:block}
+.live.wrapped.locked .cd{display:block;z-index:6}
 .cd small{font-family:Cinzel,serif;letter-spacing:.22em;font-size:11px;color:#e7c983}
 .cd b{display:block;font-family:Cinzel,serif;font-weight:500;font-size:calc(var(--W)*.12);line-height:1.15;background:linear-gradient(180deg,#fff3cf,#c99c4e);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .cd p{margin:2px 0 10px;font-style:italic;color:#f1e6cc;font-size:14px;line-height:1.3}
@@ -134,6 +161,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .up .pv{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid #e7c983;background:#0006}
 .up .pv:not([src]){display:none}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#subopts{margin:10px 0 4px}#subopts label{margin-top:0}
 .opts button{border:1px solid #e7c98333;background:#ffffff05;border-radius:14px;padding:12px 6px;min-height:84px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
 .opts button b{font-family:Cinzel,serif;font-weight:500;font-size:12px;letter-spacing:.06em;color:#f3dca0}
 .opts button svg{width:28px;height:28px}
@@ -221,3 +249,102 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .ad-cell .ad-slot{margin:0 auto}
 .ad-cell .ad-label{font-family:Cinzel,serif!important;color:var(--mute)}
 .ad-cell .ad-label{font-size:0!important}.ad-cell .ad-label::after{content:"Sponsored";font-size:10px;letter-spacing:.14em}
+input[type=range]{width:100%;accent-color:#e7c983}
+
+/* ================= Festive Loom: woven ribbon, cloth bundle, curtain (our own handloom-inspired textures) ========= */
+.wrapl{position:absolute;inset:0;display:none;touch-action:none;cursor:grab}
+.wrapped .wrapl,.gone .wrapl{z-index:3}
+.gone .wrapl{pointer-events:none}
+.fb-sunrise{--fab:url("/newyear/loom/fabric-sunrise.webp")}.fb-ember{--fab:url("/newyear/loom/fabric-ember.webp")}
+/* the gold "FOR {name}" tag (HTML twin of the satin ribbon's SVG tag) */
+.ltag{position:absolute;padding:3% 4% 3.4%;min-width:26%;text-align:center;background:#0d0c0e;border:2px solid #d9b468;border-radius:8px;box-shadow:0 6px 16px #000a;transform:rotate(-8deg);transform-origin:20% 0;transition:transform .4s,opacity .6s}
+.ltag small{display:block;font-family:Cinzel,serif;font-size:calc(var(--W)*.028);letter-spacing:.2em;color:#e7c983}
+.ltag b{display:block;font-family:"Great Vibes",cursive;font-weight:400;font-size:calc(var(--W)*.065);line-height:1.05;color:#f6e2ad;white-space:nowrap}
+.ltag::before{content:"";position:absolute;left:12%;top:-34%;width:2px;height:36%;background:linear-gradient(#d9b468,#8a6526);transform:rotate(18deg)}
+/* --- woven ribbon: 4 band pieces (tile repeated along each), the bow image, the tag --- */
+.wrapped.m-ribbon.rs-loom .loomrib,.gone.m-ribbon.rs-loom .loomrib{display:block}
+.lb{position:absolute;box-shadow:0 8px 18px #0008;transition:transform 1.1s cubic-bezier(.6,0,.2,1),opacity 1.1s}
+.lvt,.lvb{left:44%;width:12%;background:url("/newyear/loom/tile-v.webp") repeat-y center/100% auto}
+.lvt{top:-2%;height:52%}.lvb{top:50%;height:52%}
+.lhl,.lhr{top:calc(50% - var(--W) * .06);height:calc(var(--W) * .12);background:url("/newyear/loom/tile-h.webp") repeat-x center/auto 100%}
+.lhl{left:-2%;width:52%}.lhr{left:50%;width:52%}
+.lbow{position:absolute;left:24%;width:52%;top:calc(50% - var(--W) * .29);aspect-ratio:856/900;filter:drop-shadow(0 10px 14px #0009);transition:transform 1.4s cubic-bezier(.5,0,.6,1),opacity 1.2s .2s;transform-origin:50% 40%}
+.lbow img{width:100%;height:100%;display:block;pointer-events:none}
+.lbow .tw{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fffbe8 0,#ffe7a8aa 30%,transparent 70%);mix-blend-mode:screen;animation:twk 2s ease-in-out infinite;pointer-events:none}
+@keyframes twk{0%,100%{opacity:.1;transform:translate(-50%,-50%) scale(.6)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+.loomrib .ltag{left:55%;top:calc(50% + var(--W) * .16)}
+.drag .lbow,.drag .ltag{transition:none}
+.gone .lvt{transform:translateY(-130%) rotate(-4deg)}.gone .lvb{transform:translateY(130%) rotate(5deg)}
+.gone .lhl{transform:translateX(-130%) rotate(6deg)}.gone .lhr{transform:translateX(130%) rotate(-5deg)}
+.gone .lbow{transform:translateY(160%) rotate(38deg) scale(.7)!important;opacity:0}
+.gone .loomrib .ltag{transform:translateY(300%) rotate(30deg)!important;opacity:0}
+.teaser .lbow{animation:lsway 2.4s ease-in-out infinite}
+@keyframes lsway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(1.5%)}}
+/* --- cloth bundle: 4 flaps folded over the card (fabric outside, 15% darker underside), knot, 2 tassels, tag --- */
+.wrapped.m-bundle .bundle,.gone.m-bundle .bundle{display:block;perspective:1300px}
+.fl{position:absolute;inset:0;transform-style:preserve-3d}
+.fl i{position:absolute;inset:0;background:var(--fab) center/cover}
+.fl .bk{display:none}
+.fl i::after{content:"";position:absolute;inset:0;pointer-events:none}
+.ft,.ft i{clip-path:polygon(0 0,100% 0,50% 56%)}
+.fb,.fb i{clip-path:polygon(0 100%,100% 100%,50% 44%)}
+.fll,.fll i{clip-path:polygon(0 0,0 100%,58% 50%)}
+.flr,.flr i{clip-path:polygon(100% 0,100% 100%,42% 50%)}
+.ft .fa::after{background:linear-gradient(180deg,transparent 30%,#0006 56%)}
+.fb .fa::after{background:linear-gradient(0deg,#0000 40%,#0005 56%)}
+.fll .fa::after{background:linear-gradient(90deg,#0000 30%,#0007 58%)}
+.flr .fa::after{background:linear-gradient(270deg,#0000 30%,#0007 58%)}
+.ft{transform-origin:50% 0;z-index:4}.fb{transform-origin:50% 100%;z-index:1}.fll{transform-origin:0 50%;z-index:2}.flr{transform-origin:100% 50%;z-index:3}
+.knot{position:absolute;left:39%;top:calc(50% - var(--W) * .11);width:22%;aspect-ratio:1;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 36% 30%,#fff4,transparent 38%),radial-gradient(circle at 50% 62%,transparent 42%,#000a 100%),var(--fab) 30% 40%/260%;box-shadow:0 8px 18px #000a,inset 0 0 0 2px #0003;z-index:6;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.knot::before,.knot::after{content:"";position:absolute;top:12%;width:70%;height:76%;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 50%,transparent 40%,#0009 100%),var(--fab) 60% 30%/300%;box-shadow:0 4px 12px #0009;z-index:-1}
+.knot::before{left:-52%;transform:rotate(-28deg)}.knot::after{right:-52%;transform:rotate(28deg)}
+.tas{position:absolute;top:calc(50% + var(--W) * .03);width:3px;height:calc(var(--W) * .2);background:linear-gradient(#e9cf8f,#a07a3a);transform-origin:50% 0;z-index:5;animation:tasl 3s ease-in-out infinite}
+.t1{left:46%}.t2{left:54%;animation-delay:-1.3s}
+.tas i{position:absolute;left:50%;bottom:-48%;width:calc(var(--W) * .06);height:calc(var(--W) * .11);box-shadow:0 4px 8px #0008;transform:translateX(-50%);border-radius:40% 40% 10% 10%;background:repeating-linear-gradient(90deg,#b3242b 0 3px,#e9cf8f 3px 4px,#1e3a72 4px 7px,#e9cf8f 7px 8px)}
+@keyframes tasl{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+.bundle .ltag{left:58%;top:calc(50% + var(--W) * .1);z-index:7}
+.loose .knot{transform:scale(1.12) rotate(-12deg)}
+.loose .tas{animation:tasw .9s ease-in-out infinite}
+@keyframes tasw{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+/* unfold: top, then left, right, bottom (0.25 s apart), turning over with a slight sag, then sliding out and fading */
+.gone .ft{animation:unT 1.05s cubic-bezier(.4,0,.3,1) forwards}
+.gone .fll{animation:unL 1.05s .25s cubic-bezier(.4,0,.3,1) forwards}
+.gone .flr{animation:unR 1.05s .5s cubic-bezier(.4,0,.3,1) forwards}
+.gone .fb{animation:unB 1.05s .75s cubic-bezier(.4,0,.3,1) forwards}
+@keyframes unT{0%{transform:none;filter:none}45%{transform:rotateX(-80deg) skewX(2deg) scaleY(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateX(-170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateX(-178deg) translateY(25%);opacity:0;filter:brightness(.85)}}
+@keyframes unB{0%{transform:none;filter:none}45%{transform:rotateX(80deg) skewX(-2deg) scaleY(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateX(170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateX(178deg) translateY(-25%);opacity:0;filter:brightness(.85)}}
+@keyframes unL{0%{transform:none;filter:none}45%{transform:rotateY(80deg) skewY(2deg) scaleX(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateY(170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateY(178deg) translateX(25%);opacity:0;filter:brightness(.85)}}
+@keyframes unR{0%{transform:none;filter:none}45%{transform:rotateY(-80deg) skewY(-2deg) scaleX(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateY(-170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateY(-178deg) translateX(-25%);opacity:0;filter:brightness(.85)}}
+/* the fold lines between the flaps: a soft shadow and a thin highlight (drawn over the cloth, fade as it opens) */
+.folds{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:opacity .3s}
+.gone .folds{opacity:0}
+.gone .knot,.gone .tas,.gone .bundle .ltag{opacity:0;transition:opacity .35s}
+.teaser .tas{animation:tasl 2.2s ease-in-out infinite}
+/* --- curtain: two cloth halves, warm light in the gap; they slide apart with a cloth wave --- */
+.wrapped.m-curtain .curtain,.gone.m-curtain .curtain{display:block}
+.ch{position:absolute;top:0;bottom:0;width:50.5%;background:var(--fab) no-repeat;background-size:200% 100%;box-shadow:0 0 22px #000a;transition:transform .2s}
+.cl{left:0;background-position:0 0;transform-origin:0 0}.cr{right:0;background-position:100% 0;transform-origin:100% 0}
+.ch::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 9%,#0002 13%,#0000 17%);pointer-events:none}
+.drag .cl{transform:translateX(calc(var(--peek,0%) * -1))}
+.drag .cr{transform:translateX(var(--peek,0%))}
+.glow{position:absolute;left:calc(50% - var(--W) * .03);width:calc(var(--W) * .06);top:0;bottom:0;background:radial-gradient(50% 50% at 50% 50%,#ffe3a0,#ffb34d66 45%,transparent 75%);filter:blur(2px);animation:glw 2.6s ease-in-out infinite}
+@keyframes glw{0%,100%{opacity:.6}50%{opacity:1}}
+.flood{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 50%,#fff1cc,#ffcf7a99 40%,transparent 75%);opacity:0;pointer-events:none}
+.curtain .ltag{left:37%;top:calc(50% - var(--W) * .08);transform:rotate(-3deg);z-index:4}
+.gone .cl{animation:opL 1.1s cubic-bezier(.5,0,.3,1) forwards}
+.gone .cr{animation:opR 1.1s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes opL{0%{transform:none}35%{transform:translateX(-18%) skewY(1.5deg) scaleX(.94)}70%{transform:translateX(-70%) skewY(-1deg) scaleX(.82)}100%{transform:translateX(-112%) scaleX(.78);opacity:.2}}
+@keyframes opR{0%{transform:none}35%{transform:translateX(18%) skewY(-1.5deg) scaleX(.94)}70%{transform:translateX(70%) skewY(1deg) scaleX(.82)}100%{transform:translateX(112%) scaleX(.78);opacity:.2}}
+.gone .flood{animation:fld 1.2s ease-out forwards}
+@keyframes fld{0%{opacity:0;transform:scaleX(.05)}35%{opacity:1}100%{opacity:0;transform:scaleX(1.4)}}
+.gone .glow,.gone .curtain .ltag{opacity:0;transition:opacity .3s}
+.teaser .cl{animation:drp 4.2s ease-in-out infinite}.teaser .cr{animation:drp 4.2s -2.1s ease-in-out infinite}
+@keyframes drp{0%,100%{transform:skewY(0)}50%{transform:skewY(.6deg)}}
+/* reduced motion: the wrapping just fades away */
+@media (prefers-reduced-motion:reduce){.gone .wrapl,.gone svg.rib{opacity:0!important;transition:opacity .6s!important}}
+
+.gone .hint,.loose .hint{opacity:0!important}
+.rs-loom .hint{top:79%}
+/* the side flaps show the weave turned 90°, so the four folds read clearly (same cloth, no extra image) */
+.fll .fa,.flr .fa{background:none}
+.fll .fa::before,.flr .fa::before{content:"";position:absolute;left:50%;top:50%;width:177.8%;height:56.25%;transform:translate(-50%,-50%) rotate(90deg);background:var(--fab) center/cover}

@@ -58,14 +58,19 @@
      "#2c1e10",
      "#6e5b48",
      "#1a1209"
-    ]
+    ],
+    "set": "loom"
    },
    "fx": [
     "twinkle",
     "glitter",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "loom"
+   }
   },
   {
    "id": "02-champagne-pearl",
@@ -124,14 +129,19 @@
      "#6e5946",
      "#c6aa90",
      "#403429"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   }
   },
   {
    "id": "03-emerald-frost",
@@ -190,14 +200,19 @@
      "#081e14",
      "#3e5b4d",
      "#05110c"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "snow",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   }
   },
   {
    "id": "04-burgundy-velvet",
@@ -256,14 +271,19 @@
      "#210a0b",
      "#5f4142",
      "#130606"
-    ]
+    ],
+    "set": "loom"
    },
    "fx": [
     "twinkle",
     "glitter",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "loom"
+   }
   },
   {
    "id": "05-ivory-rose-gold",
@@ -322,14 +342,19 @@
      "#6b5346",
      "#c2a291",
      "#3f3129"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "snow",
     "shimmer"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   }
   },
   {
    "id": "06-midnight-stars",
@@ -388,7 +413,8 @@
      "#201913",
      "#5e554c",
      "#130f0b"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
@@ -396,7 +422,11 @@
     "bokeh",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   }
   },
   {
    "id": "07-silver-snow",
@@ -455,14 +485,19 @@
      "#736458",
      "#cdb9a8",
      "#433a33"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "snow",
     "shimmer"
-   ]
+   ],
+   "wrap": {
+    "reveal": "curtain",
+    "fabric": "ember"
+   }
   },
   {
    "id": "08-champagne-toast",
@@ -521,7 +556,8 @@
      "#27180c",
      "#675343",
      "#170e07"
-    ]
+    ],
+    "set": "loom"
    },
    "fx": [
     "twinkle",
@@ -529,7 +565,11 @@
     "bokeh",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "loom"
+   }
   },
   {
    "id": "09-midnight-clock",
@@ -588,7 +628,8 @@
      "#302013",
      "#735e4c",
      "#1c130b"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
@@ -596,7 +637,11 @@
     "bokeh",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   }
   },
   {
    "id": "10-golden-fireworks",
@@ -655,7 +700,8 @@
      "#2e1f12",
      "#705d4b",
      "#1b120a"
-    ]
+    ],
+    "set": "loom"
    },
    "fx": [
     "twinkle",
@@ -663,7 +709,11 @@
     "bokeh",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "loom"
+   }
   },
   {
    "id": "11-evergreen-lantern",
@@ -722,14 +772,19 @@
      "#231b0e",
      "#625645",
      "#150f08"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "snow",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "sunrise"
+   }
   },
   {
    "id": "12-rose-romance",
@@ -787,14 +842,19 @@
      "#604435",
      "#b48e7a",
      "#38281f"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "satin"
+   }
   },
   {
    "id": "13-ruby-lantern",
@@ -853,14 +913,19 @@
      "#250c0a",
      "#654441",
      "#160706"
-    ]
+    ],
+    "set": "loom"
    },
    "fx": [
     "twinkle",
     "glitter",
     "snow",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "ribbon",
+    "ribbon": "loom"
+   }
   },
   {
    "id": "14-peacock-royal",
@@ -919,14 +984,19 @@
      "#292111",
      "#6a5f4a",
      "#18130a"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "bundle",
+    "fabric": "ember"
+   }
   },
   {
    "id": "15-ivory-evergreen",
@@ -985,14 +1055,19 @@
      "#5d4731",
      "#af9275",
      "#362a1d"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "snow",
     "shimmer"
-   ]
+   ],
+   "wrap": {
+    "reveal": "curtain",
+    "fabric": "ember"
+   }
   },
   {
    "id": "16-marigold-glow",
@@ -1051,14 +1126,19 @@
      "#603f23",
      "#b38761",
      "#382514"
-    ]
+    ],
+    "set": "satin"
    },
    "fx": [
     "twinkle",
     "glitter",
     "shimmer",
     "parallax"
-   ]
+   ],
+   "wrap": {
+    "reveal": "curtain",
+    "fabric": "sunrise"
+   }
   }
  ]
 }

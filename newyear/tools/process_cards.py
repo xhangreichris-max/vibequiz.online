@@ -43,6 +43,12 @@ def main():
             shutil.rmtree(os.path.join(CARDS, c["id"]), ignore_errors=True)
             print(f"  removed {c['id']}")
     man["cards"] = sorted([c for c in man["cards"] if c["id"] in ids], key=lambda c: ids.index(c["id"]))
+    # the default wrapping (Festive Loom ribbon, cloth bundle, curtain, satin) from cards_src.json; ribbon.set mirrors it
+    by = {e["id"]: e for e in spec}
+    for c in man["cards"]:
+        w = by[c["id"]].get("wrap") or {"reveal": "ribbon", "ribbon": "satin"}
+        c["wrap"] = w
+        c.setdefault("ribbon", {})["set"] = w.get("ribbon", "satin") if w.get("reveal") == "ribbon" else "satin"
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1, ensure_ascii=False)
         f.write("\n")

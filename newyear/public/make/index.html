@@ -44,11 +44,19 @@
     <div class="step" data-s="3">
       <h2>Add a photo</h2><p class="sub">Optional. It appears in a gold frame.</p>
       <div class="up"><img class="pv" id="pv" alt="Your photo"><label class="btn" for="file">Upload photo</label><input type="file" id="file" accept="image/*" hidden><button class="btn" id="nophoto" type="button">No photo</button></div>
+      <div id="phOpts" hidden>
+        <label id="layL">Photo style</label>
+        <div class="chips" id="layout" role="group" aria-labelledby="layL"><button type="button" class="chip" data-l="full">Full photo</button><button type="button" class="chip" data-l="arch">Arch</button><button type="button" class="chip" data-l="polaroid">Polaroid</button></div>
+        <p class="sub" id="sharpNote" hidden style="margin:8px 0 0">For Full photo, choose a sharper photo.</p>
+        <div id="capBox" hidden><label for="cap">Caption under the photo (optional)</label><input type="text" id="cap" maxlength="24" placeholder="e.g. Summer 2026" autocomplete="off"></div>
+        <label for="zoom">Zoom · drag the photo on the card to move it</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+      </div>
       <p class="sub" style="margin:10px 0 0">Your photo is uploaded only when you create the card, so it can show in their link.</p>
     </div>
     <div class="step" data-s="4">
       <h2>How should it open?</h2><p class="sub">Try it on the card above, then choose the music.</p>
       <div class="opts" id="opts"></div>
+      <div id="subopts" hidden><label id="subL">Ribbon</label><div class="chips" role="group" aria-labelledby="subL"></div></div>
       <div class="mus" id="mus"></div>
     </div>
   </div>
