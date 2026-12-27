@@ -1,9 +1,9 @@
 {
- "_": "New Year wallpapers page (/newyear/wallpapers/). text_at: where 'Happy New Year 2027' sits when the card's middle isn't free (cx, cy = share of width / height). extra: designs that are not cards (plain only). groups: the order on the page. Images: tools/make_textures.py, then tools/make_wallpapers.mjs.",
+ "_": "New Year wallpapers page (/newyear/wallpapers/). text_at: where 'Happy New Year 2027' sits when the card's middle isn't free (cx, cy = share of width / height). extra: designs that are not cards (plain only). groups: the order on the page. Images: tools/make_textures.py (plain-dark) and tools/make_loom_boards.py (festive-loom, from our fabrics in loom-src/), then tools/make_wallpapers.mjs.",
  "text_at": {"08-champagne-toast": {"cy": 0.4, "cx": 0.48}, "04-burgundy-velvet": {"cx": 0.43}, "03-emerald-frost": {"cx": 0.49}, "09-midnight-clock": {"cy": 0.5}},
  "extra": [
   {"id": "plain-dark", "name": "Plain Dark Velvet", "alt": "Plain dark phone wallpaper: black velvet with one fine gold cord", "about": "Black velvet and one fine gold cord. No year and no message, so it works all year and keeps your clock easy to read.", "card": "01-black-gold-crystal"},
-  {"id": "festive-loom", "name": "Festive Loom", "alt": "Boho phone wallpaper: handwoven cloth look in burgundy, emerald, black and gold", "about": "Our own woven pattern in burgundy, emerald, black and gold, with thread texture and no text. The top stays calm for your clock.", "card": "04-burgundy-velvet"}
+  {"id": "festive-loom", "name": "Festive Loom: Raivat Heritage", "alt": "Phone wallpaper: black handwoven cloth with white, gold and red motifs and a red border, darker at the top for the clock", "about": "Black handwoven cloth with white, gold and red motifs, inspired by the Tangkhul Raivat Kachon. No text, and the top is darker so your clock is easy to read.", "card": "04-burgundy-velvet"}
  ],
  "about": {
   "01-black-gold-crystal": "Soft black with a satin bow, crystal and warm gold lights.",

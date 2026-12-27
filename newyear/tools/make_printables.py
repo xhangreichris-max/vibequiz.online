@@ -9,6 +9,7 @@ Local only (the deploy just copies the files): pip install reportlab fonttools b
 """
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 
@@ -29,6 +30,7 @@ FONTS = os.path.join(NY, "..", "xmas", "public", "fonts")
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(PRE, exist_ok=True)
 TMP = tempfile.mkdtemp()
+LOOM_CROPS = lambda h, b: (round(h * 0.47), round(h * 0.70) - b // 2)   # two bands of the Sunrise cloth, no fringe
 D = json.load(open(os.path.join(NY, "data", "vision.json"), encoding="utf-8"))
 W, H = 210 * mm, 297 * mm
 GOLD = [HexColor(c) for c in ("#8a6526", "#f7e4a8", "#c79a4c", "#fff6d8", "#b98d43", "#e9cc86", "#9a7230")]
@@ -184,10 +186,10 @@ def loom():
     head(c, "FESTIVE LOOM WORD CARDS")
     M, G = 12 * mm, 3 * mm
     cw, ch = (W - 2 * M - G) / 2, (H - 26 * mm - 3 * G) / 4
-    im = Image.open(os.path.join(HERE, "_src", "festive-loom.png")).convert("RGB")
+    im = Image.open(os.path.join(HERE, "_src", "loom-sunrise.png")).convert("RGB")        # our Sunrise fabric (make_loom_boards.py)
     a, b = im.width, round(im.width * ch / cw)
     crops = []
-    for j, top in enumerate((im.height - b - 10, 690)):
+    for j, top in enumerate(LOOM_CROPS(im.height, b)):
         p = os.path.join(TMP, f"loom{j}.jpg")
         im.crop((0, top, a, top + b)).save(p, quality=90)
         crops.append(p)
@@ -204,6 +206,9 @@ def loom():
 
 def preview(pdf, name, width, page=1, png=None):
     base = os.path.join(TMP, "p")
+    if not shutil.which("pdftoppm"):                       # no poppler here: keep the preview that is there
+        print("pdftoppm not found, preview kept:", name)
+        return
     subprocess.run(["pdftoppm", "-r", "300", "-png", "-f", str(page), "-l", str(page), "-singlefile", os.path.join(OUT, pdf), base], check=True)
     im = Image.open(base + ".png").convert("RGB")
     if png:
@@ -211,13 +216,14 @@ def preview(pdf, name, width, page=1, png=None):
     im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(os.path.join(PRE, name), quality=82, method=6)
 
 
-words()
-cards("2027-vision-board-quote-cards.pdf", "30 quote cards for a 2027 vision board (free printable)", "2027 QUOTE CARDS", D["quotes"], "KEBIC")
-cards("2027-funny-goals-cards.pdf", "Honest 2027 goals (free printable)", "HONEST 2027 GOALS", D["funny"], "IKCBE")
-loom()
-preview("2027-vision-board-words.pdf", "word-sheet.webp", 640, png="2027-vision-board-words.png")
-preview("festive-loom-word-cards.pdf", "loom-cards.webp", 640)
-# the square card behind "Save as image" for the loom words
-Image.open(os.path.join(HERE, "_src", "loom-card.png")).convert("RGB").save(os.path.join(NY, "public", "vision-board", "loom-card.jpg"), quality=86, optimize=True, progressive=True)
-for f in sorted(os.listdir(OUT)):
-    print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, "KB")
+if __name__ == "__main__":
+    words()
+    cards("2027-vision-board-quote-cards.pdf", "30 quote cards for a 2027 vision board (free printable)", "2027 QUOTE CARDS", D["quotes"], "KEBIC")
+    cards("2027-funny-goals-cards.pdf", "Honest 2027 goals (free printable)", "HONEST 2027 GOALS", D["funny"], "IKCBE")
+    loom()
+    preview("2027-vision-board-words.pdf", "word-sheet.webp", 640, png="2027-vision-board-words.png")
+    preview("festive-loom-word-cards.pdf", "loom-cards.webp", 640)
+    # the square card behind "Save as image" for the loom words
+    Image.open(os.path.join(HERE, "_src", "loom-card.png")).convert("RGB").save(os.path.join(NY, "public", "vision-board", "loom-card.jpg"), quality=86, optimize=True, progressive=True)
+    for f in sorted(os.listdir(OUT)):
+        print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, "KB")

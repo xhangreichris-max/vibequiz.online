@@ -1,4 +1,6 @@
-"""make_textures.py: the two New Year designs that are not card art, painted from scratch (numpy + Pillow, no source image):
+"""NOTE 27 Dec: festive-loom.png and loom-card.png are now made by make_loom_boards.py from our own fabrics (loom-src/);
+this tool now writes only plain-dark.png (weave() and loom_card() are kept for reference).
+make_textures.py: the two New Year designs that are not card art, painted from scratch (numpy + Pillow, no source image):
   _src/plain-dark.png    black velvet folds with one fine gold cord (no pine, no baubles, no year)
   _src/festive-loom.png  "Festive Loom": an original handwoven pattern (burgundy, emerald, black, gold, ivory). The bands
                          are plain geometry made up for this site: stepped diamonds, chevrons, checks and dashes. It does
@@ -7,6 +9,7 @@
 Then run make_wallpapers.mjs.   python newyear/tools/make_textures.py
 """
 import os
+import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -168,5 +171,6 @@ def loom_card(W=1080):
 
 
 if __name__ == "__main__":
-    save(velvet(), "plain-dark.png"); save(weave(1080, 1920), "festive-loom.png"); save(loom_card(), "loom-card.png")
+    save(velvet(), "plain-dark.png")
+    print("Festive Loom pictures: run make_loom_boards.py")
     print("ok")

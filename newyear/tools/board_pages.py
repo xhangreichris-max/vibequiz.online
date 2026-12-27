@@ -132,8 +132,8 @@ def vision(base, cards):
 <div><h3>Put on the table</h3><ul><li>One word sheet and one sheet of card per person</li><li>Old magazines, scissors and glue sticks</li><li>Pens, tape and a few printed photos</li><li>Snacks that don&rsquo;t leave crumbs on the glue</li></ul></div>
 <div><h3>Run the evening</h3><ol><li>Phones away. Everyone writes three things they want more of.</li><li>Cut first, for 40 minutes. Don&rsquo;t glue yet.</li><li>Lay it all out, take half of it off, then glue.</li><li>Go round the table: one word each, and why.</li><li>Take a photo of your board and make it your lock screen.</li></ol></div></div></section>
 {ad("ny-vb-mid")}
-<section id="festive-loom"><h2 class="sec">Festive Loom word cards</h2><p class="lead">A warmer, handwoven look for a boho board, a journal page or a frame on your desk. The pattern is our own.</p>
-<div class="sheet"><img src="{pv}loom-cards.webp" alt="Printable word cards on a handwoven pattern in burgundy, emerald, black and gold" width="640" height="905" loading="lazy" decoding="async">
+<section id="festive-loom"><h2 class="sec">Festive Loom word cards</h2><p class="lead">A warmer, handwoven look for a boho board, a journal page or a frame on your desk, on our Festive Loom Sunrise cloth.</p>
+<div class="sheet"><img src="{pv}loom-cards.webp" alt="Printable word cards on handwoven striped cloth in cream, red, blue, ochre and green" width="640" height="905" loading="lazy" decoding="async">
 <div class="two solo"><a class="btn pri" href="{F}festive-loom-word-cards.pdf" download>Print the 8 cards (PDF)</a></div></div>
 <ul class="quotes loomq" style="margin-top:24px">{loom}</ul></section>
 <section id="funny"><h2 class="sec">Honest goals for real people</h2><p class="lead">Pin one between the serious ones, or send it to the friend it describes.</p>
