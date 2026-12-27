@@ -10,6 +10,8 @@ import { asset, twinkle } from './cards.js';
 import { photoRect } from './photo.js';
 
 export const VIDEO_SECONDS = 10, REVEAL = 1.0;
+// seconds the card opens later than with the satin ribbon (the cloth bundle unfolds four flaps, the curtain parts)
+export const WRAP_EXTRA = { ribbon: 0, foil: 0, curtain: 0.5, bundle: 1.3 };
 const BOOMS = [[2.9, 0.3, 0.17, 1.1], [3.5, 0.75, 0.13, 1], [4.2, 0.5, 0.08, 0.8], [5.3, 0.2, 0.22, 0.9], [6.0, 0.8, 0.2, 0.9]];
 export const boomTimes = BOOMS.map(b => b[0]);
 
@@ -30,6 +32,11 @@ export async function prepare(card, cfg, photoSrc) {
   R.bursts = BOOMS.map(([tb, xf, yf, b]) => ({ tb, xf, yf, c: r() < 0.5 ? '247,214,140' : '255,240,205', p: Array.from({ length: Math.round(70 * b) }, (_, i) => { const ang = i / Math.round(70 * b) * 6.283 + r() * 0.1; const s = (2.2 + r() * 1.6) * b; return { vx: Math.cos(ang) * s, vy: Math.sin(ang) * s, d: 0.009 + r() * 0.006, r: 1.1 + r() * 1.2 }; }) }));
   R.dust = Array.from({ length: 140 }, () => { const a = r() * 6.283, s = r() * 6; return { vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, d: 0.006 + r() * 0.012, r: 0.6 + r() * 2.2, c: r() < 0.2 ? '255,250,235' : '240,205,130' }; });
   R.tws = R.tw.map(p => ({ x: p[0], y: p[1], r: p[2], b: p[3], s: 0.8 + r() * 1.6, ph: r() * 6.28 }));
+  // the wrapping (Festive Loom textures only when needed) and how much later the card opens behind it
+  R.wrap = cfg.mode || 'ribbon';
+  if (R.wrap === 'ribbon' && cfg.ribbon === 'loom') [R.bow, R.th, R.tv] = await Promise.all(['bow', 'tile-h', 'tile-v'].map(n => load(`/newyear/loom/${n}.webp`)));
+  if (R.wrap === 'bundle' || R.wrap === 'curtain') R.fab = await load(`/newyear/loom/fabric-${cfg.fabric || (R.wrap === 'curtain' ? 'ember' : 'sunrise')}.webp`);
+  R.extra = WRAP_EXTRA[R.wrap] || 0;
   return R;
 }
 
@@ -249,19 +256,122 @@ function endFrame(c, W, H, a) {
 }
 
 /* ---------- frames ---------- */
+/* ---------- the other wrappings (same looks as the live card: ny.css Festive Loom) ---------- */
+function drawTag(c, W, x, y, name, rot = -8) {                 // the gold "FOR {name}" tag
+  const w = W * 0.27, h = W * 0.13;
+  c.save(); c.translate(x, y); c.rotate(rot * Math.PI / 180);
+  c.strokeStyle = '#b68e47'; c.lineWidth = Math.max(1.5, W * 0.004); c.beginPath(); c.moveTo(w * 0.12, 0); c.lineTo(w * 0.05, -h * 0.4); c.stroke();
+  c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = W * 0.03; c.fillStyle = '#0d0c0e';
+  c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, h, W * 0.016); else c.rect(0, 0, w, h); c.fill(); c.shadowColor = 'transparent';
+  c.strokeStyle = '#d9b468'; c.stroke();
+  c.textAlign = 'center'; c.fillStyle = '#e7c983'; c.font = `500 ${W * 0.028}px Cinzel, serif`; c.fillText('FOR', w / 2, h * 0.36);
+  c.fillStyle = '#f6e2ad'; c.font = `${W * 0.06}px "Great Vibes", cursive`; c.fillText(name, w / 2, h * 0.84); c.restore();
+}
+const tagName = R => (R.cfg.who === 'all' ? 'You' : (R.cfg.to || 'You'));
+function coverImg(c, img, x, y, w, h) { const k = Math.max(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k; c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+function loomRibbon(c, R, W, H, p, sway) {                    // woven bands (tile repeated along each) + the bow image
+  if (p >= 1 || !R.th) return;
+  const e = ease(p), T = W * 0.12, k = T / R.th.height, fly = 1.3 * e;
+  const band = (img, x, y, w, h, vertical, dx, dy, rot) => {
+    c.save(); c.translate(x + w / 2 + dx, y + h / 2 + dy); c.rotate(rot * e * Math.PI / 180);
+    const pat = c.createPattern(img, 'repeat'); pat.setTransform(new DOMMatrix().scale(vertical ? T / img.width : k));
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = W * 0.04; c.shadowOffsetY = W * 0.02; c.fillStyle = pat;
+    c.translate(-w / 2, -h / 2); c.fillRect(0, 0, w, h); c.restore();
+  };
+  band(R.tv, W * 0.44, -H * 0.02, T, H * 0.52, true, 0, -H * fly, -4); band(R.tv, W * 0.44, H * 0.5, T, H * 0.52, true, 0, H * fly, 5);
+  band(R.th, -W * 0.02, H / 2 - T / 2, W * 0.52, T, false, -W * fly, 0, 6); band(R.th, W * 0.5, H / 2 - T / 2, W * 0.52, T, false, W * fly, 0, -5);
+  const bw = W * 0.52, bh = bw * R.bow.height / R.bow.width, bx = W * 0.24, by = H / 2 - W * 0.29;
+  c.save(); c.globalAlpha = 1 - e; c.translate(bx + bw / 2, by + bh * 0.4 + bh * 1.6 * e); c.rotate((38 * e + sway) * Math.PI / 180); c.scale(1 - 0.3 * e, 1 - 0.3 * e);
+  c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = W * 0.04; c.shadowOffsetY = W * 0.025; c.drawImage(R.bow, -bw / 2, -bh * 0.4, bw, bh); c.restore();
+  if (e < 1) { c.save(); c.globalAlpha = 1 - e; drawTag(c, W, W * 0.55, H / 2 + W * 0.16 + H * e, tagName(R), -8 + 38 * e); c.restore(); }
+}
+function bundleWrap(c, R, W, H, t, sway) {                    // t: seconds since the reveal began (< 0 = still tied)
+  if (!R.fab) return;
+  const flaps = [                                              // draw order: bottom, left, right, top; [points, hinge axis, start]
+    { pts: [[0, H], [W, H], [W / 2, H * 0.44]], ax: 'y', hx: 0, hy: H, at: 0.75 },
+    { pts: [[0, 0], [0, H], [W * 0.58, H / 2]], ax: 'x', hx: 0, hy: 0, at: 0.25 },
+    { pts: [[W, 0], [W, H], [W * 0.42, H / 2]], ax: 'x', hx: W, hy: 0, at: 0.5 },
+    { pts: [[0, 0], [W, 0], [W / 2, H * 0.56]], ax: 'y', hx: 0, hy: 0, at: 0 }];
+  const t0 = t - 0.38;
+  for (const f of flaps) {
+    const q = clamp((t0 - f.at) / 1.05); if (q >= 1) continue;
+    const turn = clamp(q / 0.8), sc = Math.cos(turn * Math.PI), fade = clamp((q - 0.8) / 0.2);
+    c.save(); c.globalAlpha = 1 - fade;
+    if (f.ax === 'y') { c.translate(0, f.hy); c.scale(1, sc); c.translate(0, -f.hy); } else { c.translate(f.hx, 0); c.scale(sc, 1); c.translate(-f.hx, 0); }
+    const path = new Path2D(); path.moveTo(...f.pts[0]); path.lineTo(...f.pts[1]); path.lineTo(...f.pts[2]); path.closePath();
+    c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = W * 0.04; c.fillStyle = '#000'; c.fill(path); c.restore();
+    c.save(); c.clip(path);
+    if (f.ax === 'x') { c.save(); c.translate(W / 2, H / 2); c.rotate(Math.PI / 2); coverImg(c, R.fab, -H / 2, -W / 2, H, W); c.restore(); }   // side flaps: the weave turned 90°
+    else coverImg(c, R.fab, 0, 0, W, H);
+    const [cx, cy] = f.pts[2], g = c.createLinearGradient(f.ax === 'y' ? 0 : f.hx, f.ax === 'y' ? f.hy : 0, f.ax === 'y' ? 0 : cx, f.ax === 'y' ? cy : 0);
+    g.addColorStop(0.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (sc < 0) { c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(0, 0, W, H); }           // the underside: 15% darker
+    c.restore(); c.restore();
+  }
+  const gone = clamp((t0 - 0.0) / 0.35); if (gone >= 1) return;
+  const loose = clamp(t / 0.38), kx = W / 2, ky = H / 2, kr = W * 0.09 * (1 + 0.12 * loose);
+  c.save(); c.globalAlpha = 1 - gone;
+  for (const [ox, sgn] of [[-0.46, -1], [0.54, 1]]) {         // the tassels swing
+    const ang = (t >= 0 ? 16 * Math.sin(t * 7) : 4 * Math.sin(sway * 2 + ox * 3)) * Math.PI / 180;
+    c.save(); c.translate(W * (0.5 + ox * 0.17), ky + W * 0.02); c.rotate(ang);
+    c.strokeStyle = '#d9b468'; c.lineWidth = Math.max(1.5, W * 0.004); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, W * 0.2); c.stroke();
+    const tw = W * 0.045, th = W * 0.09; for (let i = 0; i < 6; i++) { c.fillStyle = ['#b3242b', '#e9cf8f', '#1e3a72', '#e9cf8f', '#b3242b', '#1e3a72'][i]; c.fillRect(-tw / 2 + i * tw / 6, W * 0.2, tw / 6, th); }
+    c.restore();
+  }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = W * 0.04;
+  for (const [ex, rot] of [[-kr * 1.0, -0.42], [kr * 1.0, 0.42]]) { c.save(); c.translate(kx + ex, ky); c.rotate(rot); c.beginPath(); c.ellipse(0, 0, kr * 0.62, kr * 0.42, 0, 0, 7); c.clip(); coverImg(c, R.fab, -kr, -kr, kr * 2, kr * 2); c.restore(); }
+  c.beginPath(); c.arc(kx, ky, kr, 0, 7); c.clip(); coverImg(c, R.fab, kx - kr * 3, ky - kr * 3, kr * 6, kr * 6);
+  const sh = c.createRadialGradient(kx - kr * 0.3, ky - kr * 0.35, 0, kx, ky, kr); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = sh; c.fillRect(kx - kr, ky - kr, kr * 2, kr * 2);
+  c.restore();
+  drawTag(c, W, W * 0.56, ky + W * 0.12, tagName(R), -8);
+  c.restore();
+}
+function curtainWrap(c, R, W, H, p, sway) {                    // two halves part with a cloth wave; warm light floods
+  if (p >= 1 || !R.fab) return;
+  const e = ease(p), dx = e * W * 0.62, sk = Math.sin(p * Math.PI) * 0.03 + (p ? 0 : 0.006 * Math.sin(sway * 1.5)), sx = 1 - 0.22 * e;
+  if (p === 0) { const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.05); g.addColorStop(0, 'rgba(255,227,160,.95)'); g.addColorStop(1, 'rgba(255,179,77,0)'); c.save(); c.scale(1, H / (W * 0.1)); c.fillStyle = g; c.fillRect(W * 0.44, 0, W * 0.12, W * 0.1); c.restore(); }
+  for (const side of [-1, 1]) {
+    c.save(); c.globalAlpha = 1 - 0.8 * clamp((p - 0.7) / 0.3);
+    const hx = side < 0 ? 0 : W; c.translate(hx + side * -0 + (side < 0 ? -dx : dx), 0); c.transform(sx, side * sk, 0, 1, 0, 0);
+    c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = W * 0.05;
+    const sw = R.fab.width / 2, x0 = side < 0 ? 0 : -W * 0.505;
+    c.drawImage(R.fab, side < 0 ? 0 : sw, 0, sw, R.fab.height, x0, 0, W * 0.505, H);
+    c.restore();
+  }
+  if (p > 0) { const a = Math.sin(clamp(p / 0.9) * Math.PI), g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.7); g.addColorStop(0, `rgba(255,241,204,${a})`); g.addColorStop(0.4, `rgba(255,207,122,${0.6 * a})`); g.addColorStop(1, 'rgba(255,207,122,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  if (p < 0.2) { c.save(); c.globalAlpha = 1 - p / 0.2; drawTag(c, W, W * 0.37, H / 2 - W * 0.08, tagName(R), -3); c.restore(); }
+}
+function foilWrap(c, R, W, H, p) {
+  if (p >= 1) return;
+  c.save(); c.globalAlpha = 1 - ease(p);
+  const g = c.createLinearGradient(0, 0, W, H); [['#7a5a22', 0], ['#e9cf8f', 0.25], ['#b48a42', 0.45], ['#fbecc0', 0.6], ['#9a7230', 0.8], ['#e3c27e', 1]].forEach(([col, o]) => g.addColorStop(o, col));
+  c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(70,45,12,.85)'; c.textAlign = 'center';
+  c.font = `${W * 0.05}px Cinzel, serif`; c.fillText(R.cfg.who === 'all' ? 'A WISH FOR' : 'A GIFT FOR', W / 2, H * 0.4);
+  c.font = `${W * 0.13}px "Great Vibes", cursive`; c.fillText(tagName(R), W / 2, H * 0.5); c.restore();
+}
+/** the closed wrapping (t < REVEAL) and its opening, by kind; sway = a gentle idle movement (teaser) */
+function drawWrap(c, R, W, H, t, sway = 0) {
+  const s0 = t - REVEAL;
+  if (R.wrap === 'bundle') return bundleWrap(c, R, W, H, s0 < 0 ? -1 : s0, sway);
+  if (R.wrap === 'curtain') return curtainWrap(c, R, W, H, s0 < 0 ? 0 : clamp(s0 / 1.1), sway);
+  if (R.wrap === 'foil') return foilWrap(c, R, W, H, s0 < 0 ? 0 : clamp(s0 / 0.8));
+  if (R.cfg.ribbon === 'loom' && R.th) return loomRibbon(c, R, W, H, clamp(s0 / 1.1), sway);
+  return ribbon(c, R, W, H, clamp(s0 / 1.1), sway);
+}
+
 export function drawCard(c, W, H, R, t, { video = false, compact = false } = {}) {
-  const z = 1 + 0.04 * clamp(t / VIDEO_SECONDS);
+  const z = 1 + 0.04 * clamp(t / VIDEO_SECONDS), tc = t - (R.extra || 0);    // tc: the card's own time (after its wrapping)
   cover(c, R.bg, W, H, z);
-  const open = clamp((t - REVEAL - 0.2) / 1.2);
+  const open = clamp((tc - REVEAL - 0.2) / 1.2);
   if (open < 1) { c.fillStyle = `rgba(0,0,0,${0.3 * (1 - open)})`; c.fillRect(0, 0, W, H); }
-  fullPhoto(c, R, W, H, clamp((t - REVEAL - 0.4) / 1.0));
+  fullPhoto(c, R, W, H, clamp((tc - REVEAL - 0.4) / 1.0));
   twinkles(c, R, W, H, t);
-  scrim(c, R, W, H, clamp((t - REVEAL - 0.35) / 1.4));
-  words(c, R, W, H, t, { compact });
-  particles(c, R, W, H, t);
-  sweep(c, W, H, (t - REVEAL - 0.35) / 1.4);
-  sweep(c, W, H, (t - 6.5) / 1.4);
-  ribbon(c, R, W, H, clamp((t - REVEAL) / 1.1), 0);
+  scrim(c, R, W, H, clamp((tc - REVEAL - 0.35) / 1.4));
+  words(c, R, W, H, tc, { compact });
+  particles(c, R, W, H, tc);
+  sweep(c, W, H, (tc - REVEAL - 0.35) / 1.4);
+  sweep(c, W, H, (t - 6.8) / 1.4);
+  drawWrap(c, R, W, H, t, 0);
   watermark(c, W, H);
   if (video) endFrame(c, W, H, clamp((t - (VIDEO_SECONDS - 1.5)) / 0.6));
 }
@@ -277,7 +387,7 @@ export function drawOpen(c, W, H, R, t, { compact = false, loop = 3.5 } = {}) {
 export function drawTeaser(c, W, H, R, t) {
   cover(c, R.bg, W, H); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, 0, W, H);
   twinkles(c, R, W, H, t);
-  ribbon(c, R, W, H, 0, 2 * Math.sin(t * 2.6));
+  drawWrap(c, R, W, H, 0, R.wrap === 'ribbon' ? 2 * Math.sin(t * 2.6) : t);   // the closed wrapping, gently moving
   sweep(c, W, H, ((t - 0.6) % 2.6) / 2.6);
   const all = R.cfg.who === 'all';
   c.save(); c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = W * 0.03;

@@ -55,12 +55,20 @@ export const MUSIC = [
   { id: 'none', name: 'No music', d: 'Only soft sound effects' },
 ];
 
+// How the card opens: a wrapping (ribbon, cloth bundle, curtain, gold foil), and Midnight, which locks any wrapping
+// until 1 January 2027, 00:00 in the receiver's time. Festive Loom: our own handloom-inspired ribbon and cloths.
 export const MODES = [
   { id: 'ribbon', name: 'Ribbon', d: 'Pull to untie', ic: '<path d="M14 14c-3-5-9-5-9-1s6 4 9 1zm0 0c3-5 9-5 9-1s-6 4-9 1zM14 14l-4 9M14 14l4 9" stroke="#f3dca0" fill="none" stroke-width="1.6"/>' },
+  { id: 'bundle', name: 'Cloth bundle', d: 'Tap the knot', ic: '<path d="M4 6l10 8 10-8M4 22l10-8 10 8" stroke="#f3dca0" fill="none" stroke-width="1.6"/><circle cx="14" cy="14" r="2.6" fill="#f3dca0"/><path d="M13 16l-2 7M15 16l2 7" stroke="#f3dca0" stroke-width="1.4"/>' },
+  { id: 'curtain', name: 'Curtain', d: 'Swipe to open', ic: '<path d="M4 4h20M6 4c0 7 3 14 7 20M22 4c0 7-3 14-7 20" stroke="#f3dca0" fill="none" stroke-width="1.6"/>' },
   { id: 'foil', name: 'Gold foil', d: 'Scratch to open', ic: '<rect x="4" y="7" width="20" height="14" rx="2" stroke="#f3dca0" fill="none" stroke-width="1.6"/><path d="M8 16c3-3 5 1 8-2s3-1 4-2" stroke="#f3dca0" stroke-width="2.4" fill="none" stroke-linecap="round"/>' },
   { id: 'midnight', name: 'Midnight', d: 'Opens at 12', ic: '<circle cx="14" cy="14" r="10" stroke="#f3dca0" fill="none" stroke-width="1.6"/><path d="M14 8v6l4 3" stroke="#f3dca0" stroke-width="1.6" fill="none"/>' },
 ];
 export const MODE_IDS = MODES.map(m => m.id);
+export const WRAPS = ['ribbon', 'bundle', 'curtain', 'foil'];
+export const RIBBON_SETS = { satin: 'Satin', loom: 'Festive Loom' };
+export const FABRICS = { sunrise: 'Sunrise', ember: 'Ember' };
+export const HINTS = { ribbon: 'PULL THE RIBBON · OR HOLD', bundle: 'TAP THE KNOT', curtain: 'SWIPE TO OPEN' };
 export const MUSIC_IDS = MUSIC.map(m => m.id);
 
 /** WhatsApp / share text: short and warm (Chris, 26 Dec). */

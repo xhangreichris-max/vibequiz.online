@@ -8,11 +8,14 @@
 //   C.set(cfg, card, photoSrc)   cfg = payload fields (who, to, from, note, mode, music, layout, zoom, px, py, caption)
 //   photo layouts: full (top ~50%, soft fades so the card's corner decorations stay visible) | arch | polaroid
 //   C.setPhoto({ zoom, px, py })  move / zoom the photo inside its frame (the maker's drag + pinch)
+//   wrappings (cfg.mode): ribbon (cfg.ribbon satin | loom = Festive Loom) | bundle (cloth, cfg.fabric) | curtain | foil;
+//   cfg.midnight locks any wrapping until 1 Jan 2027 00:00 (receiver's time), then it opens with its own animation.
 //   C.reset()  wrapped again (foil redrawn, midnight countdown started)    C.showOpen()  final state, no animation
 //   C.reveal() play the opening    C.destroy()
 import { asset, cardVars, twinkle, reduced } from './cards.js';
 import * as A from './audio.js';
 import { photoRect } from './photo.js';
+import { HINTS } from './data.js';
 
 let uid = 0;
 const NY = () => new Date(2027, 0, 1, 0, 0, 0, 0).getTime();     // midnight, 1 Jan 2027, the receiver's local time
@@ -58,8 +61,8 @@ export function Card(stageEl, opt = {}) {
   <canvas class="fx"></canvas>
   <div class="msg"><div class="yr" aria-label="2027"><span>2</span><span>0</span><span>2</span><span>7</span></div><svg class="hny" viewBox="0 0 760 130" role="img" aria-label="Happy New Year"><text x="380" y="100" text-anchor="middle">Happy New Year</text></svg>
   <div class="pf"><div class="pfi"><img alt="Photo"></div><div class="pcap"></div></div><div class="nm"></div><div class="note"></div><div class="fr"></div></div>
-  <div class="sweep"></div><div class="ribwrap"></div><canvas class="foil" aria-label="Gold foil: scratch to open"></canvas>
-  <div class="hint">PULL THE RIBBON · OR HOLD<i></i></div>
+  <div class="sweep"></div><div class="ribwrap"></div><div class="loomrib wrapl"><div class="lb lvt"></div><div class="lb lvb"></div><div class="lb lhl"></div><div class="lb lhr"></div><div class="lbow"><img alt="" src="/newyear/loom/bow.webp" decoding="async" draggable="false"></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="bundle wrapl"><div class="fl fb"><i class="fa"></i><i class="bk"></i></div><div class="fl fll"><i class="fa"></i><i class="bk"></i></div><div class="fl flr"><i class="fa"></i><i class="bk"></i></div><div class="fl ft"><i class="fa"></i><i class="bk"></i></div><svg class="folds" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#000" stroke-opacity=".45" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:6px;filter:blur(3px)"/><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#fff6dc" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke" transform="translate(0 -.25)"/></g></svg><div class="tas t1"><i></i></div><div class="tas t2"><i></i></div><div class="knot"></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="curtain wrapl"><div class="glow"></div><div class="flood"></div><div class="ch cl"></div><div class="ch cr"></div><div class="ltag"><small>FOR</small><b></b></div></div><canvas class="foil" aria-label="Gold foil: scratch to open"></canvas>
+  <div class="hint"><span>PULL THE RIBBON · OR HOLD</span><i></i></div>
   <div class="cd" role="timer"><small>OPENS AT MIDNIGHT</small><b>00:00:00</b><p class="cdp"></p><button type="button" class="cdb"></button></div></div>`;
   const card = stageEl.firstChild, q = s => card.querySelector(s); C.card = card;
   const cv = q('canvas.fx'), cx = cv.getContext('2d'), fo = q('canvas.foil'), fx = fo.getContext('2d');
@@ -120,11 +123,19 @@ export function Card(stageEl, opt = {}) {
     q('.note').textContent = c.note || '';
     q('.fr').textContent = c.from ? (all ? `from ${c.from}` : `with love, ${c.from}`) : '';
     const tg = q('.tagnm'); if (tg) tg.textContent = all ? 'You' : (c.to || 'You');
+    card.querySelectorAll('.ltag b').forEach(b => { b.textContent = all ? 'You' : (c.to || 'You'); });
     q('.cdp').textContent = `${c.from || 'Someone'} sent you something. It unlocks when 2027 begins, your time.`;
     setMode(c.mode);
     fit();
   };
-  const setMode = m => { C.mode = m; card.className = card.className.replace(/\bm-\w+/g, '').trim() + ' m-' + m; };
+  // the wrapping classes: m-<wrap>, rs-<satin|loom>, fb-<sunrise|ember>, locked (midnight countdown over the wrapping)
+  const setMode = m => {
+    C.mode = m; const c = C.c || {};
+    card.className = card.className.replace(/\b(m|rs|fb)-\w+/g, '').trim() + ` m-${m} rs-${c.ribbon || 'satin'} fb-${c.fabric || 'sunrise'}`;
+    C.pull = m === 'ribbon' && c.ribbon === 'loom' ? pullLoom : pullSatin;
+    q('.hint span').textContent = HINTS[m] || '';
+    loomTwinkles();
+  };
 
   /* ---------- particles + decorations ---------- */
   const dust = (x, y, n, spd = 4) => {
@@ -199,55 +210,105 @@ export function Card(stageEl, opt = {}) {
   requestAnimationFrame(loop);
 
   /* ---------- reveal ---------- */
+  // each wrapping opens its own way first (ms until the card itself opens)
+  const OPEN_MS = { ribbon: 350, foil: 350, curtain: 850, bundle: 1650 };
+  C.openDelay = () => (RM ? 300 : OPEN_MS[C.mode] || 350);
   C.reveal = () => {
-    if (C.state !== 'wrapped') return; C.state = 'open'; clearInterval(C.iv);
-    if (C.pull) { C.pull(0); const rib = q('svg.rib'); if (rib) rib.classList.remove('drag'); }
-    card.classList.add('gone'); fo.classList.add('fade');
-    A.noise(0, 0.18, 0.9, 300, 4500); A.bell(784, 0.15, 0.08);
+    if (C.state !== 'wrapped') return; C.state = 'open'; C.locked = false; clearInterval(C.iv);
+    card.classList.remove('locked');
+    if (C.pull) { C.pull(0); card.querySelectorAll('.drag').forEach(e => e.classList.remove('drag')); }
+    const d = C.openDelay(), base = d - 350;
+    if (C.mode === 'bundle' && !RM) {                         // the knot loosens, the tassels swing, then the flaps unfold
+      card.classList.add('loose'); A.noise(0, 0.06, 0.3, 500, 1400);
+      C.tm.push(setTimeout(() => { card.classList.add('gone'); [0, 0.25, 0.5, 0.75].forEach(t => A.noise(t, 0.05, 0.45, 600, 2600)); }, 380));
+    } else if (C.mode === 'curtain' && !RM) {
+      card.classList.add('gone'); A.noise(0, 0.07, 0.8, 500, 2200);
+    } else { card.classList.add('gone'); A.noise(0, 0.18, 0.9, 300, 4500); }
+    fo.classList.add('fade'); A.bell(784, 0.15 + base / 1000, 0.08);
     C.tm.push(setTimeout(() => {
       card.classList.remove('wrapped'); card.classList.add('open');
       const sw = q('.sweep'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go');
       dust(W / 2, H / 2, 140, 6); if (A.playing() !== C.c.music) A.playMusic(C.c.music);
-    }, 350));
-    C.tm.push(setTimeout(() => { card.classList.add('play'); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => A.bell(f, i * 0.12, 0.08)); }, 900));
-    [[1.9, 0.3, 0.17, 1.1], [2.5, 0.75, 0.13, 1], [3.2, 0.5, 0.08, 0.8], [4.3, 0.2, 0.22, 0.9], [5.0, 0.8, 0.2, 0.9]].forEach(([t, xf, yf, b]) => C.tm.push(setTimeout(() => firework(W * xf, H * yf, b), t * 1000)));
-    C.tm.push(setTimeout(() => { C.ambient = true; }, 2000));
-    C.tm.push(setTimeout(() => opt.onOpen && opt.onOpen(), RM ? 600 : 5200));
+    }, d));
+    C.tm.push(setTimeout(() => { card.classList.add('play'); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => A.bell(f, i * 0.12, 0.08)); }, base + 900));
+    [[1.9, 0.3, 0.17, 1.1], [2.5, 0.75, 0.13, 1], [3.2, 0.5, 0.08, 0.8], [4.3, 0.2, 0.22, 0.9], [5.0, 0.8, 0.2, 0.9]].forEach(([t, xf, yf, b]) => C.tm.push(setTimeout(() => firework(W * xf, H * yf, b), base + t * 1000)));
+    C.tm.push(setTimeout(() => { C.ambient = true; }, base + 2000));
+    C.tm.push(setTimeout(() => opt.onOpen && opt.onOpen(), RM ? 600 : base + 5200));
   };
   C.reset = () => {
     C.tm.forEach(clearTimeout); C.tm = []; clearInterval(C.iv); C.state = 'wrapped'; C.ambient = false; C.P.length = 0; C.taps = 0;
-    card.classList.remove('open', 'play', 'gone', 'static'); card.classList.add('wrapped'); fo.classList.remove('fade'); if (C.pull) C.pull(0);
+    card.classList.remove('open', 'play', 'gone', 'static', 'loose', 'locked'); card.classList.add('wrapped'); fo.classList.remove('fade');
     if (C.c) setMode(C.c.mode);
+    if (C.pull) C.pull(0);
+    C.locked = false;
     if (C.mode === 'foil') requestAnimationFrame(drawFoil);
-    if (C.mode === 'midnight' && C.live) startMidnight();
+    if (C.c && C.c.midnight && C.live) startMidnight();
   };
   C.showOpen = () => { C.tm.forEach(clearTimeout); clearInterval(C.iv); C.state = 'open'; card.classList.remove('wrapped', 'gone', 'play'); card.classList.add('open', 'static'); fo.classList.add('fade'); };
   C.destroy = () => { C.dead = true; C.tm.forEach(clearTimeout); clearInterval(C.iv); C.ro.disconnect(); C.io.disconnect(); };
 
-  /* ---------- ribbon: drag anywhere in any direction, or hold 650 ms, or tap twice ---------- */
-  function bindBow() {
-    const bow = q('.bow'), rib = q('svg.rib'), loops = q('.loops'), tails = q('.tails'); if (!bow) return;
-    C.pull = p => { bow.style.transform = `translateY(${p * 60}px)`; loops.style.transform = `translate(450px,800px) scale(${1 - 0.28 * p},${1 - 0.12 * p}) translate(-450px,-800px)`; tails.style.transform = `translate(450px,815px) scale(1,${1 + 0.35 * p}) translate(-450px,-815px)`; };
-    if (!C.live) return;
-    let dr = null, hold = 0;
-    rib.addEventListener('pointerdown', e => {
-      if (C.state !== 'wrapped' || C.mode !== 'ribbon') return; e.preventDefault();
-      dr = { x: e.clientX, y: e.clientY, p: 0 }; rib.classList.add('drag'); try { rib.setPointerCapture(e.pointerId); } catch (_) {}
-      A.ensure(); A.noise(0, 0.05, 0.4, 400, 900);
-      clearTimeout(hold); hold = setTimeout(() => { if (dr && dr.p < 0.15) { dr = null; C.reveal(); } }, 650);
-    });
-    rib.addEventListener('pointermove', e => {
-      if (!dr) return;
-      const p = Math.max(0, Math.min(1, Math.hypot(e.clientX - dr.x, e.clientY - dr.y) / (H * 0.16)));
-      dr.p = p; if (p > 0.15) clearTimeout(hold); C.pull(p); if (p > 0.98) { dr = null; clearTimeout(hold); C.reveal(); }
-    });
-    const end = () => {
-      clearTimeout(hold); if (!dr) return; const p = dr.p; dr = null; rib.classList.remove('drag');
-      if (p > 0.5) C.reveal();
-      else { C.pull(0); if (p < 0.05) { C.taps++; if (C.taps >= 2) C.reveal(); else opt.onHint && opt.onHint(); } }
-    };
-    rib.addEventListener('pointerup', end); rib.addEventListener('pointercancel', end);
+  /* ---------- pulling the ribbon (satin SVG or the Festive Loom bow image) ---------- */
+  function pullSatin(p) {
+    const bow = q('.bow'), loops = q('.loops'), tails = q('.tails'); if (!bow) return;
+    bow.style.transform = `translateY(${p * 60}px)`; loops.style.transform = `translate(450px,800px) scale(${1 - 0.28 * p},${1 - 0.12 * p}) translate(-450px,-800px)`; tails.style.transform = `translate(450px,815px) scale(1,${1 + 0.35 * p}) translate(-450px,-815px)`;
   }
+  function pullLoom(p) {                                     // squash / stretch the woven bow as it is pulled
+    const b = q('.lbow'); if (b) b.style.transform = p ? `translateY(${p * 6}%) scale(${1 + 0.08 * p},${1 - 0.14 * p})` : '';
+    const t = q('.loomrib .ltag'); if (t) t.style.transform = p ? `translateY(${p * 8}%) rotate(${-8 + 6 * p}deg)` : '';
+  }
+  function bindBow() { /* gestures are bound once for every wrapping (bindWraps); kept for the satin SVG rebuild */ }
+  let loomPts = null;
+  function loomTwinkles() {                                  // the woven bow's fairy lights twinkle (its highlight mask)
+    const box = q('.lbow'); if (!box || box.dataset.tw || C.mode !== 'ribbon' || (C.c && C.c.ribbon) !== 'loom' || RM) return;
+    box.dataset.tw = '1';
+    (loomPts ||= fetch('/newyear/loom/bow-twinkle.json').then(r => r.json()).catch(() => ({ points: [] }))).then(j => {
+      box.insertAdjacentHTML('beforeend', j.points.map(([x, y, r, b]) => `<i class="tw" style="left:${x * 100}%;top:${y * 100}%;width:${r * 260}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(1.4 + Math.random() * 1.6).toFixed(2)}s;opacity:${b}"></i>`).join(''));
+    });
+  }
+
+  /* ---------- opening gestures for every wrapping (one binder; each wrapping has the same fallbacks):
+     ribbon: drag anywhere in any direction (the bow follows), hold 650 ms, or tap twice
+     bundle: tap the knot, drag any flap outward, hold 650 ms, or tap twice anywhere
+     curtain: swipe left or right, tap, or hold 650 ms ---------- */
+  function bindWraps() {
+    if (!C.live) return;
+    const layers = [q('svg.rib') ? null : null, ...card.querySelectorAll('.wrapl')];
+    const handle = el => {
+      let dr = null, hold = 0;
+      const startOk = () => C.state === 'wrapped' && !C.locked && C.mode !== 'foil';
+      el.addEventListener('pointerdown', e => {
+        if (!startOk()) return; e.preventDefault();
+        dr = { x: e.clientX, y: e.clientY, p: 0, knot: !!e.target.closest('.knot, .tas, .bundle .ltag') };
+        el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        A.ensure(); A.noise(0, 0.05, 0.4, 400, 900);
+        clearTimeout(hold); hold = setTimeout(() => { if (dr && dr.p < 0.15) { dr = null; C.reveal(); } }, 650);
+      });
+      el.addEventListener('pointermove', e => {
+        if (!dr) return;
+        const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
+        const dist = C.mode === 'curtain' ? Math.abs(dx) / (W * 0.22) : Math.hypot(dx, dy) / (H * 0.16);
+        const p = Math.max(0, Math.min(1, dist)); dr.p = p; if (p > 0.15) clearTimeout(hold);
+        if (C.mode === 'ribbon') C.pull(p);
+        else if (C.mode === 'curtain') { card.style.setProperty('--peek', (p * 8).toFixed(2) + '%'); }
+        if (p > 0.98) { dr = null; clearTimeout(hold); C.reveal(); }
+      });
+      const end = () => {
+        clearTimeout(hold); if (!dr) return; const { p, knot } = dr; dr = null; el.classList.remove('drag'); card.style.removeProperty('--peek');
+        if (p > 0.5 || (knot && p < 0.05) || (C.mode === 'curtain' && p < 0.05)) return C.reveal();
+        if (C.pull) C.pull(0);
+        if (p < 0.05) { C.taps++; if (C.taps >= 2) C.reveal(); else opt.onHint && opt.onHint(); }
+      };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    };
+    layers.filter(Boolean).forEach(handle);
+    // the satin ribbon is an SVG rebuilt per card: delegate from the card
+    let sd = null;
+    card.addEventListener('pointerdown', e => { const rib = e.target.closest('svg.rib'); if (!rib || C.state !== 'wrapped' || C.locked || C.mode !== 'ribbon' || (C.c && C.c.ribbon === 'loom')) return; e.preventDefault(); sd = { el: rib, x: e.clientX, y: e.clientY, p: 0 }; rib.classList.add('drag'); try { rib.setPointerCapture(e.pointerId); } catch (_) {} A.ensure(); A.noise(0, 0.05, 0.4, 400, 900); clearTimeout(sd.h); sd.h = setTimeout(() => { if (sd && sd.p < 0.15) { sd = null; C.reveal(); } }, 650); });
+    card.addEventListener('pointermove', e => { if (!sd) return; const p = Math.max(0, Math.min(1, Math.hypot(e.clientX - sd.x, e.clientY - sd.y) / (H * 0.16))); sd.p = p; if (p > 0.15) clearTimeout(sd.h); C.pull(p); if (p > 0.98) { clearTimeout(sd.h); sd = null; C.reveal(); } });
+    const sEnd = () => { if (!sd) return; clearTimeout(sd.h); const p = sd.p; sd.el.classList.remove('drag'); sd = null; if (p > 0.5) C.reveal(); else { C.pull(0); if (p < 0.05) { C.taps++; if (C.taps >= 2) C.reveal(); else opt.onHint && opt.onHint(); } } };
+    card.addEventListener('pointerup', sEnd); card.addEventListener('pointercancel', sEnd);
+  }
+  bindWraps();
 
   /* ---------- gold foil: scratch; opens at ~42% ---------- */
   function drawFoil() {
@@ -283,8 +344,9 @@ export function Card(stageEl, opt = {}) {
   function startMidnight() {
     target = opt.preview ? 0 : NY();
     const btn = q('.cdb');
+    if (!opt.preview && target - now() <= 0) return;                 // already 2027: the wrapping opens the normal way
+    C.locked = true; card.classList.add('locked');
     if (opt.preview) { btn.textContent = 'Preview the last 10 seconds'; q('.cd b').textContent = '00:00:10'; return; }
-    if (target - now() <= 0) { setMode('ribbon'); return; }           // already 2027: open it the normal way
     btn.textContent = 'Open early'; lastS = -1;
     C.iv = setInterval(tick, 250); tick();
   }

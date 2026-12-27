@@ -44,7 +44,8 @@ export async function makeVideo(R, { teaser = false, onProgress = () => {}, sign
   const dur = teaser ? 6 : VIDEO_SECONDS;
   const draw = teaser ? (c, t) => drawTeaser(c, V.W, V.H, R, t) : (c, t) => drawCard(c, V.W, V.H, R, t, { video: true });
   const music = teaser ? 'none' : R.cfg.music;
-  const sound = rate => renderSoundtrack(music, dur, rate, teaser ? { reveal: 99 } : { reveal: REVEAL, booms: boomTimes });
+  const x = R.extra || 0;                                       // the card opens later behind a cloth bundle / curtain
+  const sound = rate => renderSoundtrack(music, dur, rate, teaser ? { reveal: 99 } : { reveal: REVEAL + x, booms: boomTimes.map(b => b + x) });
   const vcfg = await videoConfig(), acfg = vcfg ? await audioConfig() : null;
   const name = fileName(R, teaser ? 'teaser' : '', 'mp4');
   if (vcfg && acfg) return viaWebCodecs(draw, dur, vcfg, acfg, sound, name, onProgress, signal);

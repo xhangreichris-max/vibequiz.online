@@ -4,7 +4,8 @@
 import { $, esc, toast, copyText } from './ui.js';
 import { loadCards, asset, applyTheme } from './cards.js';
 import { Card } from './card.js';
-import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, shareText, SHARP_PX } from './data.js';
+import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, shareText, SHARP_PX } from './data.js';
+import { defaultFabric } from './payload.js';
 import { dragTo } from './photo.js';
 import { decode, receiverUrl, MAX_MSG } from './payload.js';
 import * as A from './audio.js';
@@ -15,14 +16,22 @@ const cards = await loadCards();
 const qs = new URLSearchParams(location.search);
 const draft = decode(location.hash, 'd1');
 const byId = id => cards.find(c => c.id === id);
-const cfg = { card: cards[0] && cards[0].id, who: 'one', to: '', from: '', rel: 'Friend', tpl: 0, note: TEMPLATES.Friend[0], photo: '', mode: 'ribbon', music: 'auld', layout: 'full', zoom: 1, px: 0, py: 0, caption: '' };
+const cfg = { card: cards[0] && cards[0].id, who: 'one', to: '', from: '', rel: 'Friend', tpl: 0, note: TEMPLATES.Friend[0], photo: '', mode: 'ribbon', midnight: false, ribbon: 'satin', fabric: 'sunrise', music: 'auld', layout: 'full', zoom: 1, px: 0, py: 0, caption: '' };
 if (byId(qs.get('card'))) cfg.card = qs.get('card');
 // ?rel=friend|love|mom|dad|funny|everyone|… (Pinterest links): any case; picks that relation and its first template
 const relQ = String(qs.get('rel') || '').toLowerCase(), relHit = RELATIONS.find(r => r.toLowerCase() === relQ);
 if (relHit) cfg.rel = relHit;
 if (relQ === 'everyone') cfg.who = 'all';
-if (MODES.some(m => m.id === qs.get('reveal'))) cfg.mode = qs.get('reveal');
-if (draft) Object.assign(cfg, { card: byId(draft.card) ? draft.card : cfg.card, who: draft.who, to: draft.to, from: draft.from, rel: draft.rel === 'Everyone' ? 'Friend' : draft.rel, mode: draft.mode, music: draft.music });
+// the wrapping: the card's default (cards.json wrap) until the sender picks one; ?reveal= from the gallery wins
+let wrapPicked = false;
+const cardWrap = id => { const w = (byId(id) || {}).wrap || {}; Object.assign(cfg, { mode: w.reveal || 'ribbon', ribbon: w.ribbon || 'satin', fabric: w.fabric || defaultFabric(w.reveal) }); };
+cardWrap(cfg.card);
+const rq = qs.get('reveal');
+if (rq === 'midnight') { cfg.midnight = true; wrapPicked = true; }
+else if (rq === 'loom') { Object.assign(cfg, { mode: 'ribbon', ribbon: 'loom' }); wrapPicked = true; }
+else if (WRAPS.includes(rq)) { cfg.mode = rq; cfg.fabric = defaultFabric(rq); wrapPicked = true; }
+if (draft) Object.assign(cfg, { card: byId(draft.card) ? draft.card : cfg.card, who: draft.who, to: draft.to, from: draft.from, rel: draft.rel === 'Everyone' ? 'Friend' : draft.rel, mode: draft.mode, midnight: draft.midnight, ribbon: draft.ribbon, fabric: draft.fabric, music: draft.music });
+if (draft) wrapPicked = true;
 if (cfg.who === 'all') cfg.rel = 'Everyone';
 cfg.note = TEMPLATES[cfg.rel][0];
 if (draft) history.replaceState(null, '', location.pathname);
@@ -42,7 +51,7 @@ function render() {
 /* step 0: cards */
 $('thumbs').innerHTML = cards.map(c => `<button type="button" role="option" data-id="${esc(c.id)}" aria-label="${esc(c.name)}"><img src="${esc(asset(c.thumb))}" alt="" loading="lazy" width="270" height="480"><span>${esc(c.name)}</span></button>`).join('');
 const markThumb = () => [...$('thumbs').children].forEach(b => { const on = b.dataset.id === cfg.card; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-$('thumbs').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.card = b.dataset.id; markThumb(); render(); };
+$('thumbs').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.card = b.dataset.id; if (!wrapPicked) { cardWrap(cfg.card); drawOpts(); } markThumb(); render(); };
 markThumb();
 const sel = $('thumbs').querySelector('.on'); if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
 
@@ -55,7 +64,7 @@ $('rel').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; c
 $('who').onclick = e => {
   const b = e.target.closest('.chip'); if (!b || b.dataset.w === cfg.who) return;
   cfg.who = b.dataset.w;
-  if (cfg.who === 'all') { cfg.prevRel = cfg.rel; cfg.rel = 'Everyone'; if (cfg.mode === 'midnight') cfg.mode = 'ribbon'; } else cfg.rel = cfg.prevRel || 'Friend';
+  if (cfg.who === 'all') { cfg.prevRel = cfg.rel; cfg.rel = 'Everyone'; cfg.midnight = false; } else cfg.rel = cfg.prevRel || 'Friend';
   markWho(); markRel(); setTemplates(); drawOpts(); render();
 };
 $('to').value = cfg.to; $('from').value = cfg.from; $('from2').value = cfg.from;
@@ -128,9 +137,25 @@ $('zoom').oninput = e => { cfg.zoom = +e.target.value; prev.setPhoto({ zoom: cfg
 
 /* step 4: reveal + music */
 function drawOpts() {
-  $('opts').innerHTML = MODES.map(m => { const off = m.id === 'midnight' && cfg.who === 'all'; return `<button type="button" data-m="${m.id}" class="${m.id === cfg.mode ? 'on' : ''}"${off ? ' disabled title="Midnight is for one person"' : ''}><svg viewBox="0 0 28 28" aria-hidden="true">${m.ic}</svg><b>${m.name}</b>${m.d}</button>`; }).join('');
+  // Ribbon · Cloth bundle · Curtain · Gold foil are the wrapping; Midnight locks any of them until 1 Jan, 00:00
+  $('opts').innerHTML = MODES.map(m => {
+    const isMid = m.id === 'midnight', off = isMid && cfg.who === 'all', on = isMid ? cfg.midnight : m.id === cfg.mode;
+    return `<button type="button" data-m="${m.id}" class="${on ? 'on' : ''}" aria-pressed="${on}"${off ? ' disabled title="Midnight is for one person"' : ''}><svg viewBox="0 0 28 28" aria-hidden="true">${m.ic}</svg><b>${m.name}</b>${isMid && on ? 'On · ' + m.d : m.d}</button>`;
+  }).join('');
+  const sub = cfg.mode === 'ribbon' ? ['ribbon', RIBBON_SETS] : (cfg.mode === 'bundle' || cfg.mode === 'curtain') ? ['fabric', FABRICS] : null;
+  $('subopts').hidden = !sub;
+  if (sub) {
+    $('subL').textContent = sub[0] === 'ribbon' ? 'Ribbon' : 'Fabric';
+    $('subopts').querySelector('.chips').innerHTML = Object.entries(sub[1]).map(([k, n]) => `<button type="button" class="chip${cfg[sub[0]] === k ? ' on' : ''}" data-k="${sub[0]}" data-v="${k}">${n}</button>`).join('');
+  }
 }
-$('opts').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; cfg.mode = b.dataset.m; drawOpts(); render(); };
+$('opts').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.m === 'midnight') cfg.midnight = !cfg.midnight;
+  else { cfg.mode = b.dataset.m; if (cfg.mode === 'bundle' || cfg.mode === 'curtain') cfg.fabric = defaultFabric(cfg.mode); }
+  wrapPicked = true; drawOpts(); render();
+};
+$('subopts').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[b.dataset.k] = b.dataset.v; wrapPicked = true; drawOpts(); render(); };
 function drawMus() {
   const p = A.playing();
   $('mus').innerHTML = MUSIC.map(m => `<div class="${m.id === cfg.music ? 'on' : ''}"><button type="button" class="pick" data-m="${m.id}">${esc(m.name)}<small>${esc(m.d)}</small></button>${m.id === 'none' ? '' : `<button type="button" class="play" data-p="${m.id}" aria-label="Preview ${esc(m.name)}">${p === m.id ? '❚❚' : '▶'}</button>`}</div>`).join('');
@@ -199,7 +224,7 @@ function toShare(photo) {
     teaser = Card($('teaserStage'), { teaser: true });
     teaser.card.insertAdjacentHTML('beforeend', '<div class="tcap">FOR <span class="tn"></span><small>your card is waiting ✨</small></div>');
   }
-  teaser.set({ ...c, mode: 'ribbon' }, card, '');
+  teaser.set({ ...c, midnight: false }, card, '');            // the closed wrapping they chose, never the card
   teaser.reset();
   teaser.card.querySelector('.tn').textContent = all ? 'YOU' : (cfg.to || '').toUpperCase();
   applyTheme(card);
