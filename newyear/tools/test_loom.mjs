@@ -31,8 +31,9 @@ await b.goto(rx(loom)); await sleep(1800); await shot('60-loom-closed');
 ok('loom ribbon shows (no satin SVG)', await ev(`(()=>{const c=document.querySelector('#rxStage .card');return c.classList.contains('rs-loom')&&getComputedStyle(c.querySelector('.loomrib')).display==='block'&&getComputedStyle(c.querySelector('svg.rib')).display==='none'})()`));
 ok('loom bow + tag + twinkles', await ev(`(()=>{const c=document.querySelector('#rxStage .card');return c.querySelector('.lbow img').complete&&c.querySelector('.loomrib .ltag b').textContent==='Emma'&&c.querySelectorAll('.lbow .tw').length>0})()`));
 let [x, y, w, h] = await box();
-await drag(x + w / 2, y + h / 2, x + w * 0.62, y + h * 0.58, 8, true); await sleep(150); await shot('61-loom-pulling');
-ok('loom bow squashes while pulled', /scale/.test(await ev(`document.querySelector('#rxStage .lbow').style.transform`)));
+await drag(x + w / 2, y + h / 2, x + w * 0.62, y + h * 0.58, 8, true); await sleep(150);
+ok('loom bow squashes while pulled', /scale/.test(await ev(`document.querySelector('#rxStage .lbow').style.transform`)));   // mid-gesture: check before the screenshot
+await shot('61-loom-pulling');
 await move(x + w * 0.78, y + h * 0.7); await release(x + w * 0.78, y + h * 0.7); await sleep(400);
 ok('loom: drag opens', await opened());
 await sleep(5600); await shot('62-loom-open');
@@ -74,10 +75,14 @@ await b.goto(rx(cur)); await sleep(1300); [x, y, w, h] = await box(); await pres
 ok('curtain: hold opens', await opened());
 
 // ---------- midnight + bundle / curtain ----------
-await b.goto(rx({ ...bun, mn: 1 }, '?now=2026-12-31T23:59:53')); await sleep(1300); await shot('70-midnight-bundle-last10');
-ok('midnight + bundle: countdown over the closed bundle', await ev(`(()=>{const c=document.querySelector('#rxStage .card');return c.classList.contains('locked')&&c.classList.contains('m-bundle')&&getComputedStyle(c.querySelector('.cd')).display==='block'})()`));
+await b.goto(rx({ ...bun, mn: 1 }, '?now=2026-12-31T23:59:53')); await sleep(1300);
+// checks first, screenshot after: the last-10-s window is only 7 s of the mocked clock, and a full-page screenshot
+// under software WebGL (swiftshader) can take seconds, so shooting first let midnight pass before the checks ran.
+const cdAt = async () => ev(`document.querySelector('#rxStage .card .cd')?.textContent.match(/\\d\\d:\\d\\d:\\d\\d/)?.[0]||''`);
+ok('midnight + bundle: countdown over the closed bundle', await ev(`(()=>{const c=document.querySelector('#rxStage .card');return c.classList.contains('locked')&&c.classList.contains('m-bundle')&&getComputedStyle(c.querySelector('.cd')).display==='block'})()`), await cdAt());
 [x, y, w, h] = await box(); await tap(x + w * 0.2, y + h * 0.8); await sleep(150); await tap(x + w * 0.2, y + h * 0.8); await sleep(200);
-ok('midnight + bundle: locked until 00:00 (taps do nothing)', !(await opened()));
+ok('midnight + bundle: locked until 00:00 (taps do nothing)', !(await opened()), await cdAt());
+await shot('70-midnight-bundle-last10');
 await sleep(7600);
 ok('midnight + bundle: opens at 00:00 with the bundle animation', await opened() && (await state()).includes('m-bundle'));
 await b.goto(rx({ ...cur, mn: 1 }, '?now=2026-12-27T10:00:00')); await sleep(1300); await shot('71-midnight-curtain-days');
