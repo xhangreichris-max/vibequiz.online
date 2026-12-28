@@ -4,8 +4,8 @@
 import { $, esc, toast, copyText } from './ui.js';
 import { loadCards, asset, applyTheme } from './cards.js';
 import { Card } from './card.js';
-import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, FABRIC_FOR, FABRIC_NOTE, shareText, SHARP_PX, SCENE_SHARP_PX } from './data.js';
-import { defaultFabric } from './payload.js';
+import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, FABRIC_FOR, FABRIC_NOTE, FABRIC_THUMB, shareText, SHARP_PX, SCENE_SHARP_PX } from './data.js';
+import { pickFabric } from './payload.js';
 import { dragTo } from './photo.js';
 import { decode, receiverUrl, MAX_MSG } from './payload.js';
 import * as A from './audio.js';
@@ -24,12 +24,12 @@ if (relHit) cfg.rel = relHit;
 if (relQ === 'everyone') cfg.who = 'all';
 // the wrapping: the card's default (cards.json wrap) until the sender picks one; ?reveal= from the gallery wins
 let wrapPicked = false;
-const cardWrap = id => { const w = (byId(id) || {}).wrap || {}; Object.assign(cfg, { mode: w.reveal || 'ribbon', ribbon: w.ribbon || 'satin', fabric: w.fabric || defaultFabric(w.reveal) }); };
+const cardWrap = id => { const w = (byId(id) || {}).wrap || {}; Object.assign(cfg, { mode: w.reveal || 'ribbon', ribbon: w.ribbon || 'satin', fabric: w.fabric || pickFabric(w.reveal) }); };
 cardWrap(cfg.card);
 const rq = qs.get('reveal');
 if (rq === 'midnight') { cfg.midnight = true; wrapPicked = true; }
 else if (rq === 'loom') { Object.assign(cfg, { mode: 'ribbon', ribbon: 'loom' }); wrapPicked = true; }
-else if (WRAPS.includes(rq)) { cfg.mode = rq; cfg.fabric = defaultFabric(rq); wrapPicked = true; }
+else if (WRAPS.includes(rq)) { cfg.mode = rq; cfg.fabric = pickFabric(rq); wrapPicked = true; }
 if (draft) Object.assign(cfg, { card: byId(draft.card) ? draft.card : cfg.card, who: draft.who, to: draft.to, from: draft.from, rel: draft.rel === 'Everyone' ? 'Friend' : draft.rel, mode: draft.mode, midnight: draft.midnight, ribbon: draft.ribbon, fabric: draft.fabric, music: draft.music });
 if (draft) wrapPicked = true;
 if (cfg.who === 'all') cfg.rel = 'Everyone';
@@ -154,13 +154,13 @@ function drawOpts() {
   $('subopts').hidden = !sub;
   if (sub) {
     $('subL').textContent = sub[0] === 'ribbon' ? 'Ribbon' : 'Fabric';
-    $('subopts').querySelector('.chips').innerHTML = Object.entries(sub[1]).map(([k, n]) => `<button type="button" class="chip${cfg[sub[0]] === k ? ' on' : ''}${FABRIC_NOTE[k] ? ' sub2' : ''}" data-k="${sub[0]}" data-v="${k}" aria-pressed="${cfg[sub[0]] === k}">${n}${sub[0] === 'fabric' && FABRIC_NOTE[k] ? `<small>${FABRIC_NOTE[k]}</small>` : ''}</button>`).join('');
+    $('subopts').querySelector('.chips').innerHTML = Object.entries(sub[1]).map(([k, n]) => `<button type="button" class="chip${cfg[sub[0]] === k ? ' on' : ''}${FABRIC_NOTE[k] ? ' sub2' : ''}" data-k="${sub[0]}" data-v="${k}" aria-pressed="${cfg[sub[0]] === k}">${sub[0] === 'fabric' && FABRIC_THUMB[k] ? `<img class="cth" src="${FABRIC_THUMB[k]}" alt="" width="20" height="32">` : ''}<span>${n}${sub[0] === 'fabric' && FABRIC_NOTE[k] ? `<small>${FABRIC_NOTE[k]}</small>` : ''}</span></button>`).join('');
   }
 }
 $('opts').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.m === 'midnight') cfg.midnight = !cfg.midnight;
-  else { cfg.mode = b.dataset.m; if (cfg.mode === 'bundle' || cfg.mode === 'curtain') cfg.fabric = defaultFabric(cfg.mode); }
+  else { cfg.mode = b.dataset.m; if (cfg.mode === 'bundle' || cfg.mode === 'curtain') cfg.fabric = pickFabric(cfg.mode); }   // Cloth bundle → Raivat Heritage first
   wrapPicked = true; drawOpts(); render();
 };
 $('subopts').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[b.dataset.k] = b.dataset.v; wrapPicked = true; drawOpts(); render(); };

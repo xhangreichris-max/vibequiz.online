@@ -4,15 +4,23 @@
 //   const R = await prepare(card, cfg, photoSrc)        loads the art, photo, twinkle points and fonts
 //   drawCard(ctx, W, H, R, t, { video, compact })       t in seconds: 0–1 wrapped, ribbon off at 1.0, words from 1.5,
 //                                                        fireworks, end frame "Make yours" in the last 1.5 s (video)
-//   drawTeaser(ctx, W, H, R, t)                          the wrapped gift only (never the surprise)
+//   drawTeaser(ctx, W, H, R, t)                          the wrapped gift (a cloth bundle unfolds at 3 s onto the bare
+//                                                        art: never the words or the photo)
+//   a cloth bundle draws its unfold from unfold.js pose(), the same timeline the live card plays
 //   drawOpen(ctx, W, H, R, t)                            the opened card, looping shimmer (GIF), t ≥ 0
 import { asset, twinkle } from './cards.js';
 import { photoRect } from './photo.js';
 import { drawScene, sceneZoom, fwAt, photoSpot, sceneScrim } from './scene.js';
+import { U, FLAPS, DRAW_ORDER, UPRIGHT_SIDE, strips, pose, RUSTLES } from './unfold.js';
+import { sharedCloth } from './cloth.js';
 
 export const VIDEO_SECONDS = 10, REVEAL = 1.0;
-// seconds the card opens later than with the satin ribbon (the cloth bundle unfolds four flaps, the curtain parts)
-export const WRAP_EXTRA = { ribbon: 0, foil: 0, curtain: 0.5, bundle: 1.3 };
+// seconds the card opens later than with the satin ribbon (the cloth bundle unfolds four flaps, the curtain parts);
+// the bundle's comes from unfold.js, the same timeline the live card plays (card.js OPEN_MS)
+export const WRAP_EXTRA = { ribbon: 0, foil: 0, curtain: 0.5, bundle: U.open - 0.35 };
+export const TEASER_UNFOLD = 3.0;                              // the teaser: the closed bundle, then it unfolds at 3.0 s
+/** the cloth rustles of the unfold, for a soundtrack, when the reveal starts at `at` seconds */
+export const rustleCues = at => RUSTLES.map(([t, ...r]) => [at + t, ...r]);
 const BOOMS = [[2.9, 0.3, 0.17, 1.1], [3.5, 0.75, 0.13, 1], [4.2, 0.5, 0.08, 0.8], [5.3, 0.2, 0.22, 0.9], [6.0, 0.8, 0.2, 0.9]];
 export const boomTimes = BOOMS.map(b => b[0]);
 
@@ -38,7 +46,8 @@ export async function prepare(card, cfg, photoSrc) {
   // the wrapping (Festive Loom textures only when needed) and how much later the card opens behind it
   R.wrap = cfg.mode || 'ribbon';
   if (R.wrap === 'ribbon' && cfg.ribbon === 'loom') [R.bow, R.th, R.tv] = await Promise.all(['bow', 'tile-h', 'tile-v'].map(n => load(`/newyear/loom/${n}.webp`)));
-  if (R.wrap === 'bundle' || R.wrap === 'curtain') R.fab = await load(`/newyear/loom/fabric-${cfg.fabric || (R.wrap === 'curtain' ? 'ember' : 'sunrise')}.webp`);
+  if (R.wrap === 'bundle' || R.wrap === 'curtain') R.fab = await load(`/newyear/loom/fabric-${(R.wrap === 'bundle' ? ['heritage', 'sunrise', 'ember'] : ['sunrise', 'ember']).includes(cfg.fabric) ? cfg.fabric : (R.wrap === 'curtain' ? 'ember' : 'sunrise')}.webp`);
+  R.upright = R.wrap === 'bundle' && cfg.fabric === 'heritage';      // Raivat Heritage: motifs upright on all four flaps
   if (R.wrap === 'bundle' && cfg.fabric === 'heritage') R.knot = await Promise.all(['knot', 'knot-l', 'knot-r'].map(n => load(`/newyear/loom/${n}.webp`)));   // the real knot + its two tassels
   R.extra = WRAP_EXTRA[R.wrap] || 0;
   return R;
@@ -304,57 +313,141 @@ function loomRibbon(c, R, W, H, p, sway) {                    // woven bands (ti
   if (e < 1) { c.save(); c.globalAlpha = 1 - e; drawTag(c, W, W * 0.55, H / 2 + W * 0.16 + H * e, tagName(R), -8 + 38 * e); c.restore(); }
 }
 /** Raivat Heritage: the knot picture (480x753, knot middle at 50% / 23.5%) with the tassels cut at 51.5%, each swinging
- *  on its cord (37% / 63%), as in ny.css .hk / .ht: gently while tied, more once the knot is tapped */
-function heritageKnot(c, R, W, ky, t, sway) {
-  const [k, tl, tr] = R.knot, kw = W * 0.44 * (t >= 0 ? 1 + 0.04 * clamp(t / 0.3) : 1), kh = kw * 753 / 480, x0 = W / 2 - kw / 2, y0 = ky - kh * 0.235, ty = y0 + kh * 0.515;
-  c.save(); c.shadowColor = "rgba(0,0,0,.8)"; c.shadowBlur = W * 0.04; c.shadowOffsetY = W * 0.024;
-  for (const [img, px, ox, ph] of [[tl, 0.37, 0, 0], [tr, 0.63, 0.5, 1.5]]) {
-    const ang = (t >= 0 ? 7 * Math.sin(t * 12.57 + ph) : 1.6 * Math.sin(sway * 1.85 + ph)) * Math.PI / 180;
-    c.save(); c.translate(x0 + kw * px, ty); c.rotate(ang); c.drawImage(img, x0 + kw * ox - (x0 + kw * px), 0, kw / 2, kh * 0.485); c.restore();
+ *  on its cord (37% / 63%), as in ny.css .hk / .hkh / .ht. K: unfold.js pose().knot (null = tied, idle sway) — the
+ *  knot's two halves pull apart and turn out, the tassels drop and swing (the same as the live card) */
+function heritageKnot(c, R, W, ky, K, sway) {
+  const [k, tl, tr] = R.knot, kw = W * 0.44, kh = kw * 753 / 480, x0 = W / 2 - kw / 2, y0 = ky - kh * 0.235, ty = y0 + kh * 0.515, R_ = Math.PI / 180;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = W * 0.04; c.shadowOffsetY = W * 0.024;
+  for (const [img, px, ox, ph, sd] of [[tl, 0.37, 0, 0, -1], [tr, 0.63, 0.5, 0.6, 1]]) {
+    const ang = (K ? K.swing * Math.cos(ph * 3) : 1.6 * Math.sin(sway * 1.85 + ph * 5)) * R_;
+    c.save(); c.translate(x0 + kw * px + (K ? sd * K.apart * 0.6 * W : 0), ty + (K ? K.drop * W : 0)); c.rotate(ang);
+    c.drawImage(img, x0 + kw * ox - (x0 + kw * px), 0, kw / 2, kh * 0.485); c.restore();
   }
-  c.drawImage(k, x0, y0, kw, kh); c.restore();
+  for (const sd of [-1, 1]) {                                   // the two halves of the knot
+    c.save(); c.translate(W / 2 + (K ? sd * K.apart * W : 0), ky); c.rotate((K ? sd * K.turn : 0) * R_); c.translate(-W / 2, -ky);
+    const sx = sd < 0 ? 0 : k.width / 2; c.drawImage(k, sx, 0, k.width / 2, k.height * 0.515, x0 + (sd < 0 ? 0 : kw / 2), y0, kw / 2, kh * 0.515); c.restore();
+  }
+  c.restore();
 }
 
-function bundleWrap(c, R, W, H, t, sway) {                    // t: seconds since the reveal began (< 0 = still tied)
-  if (!R.fab) return;
-  const flaps = [                                              // draw order: bottom, left, right, top; [points, hinge axis, start]
-    { pts: [[0, H], [W, H], [W / 2, H * 0.44]], ax: 'y', hx: 0, hy: H, at: 0.75 },
-    { pts: [[0, 0], [0, H], [W * 0.58, H / 2]], ax: 'x', hx: 0, hy: 0, at: 0.25 },
-    { pts: [[W, 0], [W, H], [W * 0.42, H / 2]], ax: 'x', hx: W, hy: 0, at: 0.5 },
-    { pts: [[0, 0], [W, 0], [W / 2, H * 0.56]], ax: 'y', hx: 0, hy: 0, at: 0 }];
-  const t0 = t - 0.38;
-  for (const f of flaps) {
-    const q = clamp((t0 - f.at) / 1.05); if (q >= 1) continue;
-    const turn = clamp(q / 0.8), sc = Math.cos(turn * Math.PI), fade = clamp((q - 0.8) / 0.2);
-    c.save(); c.globalAlpha = 1 - fade;
-    if (f.ax === 'y') { c.translate(0, f.hy); c.scale(1, sc); c.translate(0, -f.hy); } else { c.translate(f.hx, 0); c.scale(sc, 1); c.translate(-f.hx, 0); }
-    const path = new Path2D(); path.moveTo(...f.pts[0]); path.lineTo(...f.pts[1]); path.lineTo(...f.pts[2]); path.closePath();
-    c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = W * 0.04; c.fillStyle = '#000'; c.fill(path); c.restore();
-    c.save(); c.clip(path);
-    if (f.ax === 'x') { c.save(); c.translate(W / 2, H / 2); c.rotate(Math.PI / 2); coverImg(c, R.fab, -H / 2, -W / 2, H, W); c.restore(); }   // side flaps: the weave turned 90°
-    else coverImg(c, R.fab, 0, 0, W, H);
-    const [cx, cy] = f.pts[2], g = c.createLinearGradient(f.ax === 'y' ? 0 : f.hx, f.ax === 'y' ? f.hy : 0, f.ax === 'y' ? 0 : cx, f.ax === 'y' ? cy : 0);
-    g.addColorStop(0.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    if (sc < 0) { c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(0, 0, W, H); }           // the underside: 15% darker
-    c.restore(); c.restore();
+// the affine map taking source triangle s to destination triangle d (both [[x,y]×3]) → [a,b,c,d,e,f] for ctx.transform
+function triMap(s, d) {
+  const [[x0, y0], [x1, y1], [x2, y2]] = s, [[u0, v0], [u1, v1], [u2, v2]] = d;
+  const den = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(den) < 1e-9) return null;
+  const a = ((u1 - u0) * (y2 - y0) - (u2 - u0) * (y1 - y0)) / den, cc = ((u2 - u0) * (x1 - x0) - (u1 - u0) * (x2 - x0)) / den;
+  const b = ((v1 - v0) * (y2 - y0) - (v2 - v0) * (y1 - y0)) / den, dd = ((v2 - v0) * (x1 - x0) - (v1 - v0) * (x2 - x0)) / den;
+  return [a, b, cc, dd, u0 - a * x0 - cc * y0, v0 - b * x0 - dd * y0];
+}
+// a triangle grown by px (so the two halves of a strip meet without a hairline)
+const grow = (tri, px) => {
+  const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+  return tri.map(([x, y]) => { const l = Math.hypot(x - cx, y - cy) || 1; return [x + (x - cx) / l * px, y + (y - cy) / l * px]; });
+};
+let scratch = null;
+/** the cloth in card coordinates: upright (Raivat Heritage everywhere, every top / bottom flap), or the weave turned
+ *  90° on the Sunrise / Ember side flaps (ny.css does the same) */
+function clothFill(c, R, W, H, id) {
+  const side = FLAPS[id].ax === 'x';
+  if (side && !R.upright) { c.save(); c.translate(W / 2, H / 2); c.rotate(Math.PI / 2); coverImg(c, R.fab, -H / 2, -W / 2, H, W); c.restore(); }
+  else if (side) { const [S, ix, iy] = UPRIGHT_SIDE[id]; c.drawImage(R.fab, ix * W, iy * H, S * W, S * H); }
+  else coverImg(c, R.fab, 0, 0, W, H);
+}
+/** one flap: its 3 strips turned up about their hinges toward the viewer (fp: unfold.js flap pose; null = lying
+ *  flat), seen in the same perspective as the live card (perspective U.persp × W from the card's middle) */
+function drawFlap(c, R, W, H, id, fp) {
+  const f = FLAPS[id], S = strips(id), ax = f.ax === 'y', len = ax ? H : W, pz = U.persp * W, RAD = Math.PI / 180;
+  const along = d => (ax ? [W / 2, f.h * H + f.sg * d] : [f.h * W + f.sg * d, H / 2]);      // a point d px from the hinge
+  const grad = (x, d0, d1, stops) => { const [p0, p1] = [along(d0), along(d1)], g = x.createLinearGradient(p0[0], p0[1], p1[0], p1[1]); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const statA = d => 0.4 * clamp((d / (f.L * len) - 0.536) / 0.464);                     // the closed flap's depth shade
+  if (!fp || fp.a.every(v => v === 0)) {                                                    // closed: the flat triangle
+    const p = new Path2D(), [h0, h1] = ax ? [[0, f.h * H], [W, f.h * H]] : [[f.h * W, 0], [f.h * W, H]];
+    p.moveTo(...h0); p.lineTo(...h1); p.lineTo(f.tip[0] * W, f.tip[1] * H); p.closePath();
+    c.save(); c.clip(p); clothFill(c, R, W, H, id); c.fillStyle = grad(c, 0, f.L * len, [[0, `rgba(0,0,0,${statA(0)})`], [1, `rgba(0,0,0,${statA(f.L * len)})`]]); c.fill(p); c.restore();
+    return;
   }
-  const gone = clamp((t0 - 0.0) / 0.35); if (gone >= 1) return;
-  const loose = clamp(t / 0.38), kx = W / 2, ky = H / 2, kr = W * 0.09 * (1 + 0.12 * loose);
-  c.save(); c.globalAlpha = 1 - gone;
-  if (R.knot) { heritageKnot(c, R, W, ky, t, sway); drawTag(c, W, W * 0.66, ky + W * 0.2, tagName(R), -8); c.restore(); return; }
-  for (const [ox, sgn] of [[-0.46, -1], [0.54, 1]]) {         // the tassels swing
-    const ang = (t >= 0 ? 16 * Math.sin(t * 7) : 4 * Math.sin(sway * 2 + ox * 3)) * Math.PI / 180;
-    c.save(); c.translate(W * (0.5 + ox * 0.17), ky + W * 0.02); c.rotate(ang);
-    c.strokeStyle = '#d9b468'; c.lineWidth = Math.max(1.5, W * 0.004); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, W * 0.2); c.stroke();
-    const tw = W * 0.045, th = W * 0.09; for (let i = 0; i < 6; i++) { c.fillStyle = ['#b3242b', '#e9cf8f', '#1e3a72', '#e9cf8f', '#b3242b', '#1e3a72'][i]; c.fillRect(-tw / 2 + i * tw / 6, W * 0.2, tw / 6, th); }
+  if (fp.op <= 0.002) return;
+  scratch ||= document.createElement('canvas');
+  if (scratch.width !== W || scratch.height !== H) { scratch.width = W; scratch.height = H; }
+  const x = scratch.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+  // the chain of strips in 3D (pos: along the flap's axis, z: toward the viewer), then the perspective projection
+  let pos = f.h * len, z = 0;
+  const proj = (al, lat, zz) => { const k = pz / (pz - zz); return ax ? [W / 2 + (lat - W / 2) * k, H / 2 + (al - H / 2) * k] : [W / 2 + (al - W / 2) * k, H / 2 + (lat - H / 2) * k]; };
+  S.forEach((st, i) => {
+    const th = fp.a[i] * RAD, d0 = st.d0 * len, d1 = st.d1 * len, ln = d1 - d0, src = st.pts.map(([px, py]) => [px * W, py * H]);
+    const dst = src.map(([px, py], j) => { const lat = ax ? px : py, dd = j < 2 ? 0 : ln; return proj(pos + f.sg * dd * Math.cos(th), lat, z + dd * Math.sin(th)); });
+    const tris = i < 2 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 2]];                              // the last strip is the tip triangle
+    for (const tr of tris) {
+      const m = triMap(tr.map(j => src[j]), tr.map(j => dst[j])); if (!m) continue;
+      const g = grow(tr.map(j => dst[j]), 0.7);
+      x.save(); x.beginPath(); x.moveTo(...g[0]); x.lineTo(...g[1]); x.lineTo(...g[2]); x.closePath(); x.clip(); x.transform(...m); clothFill(x, R, W, H, id); x.restore();
+    }
+    // the shading, once over the whole strip: depth shade, crease + turn shade, and the light riding over the bend
+    const m = triMap([src[0], src[1], src[2]], [dst[0], dst[1], dst[2]]);
+    if (m) {
+      x.save(); x.beginPath(); dst.forEach((p, j) => (j ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.clip(); x.transform(...m);
+      x.fillStyle = grad(x, d0, d1, [[0, `rgba(0,0,0,${statA(d0)})`], [1, `rgba(0,0,0,${statA(d1)})`]]); x.fillRect(-W, -H, W * 3, H * 3);
+      x.globalAlpha = fp.dark[i]; x.fillStyle = grad(x, d0, d1, [[0, 'rgba(0,0,0,.8)'], [1, 'rgba(0,0,0,.27)']]); x.fillRect(-W, -H, W * 3, H * 3);
+      const lc = d0 + ln * fp.pos[i], bw = ln * 0.24;
+      x.globalAlpha = fp.lit[i]; x.fillStyle = grad(x, lc - bw, lc + bw, [[0, 'rgba(255,241,208,0)'], [0.5, 'rgba(255,241,208,1)'], [1, 'rgba(255,241,208,0)']]); x.fillRect(-W, -H, W * 3, H * 3);
+      x.restore();
+    }
+    pos += f.sg * ln * Math.cos(th); z += ln * Math.sin(th);
+  });
+  c.save(); c.globalAlpha *= fp.op; c.drawImage(scratch, 0, 0); c.restore();
+}
+function foldLines(c, W, H, a) {                                    // the closed bundle's fold lines (ny.css .folds)
+  if (a <= 0.002) return;
+  const segs = [[[0, 0], [50, 56], [100, 0]], [[0, 100], [43.5, 51.3]], [[42, 50], [100, 100]]];
+  const path = () => { c.beginPath(); for (const s of segs) s.forEach(([x, y], i) => (i ? c.lineTo(x * W / 100, y * H / 100) : c.moveTo(x * W / 100, y * H / 100))); };
+  c.save(); c.globalAlpha *= a; c.lineCap = 'round';
+  c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = W * 0.016; path(); c.stroke();
+  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = W * 0.005; path(); c.stroke();
+  c.strokeStyle = 'rgba(255,246,220,.5)'; c.lineWidth = Math.max(1, W * 0.0026); c.translate(0, -H * 0.0025); path(); c.stroke();
+  c.restore();
+}
+
+function bundleWrap(c, R, W, H, t, sway) {                    // t: seconds since the reveal began (< 0 = still tied); unfold.js
+  if (!R.fab) return;
+  const P = t >= 0 ? pose(t) : null;
+  if (P && t >= U.total) return;
+  c.save();
+  if (P && P.shadow.op > 0.002) {                              // the cloth's soft shadow on the card, lifting away
+    c.save(); c.globalAlpha = P.shadow.op; c.translate(W / 2, H / 2); c.scale(P.shadow.sc, P.shadow.sc); c.translate(-W / 2, -H / 2);
+    const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) * 0.5); g.addColorStop(0, 'rgba(0,0,0,.19)'); g.addColorStop(1, 'rgba(0,0,0,.72)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+  }
+  if (P) c.translate(P.wobble[0] * W, P.wobble[1] * W);
+  // the flaps: the WebGL cloth mesh (cloth.js, the live card's renderer) while they move; 2D strips without WebGL
+  const gl = P ? sharedCloth() : null;
+  if (gl) { const m = c.getTransform(); gl.draw(t, W, H, Math.max(1, Math.hypot(m.a, m.b)), R.fab, { upright: R.upright }); c.drawImage(gl.gl.canvas, 0, 0, W, H); }
+  else for (const id of DRAW_ORDER) drawFlap(c, R, W, H, id, P ? P.flaps[id] : null);
+  foldLines(c, W, H, P ? P.folds : 1);
+  const K = P ? P.knot : null, ky = H / 2, op = K ? K.op : 1;
+  if (op > 0.002) {
+    c.save(); c.globalAlpha *= op;
+    if (K) { c.translate(W / 2, ky + K.ty * W); c.scale(K.sc, K.sc); c.translate(-W / 2, -ky); }
+    if (R.knot) heritageKnot(c, R, W, ky, K, sway);
+    else {
+      const kx = W / 2, kr = W * 0.09, R_ = Math.PI / 180;
+      for (const [ox, ph, sd] of [[-0.46, 0, -1], [0.54, 0.6, 1]]) {         // the tassels: drop and swing once untied
+        const ang = (K ? K.swing * Math.cos(ph * 3) : 4 * Math.sin(sway * 2 + ox * 3)) * R_;
+        c.save(); c.translate(W * (0.5 + ox * 0.17) + (K ? sd * K.apart * 0.6 * W : 0), ky + W * 0.02 + (K ? K.drop * W : 0)); c.rotate(ang);
+        c.strokeStyle = '#d9b468'; c.lineWidth = Math.max(1.5, W * 0.004); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, W * 0.2); c.stroke();
+        const tw = W * 0.045, th = W * 0.09; for (let i = 0; i < 6; i++) { c.fillStyle = ['#b3242b', '#e9cf8f', '#1e3a72', '#e9cf8f', '#b3242b', '#1e3a72'][i]; c.fillRect(-tw / 2 + i * tw / 6, W * 0.2, tw / 6, th); }
+        c.restore();
+      }
+      c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = W * 0.04;
+      for (const [ex, rot, sd] of [[-kr, -0.42, -1], [kr, 0.42, 1]]) {      // the two loops pull apart
+        c.save(); c.translate(kx + ex + (K ? sd * K.apart * W : 0), ky); c.rotate(rot + (K ? sd * K.turn * R_ : 0)); c.beginPath(); c.ellipse(0, 0, kr * 0.62, kr * 0.42, 0, 0, 7); c.clip(); coverImg(c, R.fab, -kr, -kr, kr * 2, kr * 2); c.restore();
+      }
+      c.beginPath(); c.arc(kx, ky, kr, 0, 7); c.clip(); coverImg(c, R.fab, kx - kr * 3, ky - kr * 3, kr * 6, kr * 6);
+      const sh = c.createRadialGradient(kx - kr * 0.3, ky - kr * 0.35, 0, kx, ky, kr); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = sh; c.fillRect(kx - kr, ky - kr, kr * 2, kr * 2);
+      c.restore();
+    }
     c.restore();
   }
-  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = W * 0.04;
-  for (const [ex, rot] of [[-kr * 1.0, -0.42], [kr * 1.0, 0.42]]) { c.save(); c.translate(kx + ex, ky); c.rotate(rot); c.beginPath(); c.ellipse(0, 0, kr * 0.62, kr * 0.42, 0, 0, 7); c.clip(); coverImg(c, R.fab, -kr, -kr, kr * 2, kr * 2); c.restore(); }
-  c.beginPath(); c.arc(kx, ky, kr, 0, 7); c.clip(); coverImg(c, R.fab, kx - kr * 3, ky - kr * 3, kr * 6, kr * 6);
-  const sh = c.createRadialGradient(kx - kr * 0.3, ky - kr * 0.35, 0, kx, ky, kr); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = sh; c.fillRect(kx - kr, ky - kr, kr * 2, kr * 2);
-  c.restore();
-  drawTag(c, W, W * 0.56, ky + W * 0.12, tagName(R), -8);
+  const tg = P ? P.tag : 1;
+  if (tg > 0.002) { c.save(); c.globalAlpha *= tg; drawTag(c, W, R.knot ? W * 0.66 : W * 0.56, ky + (R.knot ? W * 0.2 : W * 0.12), tagName(R), -8); c.restore(); }
   c.restore();
 }
 function curtainWrap(c, R, W, H, p, sway) {                    // two halves part with a cloth wave; warm light floods
@@ -391,7 +484,8 @@ function drawWrap(c, R, W, H, t, sway = 0) {
 }
 
 export function drawCard(c, W, H, R, t, { video = false, compact = false } = {}) {
-  const z = R.scene ? sceneZoom(t) : 1 + 0.04 * clamp(t / VIDEO_SECONDS), tc = t - (R.extra || 0);    // tc: the card's own time (after its wrapping)
+  let z = R.scene ? sceneZoom(t) : 1 + 0.04 * clamp(t / VIDEO_SECONDS); const tc = t - (R.extra || 0);    // tc: the card's own time (after its wrapping)
+  if (R.wrap === 'bundle') z *= pose(t - REVEAL).card / 0.97;    // the card under the cloth scales 0.97 → 1 as it lifts (as live)
   cover(c, R.bg, W, H, z);
   const open = clamp((tc - REVEAL - 0.2) / 1.2);
   if (open < 1) { c.fillStyle = `rgba(0,0,0,${0.3 * (1 - open)})`; c.fillRect(0, 0, W, H); }
@@ -423,7 +517,10 @@ export function drawTeaser(c, W, H, R, t) {
   cover(c, R.bg, W, H); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, 0, W, H);
   if (R.scene) drawScene(c, W, H, R.scene, t);
   twinkles(c, R, W, H, t);
-  drawWrap(c, R, W, H, 0, R.wrap === 'ribbon' ? 2 * Math.sin(t * 2.6) : t);   // the closed wrapping, gently moving
+  // the closed wrapping, gently moving; a cloth bundle then unfolds at TEASER_UNFOLD with the live card's timing
+  // (only the card art shows under it: the words and the photo stay for the real link)
+  const un = R.wrap === 'bundle' && t >= TEASER_UNFOLD;
+  drawWrap(c, R, W, H, un ? REVEAL + t - TEASER_UNFOLD : 0, R.wrap === 'ribbon' ? 2 * Math.sin(t * 2.6) : t);
   sweep(c, W, H, ((t - 0.6) % 2.6) / 2.6);
   const all = R.cfg.who === 'all';
   c.save(); c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = W * 0.03;

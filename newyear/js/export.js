@@ -5,10 +5,11 @@
 //                                                        muxed with /xmas/vendor/mp4-muxer.mjs, real-time
 //                                                        MediaRecorder fallback, else NoVideoSupport ("Use Chrome").
 //   makePNG(R, '9x16' | '4x5') → File                   JPG q92 (≤ 800 KB), 1080×1920 or 1080×1350
-//   makeGIF(R, { onProgress }) → File                    480 px wide, 3.5 s loop, encoded in a Worker (gifenc)
+//   makeGIF(R, { onProgress }) → File                    480 px wide, 3.5 s loop of the open card (every wrapping),
+//                                                        encoded in a Worker (gifenc)
 // Every file carries the small gold vibequiz.online/newyear watermark; never an ad.
 import { Muxer, ArrayBufferTarget } from '/xmas/vendor/mp4-muxer.mjs';
-import { drawCard, drawTeaser, drawOpen, VIDEO_SECONDS, REVEAL, boomTimes } from './render.js';
+import { drawCard, drawTeaser, drawOpen, VIDEO_SECONDS, REVEAL, boomTimes, rustleCues, TEASER_UNFOLD } from './render.js';
 import { renderSoundtrack } from './audio.js';
 
 const FPS = 30, V = { W: 720, H: 1280, bitrate: 3_000_000 };
@@ -45,7 +46,9 @@ export async function makeVideo(R, { teaser = false, onProgress = () => {}, sign
   const draw = teaser ? (c, t) => drawTeaser(c, V.W, V.H, R, t) : (c, t) => drawCard(c, V.W, V.H, R, t, { video: true });
   const music = teaser ? 'none' : R.cfg.music;
   const x = R.extra || 0;                                       // the card opens later behind a cloth bundle / curtain
-  const sound = rate => renderSoundtrack(music, dur, rate, teaser ? { reveal: 99 } : { reveal: REVEAL + x, booms: boomTimes.map(b => b + x) });
+  // the cloth rustles of the unfold land on the same frames as the drawn flaps (unfold.js, also the live card's sound)
+  const rustles = R.wrap !== 'bundle' ? [] : rustleCues(teaser ? TEASER_UNFOLD : REVEAL);
+  const sound = rate => renderSoundtrack(music, dur, rate, teaser ? { reveal: 99, rustles } : { reveal: REVEAL + x, booms: boomTimes.map(b => b + x), rustles });
   const vcfg = await videoConfig(), acfg = vcfg ? await audioConfig() : null;
   const name = fileName(R, teaser ? 'teaser' : '', 'mp4');
   if (vcfg && acfg) return viaWebCodecs(draw, dur, vcfg, acfg, sound, name, onProgress, signal);
@@ -121,6 +124,7 @@ export async function makePNG(R, format = '9x16') {
   return new File([blob], fileName(R, format === '4x5' ? 'post' : '', 'jpg'), { type: 'image/jpeg' });
 }
 
+/** the GIF: the opened card looping (3.5 s), for every wrapping (the unfold is in the MP4 and the teaser only) */
 export async function makeGIF(R, { onProgress = () => {}, signal } = {}) {
   const W = 480, H = 854, fps = 12, loop = 3.5, n = Math.round(loop * fps);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true });

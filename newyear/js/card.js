@@ -18,6 +18,8 @@ import * as A from './audio.js';
 import { photoRect } from './photo.js';
 import { HINTS } from './data.js';
 import { drawScene, sceneZoom, fwAt } from './scene.js';
+import { U, FLAPS, DRAW_ORDER, UPRIGHT_SIDE, FOLD_PATH, strips, pose, RUSTLES, RM_FADE } from './unfold.js';
+import { clothRenderer } from './cloth.js';
 
 let uid = 0;
 const NY = () => new Date(2027, 0, 1, 0, 0, 0, 0).getTime();     // midnight, 1 Jan 2027, the receiver's local time
@@ -44,6 +46,31 @@ function ribbonSVG(rb, k) {
 <ellipse cx="450" cy="802" rx="42" ry="38" fill="url(#k${k})" stroke="url(#g${k})" stroke-width="3"/><path d="M434 790 l16 -10 l16 10 l-6 18 h-20 z" fill="url(#g${k})" opacity=".9"/></g></svg>`;
 }
 
+/** the cloth bundle: four flaps (stacked as folded: left, bottom, right, top), each made of 3 strips hinged to each
+ *  other (.sg nests the next one, so the flap curls), each strip a face cut to its part of the triangle (.fa, sized to
+ *  its own box so the layers stay small) with a crease shade (.cr) and a light band (.lt). unfold.js has the geometry. */
+const pc = v => `${+(v * 100).toFixed(3)}%`;
+function bundleHTML() {
+  const DIR = { ft: 'to bottom', fb: 'to top', fll: 'to right', flr: 'to left' };
+  const flap = (id, z) => {
+    const f = FLAPS[id], side = f.ax === 'x';
+    const seg = strips(id).map(st => {
+      const bleed = st.k < 2 ? 0.004 : 0, d1 = Math.min(f.L, st.d1 + bleed), half = d => 0.5 * (1 - d / f.L);
+      const P = (d, u) => (f.ax === 'y' ? [0.5 + u, f.h + f.sg * d] : [f.h + f.sg * d, 0.5 + u]);
+      const pts = [P(st.d0, -half(st.d0)), P(st.d0, half(st.d0)), P(d1, half(d1)), P(d1, -half(d1))];
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+      const clip = pts.map(([x, y]) => `${pc((x - x0) / w)} ${pc((y - y0) / h)}`).join(',');
+      const bg = (S, ix, iy) => `--bs:${pc(S / w)} ${pc(S / h)};--bp:${Math.abs(w - S) < 1e-6 ? '0%' : pc((ix - x0) / (w - S))} ${Math.abs(h - S) < 1e-6 ? '0%' : pc((iy - y0) / (h - S))}`;
+      const shade = d => (0.4 * Math.max(0, Math.min(1, (d / f.L - 0.536) / 0.464))).toFixed(3);
+      const org = f.ax === 'y' ? `50% ${pc(f.h + f.sg * st.d0)}` : `${pc(f.h + f.sg * st.d0)} 50%`;
+      const face = `<div class="fa" style="left:${pc(x0)};top:${pc(y0)};width:${pc(w)};height:${pc(h)};clip-path:polygon(${clip});${side ? bg(...UPRIGHT_SIDE[id]) : bg(1, 0, 0)};--cx:${pc((0.5 - x0) / w)};--cy:${pc((0.5 - y0) / h)};--sd:${DIR[id]};--s0:rgba(0,0,0,${shade(st.d0)});--s1:rgba(0,0,0,${shade(d1)})"><i class="cr"></i><i class="lt"></i></div>`;
+      return [`<div class="sg" style="transform-origin:${org}">${face}`, '</div>'];
+    });
+    return `<div class="fl ${id}${side ? ' side' : ''}" style="z-index:${z}">${seg.map(s => s[0]).join('')}${seg.map(s => s[1]).join('')}</div>`;
+  };
+  return `<div class="bundle wrapl"><div class="clsh"></div>${DRAW_ORDER.map((id, i) => flap(id, i + 1)).join('')}<svg class="folds" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${FOLD_PATH}" stroke="#000" stroke-opacity=".45" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:6px;filter:blur(3px)"/><path d="${FOLD_PATH}" stroke="#fff6dc" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke" transform="translate(0 -.25)"/></g></svg><canvas class="clothgl" aria-hidden="true"></canvas><div class="kn"><div class="tas t1"><i></i></div><div class="tas t2"><i></i></div><div class="knot"><i class="kl"></i><i class="kr"></i></div></div><div class="hk" aria-hidden="true"><i class="ht tl"></i><i class="ht tr"></i><i class="hkh hkl"></i><i class="hkh hkr"></i></div><div class="ltag"><small>FOR</small><b></b></div></div>`;
+}
+
 /** soft round glow sprite for the twinkles (drawn once) */
 const sprite = (() => {
   let s = null;
@@ -63,7 +90,7 @@ export function Card(stageEl, opt = {}) {
   <canvas class="fx"></canvas>
   <div class="msg"><div class="yr" aria-label="2027"><span>2</span><span>0</span><span>2</span><span>7</span></div><svg class="hny" viewBox="0 0 760 130" role="img" aria-label="Happy New Year"><text x="380" y="100" text-anchor="middle">Happy New Year</text></svg>
   <div class="pf"><div class="pfi"><img alt="Photo"></div><div class="pcap"></div></div><div class="nm"></div><div class="note"></div><div class="fr"></div></div>
-  <div class="sweep"></div><div class="ribwrap"></div><div class="loomrib wrapl"><div class="lb lvt"></div><div class="lb lvb"></div><div class="lb lhl"></div><div class="lb lhr"></div><div class="lbow"><img alt="" src="/newyear/loom/bow.webp" decoding="async" draggable="false"></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="bundle wrapl"><div class="fl fb"><i class="fa"></i><i class="bk"></i></div><div class="fl fll"><i class="fa"></i><i class="bk"></i></div><div class="fl flr"><i class="fa"></i><i class="bk"></i></div><div class="fl ft"><i class="fa"></i><i class="bk"></i></div><svg class="folds" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#000" stroke-opacity=".45" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:6px;filter:blur(3px)"/><path d="M0 0L50 56L100 0M0 100L58 50M100 100L42 50" stroke="#fff6dc" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke" transform="translate(0 -.25)"/></g></svg><div class="tas t1"><i></i></div><div class="tas t2"><i></i></div><div class="knot"></div><div class="hk" aria-hidden="true"><i class="ht tl"></i><i class="ht tr"></i></div><div class="ltag"><small>FOR</small><b></b></div></div><div class="curtain wrapl"><div class="glow"></div><div class="flood"></div><div class="ch cl"></div><div class="ch cr"></div><div class="ltag"><small>FOR</small><b></b></div></div><canvas class="foil" aria-label="Gold foil: scratch to open"></canvas>
+  <div class="sweep"></div><div class="ribwrap"></div><div class="loomrib wrapl"><div class="lb lvt"></div><div class="lb lvb"></div><div class="lb lhl"></div><div class="lb lhr"></div><div class="lbow"><img alt="" src="/newyear/loom/bow.webp" decoding="async" draggable="false"></div><div class="ltag"><small>FOR</small><b></b></div></div>${bundleHTML()}<div class="curtain wrapl"><div class="glow"></div><div class="flood"></div><div class="ch cl"></div><div class="ch cr"></div><div class="ltag"><small>FOR</small><b></b></div></div><canvas class="foil" aria-label="Gold foil: scratch to open"></canvas>
   <div class="hint"><span>PULL THE RIBBON · OR HOLD</span><i></i></div>
   <div class="cd" role="timer"><small>OPENS AT MIDNIGHT</small><b>00:00:00</b><p class="cdp"></p><button type="button" class="cdb"></button></div></div>`;
   const card = stageEl.firstChild, q = s => card.querySelector(s); C.card = card;
@@ -133,12 +160,13 @@ export function Card(stageEl, opt = {}) {
     setMode(c.mode);
     fit();
   };
-  // the wrapping classes: m-<wrap>, rs-<satin|loom>, fb-<sunrise|ember|heritage|heritage-border>, locked (midnight countdown over the wrapping)
+  // the wrapping classes: m-<wrap>, rs-<satin|loom>, fb-<heritage|sunrise|ember>, locked (midnight countdown over the wrapping)
   const setMode = m => {
     C.mode = m; const c = C.c || {};
     card.className = card.className.replace(/(^|\s)(m|rs|fb)-[\w-]+/g, ' ').trim() + ` m-${m} rs-${c.ribbon || 'satin'} fb-${c.fabric || 'sunrise'}`;
     C.pull = m === 'ribbon' && c.ribbon === 'loom' ? pullLoom : pullSatin;
     q('.hint span').textContent = HINTS[m] || '';
+    loadFab();
     loomTwinkles();
   };
 
@@ -220,23 +248,30 @@ export function Card(stageEl, opt = {}) {
   requestAnimationFrame(loop);
 
   /* ---------- reveal ---------- */
-  // each wrapping opens its own way first (ms until the card itself opens)
-  const OPEN_MS = { ribbon: 350, foil: 350, curtain: 850, bundle: 1650 };
-  C.openDelay = () => (RM ? 300 : OPEN_MS[C.mode] || 350);
+  // each wrapping opens its own way first (ms until the card itself opens); the cloth bundle follows unfold.js
+  const OPEN_MS = { ribbon: 350, foil: 350, curtain: 850, bundle: U.open * 1000 };
+  C.openDelay = () => (RM ? (C.mode === 'bundle' ? RM_FADE * 1000 : 300) : OPEN_MS[C.mode] || 350);
   C.reveal = () => {
     if (C.state !== 'wrapped') return; C.state = 'open'; C.locked = false; clearInterval(C.iv);
     card.classList.remove('locked');
     if (C.pull) { C.pull(0); card.querySelectorAll('.drag').forEach(e => e.classList.remove('drag')); }
-    const d = C.openDelay(), base = d - 350;
-    if (C.mode === 'bundle' && !RM) {                         // the knot loosens, the tassels swing, then the flaps unfold
-      card.classList.add('loose'); A.noise(0, 0.06, 0.3, 500, 1400);
-      C.tm.push(setTimeout(() => { card.classList.add('gone'); [0, 0.25, 0.5, 0.75].forEach(t => A.noise(t, 0.05, 0.45, 600, 2600)); }, 380));
+    if (C.mode === 'bundle') {
+      if (C.live && !C.buzzed) { C.buzzed = true; try { navigator.vibrate && navigator.vibrate(15); } catch (_) {} }
+      card.classList.add('loose', 'gone');
+      if (RM) unfoldFade(); else { unfold(); C.snd = RUSTLES.map(r => A.rustle(...r)); }
     } else if (C.mode === 'curtain' && !RM) {
       card.classList.add('gone'); A.noise(0, 0.07, 0.8, 500, 2200);
     } else { card.classList.add('gone'); A.noise(0, 0.18, 0.9, 300, 4500); }
-    fo.classList.add('fade'); A.bell(784, 0.15 + base / 1000, 0.08);
+    fo.classList.add('fade');
+    afterWrap(C.openDelay());
+  };
+  // the card's own opening, d ms after the reveal began (the wrapping is off by then)
+  function afterWrap(d) {
+    const base = d - 350;
+    C.tm.push(setTimeout(() => A.bell(784, 0, 0.08), Math.max(0, 150 + base)));
     C.tm.push(setTimeout(() => {
       card.classList.remove('wrapped'); card.classList.add('open');
+      if (C.mode === 'bundle') endUnfold();
       const sw = q('.sweep'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go');
       dust(W / 2, H / 2, 140, 6); if (A.playing() !== C.c.music) A.playMusic(C.c.music);
     }, d));
@@ -246,17 +281,95 @@ export function Card(stageEl, opt = {}) {
     }, base + t * 1000)));
     C.tm.push(setTimeout(() => { C.ambient = true; }, base + 2000));
     C.tm.push(setTimeout(() => opt.onOpen && opt.onOpen(), RM ? 600 : base + 5200));
+  }
+
+  /* ---------- the cloth unfold (unfold.js pose(), sampled into Web Animations: transform + opacity only) ---------- */
+  const UNDER = '.bg, video.bgv, .pfull, .vig, canvas.fx, .msg';            // the card under the cloth: 0.97 → 1
+  // the fabric picture for the WebGL cloth (loaded with the wrapping, so the first frame of the unfold is ready)
+  let fabImg = null, fabSrc = '', gl = undefined;
+  const loadFab = () => {
+    const src = C.mode === 'bundle' ? `/newyear/loom/fabric-${(C.c && C.c.fabric) || 'sunrise'}.webp` : '';
+    if (!src || src === fabSrc) return; fabSrc = src; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (fabSrc === src) fabImg = im; }; fabImg = null; im.src = src;
   };
+  C.cloth = () => (C.unf && C.unf.gl ? 'webgl' : C.unf ? 'css' : '');
+  function unfold() {
+    stopUnfold();
+    const n = 82, T = U.total, Wp = W || 300, fr = Array.from({ length: n }, (_, i) => pose(i / (n - 1) * T));
+    const go = (el, f) => { if (el) C.unf.push(el.animate(fr.map((p, i) => ({ offset: i / (n - 1), ...f(p) })), { duration: T * 1000, fill: 'forwards', easing: 'linear' })); };
+    C.unf = [];
+    const bundle = q('.bundle'), cv = q('.clothgl');
+    if (gl === undefined) gl = clothRenderer(cv);
+    go(bundle, p => ({ transform: `translate(${(p.wobble[0] * Wp).toFixed(2)}px,${(p.wobble[1] * Wp).toFixed(2)}px)` }));
+    if (gl && fabImg) {                                      // the cloth mesh, drawn every frame from the same timeline
+      const t0 = performance.now(), up = (C.c && C.c.fabric) === 'heritage', fps = FPS ? [] : null; let last = t0;
+      card.classList.add('glcloth'); C.unf.gl = true;
+      const frame = () => {
+        if (!C.unf || !C.unf.gl) return;
+        // the cloth reads its time from the unfold's own animation (C.unf[0], the bundle wobble): one clock for the
+        // mesh, the knot and the shadow, whatever drives the document timeline
+        const now = performance.now(), ct = C.unf[0] && C.unf[0].currentTime, t = ct == null ? Math.max(0, (now - t0) / 1000) : ct / 1000;
+        gl.draw(Math.min(t, T), W, H, D, fabImg, { upright: up });
+        if (fps) { fps.push(now - last); last = now; }
+        if (t < T) C.unf.raf = requestAnimationFrame(frame); else if (fps) showFps(fps);
+      };
+      gl.draw(0, W, H, D, fabImg, { upright: up }); C.unf.raf = requestAnimationFrame(frame);
+    } else {                                                 // no WebGL: 3 hinged CSS strips per flap
+      for (const id of DRAW_ORDER) {
+        const f = FLAPS[id], rot = f.ax === 'y' ? 'rotateX' : 'rotateY', sgn = f.ax === 'y' ? f.sg : -f.sg, fwd = f.sg > 0 ? 1 : -1;
+        const tr = f.ax === 'y' ? 'translateY' : 'translateX';
+        q('.' + id).querySelectorAll(':scope .sg').forEach((sg, k) => {
+          go(sg, p => ({ transform: `${rot}(${(sgn * p.flaps[id].rel[k]).toFixed(2)}deg)` }));
+          const fa = sg.querySelector(':scope > .fa');
+          go(fa, p => ({ opacity: p.flaps[id].op.toFixed(3) }));
+          go(fa.querySelector('.cr'), p => ({ opacity: p.flaps[id].dark[k].toFixed(3) }));
+          go(fa.querySelector('.lt'), p => ({ opacity: p.flaps[id].lit[k].toFixed(3), transform: `${tr}(${(fwd * (-25 + 50 * p.flaps[id].pos[k])).toFixed(2)}%)` }));
+        });
+      }
+    }
+    // the knot unties: its two ends pull apart and turn out, the tassels drop and swing, then it lifts and fades
+    const kp = p => ({ opacity: p.knot.op.toFixed(3), transform: `translateY(${(p.knot.ty * Wp).toFixed(2)}px) scale(${p.knot.sc.toFixed(4)})` });
+    go(q('.hk'), kp); go(q('.kn'), kp);
+    for (const [s_, sel, base] of [[-1, '.hkl', ''], [1, '.hkr', ''], [-1, '.knot .kl', 'rotate(-28deg) '], [1, '.knot .kr', 'rotate(28deg) ']])
+      go(q(sel), p => ({ transform: `translateX(${(s_ * p.knot.apart * Wp).toFixed(2)}px) ${base}rotate(${(s_ * p.knot.turn).toFixed(2)}deg)` }));
+    for (const [sel, ph] of [['.ht.tl', 0], ['.ht.tr', 0.6], ['.tas.t1', 0], ['.tas.t2', 0.6]])
+      go(q(sel), p => ({ transform: `translate(${((sel.includes('l') || sel.includes('1') ? -1 : 1) * p.knot.apart * 0.6 * Wp).toFixed(2)}px,${(p.knot.drop * Wp).toFixed(2)}px) rotate(${(p.knot.swing * Math.cos(ph * 3)).toFixed(2)}deg)` }));
+    go(q('.bundle .ltag'), p => ({ opacity: p.tag.toFixed(3) }));
+    go(q('.folds'), p => ({ opacity: p.folds.toFixed(3) }));
+    go(q('.clsh'), p => ({ opacity: p.shadow.op.toFixed(3), transform: `scale(${p.shadow.sc.toFixed(4)})` }));
+    card.querySelectorAll(UNDER).forEach(el => go(el, p => ({ scale: p.card.toFixed(4) })));
+    const done = C.unf.at(-1); done.finished.then(() => { if (C.unf) endUnfold(); }, () => {});
+  }
+  // ?fps=1 on the link: after the unfold, how smooth it was on this phone (frame times while the cloth moved)
+  const FPS = typeof location !== 'undefined' && /[?&]fps=1\b/.test(location.search);
+  function showFps(ts) {
+    const d = ts.slice(1).sort((a, b) => a - b); if (!d.length) return;
+    const avg = d.reduce((a, b) => a + b, 0) / d.length, p95 = d[Math.floor(d.length * 0.95)], slow = d.filter(x => x > 20).length;
+    let el = document.getElementById('nyfps'); if (!el) { el = document.createElement('div'); el.id = 'nyfps'; document.body.appendChild(el); }
+    el.textContent = `cloth: ${(1000 / avg).toFixed(0)} fps avg · 95% of frames ≤ ${p95.toFixed(1)} ms · ${slow} of ${d.length} frames > 20 ms · ${gl ? 'WebGL' : 'CSS'}`;
+    el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99;padding:8px 10px;border-radius:10px;background:#000c;color:#f6e2ad;font:13px/1.35 system-ui,sans-serif';
+  }
+  function unfoldFade() {                                    // prefers-reduced-motion: a simple fade-open
+    stopUnfold(); C.unf = [q('.bundle').animate([{ opacity: 1 }, { opacity: 0 }], { duration: RM_FADE * 1000, fill: 'forwards' })];
+  }
+  function endUnfold() { if (!C.unf) return; card.classList.add('unf-done'); stopUnfold(); }
+  function stopUnfold() { if (C.unf) { cancelAnimationFrame(C.unf.raf); C.unf.forEach(a => a.cancel()); if (C.unf.gl && gl) gl.draw(0, W, H, D, null); } card.classList.remove('glcloth'); C.unf = null; if (C.snd) C.snd.forEach(s => { try { s && s.stop(); } catch (_) {} }); C.snd = null; }
+  // tap anywhere while it unfolds: skip to the open card
+  C.skip = () => {
+    if (C.mode !== 'bundle' || !C.unf || card.classList.contains('unf-done')) return false;
+    C.tm.forEach(clearTimeout); C.tm = []; endUnfold(); afterWrap(0); return true;
+  };
+  card.addEventListener('pointerdown', e => { if (C.live && C.state === 'open' && C.unf && C.skip()) e.preventDefault(); });
   C.reset = () => {
     C.tm.forEach(clearTimeout); C.tm = []; clearInterval(C.iv); C.state = 'wrapped'; C.ambient = false; C.P.length = 0; C.taps = 0;
-    card.classList.remove('open', 'play', 'gone', 'static', 'loose', 'locked'); card.classList.add('wrapped'); fo.classList.remove('fade');
+    stopUnfold();
+    card.classList.remove('open', 'play', 'gone', 'static', 'loose', 'locked', 'unf-done'); card.classList.add('wrapped'); fo.classList.remove('fade');
     if (C.c) setMode(C.c.mode);
     if (C.pull) C.pull(0);
     C.locked = false;
     if (C.mode === 'foil') requestAnimationFrame(drawFoil);
     if (C.c && C.c.midnight && C.live) startMidnight();
   };
-  C.showOpen = () => { C.tm.forEach(clearTimeout); clearInterval(C.iv); C.state = 'open'; card.classList.remove('wrapped', 'gone', 'play'); card.classList.add('open', 'static'); fo.classList.add('fade'); };
+  C.showOpen = () => { C.tm.forEach(clearTimeout); clearInterval(C.iv); stopUnfold(); C.state = 'open'; card.classList.remove('wrapped', 'gone', 'play', 'loose'); card.classList.add('open', 'static'); fo.classList.add('fade'); };
   C.destroy = () => { C.dead = true; C.tm.forEach(clearTimeout); clearInterval(C.iv); C.ro.disconnect(); C.io.disconnect(); };
 
   /* ---------- pulling the ribbon (satin SVG or the Festive Loom bow image) ---------- */

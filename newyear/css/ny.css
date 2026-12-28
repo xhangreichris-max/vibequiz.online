@@ -154,7 +154,9 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid #e7c98344;background:#ffffff06;border-radius:99px;padding:8px 14px;min-height:40px;font-size:15px}
 .chip.on{background:#e7c98326;border-color:#ecd291;color:#fff1cc}
-.chip.sub2{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-radius:18px;padding:7px 14px}
+.chip.sub2{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.15;border-radius:18px;padding:7px 14px}
+.chip.sub2 span{display:flex;flex-direction:column;align-items:flex-start}
+.chip .cth{width:20px;height:32px;object-fit:contain;flex:none}
 .chip.sub2 small{font-size:12px;opacity:.78;font-style:italic;margin-top:2px}
 .tpls{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .tpls button{text-align:left;border:1px solid #e7c98333;background:#ffffff05;border-radius:12px;padding:10px 12px;font-style:italic;font-size:15px;line-height:1.35}
@@ -219,6 +221,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .tile{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:9/16;background:radial-gradient(90% 60% at 50% 40%,#3a2c16,#0d0a07);box-shadow:0 10px 30px #0009,0 0 0 1px #e7c98322;text-decoration:none;color:var(--ink)}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tile canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
+.tile img.kb{inset:auto;top:8px;right:8px;width:22px;height:35px;object-fit:contain;padding:4px 5px;box-sizing:content-box;border-radius:10px;background:#0d0c0ecc;box-shadow:0 0 0 1px #d9b46888,0 4px 10px #0008;z-index:1}
 .tile span{position:absolute;left:0;right:0;bottom:0;padding:28px 8px 10px;background:linear-gradient(transparent,#000d);font-family:Cinzel,serif;font-size:12px;letter-spacing:.06em;text-align:center}
 .grid .wide{grid-column:1/-1}
 .empty{text-align:center;color:var(--mute);font-style:italic;padding:20px}
@@ -259,7 +262,7 @@ input[type=range]{width:100%;accent-color:#e7c983}
 .wrapl{position:absolute;inset:0;display:none;touch-action:none;cursor:grab}
 .wrapped .wrapl,.gone .wrapl{z-index:3}
 .gone .wrapl{pointer-events:none}
-.fb-sunrise{--fab:url("/newyear/loom/fabric-sunrise.webp")}.fb-ember{--fab:url("/newyear/loom/fabric-ember.webp")}.fb-heritage{--fab:url("/newyear/loom/fabric-heritage.webp")}.fb-heritage-border{--fab:url("/newyear/loom/fabric-heritage-border.webp")}
+.fb-sunrise{--fab:url("/newyear/loom/fabric-sunrise.webp")}.fb-ember{--fab:url("/newyear/loom/fabric-ember.webp")}.fb-heritage{--fab:url("/newyear/loom/fabric-heritage.webp")}
 /* the gold "FOR {name}" tag (HTML twin of the satin ribbon's SVG tag) */
 .ltag{position:absolute;padding:3% 4% 3.4%;min-width:26%;text-align:center;background:#0d0c0e;border:2px solid #d9b468;border-radius:8px;box-shadow:0 6px 16px #000a;transform:rotate(-8deg);transform-origin:20% 0;transition:transform .4s,opacity .6s}
 .ltag small{display:block;font-family:Cinzel,serif;font-size:calc(var(--W)*.028);letter-spacing:.2em;color:#e7c983}
@@ -284,61 +287,59 @@ input[type=range]{width:100%;accent-color:#e7c983}
 .gone .loomrib .ltag{transform:translateY(300%) rotate(30deg)!important;opacity:0}
 .teaser .lbow{animation:lsway 2.4s ease-in-out infinite}
 @keyframes lsway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(1.5%)}}
-/* --- cloth bundle: 4 flaps folded over the card (fabric outside, 15% darker underside), knot, 2 tassels, tag --- */
-.wrapped.m-bundle .bundle,.gone.m-bundle .bundle{display:block;perspective:1300px}
+/* --- cloth bundle: 4 flaps folded over the card (stacked as folded: left, bottom, right, top), knot, tassels, tag.
+   Each flap = 3 strips hinged to each other (.sg nests the next), so it curls as it opens; each strip's face (.fa) is
+   sized to its own box and cut to its part of the triangle. The unfold itself is played by card.js from unfold.js
+   (transform + opacity only); here: the closed look. --- */
+.wrapped.m-bundle .bundle,.gone.m-bundle .bundle{display:block;perspective:calc(var(--W) * 3.33)}
+.unf-done .bundle{display:none!important}
 .fl{position:absolute;inset:0;transform-style:preserve-3d}
-.fl i{position:absolute;inset:0;background:var(--fab) center/cover}
-.fl .bk{display:none}
-.fl i::after{content:"";position:absolute;inset:0;pointer-events:none}
-.ft,.ft i{clip-path:polygon(0 0,100% 0,50% 56%)}
-.fb,.fb i{clip-path:polygon(0 100%,100% 100%,50% 44%)}
-.fll,.fll i{clip-path:polygon(0 0,0 100%,58% 50%)}
-.flr,.flr i{clip-path:polygon(100% 0,100% 100%,42% 50%)}
-.ft .fa::after{background:linear-gradient(180deg,transparent 30%,#0006 56%)}
-.fb .fa::after{background:linear-gradient(0deg,#0000 40%,#0005 56%)}
-.fll .fa::after{background:linear-gradient(90deg,#0000 30%,#0007 58%)}
-.flr .fa::after{background:linear-gradient(270deg,#0000 30%,#0007 58%)}
-.ft{transform-origin:50% 0;z-index:4}.fb{transform-origin:50% 100%;z-index:1}.fll{transform-origin:0 50%;z-index:2}.flr{transform-origin:100% 50%;z-index:3}
-.knot{position:absolute;left:39%;top:calc(50% - var(--W) * .11);width:22%;aspect-ratio:1;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 36% 30%,#fff4,transparent 38%),radial-gradient(circle at 50% 62%,transparent 42%,#000a 100%),var(--fab) 30% 40%/260%;box-shadow:0 8px 18px #000a,inset 0 0 0 2px #0003;z-index:6;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
-.knot::before,.knot::after{content:"";position:absolute;top:12%;width:70%;height:76%;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 50%,transparent 40%,#0009 100%),var(--fab) 60% 30%/300%;box-shadow:0 4px 12px #0009;z-index:-1}
-.knot::before{left:-52%;transform:rotate(-28deg)}.knot::after{right:-52%;transform:rotate(28deg)}
+.sg{position:absolute;inset:0;transform-style:preserve-3d}
+.fa{position:absolute;background:var(--fab) var(--bp)/var(--bs) no-repeat;overflow:hidden}
+.fa::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--sd),var(--s0),var(--s1));pointer-events:none}
+.fa .cr,.fa .lt{position:absolute;opacity:0;pointer-events:none}
+.fa .cr{inset:0;background:linear-gradient(var(--sd),#000c,#0004)}
+.ft .lt,.fb .lt{left:0;right:0;top:-50%;height:200%;background:linear-gradient(var(--sd),#0000 38%,#fff1d0 50%,#0000 62%)}
+.side .lt{top:0;bottom:0;left:-50%;width:200%;background:linear-gradient(var(--sd),#0000 38%,#fff1d0 50%,#0000 62%)}
+/* Sunrise / Ember: the side flaps show the weave turned 90°, so the four folds read (Raivat Heritage stays upright) */
+.card:not(.fb-heritage) .side .fa{background:none}
+.card:not(.fb-heritage) .side .fa::before{content:"";position:absolute;left:var(--cx);top:var(--cy);width:calc(var(--W) * 1.7778);height:var(--W);transform:translate(-50%,-50%) rotate(90deg);background:var(--fab) center/cover}
+/* the cloth's soft shadow on the card, under the flaps: it lifts away as the cloth opens */
+.clsh{position:absolute;inset:0;background:radial-gradient(75% 60% at 50% 50%,#0003,#000b);pointer-events:none}
+.kn{position:absolute;inset:0;pointer-events:none}.kn>*{pointer-events:auto}
+.knot{position:absolute;left:39%;top:calc(50% - var(--W) * .11);width:22%;aspect-ratio:1;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 36% 30%,#fff4,transparent 38%),radial-gradient(circle at 50% 62%,transparent 42%,#000a 100%),var(--fab) 30% 40%/260%;box-shadow:0 8px 18px #000a,inset 0 0 0 2px #0003;z-index:6}
+.knot .kl,.knot .kr{position:absolute;top:12%;width:70%;height:76%;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 50%,transparent 40%,#0009 100%),var(--fab) 60% 30%/300%;box-shadow:0 4px 12px #0009;z-index:-1}
+.knot .kl{left:-52%;transform:rotate(-28deg)}.knot .kr{right:-52%;transform:rotate(28deg)}
 .tas{position:absolute;top:calc(50% + var(--W) * .03);width:3px;height:calc(var(--W) * .2);background:linear-gradient(#e9cf8f,#a07a3a);transform-origin:50% 0;z-index:5;animation:tasl 3s ease-in-out infinite}
 .t1{left:46%}.t2{left:54%;animation-delay:-1.3s}
 .tas i{position:absolute;left:50%;bottom:-48%;width:calc(var(--W) * .06);height:calc(var(--W) * .11);box-shadow:0 4px 8px #0008;transform:translateX(-50%);border-radius:40% 40% 10% 10%;background:repeating-linear-gradient(90deg,#b3242b 0 3px,#e9cf8f 3px 4px,#1e3a72 4px 7px,#e9cf8f 7px 8px)}
 @keyframes tasl{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
 .bundle .ltag{left:58%;top:calc(50% + var(--W) * .1);z-index:7}
-.loose .knot{transform:scale(1.12) rotate(-12deg)}
-.loose .tas{animation:tasw .9s ease-in-out infinite}
-@keyframes tasw{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
-/* unfold: top, then left, right, bottom (0.25 s apart), turning over with a slight sag, then sliding out and fading */
-.gone .ft{animation:unT 1.05s cubic-bezier(.4,0,.3,1) forwards}
-.gone .fll{animation:unL 1.05s .25s cubic-bezier(.4,0,.3,1) forwards}
-.gone .flr{animation:unR 1.05s .5s cubic-bezier(.4,0,.3,1) forwards}
-.gone .fb{animation:unB 1.05s .75s cubic-bezier(.4,0,.3,1) forwards}
-@keyframes unT{0%{transform:none;filter:none}45%{transform:rotateX(-80deg) skewX(2deg) scaleY(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateX(-170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateX(-178deg) translateY(25%);opacity:0;filter:brightness(.85)}}
-@keyframes unB{0%{transform:none;filter:none}45%{transform:rotateX(80deg) skewX(-2deg) scaleY(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateX(170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateX(178deg) translateY(-25%);opacity:0;filter:brightness(.85)}}
-@keyframes unL{0%{transform:none;filter:none}45%{transform:rotateY(80deg) skewY(2deg) scaleX(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateY(170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateY(178deg) translateX(25%);opacity:0;filter:brightness(.85)}}
-@keyframes unR{0%{transform:none;filter:none}45%{transform:rotateY(-80deg) skewY(-2deg) scaleX(1.04);filter:none}55%{filter:brightness(.85)}80%{transform:rotateY(-170deg);opacity:1;filter:brightness(.85)}100%{transform:rotateY(-178deg) translateX(-25%);opacity:0;filter:brightness(.85)}}
+/* tapped: the knot loosens and the tassels swing wider */
+.loose .tas{animation:tasw .7s ease-in-out infinite}
+@keyframes tasw{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-26deg)}}
 /* the fold lines between the flaps: a soft shadow and a thin highlight (drawn over the cloth, fade as it opens) */
-.folds{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:opacity .3s}
-.gone .folds{opacity:0}
-.gone .knot,.gone .tas,.gone .bundle .ltag{opacity:0;transition:opacity .35s}
+.folds{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+/* the WebGL cloth (cloth.js): over the flaps while it unfolds; the CSS flaps hide under it */
+.clothgl{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
+.glcloth .clothgl{display:block}.glcloth .bundle .fl{visibility:hidden}
 .teaser .tas{animation:tasl 2.2s ease-in-out infinite}
 /* Raivat Heritage bundle: the real knot (knot.webp) with its two tassels as their own layers, each swinging on its cord.
    Geometry from tools/make_loom.py KNOT: 480x753 picture, knot middle at (50%, 23.5%), tassels cut at 51.5%, cords at 37% / 63% */
-.hk{display:none;position:absolute;left:28%;top:calc(50% - var(--W) * .1622);width:44%;aspect-ratio:480/753;background:url("/newyear/loom/knot.webp") center/100% 100% no-repeat;z-index:6;filter:drop-shadow(0 12px 18px #000e) drop-shadow(0 0 3px #000c);transform-origin:50% 23.5%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.hk{display:none;position:absolute;left:28%;top:calc(50% - var(--W) * .1622);width:44%;aspect-ratio:480/753;z-index:6;filter:drop-shadow(0 12px 18px #000e) drop-shadow(0 0 3px #000c);transform-origin:50% 23.5%}
 .fb-heritage .hk{display:block}
-.fb-heritage .knot,.fb-heritage .tas{display:none}
+/* the knot picture in two halves, so its ends can pull apart as it unties (card.js / unfold.js pose().knot) */
+.hkh{position:absolute;inset:0 0 auto 0;height:51.5%;background:url("/newyear/loom/knot.webp") top/100% 194.17% no-repeat;transform-origin:50% 45.6%}
+.hkl{clip-path:inset(0 50% 0 0)}.hkr{clip-path:inset(0 0 0 50%)}
+.fb-heritage .kn{display:none}
 .ht{position:absolute;top:51.5%;width:50%;height:48.5%;background:center/100% 100% no-repeat;animation:htl 3.4s ease-in-out infinite}
 .tl{left:0;background-image:url("/newyear/loom/knot-l.webp");transform-origin:74% 0}
 .tr{right:0;background-image:url("/newyear/loom/knot-r.webp");transform-origin:26% 0;animation-delay:-1.5s}
 @keyframes htl{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
-.loose .hk{transform:scale(1.04)}
-.loose .ht{animation:hts .5s ease-in-out infinite}.loose .tr{animation-delay:-.25s}
-@keyframes hts{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
-.gone .hk{opacity:0;transition:opacity .35s .1s}
+.loose .ht{animation:hts .46s ease-in-out infinite}.loose .tr{animation-delay:-.23s}
+@keyframes hts{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 .fb-heritage .bundle .ltag{left:64%;top:calc(50% + var(--W) * .16)}
-@media (prefers-reduced-motion:reduce){.ht,.loose .ht{animation:none}}
+@media (prefers-reduced-motion:reduce){.ht,.loose .ht,.loose .tas{animation:none}}
 /* --- curtain: two cloth halves, warm light in the gap; they slide apart with a cloth wave --- */
 .wrapped.m-curtain .curtain,.gone.m-curtain .curtain{display:block}
 .ch{position:absolute;top:0;bottom:0;width:50.5%;background:var(--fab) no-repeat;background-size:200% 100%;box-shadow:0 0 22px #000a;transition:transform .2s}
@@ -360,13 +361,11 @@ input[type=range]{width:100%;accent-color:#e7c983}
 .teaser .cl{animation:drp 4.2s ease-in-out infinite}.teaser .cr{animation:drp 4.2s -2.1s ease-in-out infinite}
 @keyframes drp{0%,100%{transform:skewY(0)}50%{transform:skewY(.6deg)}}
 /* reduced motion: the wrapping just fades away */
-@media (prefers-reduced-motion:reduce){.gone .wrapl,.gone svg.rib{opacity:0!important;transition:opacity .6s!important}}
+@media (prefers-reduced-motion:reduce){.gone .wrapl:not(.bundle),.gone svg.rib{opacity:0!important;transition:opacity .6s!important}}
+/* (the cloth bundle fades open in 0.4 s: card.js unfoldFade) */
 
 .gone .hint,.loose .hint{opacity:0!important}
 .rs-loom .hint{top:79%}
-/* the side flaps show the weave turned 90°, so the four folds read clearly (same cloth, no extra image) */
-.fll .fa,.flr .fa{background:none}
-.fll .fa::before,.flr .fa::before{content:"";position:absolute;left:50%;top:50%;width:177.8%;height:56.25%;transform:translate(-50%,-50%) rotate(90deg);background:var(--fab) center/cover}
 /* --- realistic scene cards (cards.json kind "scene", card.js .k-scene; js/scene.js draws glow, steam, fog, snow…) ---
    the art covers the card (no parallax box) and zooms slowly (card.js); "Scene photo" = a big photo in the calm sky,
    soft feathered edges (radial mask), no frame; the words sit in the calm middle band on a soft dark radial scrim */
