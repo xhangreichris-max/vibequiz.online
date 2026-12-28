@@ -70,6 +70,21 @@ for (const k of ['png', 'png45', 'gif', 'video', 'teaser']) {
 }
 results.push(`(all exports in ${files.ms} ms)`);
 
+// ---------- 1b. export loudness: the Status MP4 of a decorated card, a cloth bundle card and a scene card, decoded
+// back from the file (AAC) and measured: about -16 LUFS integrated (±1), true peak ≤ -1.5 dBTP (audio.js loudnorm) ----------
+const loud = await ev(`(async()=>{
+  const {loadCards}=await import('/newyear/js/cards.js'); const {prepare}=await import('/newyear/js/render.js'); const ex=await import('/newyear/js/export.js');
+  const {measureLoudness}=await import('/newyear/js/audio.js'); const cs=await loadCards(), ac=new AudioContext(), out=[];
+  for (const [label,id,mode,extra] of [['decorated','06-midnight-stars','ribbon',{}],['bundle','01-black-gold-crystal','bundle',{fabric:'heritage'}],['scene','27-northern-lights','ribbon',{}]]){
+    try{
+      const R=await prepare(cs.find(x=>x.id===id),{who:'one',to:'Emma',from:'Jack',note:'Another year of terrible ideas and great memories.',mode,music:'auld',...extra},'');
+      const f=await ex.makeVideo(R), buf=await ac.decodeAudioData(await f.arrayBuffer()), m=measureLoudness(buf);
+      out.push({label,id,lufs:+m.lufs.toFixed(1),tp:+m.tp.toFixed(1),s:+buf.duration.toFixed(1)});
+    }catch(e){out.push({label,id,err:String(e)})}
+  }
+  return out})()`);
+for (const m of loud) ok(`export loudness (${m.label}: ${m.id}) about -16 LUFS, true peak ≤ -1.5 dBTP`, !m.err && m.lufs >= -17 && m.lufs <= -15 && m.tp <= -1.5, m.err || `${m.lufs} LUFS · ${m.tp} dBTP · ${m.s} s`);
+
 // ---------- 2. ads ON: every place ----------
 await b.goto(`${BASE}/newyear/make/?card=03-emerald-frost`); await sleep(1800);
 await ev(`document.querySelector('[data-ad-slot="ny-maker"]').scrollIntoView({block:'center'})`); await sleep(1200);
