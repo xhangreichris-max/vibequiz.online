@@ -41,6 +41,23 @@ export function noise(t, g, dur, f0, f1) {
   const e = a.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + dur * 0.4); e.gain.linearRampToValueAtTime(0, t0 + dur);
   s.connect(bp); bp.connect(e); e.connect(a._fx); s.start(t0);
 }
+/** a soft cloth rustle, our own synth: noise in tiny random grains (the crinkle of woven cloth), high-passed and swept
+ *  through a band filter; quiet, under the music. Used live (rustle) and in the MP4 soundtrack (renderSoundtrack). */
+function rustleInto(a, dest, t0, dur, g, f0, f1) {
+  const n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  let env = 0, tgt = 0, left = 0;
+  for (let i = 0; i < n; i++) {
+    if (left-- <= 0) { left = a.sampleRate * (0.004 + Math.random() * 0.018); tgt = Math.random() < 0.4 ? 0.25 + Math.random() * 0.75 : 0.06 * Math.random(); }
+    env += (tgt - env) * 0.015; d[i] = (Math.random() * 2 - 1) * env;
+  }
+  const s = a.createBufferSource(); s.buffer = b;
+  const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.setValueAtTime(f0, t0); bp.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  const e = a.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + dur * 0.25); e.gain.setValueAtTime(g, t0 + dur * 0.5); e.gain.linearRampToValueAtTime(0, t0 + dur);
+  s.connect(hp); hp.connect(bp); bp.connect(e); e.connect(dest); s.start(t0); s.stop(t0 + dur + 0.02);
+  return s;
+}
+export function rustle(t, dur, g, f0, f1) { return live() ? rustleInto(AC, AC._fx, AC.currentTime + t, dur, g, f0, f1) : null; }
 export function thump(t = 0, g = 0.22) {
   if (!live()) return;
   const a = AC, t0 = a.currentTime + t, o = a.createOscillator(), e = a.createGain();
@@ -110,8 +127,8 @@ function scheduleSong(a, g, id, t0, t1) {
 }
 
 /** the Status video soundtrack, rendered offline: reveal whoosh + bells at `reveal` s, the music after it, fireworks
- *  thumps, fade out at the end. → AudioBuffer (stereo) */
-export async function renderSoundtrack(music, seconds, rate, { reveal = 1.0, booms = [] } = {}) {
+ *  thumps, cloth rustles (the bundle unfold: [start, length, gain, low Hz, high Hz]), fade out at the end. → AudioBuffer */
+export async function renderSoundtrack(music, seconds, rate, { reveal = 1.0, booms = [], rustles = [] } = {}) {
   const a = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
   const master = a.createGain(); master.gain.value = 0.34; master.connect(a.destination);
   master.gain.setValueAtTime(0.34, Math.max(0, seconds - 1.2)); master.gain.linearRampToValueAtTime(0, seconds);
@@ -125,6 +142,7 @@ export async function renderSoundtrack(music, seconds, rate, { reveal = 1.0, boo
   const ne = a.createGain(); ne.gain.setValueAtTime(0, reveal); ne.gain.linearRampToValueAtTime(0.18, reveal + 0.36); ne.gain.linearRampToValueAtTime(0, reveal + 0.9);
   ns.connect(bp); bp.connect(ne); ne.connect(fx); ns.start(reveal);
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(fx, f, reveal + 0.55 + i * 0.12, 0.08, 2.2));
+  rustles.forEach(([t, dur, g, f0, f1]) => { if (t < seconds) rustleInto(a, fx, t, dur, g, f0, f1); });
   booms.forEach(t => { const o = a.createOscillator(), e = a.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.5); e.gain.setValueAtTime(0.1, t); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(e); e.connect(fx); o.start(t); o.stop(t + 0.8); });
   if (music && music !== 'none') { const g = a.createGain(); g.gain.setValueAtTime(0, reveal + 0.35); g.gain.linearRampToValueAtTime(1, reveal + 1.6); g.connect(mu); scheduleSong(a, g, music, reveal + 0.4, seconds); }
   return a.startRendering();

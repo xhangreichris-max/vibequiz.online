@@ -1,9 +1,12 @@
 // check_balance.mjs: renders exports + the live maker preview for the vertical-balance and watermark checks.
 //   node newyear/tools/check_balance.mjs <out dir> [port]   (local server on dist/; never uploads: the maker photo is
 //   only chosen, the sample is the labelled AI "Jack" from /xmas/art/family/s/)
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const REPO = fileURLToPath(new URL('../../', import.meta.url));   // the repo root, from this file
+
 const [OUT = 'ny-balance', PORT = '8790'] = process.argv.slice(2); mkdirSync(OUT, { recursive: true });
 const BASE = `http://127.0.0.1:${PORT}`;
 const b = await launch(12240); for (const d of ['Runtime', 'Page', 'DOM']) await b.send(d + '.enable');
@@ -30,7 +33,7 @@ await b.eval(`document.getElementById('next').click()`); await sleep(200);
 await b.eval(`(()=>{const n=document.getElementById('note');n.value='Happy New Year! So proud of you.';n.dispatchEvent(new Event('input'))})()`);
 await b.eval(`document.getElementById('next').click()`); await sleep(300);
 const { root } = await b.send('DOM.getDocument', { depth: -1 }); const { nodeId } = await b.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#file' });
-await b.send('DOM.setFileInputFiles', { nodeId, files: ['C:/Projects/vibequiz.online/dist/xmas/art/family/s/jack.webp'] }); await sleep(1500);
+await b.send('DOM.setFileInputFiles', { nodeId, files: [join(REPO, 'dist/xmas/art/family/s/jack.webp')] }); await sleep(1500);
 await b.eval(`scrollTo(0,0)`); await sleep(300);
 const s = await b.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, 'live-maker-short-photo.png'), Buffer.from(s.data, 'base64'));
 await b.eval(`document.getElementById('back').click()`); await sleep(200);

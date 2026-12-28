@@ -1,8 +1,9 @@
 // test_loom.mjs: Festive Loom (woven ribbon, cloth bundle, curtain) on the built pages (node tools/serve.mjs on dist/).
 //   node newyear/tools/test_loom.mjs <out dir> [port]
 // Every gesture + fallback per wrapping, Midnight + bundle / curtain (mocked clock), the maker's reveal step, the
-// teaser, the gallery filter and a Status video per new wrapping. Never uploads, never loads a real ad.
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+// teaser, the gallery filter and a Status video per new wrapping. The cloth unfold itself (timeline, Raivat Heritage,
+// skip, reduced motion, exports) is covered by test_heritage.mjs. Never uploads, never loads a real ad.
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [OUT = 'ny-loom', PORT = '8790'] = process.argv.slice(2); mkdirSync(OUT, { recursive: true });
@@ -50,6 +51,7 @@ await tap(knot[0], knot[1]); await sleep(950); await shot('64-bundle-unfolding')
 ok('bundle: tap the knot opens (knot loosens, flaps unfold)', /\bloose\b/.test(await state()) && await opened());
 await sleep(1200); await shot('65-bundle-unfolded'); await sleep(5200); await shot('66-bundle-open');
 ok('bundle: card opens after the flaps', (await state()).includes('open'));
+ok('bundle: the cloth is put away once open (Sunrise unfold)', /unf-done/.test(await state()) && await ev(`getComputedStyle(document.querySelector('#rxStage .bundle')).display==='none'`));
 await b.goto(rx(bun)); await sleep(1300); [x, y, w, h] = await box(); await drag(x + w * 0.5, y + h * 0.2, x + w * 0.5, y - 10, 10);  await sleep(300);
 ok('bundle: drag a flap outward opens', await opened());
 await b.goto(rx(bun)); await sleep(1300); [x, y, w, h] = await box(); await press(x + w * 0.2, y + h * 0.7); await sleep(800); await release(x + w * 0.2, y + h * 0.7); await sleep(300);
@@ -93,7 +95,7 @@ await ev(`(()=>{const t=document.getElementById('to');t.value='Emma';t.dispatchE
 for (let i = 0; i < 3; i++) { await ev(`document.getElementById('next').click()`); await sleep(250); }
 await sleep(800); await shot('72-maker-reveal-bundle');
 ok('maker: 5 choices', (await ev(`[...document.querySelectorAll('#opts button b')].map(x=>x.textContent).join(' · ')`)) === 'Ribbon · Cloth bundle · Curtain · Gold foil · Midnight');
-ok('maker: fabric sub-choice for the bundle', (await ev(`[...document.querySelectorAll('#subopts .chip')].map(x=>x.dataset.v).join('/')`)) === 'sunrise/ember/heritage');
+ok('maker: fabric sub-choice for the bundle (Raivat Heritage listed first; the card default Sunrise stays picked)', (await ev(`[...document.querySelectorAll('#subopts .chip')].map(x=>x.dataset.v+(x.classList.contains('on')?'*':'')).join('/')`)) === 'heritage/sunrise*/ember');
 await ev(`document.querySelector('#opts [data-m="ribbon"]').click()`); await sleep(300);
 ok('maker: ribbon sub-choice Satin / Festive Loom', (await ev(`[...document.querySelectorAll('#subopts .chip')].map(x=>x.textContent).join('/')`)) === 'Satin/Festive Loom');
 await ev(`document.querySelector('#subopts [data-v="loom"]').click()`); await sleep(900); await shot('73-maker-reveal-loom');
@@ -101,6 +103,7 @@ ok('maker: Festive Loom ribbon on the preview', await ev(`document.querySelector
 await ev(`document.querySelector('#opts [data-m="midnight"]').click()`); await sleep(500); await shot('74-maker-midnight-over-loom');
 ok('maker: Midnight locks the chosen wrapping', await ev(`(()=>{const c=document.querySelector('#prevStage .card');return c.classList.contains('locked')&&c.classList.contains('rs-loom')})()`));
 await ev(`document.querySelector('#opts [data-m="midnight"]').click()`); await ev(`document.querySelector('#opts [data-m="curtain"]').click()`); await sleep(300);
+ok('maker: curtain fabrics Sunrise / Ember (no Raivat Heritage curtain)', (await ev(`[...document.querySelectorAll('#subopts .chip')].map(x=>x.dataset.v).join('/')`)) === 'sunrise/ember');
 await ev(`document.getElementById('next').click()`); await sleep(4500); await shot('75-share-teaser-curtain');
 ok('teaser: the closed curtain, never the card', await ev(`(()=>{const c=document.querySelector('#teaserStage .card');return c.classList.contains('m-curtain')&&c.classList.contains('wrapped')&&!c.classList.contains('open')})()`));
 const link = await ev(`document.getElementById('openRx').href`);

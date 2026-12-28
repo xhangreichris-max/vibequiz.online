@@ -3,7 +3,7 @@
 // 1. makes every file in the page (Status video MP4, teaser MP4, PNG 9:16 + 4:5, GIF) → non-empty, saved to <out>
 // 2. the Save & share screen (rendering + done) and every ad place, with ads ON (the ad host resolves to 127.0.0.1 in
 //    the test browser: never a real ad) and OFF (ads.json served with master:false)
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

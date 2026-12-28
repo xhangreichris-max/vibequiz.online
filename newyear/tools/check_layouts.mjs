@@ -2,7 +2,7 @@
 // card image, plus drag-to-move, the zoom slider, the "too soft for Full photo" rule and ?rel= links.
 //   node newyear/tools/check_layouts.mjs <out dir> <big photo> <small photo> [port]
 // Never uploads (the maker uploads only on "Create my card"). Sample photos: the labelled AI "Jack" (set A).
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [OUT = 'ny-layouts', BIG, SMALL, PORT = '8790'] = process.argv.slice(2); mkdirSync(OUT, { recursive: true });

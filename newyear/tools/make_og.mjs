@@ -2,7 +2,7 @@
 // and the real card component, from a local server on dist/ (python -m http.server <port> --directory dist).
 //   node newyear/tools/make_og.mjs [port]   → newyear/public/og/gift.jpg, gallery.jpg, cards/<id>.jpg
 // Run after the cards change, then build again. The test browser can never reach the ad host.
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

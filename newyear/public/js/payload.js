@@ -1,14 +1,19 @@
 // payload.js: the New Year card lives in the link (no server), like /xmas: /newyear/c/#n1.<base64url JSON>
 // { c: card id, w: 'one'|'all', to, fr, r: relation, n: message, p: photo id (Cloudinary, from /xmas upload.js),
 //   m: reveal mode, mu: music, pl: photo layout full|arch|polaroid|scene, pz: zoom 1–3, px/py: photo position -1…1,
-//   pc: Polaroid caption, mn: 1 = locked until midnight, rs: ribbon set satin|loom, fb: fabric sunrise|ember|heritage (bundle)|heritage-border (curtain) }
+//   pc: Polaroid caption, mn: 1 = locked until midnight, rs: ribbon set satin|loom, fb: fabric heritage|sunrise|ember (bundle), sunrise|ember (curtain) }
+// Raivat Heritage is the Cloth bundle only: old links with fb 'heritage-border' (its retired curtain cloth) open as Curtain + Ember.
 // m is the wrapping (ribbon | bundle | curtain | foil); old links with m: 'midnight' are a ribbon with the midnight lock.   The maker reads the same format as a draft (#d1.…) for "Send one back".
 // Links made before the photo layouts (no pl) open with the Full photo layout.
 import { WRAPS, MUSIC_IDS, RELATIONS, RIBBON_SETS, FABRICS, FABRIC_FOR } from './data.js';
 
 export const MAX_NAME = 18, MAX_MSG = 160, MAX_CAP = 24;
 export const LAYOUTS = ['full', 'arch', 'polaroid', 'scene'];   // scene: only on realistic scene cards (others show it as full)
+// the fabric a link means when it carries no fb (links made before Raivat Heritage: bundle Sunrise, curtain Ember)
 export const defaultFabric = mode => (mode === 'curtain' ? 'ember' : 'sunrise');
+// the fabric the maker picks first for a wrapping (Cloth bundle: Raivat Heritage)
+export const pickFabric = mode => (mode === 'bundle' ? 'heritage' : defaultFabric(mode));
+const LEGACY_FB = 'heritage-border';
 const num = (v, a, b, d) => { const x = Number(v); return Number.isFinite(x) ? Math.round(Math.min(b, Math.max(a, x)) * 100) / 100 : d; };
 const ID_RE = /^[a-z0-9-]{2,40}$/, PH_RE = /^[a-z0-9]{6,32}$/;
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -26,6 +31,7 @@ function b64d(s) {
 /** the card as clean fields (everything checked, unknown ids fall back) */
 export function normalize(o) {
   const all = o.who === 'all' || o.w === 'all';
+  const legacy = (o.fabric || o.fb) === LEGACY_FB;
   const r = {
     card: ID_RE.test(o.card || o.c || '') ? (o.card || o.c) : '',
     who: all ? 'all' : 'one',
@@ -44,6 +50,7 @@ export function normalize(o) {
     caption: clean(o.caption ?? o.pc, MAX_CAP),
   };
   if (r.layout !== 'polaroid') r.caption = '';
+  if (legacy) { r.mode = 'curtain'; r.fabric = 'ember'; }
   if (!r.fabric || (FABRIC_FOR[r.mode] && !FABRIC_FOR[r.mode].includes(r.fabric))) r.fabric = defaultFabric(r.mode);   // Cloth bundle: Sunrise, Curtain: Ember
   if (all) r.midnight = false;                            // a Status wish has no midnight lock
   return r;

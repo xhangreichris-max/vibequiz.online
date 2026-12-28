@@ -3,7 +3,7 @@
 // (long tasks after FCP, minus 50 ms each), transferred bytes. Not the Lighthouse score itself (that needs the
 // lighthouse package), but the same inputs it scores.
 //   node newyear/tools/perf.mjs <receiver url> [runs]
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 
 const [URL_ = '', RUNS = '3'] = process.argv.slice(2);
 const out = [];

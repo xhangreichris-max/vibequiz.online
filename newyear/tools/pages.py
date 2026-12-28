@@ -65,13 +65,12 @@ def card_page(c, cards, base):
 
 
 def heritage(c):
-    """cards that open in the Raivat Heritage cloth by default say so, with a small swatch of the cloth"""
-    fab = (c.get("wrap") or {}).get("fabric", "")
-    if not fab.startswith("heritage"):
+    """cards that open in the Raivat Heritage cloth bundle by default say so, with a small swatch of the cloth"""
+    w = c.get("wrap") or {}
+    if w.get("fabric") != "heritage" or w.get("reveal") != "bundle":
         return ""
-    how = "they tap the knot and the cloth unfolds" if c["wrap"].get("reveal") == "bundle" else "they swipe and the cloth curtain opens"
-    return (f'<p class="her"><img src="/newyear/loom/{fab}-sw.webp" alt="Raivat Heritage cloth, inspired by the Tangkhul Raivat Kachon" width="72" height="72" loading="lazy">'
-            f'<span>It comes wrapped in <b>Raivat Heritage</b> cloth, inspired by the Tangkhul Raivat Kachon: {how}.</span></p>')
+    return ('<p class="her"><img src="/newyear/loom/heritage-sw.webp" alt="Raivat Heritage cloth, inspired by the Tangkhul Raivat Kachon" width="72" height="72" loading="lazy">'
+            '<span>It comes wrapped in <b>Raivat Heritage</b> cloth, inspired by the Tangkhul Raivat Kachon: they tap the knot and the cloth unfolds.</span></p>')
 
 
 def build(dist_ny, site, smartlink=""):

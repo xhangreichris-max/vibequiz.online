@@ -482,8 +482,8 @@
     "parallax"
    ],
    "wrap": {
-    "reveal": "curtain",
-    "fabric": "heritage-border"
+    "reveal": "bundle",
+    "fabric": "heritage"
    }
   },
   {
@@ -1214,7 +1214,7 @@
      "#675343",
      "#170e07"
     ],
-    "set": "loom"
+    "set": "satin"
    },
    "fx": [
     "twinkle",
@@ -1224,8 +1224,8 @@
     "parallax"
    ],
    "wrap": {
-    "reveal": "ribbon",
-    "ribbon": "loom"
+    "reveal": "bundle",
+    "fabric": "heritage"
    }
   },
   {
@@ -2675,7 +2675,7 @@
      "#705d4b",
      "#1b120a"
     ],
-    "set": "loom"
+    "set": "satin"
    },
    "fx": [
     "twinkle",
@@ -2685,8 +2685,8 @@
     "parallax"
    ],
    "wrap": {
-    "reveal": "ribbon",
-    "ribbon": "loom"
+    "reveal": "bundle",
+    "fabric": "heritage"
    }
   },
   {

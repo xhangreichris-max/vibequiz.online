@@ -3,15 +3,15 @@
 // Tap → /newyear/make/?card=<id>&rel=<relation>&reveal=<mode>.
 import { $, esc } from './ui.js';
 import { loadCards, asset, applyTheme, twinkle, reduced } from './cards.js';
-import { REL_NAME, MODES } from './data.js';
+import { REL_NAME, MODES, FABRIC_THUMB } from './data.js';
 import { mount, isOn } from './ads.js';
 
 const cards = await loadCards();
 const REL = ['All', 'Mom', 'Dad', 'Friend', 'Love', 'Sibling', 'Colleague', 'Far', 'Everyone'];
 // "Festive Loom": cards whose default wrapping is the woven ribbon, a cloth bundle or a curtain
 const LOOM = 'festive-loom', isLoom = c => !!c.wrap && (c.wrap.ribbon === 'loom' || c.wrap.reveal === 'bundle' || c.wrap.reveal === 'curtain');
-// "Raivat Heritage": cards that open in the Raivat Heritage cloth (bundle or curtain) by default
-const HER = 'raivat-heritage', isHer = c => /^heritage/.test((c.wrap && c.wrap.fabric) || '');
+// "Raivat Heritage": cards that open in the Raivat Heritage cloth bundle by default (their tile wears a small knot badge)
+const HER = 'raivat-heritage', isHer = c => !!c.wrap && c.wrap.reveal === 'bundle' && c.wrap.fabric === 'heritage';
 const REAL = 'realistic';                                // "Realistic scenes": the photo-real scene cards (kind scene)
 const styles = ['All', LOOM, HER, REAL, ...new Set(cards.flatMap(c => (c.tags && c.tags.style) || []).filter(s => s !== REAL))];
 const f = { rel: 'All', sty: 'All', rev: '' };
@@ -44,7 +44,7 @@ function draw() {
   if (nativeCell) nativeCell.remove();
   $('grid').innerHTML = list.map(c => {
     const p = new URLSearchParams(q); p.set('card', c.id);
-    return `<a class="tile" href="/newyear/make/?${esc(p.toString())}" data-id="${esc(c.id)}"><img src="${esc(asset(c.thumb))}" alt="${esc(c.name)} New Year card" loading="lazy" width="270" height="480"><canvas aria-hidden="true"></canvas><span>${esc(c.name)}</span></a>`;
+    return `<a class="tile" href="/newyear/make/?${esc(p.toString())}" data-id="${esc(c.id)}"><img src="${esc(asset(c.thumb))}" alt="${esc(c.name)} New Year card" loading="lazy" width="270" height="480"><canvas aria-hidden="true"></canvas>${isHer(c) ? `<img class="kb" src="${FABRIC_THUMB.heritage}" alt="Raivat Heritage cloth bundle" title="Raivat Heritage cloth bundle" width="22" height="35" loading="lazy">` : ''}<span>${esc(c.name)}</span></a>`;
   }).join('');
   $('empty').hidden = list.length > 0;
   tiles.clear();

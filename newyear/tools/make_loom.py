@@ -6,8 +6,9 @@
   bow-twinkle.json   its fairy-light highlights [x, y, r, b] (0..1 of the bow image), pulsed like the card twinkles
   tile-h.webp        the ribbon tile (stripes along the length), cropped to the band, for the horizontal bands
   tile-v.webp        the same tile turned 90° for the vertical bands (≤ 250 KB each)
-  fabric-<sunrise|ember|heritage|heritage-border>.webp   the cloth panels, 720×1280 (≤ 300 KB)
+  fabric-<sunrise|ember|heritage>.webp   the cloth panels, 720×1280 (≤ 300 KB); heritage-sw.webp its card-page swatch
   knot.webp + knot-l.webp + knot-r.webp + knot.json   the Raivat Heritage knot and its two tassels (≤ 250 KB in all)
+  knot-badge.webp    the whole knot, small (the maker's fabric chip and the gallery badge, ≤ 8 KB)
 Festive Loom is our own collection, inspired by handloom weaving. Raivat Heritage is inspired by the Tangkhul Raivat Kachon.
 """
 import json
@@ -79,10 +80,10 @@ def main():
     save_webp(tile, "tile-h.webp", 250)
     save_webp(tile.rotate(90, expand=True), "tile-v.webp", 250)
 
-    for name in ("sunrise", "ember", "heritage", "heritage-border"):
+    for name in ("sunrise", "ember", "heritage"):          # Raivat Heritage: the Cloth bundle only (no curtain cloth)
         fab = Image.open(os.path.join(SRC, f"loom-fabric-{name}.png")).convert("RGB")
         save_webp(ImageOps.fit(fab, (720, 1280), Image.LANCZOS), f"fabric-{name}.webp", 300, q=80)
-        if name.startswith("heritage"):                                  # a small swatch for the card pages
+        if name == "heritage":                                           # a small swatch for the card pages
             sw = fab.crop((0, fab.height * 0.30, fab.width, fab.height * 0.30 + fab.width)).resize((144, 144), Image.LANCZOS)
             save_webp(sw, f"{name}-sw.webp", 20)
 
@@ -96,6 +97,9 @@ def main():
     save_webp(top, "knot.webp", 120)
     for side, box in (("l", (0, cut, w // 2, h)), ("r", (w // 2, cut, w, h))):
         save_webp(knot.crop(box), f"knot-{side}.webp", 70)
+    badge = knot.crop(knot.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+    badge = badge.resize((round(badge.width * 96 / badge.height), 96), Image.LANCZOS)
+    save_webp(badge, "knot-badge.webp", 8)
     with open(os.path.join(OUT, "knot.json"), "w", encoding="utf-8") as f:
         json.dump(dict(KNOT, w=w, h=h), f, separators=(",", ":"))
     kb = sum(os.path.getsize(os.path.join(OUT, n)) for n in ("knot.webp", "knot-l.webp", "knot-r.webp")) // 1024
