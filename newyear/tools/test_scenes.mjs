@@ -4,13 +4,16 @@
 // ad networks stay blocked (cdp.mjs). Checks: every scene's config, the living parts move (canvas changes, Ken Burns zoom),
 // the Scene photo layout, fireworks in the scene's corner, reduced motion = still, hidden tab = paused, ~60 fps,
 // exports draw the scene, the gallery order / filter / ads. Screenshots for the report.
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const REPO = fileURLToPath(new URL('../../', import.meta.url));   // the repo root, from this file
+
 const [OUT = 'ny-scenes', PORT = '8790'] = process.argv.slice(2); mkdirSync(OUT, { recursive: true });
 const BASE = `http://127.0.0.1:${PORT}`, results = [], errs = [];
 const ok = (n, c, x = '') => { const l = `${c ? 'PASS' : 'FAIL'} ${n}${x ? ' · ' + x : ''}`; results.push(l); console.log(l); };
-const PHOTO = readFileSync('C:/Projects/vibequiz.online/xmas/public/art/family/s/emma.webp').toString('base64');   // labelled AI sample person
+const PHOTO = readFileSync(join(REPO, 'xmas/public/art/family/s/emma.webp')).toString('base64');   // labelled AI sample person
 const b = await launch(12304); for (const d of ['Runtime', 'Page', 'DOM']) await b.send(d + '.enable');
 await b.send('Fetch.enable', { patterns: [{ urlPattern: '*res.cloudinary.com*' }] });
 b.on(m => {
@@ -91,7 +94,7 @@ await ev(`document.getElementById('next').click()`); await sleep(200);
 await ev(`(()=>{const t=document.getElementById('to');t.value='Emma';t.dispatchEvent(new Event('input'));const f=document.getElementById('from');f.value='Jack';f.dispatchEvent(new Event('input'))})()`);
 await ev(`document.getElementById('next').click()`); await sleep(200); await ev(`document.getElementById('next').click()`); await sleep(300);
 const { root } = await b.send('DOM.getDocument', { depth: -1 }); const { nodeId } = await b.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#file' });
-await b.send('DOM.setFileInputFiles', { nodeId, files: ['C:\\Projects\\vibequiz.online\\xmas\\public\\art\\family\\s\\emma.webp'] }); await sleep(2500);
+await b.send('DOM.setFileInputFiles', { nodeId, files: [join(REPO, 'xmas/public/art/family/s/emma.webp')] }); await sleep(2500);
 const mk = await ev(`[[...document.querySelectorAll('#layout .chip')].filter(c=>!c.hidden).map(c=>c.dataset.l).join('/'),document.querySelector('#layout .chip.on').dataset.l,document.querySelector('#prevStage .card').classList.contains('pl-scene')]`);
 ok('maker: a scene card offers Scene photo / Full photo / Arch / Polaroid, Scene photo first and chosen', mk[0] === 'scene/full/arch/polaroid' && mk[1] === 'scene' && mk[2], mk.join(' · '));
 await ev(`document.querySelector('#layout [data-l="full"]').click()`); await sleep(300);

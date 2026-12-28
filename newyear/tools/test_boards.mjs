@@ -3,7 +3,7 @@
 // Checks: no sideways scroll, the 13 Pinterest pin anchors land on their design, every Download / PDF link answers,
 // Save as image and the word tool give the right sizes, ad bands keep 72 px from anything tappable and never sit next
 // to a Download, load time on a throttled phone profile. Ad networks never load here (bauval.org → 127.0.0.1).
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [OUT = 'ny-boards', PORT = '8790'] = process.argv.slice(2); mkdirSync(OUT, { recursive: true });

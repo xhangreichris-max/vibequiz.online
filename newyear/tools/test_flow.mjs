@@ -3,7 +3,7 @@
 // Maker (5 steps) → making → share → receiver (ribbon drag, gold foil scratch, midnight with a mocked clock: >24 h,
 // <24 h, last 10 s auto-open, already 2027), Everyone mode, Send one back. Never uploads a photo, never loads ads
 // (the test browser maps the ad host to 127.0.0.1).
-import { launch, sleep } from 'file:///C:/Projects/vibequiz.online/xmas/tools/cdp.mjs';
+import { launch, sleep } from '../../xmas/tools/cdp.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
