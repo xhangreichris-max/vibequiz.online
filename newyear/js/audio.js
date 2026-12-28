@@ -145,5 +145,58 @@ export async function renderSoundtrack(music, seconds, rate, { reveal = 1.0, boo
   rustles.forEach(([t, dur, g, f0, f1]) => { if (t < seconds) rustleInto(a, fx, t, dur, g, f0, f1); });
   booms.forEach(t => { const o = a.createOscillator(), e = a.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.5); e.gain.setValueAtTime(0.1, t); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(e); e.connect(fx); o.start(t); o.stop(t + 0.8); });
   if (music && music !== 'none') { const g = a.createGain(); g.gain.setValueAtTime(0, reveal + 0.35); g.gain.linearRampToValueAtTime(1, reveal + 1.6); g.connect(mu); scheduleSong(a, g, music, reveal + 0.4, seconds); }
-  return a.startRendering();
+  return loudnorm(await a.startRendering());
+}
+
+/* ---------- export loudness (the files only; the live card's volume is set by the gains in ensure()) ----------
+ * The mix above is built for the live card and comes out near -39 LUFS: far too quiet in WhatsApp / Instagram.
+ * loudnorm(): ITU-R BS.1770 integrated loudness (K-weighting, 400 ms blocks, -70 LUFS + relative -10 LU gates), one
+ * gain to EXPORT_LUFS, then a soft limiter whose ceiling leaves 1 dB under EXPORT_TP for the inter-sample peaks and
+ * the AAC encoder; a 4x oversampled true-peak check pulls the gain back if a peak still gets too close. Silence (a
+ * teaser with nothing to hear) is left as it is. */
+export const EXPORT_LUFS = -16, EXPORT_TP = -1.5;
+function biquad(x, b0, b1, b2, a0, a1, a2) {
+  const y = new Float32Array(x.length); b0 /= a0; b1 /= a0; b2 /= a0; a1 /= a0; a2 /= a0;
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) { const v = x[i], o = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = o; y[i] = o; }
+  return y;
+}
+function kWeight(x, fs) {                                         // BS.1770 stage 1 (high shelf) + stage 2 (RLB high-pass)
+  let w = 2 * Math.PI * 1500 / fs, A = Math.pow(10, 4 / 40), al = Math.sin(w) / (2 * Math.SQRT1_2), c = Math.cos(w), s = 2 * Math.sqrt(A) * al;
+  const y = biquad(x, A * ((A + 1) + (A - 1) * c + s), -2 * A * ((A - 1) + (A + 1) * c), A * ((A + 1) + (A - 1) * c - s), (A + 1) - (A - 1) * c + s, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - s);
+  w = 2 * Math.PI * 38 / fs; al = Math.sin(w) / (2 * 0.5); c = Math.cos(w);
+  return biquad(y, (1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al);
+}
+const TP_K = [1, 2, 3].map(p => { const f = p / 4, r = []; for (let j = -11; j <= 12; j++) { const t = f - j; r.push((t ? Math.sin(Math.PI * t) / (Math.PI * t) : 1) * (0.5 + 0.5 * Math.cos(Math.PI * t / 12.5))); } return r; });
+function truePeak(chs) {                                          // 4x oversampled, around the loud samples only (cheap on phones)
+  let pk = 0; for (const x of chs) for (let i = 0; i < x.length; i++) if (Math.abs(x[i]) > pk) pk = Math.abs(x[i]);
+  const thr = pk * 0.7; let tp = pk;
+  for (const x of chs) for (let i = 11; i < x.length - 12; i++) {
+    if (Math.abs(x[i]) < thr && Math.abs(x[i + 1]) < thr) continue;
+    for (const r of TP_K) { let v = 0; for (let j = 0; j < 24; j++) v += x[i - 11 + j] * r[j]; if (Math.abs(v) > tp) tp = Math.abs(v); }
+  }
+  return tp;
+}
+/** → { lufs, tp } (tp in dBTP) of an AudioBuffer; lufs = -Infinity for silence */
+export function measureLoudness(buf) {
+  const fs = buf.sampleRate, chs = Array.from({ length: buf.numberOfChannels }, (_, i) => buf.getChannelData(i));
+  const blk = Math.round(0.4 * fs), hop = Math.round(0.1 * fs), n = buf.length, z = [];
+  const sums = chs.map(x => { const k = kWeight(x, fs), s = new Float64Array(n + 1); for (let i = 0; i < n; i++) s[i + 1] = s[i] + k[i] * k[i]; return s; });
+  for (let s0 = 0; s0 + blk <= n; s0 += hop) { let e = 0; for (const s of sums) e += (s[s0 + blk] - s[s0]) / blk; z.push(e); }
+  const L = e => -0.691 + 10 * Math.log10(e), mean = a => a.reduce((p, q) => p + q, 0) / a.length;
+  const abs = z.filter(e => e > 0 && L(e) > -70);
+  const tp = 20 * Math.log10(truePeak(chs) || 1e-9);
+  if (!abs.length) return { lufs: -Infinity, tp };
+  const rel = L(mean(abs)) - 10, g = abs.filter(e => L(e) > rel);
+  return { lufs: L(mean(g)), tp };
+}
+export function loudnorm(buf, target = EXPORT_LUFS, tpMax = EXPORT_TP) {
+  const m = measureLoudness(buf); if (!isFinite(m.lufs)) return buf;
+  const chs = Array.from({ length: buf.numberOfChannels }, (_, i) => buf.getChannelData(i));
+  const C = Math.pow(10, (tpMax - 1) / 20), T = C * 0.66;      // limiter ceiling (1 dB under the true-peak limit) and knee
+  const apply = g => { for (const x of chs) for (let i = 0; i < x.length; i++) { const v = x[i] * g, a = Math.abs(v); x[i] = a <= T ? v : Math.sign(v) * (T + (C - T) * Math.tanh((a - T) / (C - T))); } };
+  apply(Math.pow(10, (target - m.lufs) / 20));
+  const tp = 20 * Math.log10(truePeak(chs) || 1e-9);
+  if (tp > tpMax - 0.8) { const k = Math.pow(10, (tpMax - 0.8 - tp) / 20); for (const x of chs) for (let i = 0; i < x.length; i++) x[i] *= k; }
+  return buf;
 }
