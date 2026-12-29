@@ -79,10 +79,14 @@ $('tpls').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 $('note').oninput = e => { cfg.note = e.target.value; count(); render(); };
 
 /* step 3: photo (downscaled on the phone before anything is uploaded) + its layout, caption, zoom and position */
+const slowNet = () => { const c = navigator.connection; return !!c && (!!c.saveData || /(^|-)2g$/.test(c.effectiveType || '')); };
 function shrink(file) {
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res({ data: c.toDataURL('image/jpeg', 0.86), w: img.width }); };
+    // the card loads the photo at 600 px (photoUrl w_600): 900 px at JPEG 0.8 keeps it sharp at half the bytes of 1200 px;
+    // on a 2g / slow-2g connection or with Save-Data on, 700 px at 0.72
+    const [px, q] = slowNet() ? [700, 0.72] : [900, 0.8];
+    img.onload = () => { const k = Math.min(1, px / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res({ data: c.toDataURL('image/jpeg', q), w: img.width }); };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); }; img.src = url;
   });
 }
@@ -203,12 +207,28 @@ let teaser = null, link = '';
 async function make() {
   show('vMaking'); mount(document.querySelector('[data-ad-slot="ny-making"]'));
   const msgs = ['Wrapping your card…', 'Tying the ribbon…', 'Adding a little gold…'];
-  let p = 0, up = 0, done = !photoData;
+  let p = 0, up = 0, done = !photoData, failed = false, since = Date.now();
   const ring = $('ring'), txt = $('mkTxt');
-  const iv = setInterval(() => { p = Math.min(done ? 100 : 92, p + 3); ring.style.setProperty('--p', p + '%'); txt.textContent = photoData && !done ? `Adding your photo… ${Math.round(up * 100)}%` : msgs[Math.min(2, Math.floor(p / 34))]; }, 80);
+  const iv = setInterval(() => {
+    if (failed) return;
+    p = Math.min(done ? 100 : 92, p + 3); ring.style.setProperty('--p', p + '%');
+    // after ~10 s on the photo, say why it is taking long (a slow connection), so the screen never looks frozen
+    txt.textContent = photoData && !done ? `${Date.now() - since > 10000 ? 'Slow connection, still uploading your photo…' : 'Adding your photo…'} ${Math.round(up * 100)}%` : msgs[Math.min(2, Math.floor(p / 34))];
+  }, 80);
   let photo = '';
   if (photoData) {
-    try { photo = await upload('image', photoData, 'photo.jpg', v => { up = v; }); } catch (e) { toast("Your photo couldn't upload. The card is sent without it."); }
+    // the photo (already shrunk, kept in memory) is uploaded; a try is only cut off when it stalls for 15 s. If every try
+    // fails, the sender chooses: try again (starts at once, nothing to shrink again) or send the card without the photo.
+    for (;;) {
+      try { photo = await upload('image', photoData, 'photo.jpg', v => { up = v; }, { stallMs: 15000 }); break; }
+      catch (e) {
+        failed = true; txt.textContent = "Your photo didn't upload. Check your connection and try again.";
+        const again = await new Promise(r => { $('mkFail').hidden = false; $('mkRetry').onclick = () => r(true); $('mkSkip').onclick = () => r(false); });
+        $('mkFail').hidden = true; failed = false;
+        if (!again) { photo = ''; break; }
+        up = 0; since = Date.now();
+      }
+    }
     done = true;
   }
   await new Promise(r => { const w = setInterval(() => { if (p >= 100) { clearInterval(w); r(); } }, 60); });
