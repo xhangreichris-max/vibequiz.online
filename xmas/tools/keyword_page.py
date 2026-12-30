@@ -99,11 +99,11 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     groups, cur = [], None
     for it in p.get("items", []):
         if isinstance(it, dict) and "h" in it:
-            cur = {"h": it["h"], "id": "g-" + slug(it["h"]), "items": []}
+            cur = {"h": it["h"], "id": "g-" + slug(it["h"]), "items": [], "rel": it.get("rel")}
             groups.append(cur)
             continue
         if cur is None:
-            cur = {"h": None, "id": "g-all", "items": []}
+            cur = {"h": None, "id": "g-all", "items": [], "rel": None}
             groups.append(cur)
         cur["items"].append(it)
     n = sum(len(g["items"]) for g in groups)
@@ -111,8 +111,17 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     for t in p.get("tips", []):
         tips.setdefault(t.get("at", "end"), []).append(tip_html(esc, sp, by_path, t["t"], p["path"]))
 
+    # New Year season pages send every maker link to the New Year maker (/newyear/make/), with ?rel= for the message's
+    # group (a {"h", "rel"} heading) or the message itself ({"t", "rel"}). Those are plain links: the [data-make] sheet
+    # and its hand-off belong to the Christmas Pro maker. The New Year maker takes no ?msg / ?to, so the name banner is
+    # left out there and the "Make it a card" line says what the link does.
+    ny = p.get("season") == "newyear"
+    ny_href = lambda rel=None: "/newyear/make/" + (f"?rel={rel}" if rel else "")
+    dm = "" if ny else " data-make"
+    group_rel = {g["id"]: g.get("rel") for g in groups}
+
     # ── top section: H1, one-line lede, the button, and the theme's finished card as a preview ──
-    make_top = sp.make_href(theme=preset["theme"], music=preset.get("music"))
+    make_top = ny_href() if ny else sp.make_href(theme=preset["theme"], music=preset.get("music"))
     poster = (f'<img src="/xmas/art/wishes/{esc(preset["theme"])}-poster.webp" width="360" height="640" decoding="async" '
               f'fetchpriority="high" alt="{esc(sp.THEME_NAMES[preset["theme"]])} Christmas card made with the free card maker">')
     out.append(f"""<header class="lx-top"><a class="lx-mark" href="/">vibequiz<i>.</i></a></header>
@@ -123,9 +132,9 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
 <h1 id="h1">{esc(p["h1"])}</h1>
 <div class="kw-row">
 <p class="kw-lede">{esc((p.get("lede") or "").replace("{n}", str(n)))}</p>
-<div class="kw-cta"><a class="lx-btn" id="topCta" href="{esc(make_top)}" data-make rel="nofollow">Make your free card</a>
+<div class="kw-cta"><a class="lx-btn" id="topCta" href="{esc(make_top)}"{dm} rel="nofollow">Make your free card</a>
 <p class="lx-fine">Free, no sign-up. Opens the card maker right here.</p></div>
-<a class="kw-poster" href="{esc(make_top)}" data-make rel="nofollow" aria-label="Sample card: make one like it"><span class="lx-sample">Sample</span>{poster}</a>
+<a class="kw-poster" href="{esc(make_top)}"{dm} rel="nofollow" aria-label="Sample card: make one like it"><span class="lx-sample">Sample</span>{poster}</a>
 </div>
 </section>
 <section class="sec lede"><p>{esc(p["intro"])}</p>{"".join(tips.get("intro", []))}</section>""")
@@ -141,6 +150,10 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
             note = it.get("note") if isinstance(it, dict) else None
             share_text, card_msg, cite = f"{text} ({ref} KJV)", f"{card} ({ref} KJV)", ref
             vid = "v-" + slug(ref)
+        elif isinstance(it, dict) and "by" not in it:
+            text, note, cite = it["t"], None, None
+            share_text = card_msg = it["t"]
+            vid = "m-" + slug(text)[:40]
         elif isinstance(it, dict):
             author = it["by"].split(",")[0]
             text, note, cite = it["t"], None, it["by"]
@@ -152,7 +165,8 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
             vid = "m-" + slug(text)[:40]
         if len(card_msg) > sp.MAX_MSG:
             raise ValueError(f"card message over {sp.MAX_MSG} chars: {card_msg!r}")
-        make = sp.make_href(to=preset.get("to"), msg=card_msg, theme=preset["theme"], music=preset.get("music"))
+        make = (ny_href((it.get("rel") if isinstance(it, dict) else None) or group_rel.get(gid)) if ny else
+                sp.make_href(to=preset.get("to"), msg=card_msg, theme=preset["theme"], music=preset.get("music")))
         wa = "https://wa.me/?text=" + quote(f"{share_text}\n\n{page_url}")
         pin = ("https://www.pinterest.com/pin/create/button/?url=" + quote(f"{page_url}#{vid}", safe="")
                + "&media=" + quote(base + pins[pin_turn[0] % len(pins)], safe="")
@@ -167,12 +181,12 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
         tag = "blockquote" if cite else "div"
         return (f'<li class="item lx-paper" id="{vid}" data-g="{gid}"><{tag} class="item-t"><p>{esc(text)}</p></{tag}>{ref_html}'
                 + (f'<p class="item-note">{esc(note)}</p>' if note else "")
-                + f'<div class="item-acts"><a class="btn sm gold" href="{esc(make)}" data-make rel="nofollow">✨ Make it a card</a>'
+                + f'<div class="item-acts"><a class="btn sm gold" href="{esc(make)}"{dm} rel="nofollow">✨ Make it a card</a>'
                 f'<button class="ic" type="button" data-copy="{esc(share_text)}"><span aria-hidden="true">📋</span>Copy</button>'
                 f'<a class="ic" href="{esc(wa)}" target="_blank" rel="noopener nofollow"><span aria-hidden="true">💬</span>WhatsApp</a>'
                 f'<a class="ic" href="{esc(pin)}" target="_blank" rel="noopener nofollow"><span aria-hidden="true">📌</span>Pin</a></div></li>')
 
-    banner = lx.name_banner(man, esc, sp.make_href(theme=preset["theme"], music=preset.get("music")))
+    banner = "" if ny else lx.name_banner(man, esc, sp.make_href(theme=preset["theme"], music=preset.get("music")))
     ad_native, ad_banner = ad_slots(esc, season, p)
     shown = [0]   # items written so far (the native ad goes after AD_AFTER of them)
 
@@ -194,7 +208,7 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
         chips = "".join(f'<li><a class="chip" href="#{g["id"]}" data-g="{g["id"]}">{esc(g["h"])}</a></li>' for g in named)
         out.append(f"""<section class="sec items-sec" aria-labelledby="items-h">
 <h2 id="items-h">{esc(p.get("items_h2") or f"{n} {noun}")}</h2>
-<p class="sec-sub">Make it a card puts it on your card in one tap. Copy, WhatsApp and Pin share the words as they are.</p>
+<p class="sec-sub">{"Make it a card opens the New Year card maker with the right person already picked. Copy, WhatsApp and Pin share the words as they are." if ny else "Make it a card puts it on your card in one tap. Copy, WhatsApp and Pin share the words as they are."}</p>
 </section>""" + (f"""
 <nav class="chips" aria-label="Categories"><ul><li><a class="chip" href="#items-h" data-g="all" aria-current="true">All {n}</a></li>{chips}</ul></nav>""" if len(named) >= 2 else ""))
         # one section per group; a flat list is split in two so the name banner sits mid-list
@@ -262,7 +276,7 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
 {f'<p class="also">Also: {rest_html}.</p>' if rest_html else ''}
 </section>
 </main>""")
-    out.append(lx.page_end(esc, make_top, "keyword.js"))
+    out.append(lx.page_end(esc, make_top, "keyword.js", sheet=not ny))
     return path, "\n".join(out)
 
 
