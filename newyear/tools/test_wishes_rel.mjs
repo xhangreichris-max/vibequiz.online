@@ -17,7 +17,7 @@ const chipOn = async () => { for (let i = 0; i < 40; i++) { const r = await ev(`
 if (LIVE) {
   await b.goto(`${BASE}/newyear/?vqdev=1`); await sleep(1500);
   ok('internal-traffic flag set (no analytics on these visits)', (await ev(`localStorage.getItem('vq-dev')`)) === '1');
-  for (const [q, want] of [['friend', 'Friend'], ['colleague', 'Colleague']]) {
+  for (const [q, want] of [['friend', 'Friend'], ['colleague', 'Colleague'], ['everyone', 'Everyone'], ['mom', 'Mom'], ['far', 'Far']]) {
     await b.goto(`${BASE}/newyear/make/?rel=${q}`); await sleep(1500);
     const on = await chipOn(), note = await ev(`(document.getElementById('note')||{}).value||''`);
     ok(`live /newyear/make/?rel=${q} preselects ${want}`, on === want, `chip on: ${on || 'none'}; first template: "${note.slice(0, 48)}…"`);
