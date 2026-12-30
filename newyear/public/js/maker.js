@@ -1,7 +1,7 @@
 // maker.js: /newyear/make/ (5 steps with a live preview) → making screen → share screen.
 // Opens with ?card=<id>&rel=<relation>&reveal=<mode> from the gallery, or #d1.<draft> from "Send one back".
 // The photo is uploaded only on "Create my card" (Cloudinary, /xmas upload.js, unchanged); the card goes in the link.
-import { $, esc, toast, copyText } from './ui.js';
+import { $, esc, toast, copyText, track } from './ui.js';
 import { loadCards, asset, applyTheme } from './cards.js';
 import { Card } from './card.js';
 import { TEMPLATES, RELATIONS, REL_NAME, MUSIC, MODES, WRAPS, RIBBON_SETS, FABRICS, FABRIC_FOR, FABRIC_NOTE, FABRIC_THUMB, shareText, SHARP_PX, SCENE_SHARP_PX } from './data.js';
@@ -239,6 +239,7 @@ function toShare(photo) {
   const card = byId(cfg.card), all = cfg.who === 'all';
   const c = { ...cfg, photo, to: all ? '' : cfg.to };
   link = receiverUrl(c);
+  track('card_created', { card_id: cfg.card, reveal: cfg.midnight ? 'midnight' : cfg.mode, rel: all ? 'everyone' : cfg.rel });
   show('vShare');
   $('okTxt').textContent = all ? 'Post the teaser on your Status, or send the link to your groups.' : `Send it to ${cfg.to} on WhatsApp.`;
   $('lnk').textContent = link.replace(/^https?:\/\//, '');
@@ -259,10 +260,11 @@ function toShare(photo) {
   shared = c; mount(document.querySelector('[data-ad-slot="ny-share"]'));
 }
 let shared = null;
-$('copy').onclick = async () => toast(await copyText(link) ? 'Link copied' : 'Press and hold the link to copy it');
-$('shareBtn').onclick = () => navigator.share({ text: shareText({ ...cfg }, link).replace(link, '').trim(), url: link }).catch(() => {});
+$('copy').onclick = async () => track('share_click', { method: 'copy' }) || toast(await copyText(link) ? 'Link copied' : 'Press and hold the link to copy it');
+$('shareBtn').onclick = () => track('share_click', { method: 'native' }) || navigator.share({ text: shareText({ ...cfg }, link).replace(link, '').trim(), url: link }).catch(() => {});
 const saveOpts = formats => ({ cfg: { ...shared, to: shared.who === 'all' ? '' : shared.to }, card: byId(shared.card), photoSrc: photoData, text: shareText(shared, link), formats });
-$('teaserBtn').onclick = async () => (await import('./save.js')).openSave(saveOpts(['teaser']));
+$('teaserBtn').onclick = async () => track('share_click', { method: 'teaser' }) || (await import('./save.js')).openSave(saveOpts(['teaser']));
+$('wa').addEventListener('click', () => track('share_click', { method: 'whatsapp' }));   // the link opens as before (analytics.js keeps the link itself out of every hit)
 $('dlFull').onclick = async () => (await import('./save.js')).openSave(saveOpts(['video', 'image', 'gif']));
 $('again').onclick = () => { photoData = ''; $('pv').removeAttribute('src'); show('vMaker'); go(0); };
 

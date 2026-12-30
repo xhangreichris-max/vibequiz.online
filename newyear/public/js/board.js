@@ -1,7 +1,7 @@
 // board.js: /newyear/vision-board/ — Copy, "Save as image" and "Type your own word". Everything is drawn on the phone
 // (canvas, foil.js); nothing is uploaded. The finished picture opens on the page as well, because some in-app browsers
 // (Pinterest, Instagram) ignore downloads: there people press and hold the picture to save it.
-import { $, toast, copyText } from './ui.js';
+import { $, toast, copyText, track } from './ui.js';
 import { foilText, fit, widthOf, FONT, GOLD, BRONZE } from './foil.js';
 
 export const SIZE = { phone: [1080, 1920], square: [1080, 1080] };
@@ -100,6 +100,7 @@ export function start() {
   document.querySelectorAll('.words button').forEach(b => { b.onclick = () => { inp.value = b.textContent.trim(); draw(); $('your-word').scrollIntoView(); }; });
   $('wordSave').onclick = e => busy(e.currentTarget, async () => {
     const o = opts(), cv = canvas(...SIZE.phone); drawWord(cv.getContext('2d'), 1080, 1920, await img(st.bg.dataset.full), o); await deliver(cv, `my-word-2027-${slug(o.text)}.jpg`);
+    track('vision_word_saved');                            // the word itself is never sent
   });
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); draw(); } }, { rootMargin: '300px' }); io.observe(pv); } else draw();
 }
