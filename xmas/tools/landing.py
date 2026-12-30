@@ -188,15 +188,17 @@ def maker_sheet():
             '<iframe title="Christmas card maker" allow="clipboard-write; web-share; autoplay; fullscreen"></iframe></dialog>')
 
 
-def page_end(esc, make_href, script):
-    """Footer, sticky CTA, the maker sheet, toast and the page script (shared by landing + keyword pages)."""
+def page_end(esc, make_href, script, sheet=True):
+    """Footer, sticky CTA, the maker sheet, toast and the page script (shared by landing + keyword pages).
+    sheet=False: the two Make buttons are plain links (the New Year maker is not the [data-make] sheet's Pro maker)."""
+    dm = " data-make" if sheet else ""
     return f"""<footer class="foot">
-<p class="foot-cta"><a class="lx-btn" href="{esc(make_href)}" data-make rel="nofollow">Make your free card</a></p>
+<p class="foot-cta"><a class="lx-btn" href="{esc(make_href)}"{dm} rel="nofollow">Make your free card</a></p>
 <p><a href="/xmas/">Christmas e-cards</a> · <a href="/xmas/express/">Christmas Eve Express</a> · <a href="/xmas/family/">Family Christmas train ride</a> · <a href="/xmas/bible-verses/">Bible verses</a> · <a href="/xmas/wishes/">Christmas wishes</a> · <a href="/">vibequiz quizzes</a></p>
 <p class="foot-small">Free, no sign-up. Photos stay on your phone unless you add them to your card link (then deleted after 60 days). Bible verses: King James Version (public domain). Illustrations and sample photos created with AI; the families shown are fictional.</p>
 <p><a href="/pricing/">Pricing</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/contact/">Contact</a></p>
 </footer>
-<div class="sticky-cta" id="stickyCta" aria-hidden="true"><a class="lx-btn lx-btn--wide lx-btn--slim" href="{esc(make_href)}" data-make rel="nofollow" tabindex="-1">Make your free card</a></div>
+<div class="sticky-cta" id="stickyCta" aria-hidden="true"><a class="lx-btn lx-btn--wide lx-btn--slim" href="{esc(make_href)}"{dm} rel="nofollow" tabindex="-1">Make your free card</a></div>
 {maker_sheet()}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="/xmas/js/luxe/{script}"></script>
