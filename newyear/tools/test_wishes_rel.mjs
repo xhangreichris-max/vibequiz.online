@@ -12,7 +12,7 @@ const results = [], ok = (n, c, x = '') => { const l = `${c ? 'PASS' : 'FAIL'} $
 const b = await launch(12377); for (const d of ['Runtime', 'Page']) await b.send(d + '.enable');
 await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 const ev = js => b.eval(js);
-const chipOn = async () => { for (let i = 0; i < 40; i++) { const r = await ev(`(()=>{const c=document.querySelector('#rel .chip.on');return c?c.dataset.r:''})()`); if (r) return r; await sleep(250); } return ''; };
+const chipOn = async () => { for (let i = 0; i < 40; i++) { const r = await ev(`(()=>{const w=document.querySelector('#who .on');if(w&&w.dataset.w==='all')return 'Everyone';const c=document.querySelector('#rel .chip.on');return c?c.dataset.r:''})()`); if (r) return r; await sleep(250); } return ''; };
 
 if (LIVE) {
   await b.goto(`${BASE}/newyear/?vqdev=1`); await sleep(1500);
@@ -28,9 +28,14 @@ if (LIVE) {
   ok('every maker link on the page is the New Year maker', links.length >= 34 && links.every(h => h.startsWith('/newyear/make/')), `${links.length} links`);
   ok('no Pro maker / sheet link left', !(await ev(`!!document.querySelector('a[href*="/xmas/pro/make"], a[data-make]')`)));
   ok('no name banner (the New Year maker takes no ?to)', !(await ev(`!!document.querySelector('.name-banner')`)));
+  const pst = await ev(`(()=>{const i=document.querySelector('.kw-poster img');return {src:i.getAttribute('src'),alt:i.alt,ok:i.complete&&i.naturalWidth===720}})()`);
+  ok('top poster is the New Year card (loads, New Year alt text)', pst.src === '/xmas/art/wishes/newyear-01-poster.webp' && pst.ok && /New Year 2027 card/.test(pst.alt) && !/Christmas/.test(pst.alt), `${pst.src} · "${pst.alt.slice(0, 60)}…"`);
+  const tops = await ev(`['#topCta','.kw-poster','.foot-cta a','#stickyCta a'].map(s=>document.querySelector(s).getAttribute('href'))`);
+  ok('top, poster, footer and sticky buttons → ?rel=everyone', tops.every(h => h === '/newyear/make/?rel=everyone'), tops.join(' '));
   // tap "Make it a card" in each group (a real click; the links are plain navigation) → the maker's chip
   for (const [label, grp, nth, want] of [['a friends wish', 'g-for-friends', 1, 'Friend'], ['a coworkers wish', 'g-for-coworkers', 1, 'Colleague'],
-    ['"Mom and Dad…"', 'g-for-family', 2, 'Mom'], ['"Distance can\'t keep me…"', 'g-for-family', 6, 'Far'], ['a general wish (no rel: the maker default)', 'g-happy-new-year-2027-wishes', 1, 'Friend']]) {
+    ['"Mom and Dad…"', 'g-for-family', 2, 'Mom'], ['"Distance can\'t keep me…"', 'g-for-family', 6, 'Far'], ['a general wish', 'g-happy-new-year-2027-wishes', 1, 'Everyone'],
+    ['another family wish', 'g-for-family', 1, 'Everyone'], ['a short wish', 'g-short-new-year-wishes', 1, 'Everyone']]) {
     await b.goto(`${BASE}/xmas/wishes/new-year-2027/`); await sleep(1200);
     const href = await ev(`(()=>{const a=document.querySelectorAll('#${grp} .item')[${nth - 1}].querySelector('.item-acts a');a.scrollIntoView({block:'center'});const r=a.getBoundingClientRect();window.__xy=[r.left+r.width/2,r.top+r.height/2];return a.getAttribute('href')})()`);
     const [x, y] = await ev('window.__xy');

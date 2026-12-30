@@ -114,16 +114,20 @@ def build_keyword(sp, lx, site, p, by_path, verses, prices, season):
     # New Year season pages send every maker link to the New Year maker (/newyear/make/), with ?rel= for the message's
     # group (a {"h", "rel"} heading) or the message itself ({"t", "rel"}). Those are plain links: the [data-make] sheet
     # and its hand-off belong to the Christmas Pro maker. The New Year maker takes no ?msg / ?to, so the name banner is
-    # left out there and the "Make it a card" line says what the link does.
+    # left out there and the "Make it a card" line says what the link does. A link with no single match (and the top,
+    # poster, footer and sticky buttons) opens the maker on "Everyone · Status wish" (?rel=everyone).
     ny = p.get("season") == "newyear"
-    ny_href = lambda rel=None: "/newyear/make/" + (f"?rel={rel}" if rel else "")
+    ny_href = lambda rel=None: "/newyear/make/?rel=" + (rel or "everyone")
     dm = "" if ny else " data-make"
     group_rel = {g["id"]: g.get("rel") for g in groups}
 
     # ── top section: H1, one-line lede, the button, and the theme's finished card as a preview ──
     make_top = ny_href() if ny else sp.make_href(theme=preset["theme"], music=preset.get("music"))
-    poster = (f'<img src="/xmas/art/wishes/{esc(preset["theme"])}-poster.webp" width="360" height="640" decoding="async" '
-              f'fetchpriority="high" alt="{esc(sp.THEME_NAMES[preset["theme"]])} Christmas card made with the free card maker">')
+    # preset "poster" / "poster_alt" (optional) replace the theme's Christmas poster, e.g. a New Year card on a New Year page
+    poster_src = "/xmas/art/wishes/" + (preset.get("poster") or f'{preset["theme"]}-poster.webp')
+    poster_alt = preset.get("poster_alt") or f'{sp.THEME_NAMES[preset["theme"]]} Christmas card made with the free card maker'
+    poster = (f'<img src="{esc(poster_src)}" width="360" height="640" decoding="async" '
+              f'fetchpriority="high" alt="{esc(poster_alt)}">')
     out.append(f"""<header class="lx-top"><a class="lx-mark" href="/">vibequiz<i>.</i></a></header>
 <main>
 <section class="kw-top lx-velvet" aria-labelledby="h1">

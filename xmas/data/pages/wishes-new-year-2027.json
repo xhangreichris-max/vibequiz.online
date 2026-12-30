@@ -11,7 +11,7 @@
  "lede": "{n} Happy New Year 2027 wishes for family, friends and work, ready to copy or put on a card.",
  "intro": "A New Year message only has to do two things: thank someone for the year you shared and wish them well for the next one. These New Year wishes 2027 do that in a few honest lines, without the forwarded-message feel. They are grouped for family, friends and work, with short ones at the end for a text or a status. Copy one as it is, change a word to make it yours, or put it on a free animated card with their name and send the link on WhatsApp before midnight.",
  "blurb": "Happy New Year 2027 wishes for family, friends and work.",
- "preset": {"theme": "goldnight", "music": "wish"},
+ "preset": {"theme": "goldnight", "music": "wish", "poster": "newyear-01-poster.webp", "poster_alt": "Black Gold Crystal New Year 2027 card for Emma: a satin bow, crystals and warm gold candlelight on soft black, with Happy New Year in gold, made with the free New Year card maker"},
  "og": ["HAPPY NEW YEAR 2027", "New Year Wishes"],
  "pin": {"title": "New Year wishes 2027", "sub": "{n} messages for family, friends and work"},
  "items": [
