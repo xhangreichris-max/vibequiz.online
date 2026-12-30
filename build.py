@@ -587,6 +587,11 @@ def main():
         family_pages = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(family_pages)
         xmas_urls += family_pages.build(os.path.join(DIST, "xmas"), site, seo_pages, read_prices())
+        # the slim "Christmas is over → New Year cards" banner, on the free /xmas/ pages (not Pro, paid, receivers)
+        spec = importlib.util.spec_from_file_location("ny_banner", os.path.join(ROOT, "xmas", "tools", "ny_banner.py"))
+        ny_banner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ny_banner)
+        print(f"  New Year banner on {len(ny_banner.build(os.path.join(DIST, 'xmas')))} /xmas/ pages")
 
     # New Year 2027 cards: copy newyear/public/ to dist/newyear/ (tools/ and the reference demos stay out), then
     # newyear/tools/pages.py fills the gallery grid. See newyear/public/cards/cards.json.
