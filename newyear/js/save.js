@@ -2,7 +2,7 @@
 // Formats: Status video (MP4 9:16, music) · Card image (JPG 9:16 or 4:5 post) · GIF (480 px loop) · Teaser (wrapped gift).
 // While a file renders: progress ring + the ny-save ad + a sponsored chip. Then Share (files, on https) or Download.
 //   openSave({ cfg, card, photoSrc, text, formats: ['video','image','gif'] | ['teaser'], start })
-import { esc, toast } from './ui.js';
+import { esc, toast, track } from './ui.js';
 import { prepare } from './render.js';
 import { makeVideo, makePNG, makeGIF, NoVideoSupport } from './export.js';
 import { mount, chips, chipHTML } from './ads.js';
@@ -73,12 +73,14 @@ export async function openSave({ cfg, card, photoSrc, text, formats = ['video', 
     try { canShare = !!(window.isSecureContext && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
     q('share').hidden = !canShare;
     q('dl').className = canShare ? 'btn' : 'btn pri';
+    const saved = () => track('export_download', { type: { video: 'mp4', image: 'jpg', gif: 'gif', teaser: 'teaser' }[f] });
     q('share').onclick = async () => {
+      saved();
       try { await navigator.share({ files: [file], text }); } catch (e) {
         if (e.name !== 'AbortError') { download(file, url); toast('Saved to your phone. Share it from your gallery or files.'); }
       }
     };
-    q('dl').onclick = () => { download(file, url); toast('Saved to your phone'); };
+    q('dl').onclick = () => { saved(); download(file, url); toast('Saved to your phone'); };
   };
   q('fmts').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.f); };
   q('ratio').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; ratio = b.dataset.r; [...q('ratio').children].forEach(x => x.classList.toggle('on', x === b)); pick('image'); };

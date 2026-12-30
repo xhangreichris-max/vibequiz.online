@@ -4,6 +4,13 @@
 (function () {
   'use strict';
   var me = document.currentScript, ID = me.dataset.id, PAGE = me.dataset.page, ASK = me.dataset.ask === '1', KEY = 'vq-analytics';
+  // internal traffic: open any page with ?vqdev=1 once and this browser is never counted (a flag in localStorage); ?vqdev=0
+  // clears it. The vqdev parameter itself is never sent (it is not in KEEP below).
+  try {
+    var dev = new URLSearchParams(location.search).get('vqdev');
+    if (dev === '1') localStorage.setItem('vq-dev', '1'); else if (dev === '0') localStorage.removeItem('vq-dev');
+    if (localStorage.getItem('vq-dev') === '1') return;
+  } catch (e) { /* private mode: counted as usual */ }
   if (location.hostname !== 'vibequiz.online' || window.top !== window) return;      // not on test copies, not in the maker sheet's iframe
 
   var KEEP = /^(utm_(source|medium|campaign|term|content|id)|gclid|gbraid|wbraid)$/, q = new URLSearchParams();
@@ -35,6 +42,23 @@
     if (f) window.fetch = function (u, o) { return leaks(u, o && o.body) ? Promise.resolve(new Response(null, { status: 204 })) : f.apply(this, arguments); };
     if (b) navigator.sendBeacon = function (u, d) { return leaks(u, d) ? true : b.apply(navigator, arguments); };
   }
+
+  // the site's own events: only these names, only these parameters, and every value must be a short plain id that matches
+  // its pattern (lower case), so a name, message, link or photo id can never be sent, even by mistake. Nothing is sent until
+  // the visitor is counted (same consent, same pages: never on card links).
+  var EVENTS = {
+    card_created: { card_id: /^\d\d-[a-z0-9-]{2,40}$/, reveal: /^(ribbon|bundle|curtain|foil|midnight)$/, rel: /^(mom|dad|friend|love|sibling|colleague|far|funny|everyone)$/ },
+    share_click: { method: /^(whatsapp|copy|native|teaser)$/ },
+    export_download: { type: /^(mp4|gif|jpg|teaser)$/ },
+    wallpaper_download: { id: /^\d\d-[a-z0-9-]{2,60}$/ },
+    vision_word_saved: {}
+  };
+  window.vqTrack = function (name, params) {
+    var spec = EVENTS[name]; if (!spec || !on || window['ga-disable-' + ID]) return;
+    var out = {};
+    for (var k in spec) { var v = String(params && params[k] != null ? params[k] : '').toLowerCase(); if (spec[k].test(v)) out[k] = v; }
+    window.gtag('event', name, out);
+  };
 
   var on = false;
   function start() {

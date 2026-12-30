@@ -1,5 +1,8 @@
 // ui.js: small shared helpers for the New Year pages.
 export const $ = id => document.getElementById(id);
+/** a site event for Google Analytics (analytics.js vqTrack: fixed names, whitelisted ids only); a no-op where analytics is
+ *  not loaded (card links, ad frames) or the visitor is not counted */
+export const track = (name, params) => { try { if (window.vqTrack) window.vqTrack(name, params); } catch (e) { /* never break the page */ } };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function toast(t) {
   let e = $('toast');
